@@ -27,14 +27,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 /**
  * The global file shared by [ProfileManager] and settings like [GlobalPreferences], on disk.
@@ -47,7 +46,7 @@ class GlobalPreferenceStorageTest {
         override suspend fun delete(profileId: String) = Unit
     }
 
-    private lateinit var root: File
+    private lateinit var root: Path
     private lateinit var job: Job
     private lateinit var profiles: ProfileManager
 
@@ -67,11 +66,11 @@ class GlobalPreferenceStorageTest {
      */
     private fun reopen() = runBlocking {
         job.cancelAndJoin()
-        moveTo(Files.createTempDirectory("global").toFile())
+        moveTo(tempDirectory("global"))
         open()
     }
 
-    private fun moveTo(newRoot: File) {
+    private fun moveTo(newRoot: Path) {
         root.copyRecursively(newRoot)
         root.deleteRecursively()
         root = newRoot
@@ -86,7 +85,7 @@ class GlobalPreferenceStorageTest {
 
     @Before
     fun setUp() {
-        root = Files.createTempDirectory("global").toFile()
+        root = tempDirectory("global")
         open()
     }
 
@@ -148,7 +147,7 @@ class GlobalPreferenceStorageTest {
         reopen()
 
         assertEquals(1024L, cacheSize().value)
-        val bytes = File(root, GlobalPreferenceStorage.FILE_NAME).readBytes().decodeToString()
+        val bytes = (root / GlobalPreferenceStorage.FILE_NAME).readBytes().decodeToString()
         assertFalse("song_cache" in bytes)
     }
 
@@ -170,8 +169,8 @@ class GlobalPreferenceStorageTest {
         cacheSize().update(2048L)
         profiles.global.flush()
         job.cancelAndJoin()
-        moveTo(Files.createTempDirectory("global").toFile())
-        File(root, GlobalPreferenceStorage.FILE_NAME).writeBytes(byteArrayOf(-1, -1, -1, -1))
+        moveTo(tempDirectory("global"))
+        (root / GlobalPreferenceStorage.FILE_NAME).writeBytes(byteArrayOf(-1, -1, -1, -1))
 
         open()
 

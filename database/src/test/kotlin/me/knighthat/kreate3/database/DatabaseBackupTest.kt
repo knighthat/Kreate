@@ -18,26 +18,26 @@
 
 package me.knighthat.kreate3.database
 
-import android.net.Uri
 import androidx.room.Room
 import androidx.room.useReaderConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.entity.UserPlaylistEntity
 import me.knighthat.kreate3.model.Origin
+import okio.Path
+import okio.Path.Companion.toPath
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
-import java.io.File
-import java.nio.file.Files
 import kotlin.time.Instant
 
 internal class DatabaseBackupTest : DatabaseTest() {
 
-    private val directory: File = Files.createTempDirectory("backup").toFile()
+    private val directory: Path = tempDirectory("backup")
 
     private val backup by lazy {
         DatabaseBackup(RuntimeEnvironment.getApplication(), database, AndroidSQLiteDriver())
@@ -59,16 +59,19 @@ internal class DatabaseBackupTest : DatabaseTest() {
     @Test
     fun restoredCopyHoldsWhatWasWritten() = runBlocking<Unit> {
         addUser(name = "Kept")
-        val copy = File(directory, "copy.db")
+        val copy = (directory / "copy.db")
         backup.export(copy)
 
-        val target = File(directory, "kreate.db")
-        File(target.path + "-wal").writeText("stale")
+        val target = (directory / "kreate.db")
+        ("${target}" + "-wal").toPath().writeText("stale")
         DatabaseBackup.restore(target, copy)
-        assertFalse(File(target.path + "-wal").exists())
+        assertFalse(("${target}" + "-wal").toPath().exists())
 
         val restored =
-            Room.databaseBuilder<AppDatabase>(RuntimeEnvironment.getApplication(), target.path)
+            Room.databaseBuilder<AppDatabase>(
+                RuntimeEnvironment.getApplication(),
+                target.toString()
+            )
                 .setDriver(AndroidSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .build()
@@ -81,7 +84,7 @@ internal class DatabaseBackupTest : DatabaseTest() {
 
     @Test
     fun exportReplacesAnOldFile() = runBlocking<Unit> {
-        val copy = File(directory, "copy.db").apply { writeText("old") }
+        val copy = (directory / "copy.db").apply { writeText("old") }
         backup.export(copy)
 
         assertEquals("SQLite format 3", copy.readBytes().copyOf(15).decodeToString())
@@ -101,13 +104,13 @@ internal class DatabaseBackupTest : DatabaseTest() {
                 updatedAt = Instant.fromEpochMilliseconds(0),
             )
         )
-        val copy = File(directory, "copy.db")
+        val copy = (directory / "copy.db")
 
         assertEquals(listOf(picture), backup.exportCleaned(copy))
-        assertFalse(File(copy.path + "-journal").exists())
+        assertFalse(("${copy}" + "-journal").toPath().exists())
 
         val cleaned =
-            Room.databaseBuilder<AppDatabase>(RuntimeEnvironment.getApplication(), copy.path)
+            Room.databaseBuilder<AppDatabase>(RuntimeEnvironment.getApplication(), copy.toString())
                 .setDriver(AndroidSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .build()

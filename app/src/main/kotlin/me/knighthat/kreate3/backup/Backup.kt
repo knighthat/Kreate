@@ -30,12 +30,17 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.database.DatabaseBackup
+import me.knighthat.kreate3.database.isDirectory
+import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.download.LegacyDownloads
 import me.knighthat.kreate3.font.FontFiles
 import me.knighthat.kreate3.preferences.PreferencesBackup
 import me.knighthat.kreate3.preferences.StagedOpenSubsonic
 import me.knighthat.kreate3.source.CoverFiles
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import okio.buffer
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.ZipEntry
@@ -107,7 +112,7 @@ class Backup(
     private suspend fun exportNow(output: OutputStream, cleanUp: Boolean) =
         withContext(Dispatchers.IO) {
         Logger.i(tag = TAG) { "Exporting a backup" }
-        val snapshot = File(context.cacheDir, "backup_$DATABASE_ENTRY")
+            val snapshot = context.cacheDir.toOkioPath() / "backup_$DATABASE_ENTRY"
         try {
             // The pictures of playlists the clean up deleted go nowhere
             val removed = if (cleanUp) {
@@ -125,7 +130,7 @@ class Backup(
                 preferences.files().forEach { (path, file) -> zip.putFile(path, file) }
                 // Pictures the user picked, kept outside of the system's backups
                 CoverFiles(context).backupFiles()
-                    .filterValues { it.path !in removed }
+                    .filterValues { it.toString() !in removed }
                     .forEach { (path, file) -> zip.putFile(path, file) }
                 // The fonts users picked, kept outside of the system's backups too
                 FontFiles(context).backupFiles()
@@ -136,7 +141,7 @@ class Backup(
             Logger.e(e, TAG) { "Exporting the backup failed" }
             throw e
         } finally {
-            snapshot.delete()
+            FileSystem.SYSTEM.delete(snapshot, mustExist = false)
         }
     }
 
@@ -154,18 +159,18 @@ class Backup(
      * laid out like an unpacked backup (`kreate.db` and the preference files), and throws
      * [BackupException] when it can't.
      */
-    internal suspend fun stageBuilt(fill: suspend (File) -> Unit) = withContext(Dispatchers.IO) {
-        val rollback = File(context.cacheDir, ROLLBACK_FILE)
+    internal suspend fun stageBuilt(fill: suspend (Path) -> Unit) = withContext(Dispatchers.IO) {
+        val rollback = context.cacheDir.toOkioPath() / ROLLBACK_FILE
         Logger.i(tag = TAG) { "Staging a backup to restore" }
         try {
             keep(context) { partial ->
                 fill(partial)
-                export(rollback.outputStream())
+                export(FileSystem.SYSTEM.sink(rollback).buffer().outputStream())
             }
             Logger.i(tag = TAG) { "The backup is staged, it is restored on the next start" }
         } catch (e: Exception) {
             Logger.w(e, TAG) { "Staging the backup failed" }
-            rollback.delete()
+            FileSystem.SYSTEM.delete(rollback, mustExist = false)
             throw e
         }
     }
@@ -204,7 +209,7 @@ class Backup(
         /** [stageBuilt] without a backup to roll back to, see [stageWithoutRollback]. */
         internal suspend fun stageBuiltWithoutRollback(
             context: Context,
-            fill: suspend (File) -> Unit
+            fill: suspend (Path) -> Unit
         ) =
             withContext(Dispatchers.IO) { keep(context) { fill(it) } }
 
@@ -215,7 +220,7 @@ class Backup(
         suspend fun stagedOpenSubsonic(context: Context): StagedOpenSubsonic? =
             try {
                 PreferencesBackup(context)
-                    .stagedOpenSubsonic(File(context.noBackupFilesDir, PENDING_DIRECTORY))
+                    .stagedOpenSubsonic(context.noBackupFilesDir.toOkioPath() / PENDING_DIRECTORY)
             } catch (e: Exception) {
                 Logger.w(e, TAG) { "Couldn't read the staged OpenSubsonic server" }
                 null
@@ -229,41 +234,49 @@ class Backup(
          * rolls back to what was there before. A failed roll back is not tried again.
          */
         fun applyPendingRestore(context: Context) {
-            val pending = File(context.noBackupFilesDir, PENDING_DIRECTORY)
-            val rollback = File(context.cacheDir, ROLLBACK_FILE)
-            if (!pending.isDirectory) {
+            val fileSystem = FileSystem.SYSTEM
+            val noBackup = context.noBackupFilesDir.toOkioPath()
+            val pending = noBackup / PENDING_DIRECTORY
+            val rollback = context.cacheDir.toOkioPath() / ROLLBACK_FILE
+            if (!fileSystem.isDirectory(pending)) {
                 // Left by a stage that didn't finish
-                rollback.delete()
+                fileSystem.delete(rollback, mustExist = false)
                 return
             }
 
             Logger.i(tag = TAG) { "Restoring the staged backup" }
             try {
-                DatabaseBackup.restore(context, File(pending, DATABASE_ENTRY))
+                DatabaseBackup.restore(context, pending / DATABASE_ENTRY)
                 PreferencesBackup(context).restore(pending)
                 CoverFiles(context).restore(pending)
                 FontFiles(context).restore(pending)
                 // Songs of the old app to download, a restore of anything else drops a list left
-                val downloads = File(context.noBackupFilesDir, LegacyDownloads.FILE_NAME)
-                downloads.delete()
-                File(pending, LegacyDownloads.FILE_NAME).takeIf(File::isFile)
-                    ?.copyTo(downloads, overwrite = true)
-                pending.deleteRecursively()
+                val downloads = noBackup / LegacyDownloads.FILE_NAME
+                fileSystem.delete(downloads, mustExist = false)
+                (pending / LegacyDownloads.FILE_NAME).takeIf { fileSystem.isFile(it) }
+                    ?.let { fileSystem.copy(it, downloads) }
+                fileSystem.deleteRecursively(pending)
                 Logger.i(tag = TAG) { "The backup was restored" }
             } catch (e: Exception) {
                 Logger.e(e, TAG) { "Restoring the backup failed" }
 
                 // Deleted first, so a failure here can't restart the app into the same failure
-                pending.deleteRecursively()
-                if (rollback.isFile)
+                fileSystem.deleteRecursively(pending)
+                if (fileSystem.isFile(rollback))
                     try {
                         val preferences = PreferencesBackup(context)
-                        keep(context) { unpack(rollback.inputStream(), it, preferences) }
+                        keep(context) {
+                            unpack(
+                                fileSystem.source(rollback).buffer().inputStream(),
+                                it,
+                                preferences
+                            )
+                        }
                     } catch (e: Exception) {
                         Logger.e(e, TAG) { "Keeping the roll back failed" }
                     }
             } finally {
-                rollback.delete()
+                fileSystem.delete(rollback, mustExist = false)
             }
         }
 
@@ -281,9 +294,10 @@ class Backup(
          * Unpacks the backup in [input] to [target], and checks it can be restored.
          * [target] is emptied first, and left with whatever was unpacked when it throws.
          */
-        internal fun unpack(input: InputStream, target: File, preferences: PreferencesBackup) {
-            target.deleteRecursively()
-            target.mkdirs()
+        internal fun unpack(input: InputStream, target: Path, preferences: PreferencesBackup) {
+            val fileSystem = FileSystem.SYSTEM
+            fileSystem.deleteRecursively(target)
+            fileSystem.createDirectories(target)
 
             ZipInputStream(input.buffered()).use { zip ->
                 generateSequence { zip.nextEntry }
@@ -297,15 +311,19 @@ class Backup(
                         )
                             throw BackupException(NOT_A_BACKUP, R.string.app_name)
 
-                        val file = File(target, path)
-                        file.parentFile?.mkdirs()
-                        file.outputStream().use { zip.copyTo(it) }
+                        val file = target / path
+                        file.parent?.let(fileSystem::createDirectories)
+                        fileSystem.sink(file).buffer().outputStream().use { zip.copyTo(it) }
                     }
             }
 
-            val manifest = File(target, MANIFEST_ENTRY)
-                .takeIf(File::isFile)
-                ?.let { runCatching { JSON.decodeFromString<BackupManifest>(it.readText()) }.getOrNull() }
+            val manifest = (target / MANIFEST_ENTRY)
+                .takeIf { fileSystem.isFile(it) }
+                ?.let {
+                    runCatching {
+                        JSON.decodeFromString<BackupManifest>(fileSystem.read(it) { readUtf8() })
+                    }.getOrNull()
+                }
                 ?: throw BackupException(NOT_A_BACKUP, R.string.app_name)
             if (manifest.format > FORMAT
                 || manifest.database > DatabaseBackup.VERSION
@@ -314,9 +332,12 @@ class Backup(
             )
                 throw BackupException(R.string.error_backup_newer_version)
 
-            val database = File(target, DATABASE_ENTRY)
+            val database = target / DATABASE_ENTRY
             val header = ByteArray(SQLITE_HEADER.size)
-            val read = database.takeIf(File::isFile)?.inputStream()?.use { it.read(header) }
+            val read = database.takeIf { fileSystem.isFile(it) }
+                ?.let {
+                    fileSystem.source(it).buffer().inputStream().use { input -> input.read(header) }
+                }
             if (read != header.size || !header.contentEquals(SQLITE_HEADER) || !preferences.isRestorable(
                     target
                 )
@@ -328,21 +349,23 @@ class Backup(
          * Runs [fill] on an empty folder, then keeps that folder for [applyPendingRestore] in
          * place of the one kept before.
          */
-        private inline fun keep(context: Context, fill: (File) -> Unit) {
-            val partial = File(context.noBackupFilesDir, "$PENDING_DIRECTORY.partial")
-            val pending = File(context.noBackupFilesDir, PENDING_DIRECTORY)
+        private inline fun keep(context: Context, fill: (Path) -> Unit) {
+            val fileSystem = FileSystem.SYSTEM
+            val noBackup = context.noBackupFilesDir.toOkioPath()
+            val partial = noBackup / "$PENDING_DIRECTORY.partial"
+            val pending = noBackup / PENDING_DIRECTORY
             try {
                 fill(partial)
-                pending.deleteRecursively()
-                check(partial.renameTo(pending)) { "Couldn't keep the backup" }
+                fileSystem.deleteRecursively(pending)
+                fileSystem.atomicMove(partial, pending)
             } finally {
-                partial.deleteRecursively()
+                fileSystem.deleteRecursively(partial)
             }
         }
 
-        private fun ZipOutputStream.putFile(path: String, file: File) {
+        private fun ZipOutputStream.putFile(path: String, file: Path) {
             putNextEntry(ZipEntry(path))
-            file.inputStream().use { it.copyTo(this) }
+            FileSystem.SYSTEM.source(file).buffer().inputStream().use { it.copyTo(this) }
             closeEntry()
         }
     }

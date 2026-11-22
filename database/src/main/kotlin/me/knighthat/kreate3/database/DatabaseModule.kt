@@ -55,6 +55,9 @@ import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.database.repository.UserRepositoryImpl
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.database.repository.UserSongRepositoryImpl
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -72,10 +75,10 @@ private const val LOG_TAG = "Database"
 /**
  * The schema version [file] was last saved with, `null` when there is no file or it can't be read.
  */
-private fun storedVersion(file: java.io.File): Int? {
-    if (!file.exists()) return null
+private fun storedVersion(file: Path): Int? {
+    if (!FileSystem.SYSTEM.exists(file)) return null
     return try {
-        BundledSQLiteDriver().open(file.path).use { connection ->
+        BundledSQLiteDriver().open(file.toString()).use { connection ->
             connection.prepare("PRAGMA user_version").use { statement ->
                 if (statement.step()) statement.getLong(0).toInt() else null
             }
@@ -96,7 +99,7 @@ val databaseModule = module {
     single<AppDatabase> {
         val context = get<Context>()
         // Room migrates while opening, so what the file held has to be read first
-        val before = storedVersion(context.getDatabasePath(DATABASE_FILE_NAME))
+        val before = storedVersion(context.getDatabasePath(DATABASE_FILE_NAME).toOkioPath())
 
         Room.databaseBuilder<AppDatabase>(context = context, name = DATABASE_FILE_NAME)
             .setDriver(BundledSQLiteDriver())

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.font.FontFiles
 import me.knighthat.kreate3.font.FontSlot
 import me.knighthat.kreate3.font.SavedFont
@@ -38,8 +39,9 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.ProfileManager
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
+import okio.FileSystem
+import okio.Path
 import org.koin.compose.koinInject
-import java.io.File
 
 /** The setting of [FontSlot], it stores a [SavedFont]. */
 val FontSlot.preference: Preference<String>
@@ -49,7 +51,7 @@ val FontSlot.preference: Preference<String>
     }
 
 /** A font the active profile picked, and the file it is kept in. */
-data class InstalledFont(val font: SavedFont, val file: File)
+data class InstalledFont(val font: SavedFont, val file: Path)
 
 /**
  * The font the active profile picked for [slot], `null` while it has none or its file is gone, like
@@ -67,7 +69,10 @@ fun rememberInstalledFont(slot: FontSlot): InstalledFont? {
         if (font == null || id == null)
             null
         else
-            InstalledFont(font, files.file(id, slot, font)).takeIf { it.file.isFile }
+            InstalledFont(
+                font,
+                files.file(id, slot, font)
+            ).takeIf { FileSystem.SYSTEM.isFile(it.file) }
     }
 }
 
@@ -76,12 +81,12 @@ fun rememberInstalledFont(slot: FontSlot): InstalledFont? {
  * bold or italic text is drawn from it by the system. Reads the first bytes of the file.
  */
 @OptIn(ExperimentalTextApi::class)
-fun fontFamilyOf(file: File): FontFamily =
+fun fontFamilyOf(file: Path): FontFamily =
     if (IS_ANDROID_8_AND_UP && Sfnt.isVariable(file)) {
         FontFamily(
             weights.map { weight ->
                 Font(
-                    file = file,
+                    file = file.toFile(),
                     weight = weight,
                     style = FontStyle.Normal,
                     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
@@ -89,7 +94,7 @@ fun fontFamilyOf(file: File): FontFamily =
             }
         )
     } else {
-        FontFamily(Font(file))
+        FontFamily(Font(file.toFile()))
     }
 
 /**

@@ -18,9 +18,9 @@
 package me.knighthat.kreate3.ui.screen.detail
 
 import android.content.Context
-import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.media3.common.MediaItem
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.CoroutineScope
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.database.model.Album

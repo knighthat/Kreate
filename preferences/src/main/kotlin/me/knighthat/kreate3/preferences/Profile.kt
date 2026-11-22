@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.preferences
 
-import java.io.File
+import okio.Path
 
 /**
  * Constants of the profiles. A profile is only an id here, its name and everything else
@@ -40,6 +40,6 @@ object Profile {
      * Folder of the profile's files under [rootDirectory]. Deleting a profile deletes it, under
      * `noBackupFilesDir` too (see `SecretStore`).
      */
-    fun directory(rootDirectory: File, profileId: String): File =
-        File(File(rootDirectory, DIRECTORY_NAME), profileId)
+    fun directory(rootDirectory: Path, profileId: String): Path =
+        rootDirectory / DIRECTORY_NAME / profileId
 }

@@ -20,11 +20,16 @@ package me.knighthat.kreate3.font
 
 import android.content.Context
 import android.graphics.Typeface
+import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.preferences.Profile
 import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
-import java.io.File
-import java.io.IOException
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import okio.buffer
 import java.io.InputStream
+import kotlin.time.Clock
 
 /** What a font is used for, each has its own font a profile can pick. */
 enum class FontSlot(internal val prefix: String) {
@@ -66,20 +71,20 @@ data class SavedFont(val id: Long, val name: String) {
  */
 class FontFiles(context: Context) {
 
-    private val root = context.noBackupFilesDir
+    private val root: Path = context.noBackupFilesDir.toOkioPath()
 
     /** Where fonts wait to be looked at, emptied by every [stage]. */
-    private val staging = File(context.cacheDir, "fonts")
+    private val staging: Path = context.cacheDir.toOkioPath() / "fonts"
 
     /** Where every profile's folder is, see [Profile.directory]. */
-    private val profiles = Profile.directory(root, Profile.DEFAULT_ID).parentFile
+    private val profiles: Path? = Profile.directory(root, Profile.DEFAULT_ID).parent
 
     /** The fonts of the profile with [profileId]. */
-    fun directory(profileId: String): File = File(Profile.directory(root, profileId), DIRECTORY)
+    fun directory(profileId: String): Path = Profile.directory(root, profileId) / DIRECTORY
 
     /** The file of [font], the one [slot] keeps in the profile with [profileId]. */
-    fun file(profileId: String, slot: FontSlot, font: SavedFont): File =
-        File(directory(profileId), "${slot.prefix}-${font.id}.font")
+    fun file(profileId: String, slot: FontSlot, font: SavedFont): Path =
+        directory(profileId) / "${slot.prefix}-${font.id}.font"
 
     /**
      * Copies the font in [input] to a file of its own, which stays until the next call, and
@@ -88,19 +93,22 @@ class FontFiles(context: Context) {
      * @throws IOException when it can't be read
      * @throws IllegalArgumentException when it is no font, or too big for one
      */
-    fun stage(input: InputStream): File {
-        staging.deleteRecursively()
-        staging.mkdirs()
-        val file = File(staging, "picked.font")
+    fun stage(input: InputStream): Path {
+        val fileSystem = FileSystem.SYSTEM
+        fileSystem.deleteRecursively(staging)
+        fileSystem.createDirectories(staging)
+        val file = staging / "picked.font"
         try {
-            file.outputStream().use { out ->
+            fileSystem.sink(file).use { sink ->
+                val out = sink.buffer().outputStream()
                 val copied = input.use { it.copyTo(LimitedOutput(out, MAX_SIZE)) }
+                out.flush()
                 require(copied > 0) { "Empty file" }
             }
             require(Sfnt.isFont(file)) { "Not a font" }
             require(loads(file)) { "The system can't load the font" }
         } catch (e: Exception) {
-            file.delete()
+            fileSystem.delete(file, mustExist = false)
             throw e
         }
         return file
@@ -113,58 +121,66 @@ class FontFiles(context: Context) {
      * @param name how the font is shown
      * @return what to store in the profile's preference
      */
-    fun keep(profileId: String, slot: FontSlot, staged: File, name: String): SavedFont {
-        val font = SavedFont(System.currentTimeMillis(), name)
+    fun keep(profileId: String, slot: FontSlot, staged: Path, name: String): SavedFont {
+        val fileSystem = FileSystem.SYSTEM
+        val font = SavedFont(Clock.System.now().toEpochMilliseconds(), name)
         val target = file(profileId, slot, font)
-        target.parentFile?.mkdirs()
+        target.parent?.let(fileSystem::createDirectories)
         try {
-            staged.copyTo(target, overwrite = true)
+            fileSystem.copy(staged, target)
         } catch (e: Exception) {
-            target.delete()
+            fileSystem.delete(target, mustExist = false)
             throw e
         }
-        staged.delete()
+        fileSystem.delete(staged, mustExist = false)
         forget(profileId, slot, except = target)
         return font
     }
 
     /** Deletes the font of [slot] of the profile with [profileId], other than [except]. */
-    fun forget(profileId: String, slot: FontSlot, except: File? = null) {
-        directory(profileId).listFiles().orEmpty()
+    fun forget(profileId: String, slot: FontSlot, except: Path? = null) {
+        FileSystem.SYSTEM.listOrNull(directory(profileId)).orEmpty()
             .filter { it != except && it.name.startsWith("${slot.prefix}-") }
-            .forEach(File::delete)
+            .forEach { FileSystem.SYSTEM.delete(it, mustExist = false) }
     }
 
     /**
      * The files of every profile's fonts by their paths in a backup. A picked font can't be found
      * again.
      */
-    fun backupFiles(): Map<String, File> =
-        profiles?.listFiles().orEmpty().flatMap { profile ->
-            File(profile, DIRECTORY).listFiles().orEmpty().filter(File::isFile)
-        }.associateBy { it.relativeTo(root).invariantSeparatorsPath }
+    fun backupFiles(): Map<String, Path> =
+        profiles?.let { FileSystem.SYSTEM.listOrNull(it) }.orEmpty().flatMap { profile ->
+            FileSystem.SYSTEM.listOrNull(profile / DIRECTORY).orEmpty()
+                .filter { FileSystem.SYSTEM.isFile(it) }
+        }.associateBy { it.relativeTo(root).toString() }
             .filterKeys(::isBackupPath)
 
     /**
      * Replaces the fonts of every profile with the ones in [source], laid out by their paths in a
      * backup. A restore replaces everything, the fonts of what was there are gone with it.
      */
-    fun restore(source: File) {
-        profiles?.listFiles().orEmpty().forEach { File(it, DIRECTORY).deleteRecursively() }
-        source.walkTopDown()
-            .filter(File::isFile)
+    fun restore(source: Path) {
+        val fileSystem = FileSystem.SYSTEM
+        profiles?.let(fileSystem::listOrNull).orEmpty()
+            .forEach { fileSystem.deleteRecursively(it / DIRECTORY) }
+        fileSystem.listRecursively(source)
+            .filter { fileSystem.isFile(it) }
             .forEach { file ->
-                val path = file.relativeTo(source).invariantSeparatorsPath
-                if (isBackupPath(path)) file.copyTo(File(root, path), overwrite = true)
+                val path = file.relativeTo(source).toString()
+                if (isBackupPath(path)) {
+                    val target = root / path
+                    target.parent?.let(fileSystem::createDirectories)
+                    fileSystem.copy(file, target)
+                }
             }
     }
 
     /** Whether the system loads [file] as a font, which a check of its header can't tell. */
-    private fun loads(file: File): Boolean = try {
+    private fun loads(file: Path): Boolean = try {
         if (IS_ANDROID_8_AND_UP)
-            Typeface.Builder(file).build() != null
+            Typeface.Builder(file.toFile()).build() != null
         else
-            Typeface.createFromFile(file) != null
+            Typeface.createFromFile(file.toFile()) != null
     } catch (_: RuntimeException) {
         false
     }

@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.database.model
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 
 /**
  * A stored song with the values its source gave, none of a user's overrides: not the user's

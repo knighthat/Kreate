@@ -28,21 +28,20 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class PreferencesBackupTest {
 
-    private val root: File = Files.createTempDirectory("preferences").toFile()
+    private val root: Path = tempDirectory("preferences")
     private val backup = PreferencesBackup(root)
 
     private fun write(path: String, text: String) =
-        File(root, path).apply { parentFile?.mkdirs() }.writeText(text)
+        (root / path).apply { parent?.mkdirs() }.writeText(text)
 
     @After
     fun tearDown() {
@@ -76,11 +75,11 @@ class PreferencesBackupTest {
     fun restoreReplacesEveryProfile() {
         write("global.preferences_pb", "old")
         write("profiles/gone/preferences.preferences_pb", "old")
-        val source = Files.createTempDirectory("source").toFile()
-        File(source, "global.preferences_pb").writeText("new")
-        File(source, "profiles/default").mkdirs()
-        File(source, "profiles/default/preferences.preferences_pb").writeText("new")
-        File(source, "kreate.db").writeText("not a preference")
+        val source = tempDirectory("source")
+        (source / "global.preferences_pb").writeText("new")
+        (source / "profiles/default").mkdirs()
+        (source / "profiles/default/preferences.preferences_pb").writeText("new")
+        (source / "kreate.db").writeText("not a preference")
 
         assertTrue(backup.isRestorable(source))
         backup.restore(source)
@@ -90,15 +89,15 @@ class PreferencesBackupTest {
             setOf("global.preferences_pb", "profiles/default/preferences.preferences_pb"),
             backup.files().keys,
         )
-        assertEquals("new", File(root, "global.preferences_pb").readText())
-        assertFalse(File(root, "kreate.db").exists())
+        assertEquals("new", (root / "global.preferences_pb").readText())
+        assertFalse((root / "kreate.db").exists())
     }
 
     @Test
     fun readsTheOpenSubsonicServerOfAStagedBackup() = runBlocking<Unit> {
-        val source = Files.createTempDirectory("source").toFile()
-        val file = File(source, "profiles/default/preferences.preferences_pb")
-        file.parentFile!!.mkdirs()
+        val source = tempDirectory("source")
+        val file = (source / "profiles/default/preferences.preferences_pb")
+        file.parent!!.mkdirs()
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         try {
             createPreferencesDataStore(
@@ -127,14 +126,14 @@ class PreferencesBackupTest {
 
     @Test
     fun readsNothingFromABackupWithoutTheDefaultProfile() = runBlocking<Unit> {
-        val source = Files.createTempDirectory("source").toFile()
+        val source = tempDirectory("source")
         assertEquals(null, backup.stagedOpenSubsonic(source))
         source.deleteRecursively()
     }
 
     @Test
     fun writesAProfileListTheManagerReads() = runBlocking<Unit> {
-        val source = Files.createTempDirectory("source").toFile()
+        val source = tempDirectory("source")
         backup.writeProfileList(source, listOf("default", "a1", "b2"))
 
         assertTrue(backup.isRestorable(source))

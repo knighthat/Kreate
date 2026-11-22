@@ -17,13 +17,13 @@
  */
 package me.knighthat.kreate3.source.youtube
 
-import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext

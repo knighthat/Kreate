@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.playback
 
-import android.net.Uri
 import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -26,6 +25,8 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
@@ -77,7 +78,7 @@ class DataSourceResolverTest {
         override fun now(): Instant = now + elapsed
     }
 
-    private var serverUri: Uri? = "https://music.example/rest/stream?id=s1".toUri()
+    private var serverUri: Uri? = "https://music.example/rest/stream?id=s1".toKmpUri()
 
     /** The `refused` set of every request for a stream, in order. */
     private val asked = mutableListOf<Set<String>>()
@@ -110,7 +111,7 @@ class DataSourceResolverTest {
     private val resolver = DataSourceResolver(
         Providers(
             listOf(
-                FakeProvider(Origin.LOCAL) { "content://media/external/audio/media/$it".toUri() },
+                FakeProvider(Origin.LOCAL) { "content://media/external/audio/media/$it".toKmpUri() },
                 FakeProvider(Origin.OPEN_SUBSONIC) { serverUri },
                 FakeProvider(Origin.YOUTUBE) { error("YouTube streams are asked directly") },
             )
@@ -144,7 +145,8 @@ class DataSourceResolverTest {
     )
 
     private fun spec(origin: Origin, id: String, position: Long = 1024) =
-        DataSpec.Builder().setUri(QueuedSong(origin, id).uri).setPosition(position).build()
+        DataSpec.Builder().setUri(QueuedSong(origin, id).uri.toString()).setPosition(position)
+            .build()
 
     private fun resolve(origin: Origin, id: String, position: Long = 1024) =
         resolver.resolveDataSpec(spec(origin, id, position))
@@ -174,7 +176,10 @@ class DataSourceResolverTest {
             .build()
 
         val queued = item.withSongUri()
-        assertEquals(QueuedSong(Origin.LOCAL, "42").uri, queued?.localConfiguration?.uri)
+        assertEquals(
+            QueuedSong(Origin.LOCAL, "42").uri.toString(),
+            queued?.localConfiguration?.uri.toString()
+        )
         assertSame(queued, queued?.withSongUri())
         assertNull(MediaItem.Builder().setMediaId("42").build().withSongUri())
     }
@@ -192,7 +197,7 @@ class DataSourceResolverTest {
         assertEquals(1024, local.position)
         assertEquals(QueuedSong(Origin.LOCAL, "42"), local.customData)
 
-        assertEquals(serverUri, resolve(Origin.OPEN_SUBSONIC, "s1").uri)
+        assertEquals(serverUri?.toString(), resolve(Origin.OPEN_SUBSONIC, "s1").uri.toString())
         assertEquals(
             listOf(
                 QueuedSong(Origin.LOCAL, "42") to null,

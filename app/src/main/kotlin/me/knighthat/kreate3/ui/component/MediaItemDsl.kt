@@ -30,6 +30,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
 import androidx.paging.PagingData
 import androidx.paging.flatMap
+import com.eygraber.uri.toAndroidUri
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import me.knighthat.kreate3.R
@@ -192,7 +193,7 @@ fun UserSongView.toMediaItem(): MediaItem? {
         setAlbumArtist(artists.firstOrNull())
         setAlbumTitle(albumName)
         setTrackNumber(albumPosition)
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setDurationMs(duration.toMillis())
         setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
         setUserRating(likedAt.toRating())
@@ -220,8 +221,8 @@ fun UserAlbumView.toMediaItem(): MediaItem =
         setReleaseYear(year)
         setTotalTrackCount(songCount)
         // Local albums keep no cover of their own, the index has one for each
-        setArtworkUri(thumbnail ?: albumId.toLongOrNull()?.takeIf { origin == Origin.LOCAL }
-            ?.let(::albumArtUri))
+        setArtworkUri((thumbnail ?: albumId.toLongOrNull()?.takeIf { origin == Origin.LOCAL }
+            ?.let(::albumArtUri))?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
         setUserRating(bookmarkedAt.toRating())
         setExtras(extras {
@@ -250,7 +251,7 @@ fun UserArtistView.toMediaItem(): MediaItem =
         )
         setArtist(name)
         setTotalTrackCount(songCount)
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_ARTIST)
         setUserRating(followSince.toRating())
         setExtras(extras { putString(EXTRA_ORIGIN, origin.name) })
@@ -273,7 +274,7 @@ fun UserPlaylist.toMediaItem(): MediaItem =
                 GlobalContext.get().get<Context>().resources.sourceName(origin)
             )
         )
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
         setExtras(extras {
             putString(EXTRA_ORIGIN, origin.name)
@@ -307,7 +308,7 @@ fun Flow<PagingData<UserSongView>>.toMediaItems(): Flow<PagingData<MediaItem>> =
  * @param thumbnail the picture to show, the song's or its album's when it has none
  */
 fun RemoteSong.toLiveMediaItem(
-    thumbnail: android.net.Uri? = song.thumbnail ?: album?.thumbnail
+    thumbnail: com.eygraber.uri.Uri? = song.thumbnail ?: album?.thumbnail
 ): MediaItem {
     val names = artists.mapNotNull { it.name }
     return mediaItem(song.id) {
@@ -317,7 +318,7 @@ fun RemoteSong.toLiveMediaItem(
         setAlbumArtist(names.firstOrNull())
         setAlbumTitle(album?.name)
         setTrackNumber(song.albumPosition)
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setDurationMs(song.duration.toMillis())
         setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
         setExtras(extras {
@@ -338,7 +339,7 @@ fun RemoteSong.toLiveMediaItem(
  * @param isBookmarked whether the user bookmarked it at its source, see [isBookmarked]
  */
 fun Album.toLiveMediaItem(
-    thumbnail: android.net.Uri? = this.thumbnail,
+    thumbnail: com.eygraber.uri.Uri? = this.thumbnail,
     isBookmarked: Boolean = false,
 ): MediaItem {
     val names = artists.orEmpty()
@@ -349,7 +350,7 @@ fun Album.toLiveMediaItem(
         setAlbumArtist(names.firstOrNull())
         setAlbumTitle(name)
         setReleaseYear(year)
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
         setUserRating(if (isBookmarked) ThumbRating(true) else ThumbRating())
         setExtras(extras {
@@ -368,13 +369,13 @@ fun Album.toLiveMediaItem(
  * @param isFollowed whether the user follows them at their source, see [isFollowed]
  */
 fun Artist.toLiveMediaItem(
-    thumbnail: android.net.Uri? = this.thumbnail,
+    thumbnail: com.eygraber.uri.Uri? = this.thumbnail,
     isFollowed: Boolean = false,
 ): MediaItem =
     mediaItem(id) {
         setTitle(name)
         setArtist(name)
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_ARTIST)
         setUserRating(if (isFollowed) ThumbRating(true) else ThumbRating())
         setExtras(extras { putString(EXTRA_ORIGIN, origin.name) })
@@ -385,11 +386,11 @@ fun Artist.toLiveMediaItem(
 /**
  * A playlist of an online catalog that isn't saved, its media id is [UserPlaylist.remoteId].
  */
-fun UserPlaylist.toLiveMediaItem(thumbnail: android.net.Uri? = this.thumbnail): MediaItem =
+fun UserPlaylist.toLiveMediaItem(thumbnail: com.eygraber.uri.Uri? = this.thumbnail): MediaItem =
     mediaItem(checkNotNull(remoteId) { "A playlist of an online catalog has a remote id" }) {
         setTitle(name)
         setSubtitle(GlobalContext.get().get<Context>().resources.sourceName(origin))
-        setArtworkUri(thumbnail)
+        setArtworkUri(thumbnail?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
         setExtras(extras {
             putString(EXTRA_ORIGIN, origin.name)

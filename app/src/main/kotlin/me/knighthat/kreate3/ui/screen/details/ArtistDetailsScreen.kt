@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.details
 
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +55,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtistMatch

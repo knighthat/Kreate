@@ -18,8 +18,8 @@
 
 package me.knighthat.kreate3.provider.opensubsonic
 
-import android.net.Uri
-import androidx.core.net.toUri
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.parameter
@@ -795,7 +795,7 @@ class OpenSubsonicProvider internal constructor(
         return OpenSubsonicUser(
             name = user["username"]?.jsonPrimitive?.contentOrNull ?: name,
             email = user["email"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() },
-            avatar = "$base/rest/getAvatar".toUri().buildUpon()
+            avatar = "$base/rest/getAvatar".toKmpUri().buildUpon()
                 .appendQueryParameter("username", name).build(),
             roles = user.filter { (key, value) ->
                 key.endsWith("Role") && (value as? JsonPrimitive)?.booleanOrNull == true
@@ -868,7 +868,7 @@ class OpenSubsonicProvider internal constructor(
      */
     private fun coverUri(coverArtId: String): Uri? =
         serverUrl?.let {
-            "$it/rest/getCoverArt".toUri().buildUpon().appendQueryParameter("id", coverArtId)
+            "$it/rest/getCoverArt".toKmpUri().buildUpon().appendQueryParameter("id", coverArtId)
                 .build()
         }
 
@@ -1190,7 +1190,7 @@ class OpenSubsonicProvider internal constructor(
         if (!settings.enabled || settings.url.isBlank()) return null
         val credentials = credentials() ?: return null
 
-        return settings.url.trimEnd('/').toUri().buildUpon()
+        return settings.url.trimEnd('/').toKmpUri().buildUpon()
             .appendPath("rest")
             .appendPath(method)
             .apply {

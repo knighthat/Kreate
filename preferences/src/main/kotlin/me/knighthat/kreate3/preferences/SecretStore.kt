@@ -40,7 +40,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.preferences.PreferenceFailure.Store.SECRETS
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -67,11 +69,11 @@ import java.util.concurrent.ConcurrentHashMap
 internal class SecretStore(
     private val scope: CoroutineScope,
     private val profiles: ProfileManager,
-    private val rootDirectory: File,
+    private val rootDirectory: Path,
 ) {
 
     constructor(scope: CoroutineScope, profiles: ProfileManager, context: Context) :
-            this(scope, profiles, context.noBackupFilesDir)
+            this(scope, profiles, context.noBackupFilesDir.toOkioPath())
 
     private class OpenStore(val scope: CoroutineScope, val dataStore: DataStore<Preferences>)
 
@@ -105,10 +107,9 @@ internal class SecretStore(
             profiles.ids.filter { it.isNotEmpty() }.collect { ids ->
                 tasks.trySend {
                     stores.keys.filter { it != DEVICE && it !in ids }.forEach(::close)
-                    File(rootDirectory, Profile.DIRECTORY_NAME)
-                        .listFiles()
+                    FileSystem.SYSTEM.listOrNull(rootDirectory / Profile.DIRECTORY_NAME)
                         ?.filter { it.name !in ids }
-                        ?.forEach { it.deleteRecursively() }
+                        ?.forEach { FileSystem.SYSTEM.deleteRecursively(it) }
                 }
             }
         }
@@ -252,9 +253,9 @@ internal class SecretStore(
                 },
             ) {
                 if (profileId == DEVICE)
-                    File(rootDirectory, DEVICE_FILE_NAME)
+                    rootDirectory / DEVICE_FILE_NAME
                 else
-                    File(Profile.directory(rootDirectory, profileId), FILE_NAME)
+                    Profile.directory(rootDirectory, profileId) / FILE_NAME
             }
             OpenStore(storeScope, dataStore)
         }.dataStore

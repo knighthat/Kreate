@@ -21,6 +21,7 @@ package me.knighthat.kreate3.presence
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.KreateActivity
 import org.koin.android.ext.android.get
 
@@ -35,7 +36,7 @@ class DiscordCallbackActivity : Activity() {
         super.onCreate(savedInstanceState)
         // Opened again from the recent apps, the answer was already taken
         if (savedInstanceState == null)
-            intent?.data?.let { get<DiscordAccount>().finish(it) }
+            intent?.data?.let { get<DiscordAccount>().finish(it.toKmpUri()) }
 
         startActivity(
             Intent(this, KreateActivity::class.java).addFlags(

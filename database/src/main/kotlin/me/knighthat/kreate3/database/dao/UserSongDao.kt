@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.database.dao
 
-import android.net.Uri
 import androidx.paging.PagingSource
 import androidx.room.ColumnInfo
 import androidx.room.Dao
@@ -29,6 +28,7 @@ import androidx.room.Query
 import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Upsert
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
 import me.knighthat.kreate3.database.entity.UserSongEntity
 import me.knighthat.kreate3.database.view.UserSongViewEntity

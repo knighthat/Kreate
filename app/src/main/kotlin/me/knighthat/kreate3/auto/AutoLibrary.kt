@@ -273,7 +273,7 @@ internal class AutoLibrary(
         return listOf(seed) + similar
     }
 
-    private fun RemoteSong.toYouTubeItem(albumThumbnail: Uri? = album?.thumbnail): MediaItem =
+    private fun RemoteSong.toYouTubeItem(albumThumbnail: com.eygraber.uri.Uri? = album?.thumbnail): MediaItem =
         toLiveMediaItem(youTube.artwork(song.thumbnail ?: albumThumbnail, SONG_ARTWORK))
 
     private fun tapAction(tab: Tab): AutoTapAction = when (tab) {

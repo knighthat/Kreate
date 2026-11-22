@@ -52,6 +52,8 @@ room {
 dependencies {
     // Origin, LyricsSync and the other words models are made of
     api(project(":model"))
+    api(libs.uri.kmp)
+    api(libs.okio)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.kermit)

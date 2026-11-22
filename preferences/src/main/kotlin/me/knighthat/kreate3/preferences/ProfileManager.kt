@@ -29,7 +29,8 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import java.io.File
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import kotlin.uuid.Uuid
 
 /**
@@ -56,16 +57,16 @@ class ProfileManager internal constructor(
 ) {
 
     constructor(scope: CoroutineScope, context: Context) :
-            this(scope, context.filesDir, FailureReports())
+            this(scope, context.filesDir.toOkioPath(), FailureReports())
 
     internal constructor(
         scope: CoroutineScope,
-        rootDirectory: File,
+        rootDirectory: Path,
         storage: PreferenceStorage,
         reports: FailureReports = FailureReports(),
     ) : this(scope, storage, GlobalPreferenceStorage.engine(scope, rootDirectory, reports), reports)
 
-    private constructor(scope: CoroutineScope, rootDirectory: File, reports: FailureReports) :
+    private constructor(scope: CoroutineScope, rootDirectory: Path, reports: FailureReports) :
             this(scope, rootDirectory, profileStorage(rootDirectory, reports), reports)
 
     // Without the default profile, which is always there
@@ -156,7 +157,7 @@ class ProfileManager internal constructor(
         const val ACTIVE_PROFILE_ID = "active_profile_id"
 
         /** The profiles' files, damage is reported as [PreferenceFailure.Store.SETTINGS] */
-        fun profileStorage(rootDirectory: File, reports: FailureReports) =
+        fun profileStorage(rootDirectory: Path, reports: FailureReports) =
             DataStorePreferenceStorage(rootDirectory) {
                 reports.report(
                     PreferenceFailure.Store.SETTINGS,

@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.database.dao
 
-import android.net.Uri
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Delete
@@ -27,6 +26,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
 import me.knighthat.kreate3.database.entity.ArtistEntity
 import me.knighthat.kreate3.database.entity.SongArtistMapEntity

@@ -33,7 +33,11 @@ import me.knighthat.kreate3.api.PatreonFiles
 import me.knighthat.kreate3.api.RemoteFile
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Secrets
-import java.io.File
+import me.knighthat.kreate3.database.isFile
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import okio.Path.Companion.toPath
 import java.io.IOException
 
 private const val TAG = "RemoteBackups"
@@ -65,8 +69,8 @@ class RemoteBackups internal constructor(
      * The downloaded backups, in the app's folder of external storage (internal when there is
      * none), never in Android's own backup or device transfer (`backup_rules.xml`).
      */
-    private val downloads: File
-        get() = (context.getExternalFilesDir(null) ?: context.filesDir).resolve(DOWNLOADS)
+    private val downloads: Path
+        get() = (context.getExternalFilesDir(null) ?: context.filesDir).toOkioPath() / DOWNLOADS
 
     /**
      * Whether cloud backup is on: signed in, the tier has [PatreonFeature.BACKUPS] and
@@ -103,10 +107,12 @@ class RemoteBackups internal constructor(
      * The backup [file], downloaded when there is no copy of it yet (one of its size), else the
      * copy downloaded before (see [PatreonAccount.withToken] for what it throws).
      */
-    suspend fun download(file: RemoteFile): File {
+    suspend fun download(file: RemoteFile): Path {
         require(file.name.matches(NAME)) { "Not a name the API gives" }
-        val target = downloads.resolve(file.name)
-        val kept = withContext(Dispatchers.IO) { target.isFile && target.length() == file.size }
+        val target = downloads / file.name
+        val kept = withContext(Dispatchers.IO) {
+            FileSystem.SYSTEM.isFile(target) && FileSystem.SYSTEM.metadata(target).size == file.size
+        }
         if (kept) {
             Logger.i(tag = TAG) { "Using the backup downloaded before" }
             return target
@@ -120,11 +126,15 @@ class RemoteBackups internal constructor(
             throw e
         }
         withContext(Dispatchers.IO) {
-            target.parentFile?.mkdirs()
+            FileSystem.SYSTEM.createDirectories(downloads)
             // Under another name until it's whole, a half written copy is never used
-            val part = downloads.resolve("${file.name}$PART")
-            part.writeBytes(data)
-            if (!part.renameTo(target)) throw IOException("Couldn't keep the downloaded backup")
+            val part = downloads / "${file.name}$PART"
+            FileSystem.SYSTEM.write(part) { write(data) }
+            try {
+                FileSystem.SYSTEM.atomicMove(part, target)
+            } catch (e: IOException) {
+                throw IOException("Couldn't keep the downloaded backup", e)
+            }
         }
         Logger.i(tag = TAG) { "Downloaded a backup" }
         return target
@@ -153,20 +163,23 @@ class RemoteBackups internal constructor(
     private suspend fun forget(file: RemoteFile) {
         listed?.let { listed = Listed(it.token, it.files - file) }
         withContext(Dispatchers.IO) {
-            downloads.resolve(file.name).delete()
+            FileSystem.SYSTEM.delete(downloads / file.name, mustExist = false)
             // A download of it cut short too
-            downloads.resolve("${file.name}$PART").delete()
+            FileSystem.SYSTEM.delete(downloads / "${file.name}$PART", mustExist = false)
         }
     }
 
     /** Deletes the copies of backups that aren't in [online] anymore, and unfinished ones. */
     private suspend fun deleteGone(online: List<RemoteFile>) = withContext(Dispatchers.IO) {
         val names = online.mapTo(mutableSetOf()) { it.name }
-        downloads.listFiles().orEmpty()
+        FileSystem.SYSTEM.listOrNull(downloads).orEmpty()
             .filter { it.name !in names }
             .forEach {
-                if (it.deleteRecursively())
+                try {
+                    FileSystem.SYSTEM.deleteRecursively(it)
                     Logger.i(tag = TAG) { "Deleted a downloaded backup no longer online" }
+                } catch (_: IOException) {
+                }
             }
     }
 

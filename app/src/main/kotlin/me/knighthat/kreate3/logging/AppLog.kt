@@ -32,8 +32,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.knighthat.kreate3.constant.LogLevel
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
-import java.io.File
-import java.io.FileOutputStream
+import okio.BufferedSink
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.buffer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -132,7 +135,7 @@ internal class RecentLog(val oldestMillis: Long?, val text: String)
  * Writing happens on a thread of its own at background priority, a call only formats nothing and
  * queues. A queue that is full (the disk stalled) drops messages rather than make the caller wait.
  */
-internal class FileLogWriter(private val directory: File) : LogWriter() {
+internal class FileLogWriter(private val directory: Path) : LogWriter() {
 
     private val logcat = platformLogWriter()
 
@@ -165,7 +168,7 @@ internal class FileLogWriter(private val directory: File) : LogWriter() {
     private var rolloverBytes = DEFAULT_ROLLOVER_BYTES
     private var keep = DEFAULT_KEEP
     private val waiting = ArrayList<Entry>()
-    private var output: FileOutputStream? = null
+    private var output: BufferedSink? = null
     private var size = 0L
     private val format = SimpleDateFormat(LogFiles.TIME_FORMAT, Locale.ROOT)
 
@@ -252,11 +255,11 @@ internal class FileLogWriter(private val directory: File) : LogWriter() {
         }
     }
 
-    private fun open(): FileOutputStream {
-        directory.mkdirs()
+    private fun open(): BufferedSink {
+        FileSystem.SYSTEM.createDirectories(directory)
         val file = LogFiles.current(directory)
-        size = file.length()
-        return FileOutputStream(file, true).also { output = it }
+        size = FileSystem.SYSTEM.metadataOrNull(file)?.size ?: 0L
+        return FileSystem.SYSTEM.appendingSink(file).buffer().also { output = it }
     }
 
     private fun close() {
@@ -271,17 +274,28 @@ internal class FileLogWriter(private val directory: File) : LogWriter() {
     private fun rollOver() {
         close()
         // Files left by a larger setting
-        (keep + 1..keep + EXTRA_ROLLED).forEach { LogFiles.rolled(directory, it).delete() }
+        (keep + 1..keep + EXTRA_ROLLED).forEach {
+            FileSystem.SYSTEM.delete(LogFiles.rolled(directory, it), mustExist = false)
+        }
         if (keep > 0) {
             for (index in keep downTo 2) {
                 val older = LogFiles.rolled(directory, index - 1)
-                if (older.exists()) older.renameTo(LogFiles.rolled(directory, index))
+                if (FileSystem.SYSTEM.exists(older))
+                    moveOver(older, LogFiles.rolled(directory, index))
             }
-            LogFiles.current(directory).renameTo(LogFiles.rolled(directory, 1))
+            moveOver(LogFiles.current(directory), LogFiles.rolled(directory, 1))
         } else {
-            LogFiles.current(directory).delete()
+            FileSystem.SYSTEM.delete(LogFiles.current(directory), mustExist = false)
         }
         size = 0
+    }
+
+    /** Moves [from] to [to], replacing it; a file that can't be moved stays where it is. */
+    private fun moveOver(from: Path, to: Path) {
+        try {
+            if (FileSystem.SYSTEM.exists(from)) FileSystem.SYSTEM.atomicMove(from, to)
+        } catch (_: IOException) {
+        }
     }
 
     private fun Entry.line(format: SimpleDateFormat): String = buildString {

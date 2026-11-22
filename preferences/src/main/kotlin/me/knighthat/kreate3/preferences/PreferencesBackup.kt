@@ -29,7 +29,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import kotlin.uuid.Uuid
 
 /**
  * The OpenSubsonic server a backup keeps for the default profile.
@@ -46,23 +49,22 @@ class StagedOpenSubsonic(val url: String, val auth: OpenSubsonicAuth?)
  * Paths in a backup are the paths under the app's files folder: `global.preferences_pb` and
  * `profiles/<id>/preferences.preferences_pb`.
  */
-class PreferencesBackup internal constructor(private val rootDirectory: File) {
+class PreferencesBackup internal constructor(private val rootDirectory: Path) {
 
-    constructor(context: Context) : this(context.filesDir)
+    constructor(context: Context) : this(context.filesDir.toOkioPath())
 
     /**
      * Every file to back up, by its path in the backup. The files are replaced whole on every
      * write, so a copy is never half written.
      */
-    fun files(): Map<String, File> {
-        val profiles = File(rootDirectory, Profile.DIRECTORY_NAME)
-            .listFiles()
+    fun files(): Map<String, Path> {
+        val profiles = FileSystem.SYSTEM.listOrNull(rootDirectory / Profile.DIRECTORY_NAME)
             .orEmpty()
-            .map { File(it, DataStorePreferenceStorage.PROFILE_FILE_NAME) }
+            .map { it / DataStorePreferenceStorage.PROFILE_FILE_NAME }
 
-        return (profiles + File(rootDirectory, GlobalPreferenceStorage.FILE_NAME))
-            .filter(File::isFile)
-            .associateBy { it.relativeTo(rootDirectory).invariantSeparatorsPath }
+        return (profiles + (rootDirectory / GlobalPreferenceStorage.FILE_NAME))
+            .filter { FileSystem.SYSTEM.isFile(it) }
+            .associateBy { it.relativeTo(rootDirectory).toString() }
     }
 
     /**
@@ -74,23 +76,27 @@ class PreferencesBackup internal constructor(private val rootDirectory: File) {
     /**
      * Whether [source], laid out by the paths in the backup, has what [restore] needs.
      */
-    fun isRestorable(source: File): Boolean =
-        File(source, GlobalPreferenceStorage.FILE_NAME).isFile
+    fun isRestorable(source: Path): Boolean =
+        FileSystem.SYSTEM.isFile(source / GlobalPreferenceStorage.FILE_NAME)
 
     /**
      * Replaces the preferences of every profile with the files in [source], laid out by their
      * paths in the backup. Only call it before any profile or preference is read in this process.
      */
-    fun restore(source: File) {
-        File(rootDirectory, Profile.DIRECTORY_NAME).deleteRecursively()
-        File(rootDirectory, GlobalPreferenceStorage.FILE_NAME).delete()
+    fun restore(source: Path) {
+        val fileSystem = FileSystem.SYSTEM
+        fileSystem.deleteRecursively(rootDirectory / Profile.DIRECTORY_NAME)
+        fileSystem.delete(rootDirectory / GlobalPreferenceStorage.FILE_NAME, mustExist = false)
 
-        source.walkTopDown()
-            .filter(File::isFile)
+        fileSystem.listRecursively(source)
+            .filter { fileSystem.isFile(it) }
             .forEach { file ->
-                val path = file.relativeTo(source).invariantSeparatorsPath
-                if (isBackupPath(path))
-                    file.copyTo(File(rootDirectory, path), overwrite = true)
+                val path = file.relativeTo(source).toString()
+                if (isBackupPath(path)) {
+                    val target = rootDirectory / path
+                    target.parent?.let(fileSystem::createDirectories)
+                    fileSystem.copy(file, target)
+                }
             }
     }
 
@@ -101,18 +107,18 @@ class PreferencesBackup internal constructor(private val rootDirectory: File) {
      *
      * @return `null` when the backup has no file for the default profile
      */
-    suspend fun stagedOpenSubsonic(source: File): StagedOpenSubsonic? =
+    suspend fun stagedOpenSubsonic(source: Path): StagedOpenSubsonic? =
         withContext(Dispatchers.IO) {
-            val staged = File(
-                Profile.directory(source, Profile.DEFAULT_ID),
-                DataStorePreferenceStorage.PROFILE_FILE_NAME
-            )
-            if (!staged.isFile) return@withContext null
+            val fileSystem = FileSystem.SYSTEM
+            val staged = Profile.directory(source, Profile.DEFAULT_ID) /
+                    DataStorePreferenceStorage.PROFILE_FILE_NAME
+            if (!fileSystem.isFile(staged)) return@withContext null
 
-            val copy = File.createTempFile("staged", ".preferences_pb")
+            val copy =
+                FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "staged-${Uuid.random()}.preferences_pb"
             val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
             try {
-                staged.copyTo(copy, overwrite = true)
+                fileSystem.copy(staged, copy)
                 val values = createPreferencesDataStore(
                     scope = scope,
                     steps = PROFILE_STEPS,
@@ -129,8 +135,9 @@ class PreferencesBackup internal constructor(private val rootDirectory: File) {
             } finally {
                 scope.cancel()
                 // The store leaves files beside its own
-                copy.parentFile?.listFiles { file -> file.name.startsWith(copy.name) }
-                    ?.forEach(File::delete)
+                fileSystem.listOrNull(FileSystem.SYSTEM_TEMPORARY_DIRECTORY)
+                    ?.filter { it.name.startsWith(copy.name) }
+                    ?.forEach { fileSystem.delete(it, mustExist = false) }
             }
         }
 
@@ -139,8 +146,8 @@ class PreferencesBackup internal constructor(private val rootDirectory: File) {
      * [profileIds] and nothing else, for a restore of data that has no preferences of its own.
      * Restoring it leaves every profile with default settings. The default profile needs no entry.
      */
-    suspend fun writeProfileList(destination: File, profileIds: Collection<String>) {
-        destination.mkdirs()
+    suspend fun writeProfileList(destination: Path, profileIds: Collection<String>) {
+        FileSystem.SYSTEM.createDirectories(destination)
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
         try {
             createPreferencesDataStore(
@@ -148,7 +155,7 @@ class PreferencesBackup internal constructor(private val rootDirectory: File) {
                 steps = GLOBAL_STEPS,
                 name = "global preferences",
                 replaceDamaged = { emptyPreferences() },
-            ) { File(destination, GlobalPreferenceStorage.FILE_NAME) }.edit {
+            ) { destination / GlobalPreferenceStorage.FILE_NAME }.edit {
                 it[stringSetPreferencesKey(ProfileManager.PROFILE_IDS)] =
                     profileIds.toSet() - Profile.DEFAULT_ID
             }

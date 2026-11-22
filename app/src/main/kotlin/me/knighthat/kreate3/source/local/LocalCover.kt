@@ -20,9 +20,7 @@ package me.knighthat.kreate3.source.local
 
 import android.content.ContentUris
 import android.media.MediaMetadataRetriever
-import android.net.Uri
 import android.provider.MediaStore
-import androidx.core.net.toUri
 import coil3.ImageLoader
 import coil3.decode.DataSource
 import coil3.disk.DiskCache
@@ -30,6 +28,9 @@ import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.key.Keyer
 import coil3.request.Options
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toAndroidUri
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.source.LARGE_COVER
 import me.knighthat.kreate3.source.SMALL_COVER
 import me.knighthat.kreate3.source.coverSize
@@ -38,12 +39,12 @@ import me.knighthat.kreate3.source.readCover
 import me.knighthat.kreate3.source.saveCover
 import java.io.IOException
 
-private val ALBUM_ART: Uri = "content://media/external/audio/albumart".toUri()
+private val ALBUM_ART: Uri = "content://media/external/audio/albumart".toKmpUri()
 
 /**
  * Address of the cover of an album in the media index.
  */
-fun albumArtUri(albumId: Long): Uri = ContentUris.withAppendedId(ALBUM_ART, albumId)
+fun albumArtUri(albumId: Long): Uri = ALBUM_ART.buildUpon().appendPath(albumId.toString()).build()
 
 /**
  * Whether this is the cover of an album in the media index, which is what the scanner gives a
@@ -111,7 +112,7 @@ class LocalCoverFetcher(
         null
     }
 
-    private fun songUri(): Uri =
+    private fun songUri(): android.net.Uri =
         ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, data.songId)
 
     private fun embedded(): ByteArray? {
@@ -130,7 +131,8 @@ class LocalCoverFetcher(
     private fun albumArt(): ByteArray? {
         val uri = data.albumArt ?: return null
         return try {
-            options.context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            options.context.contentResolver.openInputStream(uri.toAndroidUri())
+                ?.use { it.readBytes() }
         } catch (_: IOException) {
             null
         }

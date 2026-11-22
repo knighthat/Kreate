@@ -32,6 +32,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.youtube.YouTubeException
@@ -39,7 +40,9 @@ import me.knighthat.kreate3.provider.youtube.YouTubeItem
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.youtube.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItem
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 
 /**
  * The songs the old Kreate app had downloaded, which the user is asked to download again after
@@ -61,7 +64,7 @@ class LegacyDownloads(
     private val scope: CoroutineScope,
 ) {
 
-    private val file: File get() = File(context.noBackupFilesDir, FILE_NAME)
+    private val file: Path get() = context.noBackupFilesDir.toOkioPath() / FILE_NAME
 
     private val _pending = MutableStateFlow<List<String>>(emptyList())
 
@@ -76,12 +79,14 @@ class LegacyDownloads(
      * them is deleted. Call it once the database is there.
      */
     suspend fun load() = withContext(Dispatchers.IO) {
-        val text = file.takeIf(File::isFile)?.readText() ?: return@withContext
+        val text = file.takeIf { FileSystem.SYSTEM.isFile(it) }
+            ?.let { FileSystem.SYSTEM.read(it) { readUtf8() } }
+            ?: return@withContext
         val ids = parseLegacyDownloadIds(text)
         val inLibrary = userSongs.inAnyLibrary(ids).mapNotNull { it.toMediaItem() }
             .associateBy { it.mediaId }
         val offered = ids.filter { it in inLibrary }
-        if (offered.isEmpty()) file.delete()
+        if (offered.isEmpty()) FileSystem.SYSTEM.delete(file, mustExist = false)
         known = inLibrary
         _pending.value = offered
     }
@@ -105,7 +110,7 @@ class LegacyDownloads(
         known = emptyMap()
         scope.launch {
             notifier.post(started(items.size))
-            file.delete()
+            FileSystem.SYSTEM.delete(file, mustExist = false)
             queue(items)
         }
     }
@@ -118,7 +123,7 @@ class LegacyDownloads(
         _pending.value = emptyList()
         known = emptyMap()
         scope.launch {
-            file.delete()
+            FileSystem.SYSTEM.delete(file, mustExist = false)
             if (items.isEmpty()) return@launch
             notifier.post(started(items.size))
             queue(items)
@@ -128,7 +133,7 @@ class LegacyDownloads(
     /** Forgets the list, nothing is downloaded. */
     fun dismiss() {
         _pending.value = emptyList()
-        scope.launch(Dispatchers.IO) { file.delete() }
+        scope.launch(Dispatchers.IO) { FileSystem.SYSTEM.delete(file, mustExist = false) }
     }
 
     private suspend fun started(count: Int): String =

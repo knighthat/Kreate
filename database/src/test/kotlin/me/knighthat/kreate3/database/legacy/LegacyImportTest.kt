@@ -23,6 +23,10 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.TestClock
+import me.knighthat.kreate3.database.deleteRecursively
+import me.knighthat.kreate3.database.exists
+import me.knighthat.kreate3.database.tempDirectory
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -31,17 +35,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
-import java.nio.file.Files
 import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 internal class LegacyImportTest {
 
-    private val directory: File = Files.createTempDirectory("legacy").toFile()
+    private val directory: Path = tempDirectory("legacy")
     private val driver = AndroidSQLiteDriver()
     private val clock = TestClock()
-    private val target = File(directory, "kreate.db")
+    private val target = (directory / "kreate.db")
 
     @After
     fun deleteDirectory() {
@@ -49,9 +51,9 @@ internal class LegacyImportTest {
     }
 
     /** An old database of version 36 with [fill] run on it. */
-    private fun legacy(name: String, fill: SQLiteConnection.() -> Unit): File {
-        val file = File(directory, name)
-        driver.open(file.path).use { connection ->
+    private fun legacy(name: String, fill: SQLiteConnection.() -> Unit): Path {
+        val file = (directory / name)
+        driver.open(file.toString()).use { connection ->
             SCHEMA.forEach(connection::execSQL)
             connection.fill()
         }
@@ -72,7 +74,7 @@ internal class LegacyImportTest {
 
     /** Rows of the new database, every value as text. */
     private fun rows(sql: String): List<List<String?>> =
-        driver.open(target.path).use { connection ->
+        driver.open(target.toString()).use { connection ->
             connection.prepare(sql).use { statement ->
                 buildList {
                     while (statement.step())
@@ -233,8 +235,8 @@ internal class LegacyImportTest {
     @Test
     fun readsWhatAnOlderDatabaseHas() {
         // Only the columns the oldest version had, and none of the other tables
-        val file = File(directory, "old.db")
-        driver.open(file.path).use {
+        val file = (directory / "old.db")
+        driver.open(file.toString()).use {
             it.execSQL("CREATE TABLE songs (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL)")
             it.execSQL("INSERT INTO songs VALUES ('a', 'Old')")
         }
@@ -246,8 +248,8 @@ internal class LegacyImportTest {
 
     @Test
     fun rejectsADatabaseThatIsNotTheOldApps() {
-        val file = File(directory, "other.db")
-        driver.open(file.path).use { it.execSQL("CREATE TABLE unrelated (x TEXT)") }
+        val file = (directory / "other.db")
+        driver.open(file.toString()).use { it.execSQL("CREATE TABLE unrelated (x TEXT)") }
 
         assertThrows(LegacyImportException::class.java) {
             import(LegacyProfile("default", "Default", file))

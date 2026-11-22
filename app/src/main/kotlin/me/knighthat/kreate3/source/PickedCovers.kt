@@ -19,15 +19,19 @@
 package me.knighthat.kreate3.source
 
 import android.content.Context
-import android.net.Uri
 import android.webkit.MimeTypeMap
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toAndroidUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import me.knighthat.kreate3.database.toFilePathOrNull
+import me.knighthat.kreate3.database.toFileUri
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.ProfileManager
-import java.io.File
-import java.io.IOException
+import okio.FileSystem
+import okio.IOException
+import okio.source
 import java.security.MessageDigest
 
 /**
@@ -54,20 +58,22 @@ class PickedCovers(
         val profile = profileId()
         return withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
-            val extension = resolver.getType(picked)
+            val address = picked.toAndroidUri()
+            val extension = resolver.getType(address)
                 ?.let(MimeTypeMap.getSingleton()::getExtensionFromMimeType)
                 ?: "jpg"
             val target = covers.newPicked(profile, owner, extension)
-            target.parentFile?.mkdirs()
+            val fileSystem = FileSystem.SYSTEM
+            target.parent?.let(fileSystem::createDirectories)
             try {
-                val input = resolver.openInputStream(picked)
+                val input = resolver.openInputStream(address)
                     ?: throw IOException("Can't read $picked")
-                input.use { from -> target.outputStream().use { from.copyTo(it) } }
+                input.source().use { from -> fileSystem.write(target) { writeAll(from) } }
             } catch (e: Exception) {
-                target.delete()
+                fileSystem.delete(target, mustExist = false)
                 throw e
             }
-            Uri.fromFile(target)
+            target.toFileUri()
         }
     }
 
@@ -80,7 +86,9 @@ class PickedCovers(
 
         val profile = profileId()
         if (covers.isPickedBy(profile, owner, picture))
-            withContext(Dispatchers.IO) { picture.path?.let(::File)?.delete() }
+            withContext(Dispatchers.IO) {
+                picture.toFilePathOrNull()?.let { FileSystem.SYSTEM.delete(it, mustExist = false) }
+            }
     }
 
     private suspend fun profileId(): String = checkNotNull(profiles.activeId.first { it != null })

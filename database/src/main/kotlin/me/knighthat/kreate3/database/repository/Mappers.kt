@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.database.repository
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive

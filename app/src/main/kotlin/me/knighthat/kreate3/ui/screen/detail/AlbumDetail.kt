@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
-import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -92,6 +91,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.media3.common.MediaItem
+import com.eygraber.uri.Uri
 import com.materialkolor.hct.Hct
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.constant.QueueAction

@@ -19,9 +19,7 @@
 package me.knighthat.kreate3.playback
 
 import android.content.ContentResolver
-import android.net.Uri
 import androidx.annotation.OptIn
-import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
@@ -29,6 +27,8 @@ import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.ResolvingDataSource
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.constant.StreamQuality
@@ -82,6 +82,8 @@ data class QueuedSong(
         private const val SCHEME = "kreate"
 
         /** @return `null` when [uri] isn't the address of a queued song */
+        fun of(uri: android.net.Uri): QueuedSong? = of(uri.toKmpUri())
+
         fun of(uri: Uri): QueuedSong? {
             if (uri.scheme != SCHEME) return null
             val origin = Origin.entries.firstOrNull { it.name == uri.authority } ?: return null
@@ -91,7 +93,7 @@ data class QueuedSong(
 
         /** @return the copy [key] is the [cacheKey] of, `null` when it isn't one */
         fun ofCacheKey(key: String): QueuedSong? {
-            val uri = key.toUri()
+            val uri = key.toKmpUri()
             val song = of(uri) ?: return null
             return song.copy(quality = StreamQuality.entries.firstOrNull { it.name == uri.fragment })
         }
@@ -112,7 +114,7 @@ fun MediaItem.withSongUri(): MediaItem? {
     val origin = origin ?: return requestMetadata.mediaUri
         ?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT }
         ?.let { buildUpon().setUri(it).build() }
-    return buildUpon().setUri(QueuedSong(origin, mediaId).uri).build()
+    return buildUpon().setUri(QueuedSong(origin, mediaId).uri.toString()).build()
 }
 
 /**
@@ -229,7 +231,7 @@ class DataSourceResolver internal constructor(
         if (song.origin == Origin.YOUTUBE) {
             val stream = streamOf(song, dataSpec.position)
             return dataSpec.buildUpon()
-                .setUri(stream.url.toUri())
+                .setUri(stream.url)
                 .setHttpRequestHeaders(dataSpec.httpRequestHeaders + stream.headers)
                 .setCustomData(song.copy(client = stream.client))
                 .build()
@@ -239,13 +241,13 @@ class DataSourceResolver internal constructor(
             val (stream, isNew) = serverStreamOf(song, dataSpec.position)
                 ?: throw unavailable(song.origin)
             runBlocking { beforeRead(song, stream.format?.takeIf { isNew }) }
-            return dataSpec.buildUpon().setUri(stream.uri).setCustomData(song).build()
+            return dataSpec.buildUpon().setUri(stream.uri.toString()).setCustomData(song).build()
         }
 
         val uri = ask(song.origin) { providers[song.origin].playbackUri(song.id) }
             ?: throw unavailable(song.origin)
         runBlocking { beforeRead(song, null) }
-        return dataSpec.buildUpon().setUri(uri).setCustomData(song).build()
+        return dataSpec.buildUpon().setUri(uri.toString()).setCustomData(song).build()
     }
 
     /**

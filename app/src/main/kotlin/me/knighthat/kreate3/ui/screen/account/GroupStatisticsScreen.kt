@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -146,7 +147,7 @@ private fun GroupHeader(item: MediaItem, group: StatisticsGroup, onClick: () -> 
         .padding(horizontal = 16.dp, vertical = 8.dp),
 ) {
     Thumbnail(
-        uri = item.mediaMetadata.artworkUri,
+        uri = item.mediaMetadata.artworkUri?.toKmpUri(),
         shape = if (group == StatisticsGroup.ARTIST) CircleShape else MaterialTheme.shapes.medium,
         modifier = Modifier.size(HEADER_PICTURE),
     )

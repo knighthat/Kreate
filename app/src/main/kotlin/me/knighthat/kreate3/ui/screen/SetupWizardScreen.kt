@@ -73,8 +73,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -131,9 +131,9 @@ import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.StagedOpenSubsonic
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.HttpClientFactory
-import me.knighthat.kreate3.provider.opensubsonic.stagedOpenSubsonicProvider
-import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.CheckState
+import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
+import me.knighthat.kreate3.provider.opensubsonic.stagedOpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -157,8 +157,10 @@ import me.knighthat.kreate3.utils.hasNotificationPermission
 import me.knighthat.kreate3.utils.shouldShowRequestPermissionRationale
 import me.knighthat.kreate3.utils.verticalScrollbar
 import okhttp3.OkHttpClient
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.koin.compose.koinInject
-import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.MessageDigest
@@ -1065,7 +1067,7 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                     onForward = { goTo(next) },
                     onSkip = { goTo(PAGE_TERMS) },
                     onDone = {
-                        context.setupCompletedFile().createNewFile()
+                        FileSystem.SYSTEM.write(context.setupCompletedFile()) {}
 
                         scope.launch {
                             val checksum = withContext(Dispatchers.IO) { context.termsChecksum() }
@@ -1202,7 +1204,7 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
     }
 }
 
-fun Context.setupCompletedFile(): File = filesDir.resolve("setup_completed")
+fun Context.setupCompletedFile(): Path = filesDir.toOkioPath() / "setup_completed"
 
 //<editor-fold defaultstate="collapsed" desc="Previews">
 /** A page of the wizard between the bars it has on a device, [page] being its position. */

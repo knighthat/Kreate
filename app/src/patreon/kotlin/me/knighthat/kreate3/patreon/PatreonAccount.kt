@@ -19,7 +19,7 @@
 package me.knighthat.kreate3.patreon
 
 import android.content.Context
-import android.net.Uri
+import com.eygraber.uri.Uri
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

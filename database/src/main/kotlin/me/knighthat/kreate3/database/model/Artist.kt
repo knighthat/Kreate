@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.database.model
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import me.knighthat.kreate3.model.Origin
 
 /**

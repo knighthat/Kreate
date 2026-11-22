@@ -19,18 +19,20 @@
 package me.knighthat.kreate3.auto
 
 import android.content.Context
-import android.net.Uri
 import android.os.Bundle
 import androidx.core.net.toUri
-import androidx.core.os.bundleOf
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import com.eygraber.uri.toKmpUri
+import me.knighthat.kreate3.database.toFileUri
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.OPENED_COVER_FOLDER
 import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.LARGE_COVER
 import me.knighthat.kreate3.ui.component.EXTRA_ALBUM_ID
 import me.knighthat.kreate3.ui.component.EXTRA_ORIGIN
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -40,7 +42,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class ServedArtworkTest {
@@ -74,7 +75,7 @@ class ServedArtworkTest {
         val served = checkNotNull(context.autoArtworkUri(cover))
         assertEquals("content", served.scheme)
         assertEquals("${context.packageName}.artwork", served.authority)
-        assertEquals(cover, served.coverSource())
+        assertEquals(cover.toKmpUri(), served.coverSource())
     }
 
     @Test
@@ -88,7 +89,7 @@ class ServedArtworkTest {
         val icon = "android.resource://${context.packageName}/drawable/album".toUri()
         assertEquals(icon, context.autoArtworkUri(icon))
         assertNull(context.autoArtworkUri(null))
-        covers.forEach { assertEquals(it, it.coverSource()) }
+        covers.forEach { assertEquals(it.toKmpUri(), it.coverSource()) }
     }
 
     @Test
@@ -97,7 +98,7 @@ class ServedArtworkTest {
         val served = checkNotNull(queued.mediaMetadata.artworkUri)
         assertEquals("content", served.scheme)
         assertEquals("song", served.getQueryParameter("song"))
-        assertEquals(covers.first(), served.coverSource())
+        assertEquals(covers.first().toKmpUri(), served.coverSource())
         assertSame(queued, queued.withServedArtwork(context))
 
         val bare = song(null)
@@ -133,25 +134,25 @@ class ServedArtworkTest {
     @Test
     fun onlyCoverFilesAreServed() {
         val files = CoverFiles(context)
-        fun file(file: File) = Uri.fromFile(file)
+        fun file(file: Path) = file.toFileUri()
 
         assertTrue(context.isServedSource(file(files.downloaded("abc", LARGE_COVER))))
-        assertTrue(context.isServedSource(file(File(files.custom("me"), "song-1.jpg"))))
+        assertTrue(context.isServedSource(file(files.custom("me") / "song-1.jpg")))
         assertTrue(
-            context.isServedSource(file(File(context.cacheDir, "$OPENED_COVER_FOLDER/abc.jpg")))
+            context.isServedSource(file(context.cacheDir.toOkioPath() / "$OPENED_COVER_FOLDER/abc.jpg"))
         )
-        covers.forEach { assertTrue(context.isServedSource(it)) }
+        covers.forEach { assertTrue(context.isServedSource(it.toKmpUri())) }
 
-        assertFalse(context.isServedSource(file(context.getDatabasePath("kreate.db"))))
+        assertFalse(context.isServedSource(file(context.getDatabasePath("kreate.db").toOkioPath())))
         assertFalse(
             context.isServedSource(
-                file(File(files.downloads, "../../databases/kreate.db"))
+                file(files.downloads / "../../databases/kreate.db")
             )
         )
-        assertFalse(context.isServedSource("ftp://example/cover.jpg".toUri()))
+        assertFalse(context.isServedSource("ftp://example/cover.jpg".toKmpUri()))
         assertFalse(
             context.isServedSource(
-                "content://${context.packageName}.artwork/cover?source=x".toUri()
+                "content://${context.packageName}.artwork/cover?source=x".toKmpUri()
             )
         )
     }

@@ -18,8 +18,8 @@
 
 package me.knighthat.kreate3.database.repository
 
-import android.net.Uri
 import androidx.paging.PagingData
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
 import me.knighthat.kreate3.database.model.DislikedSong
 import me.knighthat.kreate3.database.model.DownloadedSong

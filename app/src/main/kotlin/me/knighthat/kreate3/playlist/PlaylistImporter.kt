@@ -22,8 +22,8 @@ import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
 import android.provider.OpenableColumns
-import androidx.core.net.toUri
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -652,7 +652,7 @@ class PlaylistImporter(
 
                         origin == Origin.OPEN_SUBSONIC &&
                                 song.id !in openSubsonicIds &&
-                                song.thumbnail?.toUri()
+                                song.thumbnail?.toKmpUri()
                                     ?.let(openSubsonic::isCoverOfServer) != true ->
                             null.also { skip(ImportSkip.NOT_ON_SERVER, song) }
 
@@ -711,7 +711,7 @@ class PlaylistImporter(
         id = id,
         origin = origin,
         name = title,
-        thumbnail = thumbnail?.toUri(),
+        thumbnail = thumbnail?.toKmpUri(),
         duration = duration,
         albumPosition = albumPosition,
     )

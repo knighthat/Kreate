@@ -20,7 +20,18 @@ package me.knighthat.kreate3.backup
 
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseBackup
+import me.knighthat.kreate3.delete
+import me.knighthat.kreate3.deleteRecursively
+import me.knighthat.kreate3.exists
+import me.knighthat.kreate3.isFile
+import me.knighthat.kreate3.mkdirs
 import me.knighthat.kreate3.preferences.PreferencesBackup
+import me.knighthat.kreate3.readText
+import me.knighthat.kreate3.tempDirectory
+import me.knighthat.kreate3.writeBytes
+import me.knighthat.kreate3.writeText
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,8 +42,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
-import java.io.File
-import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -41,9 +50,9 @@ class BackupTest {
 
     private val context = RuntimeEnvironment.getApplication()
     private val preferences = PreferencesBackup(context)
-    private val target: File = Files.createTempDirectory("restore").toFile()
-    private val pending = File(context.noBackupFilesDir, Backup.PENDING_DIRECTORY)
-    private val rollback = File(context.cacheDir, Backup.ROLLBACK_FILE)
+    private val target: Path = tempDirectory("restore")
+    private val pending = (context.noBackupFilesDir.toOkioPath() / Backup.PENDING_DIRECTORY)
+    private val rollback = (context.cacheDir.toOkioPath() / Backup.ROLLBACK_FILE)
 
     private val manifest = """
         {"format":1,"appVersion":1,"database":${DatabaseBackup.VERSION},
@@ -79,7 +88,7 @@ class BackupTest {
     /** A restore kept for the next start that fails, it has no database to move in place. */
     private fun keepBrokenRestore() {
         pending.mkdirs()
-        File(pending, "global.preferences_pb").writeText("broken")
+        (pending / "global.preferences_pb").writeText("broken")
     }
 
     @After
@@ -95,9 +104,9 @@ class BackupTest {
 
         assertEquals(
             "default",
-            File(target, "profiles/default/preferences.preferences_pb").readText()
+            (target / "profiles/default/preferences.preferences_pb").readText()
         )
-        assertTrue(File(target, "kreate.db").isFile)
+        assertTrue((target / "kreate.db").isFile)
     }
 
     @Test
@@ -106,7 +115,7 @@ class BackupTest {
 
         assertEquals(
             "picture",
-            File(target, "profiles/default/custom_thumbnails/playlist-1-5.jpg").readText()
+            (target / "profiles/default/custom_thumbnails/playlist-1-5.jpg").readText()
         )
     }
 
@@ -116,13 +125,13 @@ class BackupTest {
 
         assertEquals(
             "font",
-            File(target, "profiles/default/fonts/app-1730990000000.font").readText()
+            (target / "profiles/default/fonts/app-1730990000000.font").readText()
         )
     }
 
     @Test
     fun refusesPathsOutsideOfTheBackup() {
-        val outside = File(target.parentFile, "outside.txt")
+        val outside = (target.parent!! / "outside.txt")
         assertRefused(complete + ("../outside.txt" to "x"))
         assertRefused(complete + ("profiles/default/secrets.preferences_pb" to "x"))
         assertFalse(outside.exists())
@@ -160,18 +169,18 @@ class BackupTest {
     @Test
     fun failedRestoreRollsBackOnTheNextStart() {
         keepBrokenRestore()
-        rollback.outputStream().use { zip(complete).copyTo(it) }
+        rollback.writeBytes(zip(complete).readBytes())
 
         Backup.applyPendingRestore(context)
         assertFalse(rollback.exists())
-        assertEquals("global", File(pending, "global.preferences_pb").readText())
+        assertEquals("global", (pending / "global.preferences_pb").readText())
 
         Backup.applyPendingRestore(context)
         assertFalse(pending.exists())
-        assertEquals("global", File(context.filesDir, "global.preferences_pb").readText())
+        assertEquals("global", (context.filesDir.toOkioPath() / "global.preferences_pb").readText())
         assertEquals(
             "default",
-            File(context.filesDir, "profiles/default/preferences.preferences_pb").readText(),
+            (context.filesDir.toOkioPath() / "profiles/default/preferences.preferences_pb").readText(),
         )
         assertTrue(context.getDatabasePath("kreate.db").readText().startsWith("SQLite format 3"))
     }
@@ -197,7 +206,7 @@ class BackupTest {
 
     @Test
     fun restoreKeepsTheDownloadsOfTheOldAppAndDropsStaleOnes() = runBlocking<Unit> {
-        val kept = File(context.noBackupFilesDir, "legacy_downloads.json")
+        val kept = (context.noBackupFilesDir.toOkioPath() / "legacy_downloads.json")
         kept.writeText("[\"stale\"]")
 
         // A restore of anything else drops a list left from before
@@ -207,7 +216,7 @@ class BackupTest {
 
         Backup.stageBuiltWithoutRollback(context) { partial ->
             Backup.unpack(zip(complete), partial, preferences)
-            File(partial, "legacy_downloads.json").writeText("[\"dQw4w9WgXcQ\"]")
+            (partial / "legacy_downloads.json").writeText("[\"dQw4w9WgXcQ\"]")
         }
         Backup.applyPendingRestore(context)
         assertEquals("[\"dQw4w9WgXcQ\"]", kept.readText())

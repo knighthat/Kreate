@@ -4,7 +4,8 @@ Paths are relative to `<module>/src/main/kotlin/me/knighthat/kreate3/`; checked 
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
-Tests mirror the main paths under `src/test/`.
+Tests mirror the main paths under `src/test/`. `TestFiles.kt` in the app, database and preferences
+tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 
 - app: `ProfileUserSyncTest`, auto/`AutoNodeTest`, `VoiceSearchTest`, `SongSubtitleTest`,
   `ServedArtworkTest`, backup/

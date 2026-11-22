@@ -18,11 +18,11 @@
 
 package me.knighthat.kreate3.source
 
-import androidx.core.net.toUri
 import coil3.network.NetworkClient
 import coil3.network.NetworkRequest
 import coil3.network.NetworkResponse
 import coil3.network.ktor3.asNetworkClient
+import com.eygraber.uri.toKmpUri
 import io.ktor.client.HttpClient
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.isYouTubeHost
@@ -60,7 +60,7 @@ internal class SourceNetworkClient(
         block: suspend (response: NetworkResponse) -> T,
     ): T {
         val url = request.url
-        val host = url.toUri().host?.lowercase()
+        val host = url.toKmpUri().host?.lowercase()
         if (host == null || !isYouTubeHost(host)) return app.executeRequest(request, block)
         if (!isPictureHost(host)) return youTube().executeRequest(request, block)
 

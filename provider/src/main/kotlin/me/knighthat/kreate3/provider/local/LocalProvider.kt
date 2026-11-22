@@ -18,10 +18,8 @@
 
 package me.knighthat.kreate3.provider.local
 
-import android.content.ContentUris
-import android.net.Uri
-import android.provider.MediaStore
-import androidx.core.net.toUri
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.flow.first
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
@@ -33,7 +31,9 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Provider
 import me.knighthat.kreate3.provider.SearchResults
 
-private val ALBUM_ART: Uri = "content://media/external/audio/albumart".toUri()
+private val AUDIO_MEDIA: Uri = "content://media/external/audio/media".toKmpUri()
+
+private val ALBUM_ART: Uri = "content://media/external/audio/albumart".toKmpUri()
 
 /**
  * Songs found on the device. The scanner keeps the catalog up to date, so what this provider
@@ -64,12 +64,12 @@ class LocalProvider(
 
     override suspend fun playbackUri(songId: String): Uri? =
         songId.toLongOrNull()?.let {
-            ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, it)
+            AUDIO_MEDIA.buildUpon().appendPath(it.toString()).build()
         }
 
     /** @param artworkId id of the album in the media index, it has no other sizes */
     override fun artworkUri(artworkId: String, size: Int?): Uri? =
-        artworkId.toLongOrNull()?.let { ContentUris.withAppendedId(ALBUM_ART, it) }
+        artworkId.toLongOrNull()?.let { ALBUM_ART.buildUpon().appendPath(it.toString()).build() }
 
     /** The cover of the song's album, the picture inside the file isn't an address. */
     override fun songArtworkUris(

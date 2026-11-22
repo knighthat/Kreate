@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.source
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first

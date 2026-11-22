@@ -27,15 +27,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
 import java.io.IOException
-import java.nio.file.Files
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -79,7 +78,7 @@ class PreferenceEngineTest {
             if (error is IOException) PreferenceFailure.Reason.STORAGE else PreferenceFailure.Reason.UNKNOWN
     }
 
-    private lateinit var root: File
+    private lateinit var root: Path
     private lateinit var scope: CoroutineScope
     private val storage = MemoryStorage()
     private lateinit var profiles: ProfileManager
@@ -102,7 +101,7 @@ class PreferenceEngineTest {
 
     @Before
     fun setUp() {
-        root = Files.createTempDirectory("engine").toFile()
+        root = tempDirectory("engine")
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     }
 

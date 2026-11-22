@@ -17,7 +17,7 @@
  */
 package me.knighthat.kreate3.provider.opensubsonic
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import me.knighthat.kreate3.database.model.SongFormat
 
 /** Tag of the format of a song's file as it is on the server, see [OpenSubsonicProvider.format]. */

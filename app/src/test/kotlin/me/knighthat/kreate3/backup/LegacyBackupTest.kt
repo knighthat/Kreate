@@ -18,6 +18,12 @@
 
 package me.knighthat.kreate3.backup
 
+import me.knighthat.kreate3.deleteRecursively
+import me.knighthat.kreate3.exists
+import me.knighthat.kreate3.mkdirs
+import me.knighthat.kreate3.readText
+import me.knighthat.kreate3.tempDirectory
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,8 +32,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.ByteArrayOutputStream
-import java.io.File
-import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -38,7 +42,7 @@ import java.util.zip.ZipOutputStream
 @RunWith(RobolectricTestRunner::class)
 class LegacyBackupTest {
 
-    private val target: File = Files.createTempDirectory("legacy").toFile()
+    private val target: Path = tempDirectory("legacy")
 
     private val database = "SQLite format 3\u0000rest"
 
@@ -87,15 +91,15 @@ class LegacyBackupTest {
 
         assertEquals(listOf("default", "Work"), read.profiles.map { it.name })
         assertEquals(listOf(true, false), read.profiles.map { it.default })
-        assertEquals(database, File(target, "profiles/1/data.db").readText())
+        assertEquals(database, (target / "profiles/1/data.db").readText())
     }
 
     @Test
     fun skipsWhatItDoesNotKnow() {
         unpack(complete + ("../escape.db" to database) + ("extra/notes.txt" to "x"))
 
-        assertFalse(File(target, "extra/notes.txt").exists())
-        assertFalse(File(target.parentFile, "escape.db").exists())
+        assertFalse((target / "extra/notes.txt").exists())
+        assertFalse((target.parent!! / "escape.db").exists())
     }
 
     @Test

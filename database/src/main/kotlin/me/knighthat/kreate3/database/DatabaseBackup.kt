@@ -19,18 +19,21 @@
 package me.knighthat.kreate3.database
 
 import android.content.Context
-import android.net.Uri
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.useWriterConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.database.repository.CleanupRepository
 import me.knighthat.kreate3.database.repository.CleanupRepositoryImpl
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import okio.Path.Companion.toPath
 
 private const val TAG = "DatabaseBackup"
 
@@ -48,11 +51,11 @@ class DatabaseBackup internal constructor(
      * Writes a copy of the whole database to [target], replacing it. The copy is one file that
      * holds everything written so far, the database stays usable meanwhile.
      */
-    suspend fun export(target: File) {
-        target.delete()
+    suspend fun export(target: Path) {
+        FileSystem.SYSTEM.delete(target, mustExist = false)
         database.useWriterConnection { connection ->
             connection.usePrepared("VACUUM INTO ?") {
-                it.bindText(1, target.absolutePath)
+                it.bindText(1, target.toString())
                 it.step()
             }
         }
@@ -64,10 +67,10 @@ class DatabaseBackup internal constructor(
      *
      * @return the pictures of the playlists the clean up deleted, to leave them out too
      */
-    suspend fun exportCleaned(target: File): List<Uri> = withContext(Dispatchers.IO) {
+    suspend fun exportCleaned(target: Path): List<Uri> = withContext(Dispatchers.IO) {
         export(target)
         // One file when it's done, with no journal beside it
-        val copy = Room.databaseBuilder<AppDatabase>(context, target.path)
+        val copy = Room.databaseBuilder<AppDatabase>(context, target.toString())
             .setDriver(copyDriver)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .setQueryCoroutineContext(Dispatchers.IO)
@@ -78,7 +81,7 @@ class DatabaseBackup internal constructor(
             result.playlists.mapNotNull { it.thumbnail }
         } finally {
             copy.close()
-            File(target.path + "-journal").delete()
+            FileSystem.SYSTEM.delete((target.toString() + "-journal").toPath(), mustExist = false)
         }
     }
 
@@ -94,17 +97,25 @@ class DatabaseBackup internal constructor(
          * Replaces the database with the file at [source], a copy made by [export].
          * Only call it before the database is opened in this process.
          */
-        fun restore(context: Context, source: File) =
-            restore(context.getDatabasePath(DATABASE_FILE_NAME), source)
+        fun restore(context: Context, source: Path) =
+            restore(context.getDatabasePath(DATABASE_FILE_NAME).toOkioPath(), source)
 
-        internal fun restore(target: File, source: File) {
-            target.parentFile?.mkdirs()
-            val temporary = File(target.parentFile, "${target.name}.restore")
-            source.copyTo(temporary, overwrite = true)
+        internal fun restore(target: Path, source: Path) {
+            val fileSystem = FileSystem.SYSTEM
+            target.parent?.let(fileSystem::createDirectories)
+            val temporary = (target.toString() + ".restore").toPath()
+            fileSystem.copy(source, temporary)
 
             // A journal left by the old database would be applied to the new one
-            listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
-            check(temporary.renameTo(target)) { "Couldn't move the database in place" }
+            listOf("-wal", "-shm", "-journal").forEach {
+                fileSystem.delete((target.toString() + it).toPath(), mustExist = false)
+            }
+            fileSystem.delete(target, mustExist = false)
+            try {
+                fileSystem.atomicMove(temporary, target)
+            } catch (e: okio.IOException) {
+                throw IllegalStateException("Couldn't move the database in place", e)
+            }
         }
     }
 }

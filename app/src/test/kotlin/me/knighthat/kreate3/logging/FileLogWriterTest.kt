@@ -19,6 +19,13 @@
 package me.knighthat.kreate3.logging
 
 import co.touchlab.kermit.Severity
+import me.knighthat.kreate3.deleteRecursively
+import me.knighthat.kreate3.exists
+import me.knighthat.kreate3.length
+import me.knighthat.kreate3.readText
+import me.knighthat.kreate3.tempDirectory
+import me.knighthat.kreate3.writeText
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,21 +35,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.util.zip.ZipInputStream
 
 @RunWith(RobolectricTestRunner::class)
 class FileLogWriterTest {
 
-    private lateinit var directory: File
+    private lateinit var directory: Path
     private lateinit var writer: FileLogWriter
 
     @Before
     fun setUp() {
-        directory = File.createTempFile("logs", "").apply {
-            delete()
-            mkdirs()
-        }
+        directory = tempDirectory("logs")
         writer = FileLogWriter(directory)
     }
 
@@ -127,7 +130,7 @@ class FileLogWriterTest {
 
     @Test
     fun tailStartsOnALine() {
-        val file = File(directory, "kreate.log")
+        val file = (directory / "kreate.log")
         file.writeText((1..100).joinToString("\n") { "line $it" })
 
         val tail = LogFiles.tail(file, limit = 50)
@@ -141,7 +144,7 @@ class FileLogWriterTest {
     fun onlyTheEntriesOfTheSessionAreKept() {
         val format = java.text.SimpleDateFormat(LogFiles.TIME_FORMAT, java.util.Locale.ROOT)
         fun at(millis: Long) = format.format(java.util.Date(millis))
-        File(directory, "kreate.log").writeText(
+        (directory / "kreate.log").writeText(
             """
             ${at(1_000_000)} E/Test [main]: before the session
             java.lang.IllegalStateException: old
@@ -188,7 +191,7 @@ class FileLogWriterTest {
     fun entriesFromAnEarlierLogAreLeftOut() {
         val format = java.text.SimpleDateFormat(LogFiles.TIME_FORMAT, java.util.Locale.ROOT)
         fun at(millis: Long) = format.format(java.util.Date(millis))
-        File(directory, "kreate.log").writeText(
+        (directory / "kreate.log").writeText(
             "${at(1_000)} W/Test [main]: first\n${at(2_000)} W/Test [main]: second\n"
         )
 

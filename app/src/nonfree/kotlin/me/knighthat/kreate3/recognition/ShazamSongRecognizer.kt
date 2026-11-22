@@ -24,8 +24,8 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Process
-import androidx.core.net.toUri
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.shazam.Shazam
@@ -78,7 +78,7 @@ class ShazamSongRecognizer(
                 title = it.title,
                 artist = it.artist,
                 album = it.album,
-                cover = it.cover?.toUri(),
+                cover = it.cover?.toKmpUri(),
                 explicit = it.explicit,
                 pageUrl = it.shazamUrl,
                 searchQuery = it.youTubeMusicSearch?.let(::searchTerms)
@@ -89,7 +89,7 @@ class ShazamSongRecognizer(
 
     /** The `q` of Shazam's YouTube Music search address, what Shazam itself searches for. */
     private fun searchTerms(address: String): String? =
-        address.toUri().encodedQuery
+        address.toKmpUri().encodedQuery
             ?.split('&')
             ?.firstOrNull { it.startsWith("q=") }
             // A form value: `+` is a space, a real one is %2B, which Uri's own decoding mixes up

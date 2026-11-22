@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
+import com.eygraber.uri.toKmpUri
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.Scroll
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
@@ -244,7 +245,7 @@ internal fun ArtistColumns(artists: List<RankedItem>, onOpen: (MediaItem) -> Uni
                                 modifier = Modifier.size(CROWN_SIZE),
                             )
                         Thumbnail(
-                            uri = artist.item.mediaMetadata.artworkUri,
+                            uri = artist.item.mediaMetadata.artworkUri?.toKmpUri(),
                             shape = CircleShape,
                             modifier = Modifier
                                 .widthIn(max = PICTURE_SIZE)

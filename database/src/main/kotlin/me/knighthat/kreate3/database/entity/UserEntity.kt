@@ -18,10 +18,10 @@
 
 package me.knighthat.kreate3.database.entity
 
-import android.net.Uri
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.eygraber.uri.Uri
 import kotlin.time.Instant
 
 /**

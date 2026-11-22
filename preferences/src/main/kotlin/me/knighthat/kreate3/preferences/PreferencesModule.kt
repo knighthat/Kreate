@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.preferences
 
 import android.content.Context
+import okio.Path.Companion.toOkioPath
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -32,12 +33,12 @@ internal val GLOBAL_ENGINE = named("global_preferences")
 val preferencesModule = module {
     single { FailureReports() }
     single(GLOBAL_ENGINE) {
-        GlobalPreferenceStorage.engine(get(), get<Context>().filesDir, get())
+        GlobalPreferenceStorage.engine(get(), get<Context>().filesDir.toOkioPath(), get())
     }
     single {
         ProfileManager(
             scope = get(),
-            storage = ProfileManager.profileStorage(get<Context>().filesDir, get()),
+            storage = ProfileManager.profileStorage(get<Context>().filesDir.toOkioPath(), get()),
             global = get(GLOBAL_ENGINE),
             reports = get(),
         )

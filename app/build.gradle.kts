@@ -294,6 +294,8 @@ aboutLibraries {
 
 dependencies {
     implementation(project(":model"))
+    implementation(libs.uri.kmp)
+    implementation(libs.okio)
     implementation(project(":database"))
     implementation(project(":preferences"))
     implementation(project(":provider"))

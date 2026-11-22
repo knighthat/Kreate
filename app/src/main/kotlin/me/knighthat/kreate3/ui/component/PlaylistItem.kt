@@ -48,9 +48,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import com.eygraber.uri.toKmpUri
 import com.materialkolor.hct.Hct
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.playlist.ImportStep
@@ -78,7 +78,7 @@ private val MediaItem.playlistCovers: List<Any>
         val covers = extras.getStringArray(EXTRA_COVERS) ?: return emptyList()
         val localIds = extras.getStringArray(EXTRA_COVER_LOCAL_IDS)
         return covers.mapIndexedNotNull { index, cover ->
-            thumbnailModel(cover.toUri(), localIds?.getOrNull(index)?.toLongOrNull())
+            thumbnailModel(cover.toKmpUri(), localIds?.getOrNull(index)?.toLongOrNull())
         }
     }
 

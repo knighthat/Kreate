@@ -38,6 +38,7 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.scheduler.Requirements
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.toAndroidUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -491,7 +492,7 @@ class SongDownloads(
             return false
         }
 
-        val request = DownloadRequest.Builder(key(song), song.uri)
+        val request = DownloadRequest.Builder(key(song), song.uri.toAndroidUri())
             .setCustomCacheKey(song.copy(quality = wanted).cacheKey)
             .setData(item.toDownloadData())
             .build()

@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
+import com.eygraber.uri.toKmpUri
 
 /**
  * An album as a card for a grid: a square cover, the title and "artist · year" under it.
@@ -85,7 +86,7 @@ private fun AlbumCard(
 
     Column(modifier = modifier) {
         Thumbnail(
-            uri = metadata.artworkUri,
+            uri = metadata.artworkUri?.toKmpUri(),
             shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()

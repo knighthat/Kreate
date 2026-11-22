@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.database.repository
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest

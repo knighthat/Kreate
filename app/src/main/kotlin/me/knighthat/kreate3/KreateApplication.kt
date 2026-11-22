@@ -69,6 +69,7 @@ import me.knighthat.kreate3.source.ArtistPictures
 import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.DeviceReactions
 import me.knighthat.kreate3.source.DeviceReactionsImpl
+import me.knighthat.kreate3.source.KmpUriMapper
 import me.knighthat.kreate3.source.PickedCovers
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.SourceNetworkClient
@@ -80,13 +81,14 @@ import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
 import me.knighthat.kreate3.ui.navigation.RouteResults
 import me.knighthat.kreate3.ui.screen.player.PictureInPicture
 import me.knighthat.kreate3.ui.screen.setupCompletedFile
+import okio.FileSystem
+import okio.Path
 import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import java.io.File
 import kotlin.concurrent.thread
 
 class KreateApplication : Application(), SingletonImageLoader.Factory {
@@ -140,6 +142,8 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 add(LocalCoverFetcher.Factory())
                 // A downloaded cover's small copy where it is drawn small
                 add(CoverFiles.Mapper(get()))
+                // Last of the mappers of addresses: Coil doesn't know this kind
+                add(KmpUriMapper())
             }
             .memoryCache {
                 MemoryCache.Builder()
@@ -156,13 +160,13 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     // Turned off, what it kept goes
                     thread(name = "ImageCacheClear") {
                         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-                        directory.deleteRecursively()
+                        FileSystem.SYSTEM.deleteRecursively(directory)
                     }
                     return@diskCache null
                 }
 
                 DiskCache.Builder()
-                    .directory(directory.toOkioPath())
+                    .directory(directory)
                     .maxSizeBytes(size)
                     .build()
             }
@@ -212,7 +216,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     single { FontFiles(androidContext()) }
 
                     // Creates the database users of the profiles, and tells the database who is active
-                    val isSetup = setupCompletedFile().exists()
+                    val isSetup = FileSystem.SYSTEM.exists(setupCompletedFile())
                     single(createdAtStart = isSetup) {
                         ProfileUserSync(
                             get(),
@@ -264,7 +268,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 viewModelModule
             )
             // Discord's presence and Shazam's song recognition, none in the foss build
-            modules(nonFreeNetModules(setupCompletedFile().exists()))
+            modules(nonFreeNetModules(FileSystem.SYSTEM.exists(setupCompletedFile())))
             // What only this build has (src/<platform>), e.g. patreon's Patreon sign in
             modules(platformModule)
         }
@@ -292,4 +296,4 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
 }
 
 /** The folder of the image loader's disk cache, see [GlobalPreferences.IMAGE_DISK_CACHE]. */
-internal fun Context.imageCacheDir(): File = cacheDir.resolve("coil3_image_cache")
+internal fun Context.imageCacheDir(): Path = cacheDir.toOkioPath() / "coil3_image_cache"

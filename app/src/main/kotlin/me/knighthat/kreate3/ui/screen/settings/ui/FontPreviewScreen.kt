@@ -69,8 +69,8 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.navigation.RouteResults
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.theme.fontFamilyOf
+import okio.Path
 import org.koin.compose.koinInject
-import java.io.File
 
 /** Height of the tab bar, as in the full player. */
 private val TAB_BAR_HEIGHT = 56.dp
@@ -98,7 +98,7 @@ private enum class FontTab(val glyph: String) {
  * @param file where it waits, see [me.knighthat.kreate3.font.FontFiles.stage]
  * @param name how it is shown, the name of the file it came from
  */
-data class StagedFont(val slot: FontSlot, val file: File, val name: String)
+data class StagedFont(val slot: FontSlot, val file: Path, val name: String)
 
 /**
  * Shows how a font looks in each group of scripts, a page each, to judge it before keeping it. It

@@ -17,6 +17,8 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   restarts queries on user change.
 - `Transaction.kt` — write-transaction helper (no `withTransaction` with SQLite driver).
   `Converters.kt` — Instant/Duration/list/Uri.
+  `FileUris.kt` — okio `Path` ↔ `file:` `Uri` (`toFileUri`, `toFilePathOrNull`) and `FileSystem`
+  shorthands (`isFile`, `isDirectory`, `sizeOf`).
 - entity/ — shared tables `Song`, `Album`, `Artist`, `SongFormat` (gain), `Lyrics`, `SongArtistMap`,
   `SongPlaylistMap` (`position` = playlist order, gaps left by removals); per-user `User`,
   `UserSong` (`album_position` = the user's album order over `song.album_position`, set for every

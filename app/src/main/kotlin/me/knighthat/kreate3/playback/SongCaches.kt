@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import me.knighthat.kreate3.AppRestart
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.preferences.GlobalPreferences
-import java.io.File
+import okio.Path.Companion.toOkioPath
 import kotlin.concurrent.thread
 
 /**
@@ -81,7 +81,7 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
      * in the cache folder, Android may empty it when the device runs out of space.
      */
     val cache: Cache = SimpleCache(
-        File(context.cacheDir, "exoplayer"),
+        (context.cacheDir.toOkioPath() / "exoplayer").toFile(),
         LeastRecentlyUsedCacheEvictor(cacheSize),
         database,
     )
@@ -92,7 +92,7 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
      * reads it.
      */
     val downloads: Cache = SimpleCache(
-        File(context.noBackupFilesDir, "exoplayer"),
+        (context.noBackupFilesDir.toOkioPath() / "exoplayer").toFile(),
         NoOpCacheEvictor(),
         database,
     )

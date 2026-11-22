@@ -18,8 +18,8 @@
 
 package me.knighthat.kreate3.database
 
-import android.net.Uri
 import androidx.room.TypeConverter
+import com.eygraber.uri.Uri
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json

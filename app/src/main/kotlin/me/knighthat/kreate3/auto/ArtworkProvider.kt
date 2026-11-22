@@ -28,7 +28,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
-import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import co.touchlab.kermit.Logger
@@ -38,11 +37,14 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.size.Precision
 import coil3.toBitmap
+import com.eygraber.uri.toAndroidUri
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import me.knighthat.kreate3.database.toFilePathOrNull
 import me.knighthat.kreate3.playback.OPENED_COVER_FOLDER
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -56,13 +58,14 @@ import me.knighthat.kreate3.ui.component.EXTRA_ORIGIN
 import me.knighthat.kreate3.ui.component.localSongId
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.songThumbnailModels
+import okio.Path.Companion.toOkioPath
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.context.GlobalContext
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import com.eygraber.uri.Uri as KmpUri
 
 private const val TAG = "ArtworkProvider"
 
@@ -109,7 +112,7 @@ class ArtworkProvider : ContentProvider(), KoinComponent {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = checkNotNull(context)
-        val source = uri.getQueryParameter(SOURCE)?.toUri()
+        val source = uri.getQueryParameter(SOURCE)?.toKmpUri()
         if (source != null && !context.isServedSource(source))
             throw FileNotFoundException("$uri has no cover")
         val song = uri.getQueryParameter(SONG)
@@ -168,10 +171,10 @@ class ArtworkProvider : ContentProvider(), KoinComponent {
         context: Context,
         address: Uri,
         song: String,
-        cover: Uri?,
+        cover: KmpUri?,
     ): Bitmap? {
         val metadata = MediaMetadata.Builder()
-            .setArtworkUri(cover)
+            .setArtworkUri(cover?.toAndroidUri())
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
             .setExtras(
                 Bundle().apply {
@@ -190,12 +193,12 @@ class ArtworkProvider : ContentProvider(), KoinComponent {
  * Whether [ArtworkProvider] may load the cover at [source]: from the web, from what other apps
  * share, or a cover file the player shows. The app's other files are never handed out.
  */
-internal fun Context.isServedSource(source: Uri): Boolean = when (source.scheme) {
+internal fun Context.isServedSource(source: KmpUri): Boolean = when (source.scheme) {
     "http", "https" -> true
     ContentResolver.SCHEME_CONTENT -> source.authority != artworkAuthority
     ContentResolver.SCHEME_FILE ->
         CoverFiles(this).kindOf(source).let { it == CoverKind.DOWNLOADED || it == CoverKind.CUSTOM }
-                || source.path?.let(::File)?.parentFile == File(cacheDir, OPENED_COVER_FOLDER)
+                || source.toFilePathOrNull()?.parent == cacheDir.toOkioPath() / OPENED_COVER_FOLDER
 
     else -> false
 }
@@ -204,7 +207,7 @@ internal fun Context.isServedSource(source: Uri): Boolean = when (source.scheme)
  * The cover at [source], drawn small, loaded like [ArtworkProvider] does; `null` when it can't
  * be loaded. A YouTube cover is asked at that size, whatever size its address was given at.
  */
-internal suspend fun Context.smallCover(source: Uri): Bitmap? {
+internal suspend fun Context.smallCover(source: KmpUri): Bitmap? {
     val sized = GlobalContext.get().get<YouTubeProvider>()
         .artworkUri(source.toString(), SMALL_COVER)
         ?: source
@@ -239,7 +242,7 @@ internal suspend fun Context.cover(
  * The cover at [source] as a small JPEG, for what can't read [ArtworkProvider], like the system's
  * media controls after a restart; `null` when it can't be loaded.
  */
-internal suspend fun Context.smallCoverJpeg(source: Uri): ByteArray? {
+internal suspend fun Context.smallCoverJpeg(source: KmpUri): ByteArray? {
     val bitmap = smallCover(source) ?: return null
     return withContext(Dispatchers.Default) {
         ByteArrayOutputStream().also {
@@ -294,8 +297,17 @@ internal fun MediaItem.withServedArtwork(context: Context): MediaItem {
  * app loads the original at the size it draws, not the provider's copy. `null` for the address
  * of a song of this device that came without a cover, see [withServedArtwork].
  */
-fun Uri.coverSource(): Uri? =
-    if (isServedCover) getQueryParameter(SOURCE)?.toUri() else this
+fun Uri.coverSource(): KmpUri? =
+    if (isServedCover) getQueryParameter(SOURCE)?.toKmpUri() else toKmpUri()
+
+/** [coverSource] of an address that isn't Media3's. */
+fun KmpUri.coverSource(): KmpUri? =
+    if (isServedCover) getQueryParameter(SOURCE)?.toKmpUri() else this
+
+private val KmpUri.isServedCover: Boolean
+    get() = scheme == ContentResolver.SCHEME_CONTENT
+            && authority?.endsWith(AUTHORITY_SUFFIX) == true
+            && pathSegments == listOf(COVER_PATH)
 
 // Told apart without a Context, the authority is the package's followed by this
 private val Uri.isServedCover: Boolean

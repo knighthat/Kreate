@@ -25,12 +25,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class DataStorePreferenceStorageTest {
 
-    private val root = Files.createTempDirectory("storage").toFile()
+    private val root = tempDirectory("storage")
     private val storage = DataStorePreferenceStorage(root)
 
     @After
@@ -117,8 +115,8 @@ class DataStorePreferenceStorageTest {
     fun aDamagedFileIsReplacedWithAnEmptyOne() = runBlocking {
         var damaged = false
         val storage = DataStorePreferenceStorage(root) { damaged = true }
-        File(Profile.directory(root, "p"), DataStorePreferenceStorage.PROFILE_FILE_NAME).apply {
-            parentFile!!.mkdirs()
+        (Profile.directory(root, "p") / DataStorePreferenceStorage.PROFILE_FILE_NAME).apply {
+            parent!!.mkdirs()
             // Not a protobuf message
             writeBytes(byteArrayOf(-1, -1, -1, -1))
         }

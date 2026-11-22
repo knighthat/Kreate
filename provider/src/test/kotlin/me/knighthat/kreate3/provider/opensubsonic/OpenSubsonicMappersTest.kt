@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.provider.opensubsonic
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject

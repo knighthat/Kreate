@@ -17,7 +17,7 @@
  */
 package me.knighthat.kreate3.provider.youtube
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import me.knighthat.kreate3.database.model.Artist

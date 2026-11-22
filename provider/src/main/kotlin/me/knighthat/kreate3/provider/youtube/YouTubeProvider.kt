@@ -18,9 +18,9 @@
 package me.knighthat.kreate3.provider.youtube
 
 import android.content.Context
-import android.net.Uri
-import androidx.core.net.toUri
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -96,7 +96,7 @@ class YouTubeProvider internal constructor(
         region: () -> String = ::youTubeRegion,
     ) : this(
         innerTube({ client }, json, context, cookies, pageId, region),
-        YouTubeParser { it.toUri() },
+        YouTubeParser { it.toKmpUri() },
     )
 
     /**
@@ -124,7 +124,7 @@ class YouTubeProvider internal constructor(
         cookies: suspend () -> String,
     ) : this(
         innerTube(clients::current, json, context, cookies, ::profilePageId),
-        YouTubeParser { it.toUri() },
+        YouTubeParser { it.toKmpUri() },
         clients,
     )
 
@@ -987,7 +987,7 @@ class YouTubeProvider internal constructor(
     ): YouTubeStream? = innerTube.stream(songId, refused, quality)
 
     /** The address of [stream]. */
-    override suspend fun playbackUri(songId: String): Uri? = stream(songId)?.url?.toUri()
+    override suspend fun playbackUri(songId: String): Uri? = stream(songId)?.url?.toKmpUri()
 
     /**
      * The client going through YouTube's proxy now, for the player to read the addresses of
@@ -1009,7 +1009,7 @@ class YouTubeProvider internal constructor(
      * @param artworkId the address of a picture as YouTube gave it, like [Song.thumbnail]
      */
     override fun artworkUri(artworkId: String, size: Int?): Uri? =
-        artworkId.takeIf { it.isNotBlank() }?.let { resizeArtwork(it, size).toUri() }
+        artworkId.takeIf { it.isNotBlank() }?.let { resizeArtwork(it, size).toKmpUri() }
 
     /**
      * A frame of the song's video, every song has one. A song of an album shows its cover in
@@ -1028,8 +1028,8 @@ class YouTubeProvider internal constructor(
         listOfNotNull(
             artwork?.toString()
                 ?.takeIf { (size == null || size > MEDIUM_FRAME) && isSizedArtwork(it) }
-                ?.let { resizeArtwork(it, size).toUri() },
-            "https://i.ytimg.com/vi/$songId/hq720.jpg".toUri()
+                ?.let { resizeArtwork(it, size).toKmpUri() },
+            "https://i.ytimg.com/vi/$songId/hq720.jpg".toKmpUri()
                 .takeIf { size == null || size > MEDIUM_FRAME },
             artworkUri("https://i.ytimg.com/vi/$songId/hqdefault.jpg", size),
         )

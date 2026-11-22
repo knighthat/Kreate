@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.recognition
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import kotlin.time.Duration
 
 /**

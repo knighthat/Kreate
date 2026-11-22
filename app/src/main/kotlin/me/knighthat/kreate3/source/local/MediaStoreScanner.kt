@@ -129,7 +129,7 @@ internal fun toLocalSong(
     artist: String?,
     albumId: Long,
     album: String?,
-    albumArt: Uri?,
+    albumArt: com.eygraber.uri.Uri?,
 ): LocalSong {
     fun String?.known() = this?.takeIf { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
 

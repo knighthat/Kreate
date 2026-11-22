@@ -30,7 +30,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
-import java.io.File
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.Path.Companion.toPath
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -80,17 +83,15 @@ internal object CrashHandler {
     }
 
     /** Writes the crash log and opens the screen for it. Returns the log, `null` if it failed. */
-    private fun handle(context: Context, thread: Thread, throwable: Throwable): File? {
+    private fun handle(context: Context, thread: Thread, throwable: Throwable): Path? {
         // The log's end is read before the crash is logged, the report holds the trace once
         AppLog.flush()
         val directory = LogFiles.crashDirectory(context)
-        directory.mkdirs()
+        FileSystem.SYSTEM.createDirectories(directory)
         val now = Date()
-        val file = File(
-            directory,
-            "crash-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(now)}.log"
-        )
-        file.writeText(report(context, thread, throwable, now))
+        val file = directory /
+                "crash-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(now)}.log"
+        FileSystem.SYSTEM.write(file) { writeUtf8(report(context, thread, throwable, now)) }
 
         // For the log files, which have no other trace of why the app stopped
         Logger.e(throwable, TAG) { "Uncaught exception on thread ${thread.name}, see ${file.name}" }
@@ -98,7 +99,7 @@ internal object CrashHandler {
 
         context.startActivity(
             Intent(context, CrashActivity::class.java)
-                .putExtra(CrashActivity.EXTRA_FILE, file.path)
+                .putExtra(CrashActivity.EXTRA_FILE, file.toString())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
         return file
@@ -141,7 +142,8 @@ internal object CrashHandler {
 
     /** Whether this is the process of [CrashActivity], which runs none of the app's startup. */
     fun isCrashProcess(): Boolean = try {
-        File("/proc/self/cmdline").readText().trim('\u0000').endsWith(":crash")
+        FileSystem.SYSTEM.read("/proc/self/cmdline".toPath()) { readUtf8() }.trim('\u0000')
+            .endsWith(":crash")
     } catch (_: Exception) {
         false
     }
@@ -164,9 +166,18 @@ internal object CrashHandler {
      */
     fun deleteOlderThan(context: Context, days: Int): Int {
         val limit = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(days.toLong())
-        val old = LogFiles.crashDirectory(context)
-            .listFiles { file -> file.isFile && file.lastModified() < limit }
-            .orEmpty()
-        return old.count { it.delete() }
+        val fileSystem = FileSystem.SYSTEM
+        val old = fileSystem.listOrNull(LogFiles.crashDirectory(context)).orEmpty().filter { file ->
+            val metadata = fileSystem.metadataOrNull(file)
+            metadata?.isRegularFile == true && (metadata.lastModifiedAtMillis ?: 0L) < limit
+        }
+        return old.count {
+            try {
+                fileSystem.delete(it, mustExist = false)
+                true
+            } catch (_: IOException) {
+                false
+            }
+        }
     }
 }

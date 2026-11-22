@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
@@ -58,6 +57,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -133,7 +134,7 @@ private fun EditItemScreen(
     var asking by rememberSaveable { mutableStateOf(false) }
     // The file picker: the photo picker only lists what the media index knows, not Downloads
     val pick = rememberLauncherForActivityResult(OpenDocument()) { uri ->
-        if (uri != null) viewModel.edit { it.copy(thumbnail = uri) }
+        if (uri != null) viewModel.edit { it.copy(thumbnail = uri.toKmpUri()) }
     }
 
     val current = state

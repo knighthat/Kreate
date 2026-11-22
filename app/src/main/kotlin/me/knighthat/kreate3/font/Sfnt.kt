@@ -18,9 +18,9 @@
 
 package me.knighthat.kreate3.font
 
-import java.io.File
-import java.io.IOException
-import java.io.RandomAccessFile
+import okio.FileSystem
+import okio.IOException
+import okio.Path
 
 /**
  * Reads the table directory of a font file (TrueType, OpenType, or a collection of them, whose
@@ -38,38 +38,39 @@ internal object Sfnt {
     private const val MAX_TABLES = 512
 
     /** Whether [file] is a font. */
-    fun isFont(file: File): Boolean = tables(file) != null
+    fun isFont(file: Path): Boolean = tables(file) != null
 
     /** Whether [file] is a font whose weight (and more) can be varied, it has an `fvar` table. */
-    fun isVariable(file: File): Boolean = tables(file)?.contains("fvar") == true
+    fun isVariable(file: Path): Boolean = tables(file)?.contains("fvar") == true
 
     /**
      * The tags of the tables of [file]'s font, `null` when it isn't one or can't be read.
      */
-    fun tables(file: File): Set<String>? = try {
-        RandomAccessFile(file, "r").use { read ->
-            var magic = read.readInt()
+    fun tables(file: Path): Set<String>? = try {
+        FileSystem.SYSTEM.read(file) {
+            var magic = readInt()
             if (magic == COLLECTION) {
-                // Version and font count, then the offset of each font's directory
-                read.seek(12)
-                read.seek(read.readInt().toLong() and 0xFFFFFFFFL)
-                magic = read.readInt()
+                // Version and font count, then the offset of each font's directory, read here
+                // from the file's byte 16 on
+                skip(8)
+                val offset = readInt().toLong() and 0xFFFFFFFFL
+                if (offset < 16) return@read null
+                skip(offset - 16)
+                magic = readInt()
             }
             if (magic != TRUE_TYPE && magic != OPEN_TYPE && magic != APPLE_TRUE_TYPE) {
                 null
             } else {
-                val count = read.readUnsignedShort()
+                val count = readShort().toInt() and 0xFFFF
                 if (count == 0 || count > MAX_TABLES) {
                     null
                 } else {
                     // Search hints, then a record each: tag, checksum, offset, length
-                    read.skipBytes(6)
-                    val tag = ByteArray(4)
+                    skip(6)
                     buildSet {
                         repeat(count) {
-                            read.readFully(tag)
-                            add(String(tag, Charsets.ISO_8859_1))
-                            read.skipBytes(12)
+                            add(readString(4, Charsets.ISO_8859_1))
+                            skip(12)
                         }
                     }
                 }

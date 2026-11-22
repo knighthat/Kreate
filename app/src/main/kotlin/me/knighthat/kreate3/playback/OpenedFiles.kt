@@ -28,16 +28,19 @@ import android.provider.OpenableColumns
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.toAndroidUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.database.toFileUri
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.utils.IS_ANDROID_10_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
-import java.io.File
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import java.io.IOException
 import java.security.MessageDigest
 
@@ -220,17 +223,19 @@ class OpenedFiles(
      * @return the address of the kept picture, `null` when it couldn't be written
      */
     private fun coverOf(uri: Uri, picture: ByteArray): Uri? = try {
-        val folder = File(context.cacheDir, OPENED_COVER_FOLDER).apply { mkdirs() }
+        val fileSystem = FileSystem.SYSTEM
+        val folder = (context.cacheDir.toOkioPath() / OPENED_COVER_FOLDER)
+            .also { fileSystem.createDirectories(it) }
         val name = MessageDigest.getInstance("SHA-1")
             .digest(uri.toString().toByteArray())
             .joinToString("") { "%02x".format(it) }
-        val file = File(folder, name)
-        file.writeBytes(picture)
-        folder.listFiles()
-            ?.sortedByDescending { it.lastModified() }
-            ?.drop(KEPT_COVERS)
-            ?.forEach { it.delete() }
-        Uri.fromFile(file)
+        val file = folder / name
+        fileSystem.write(file) { write(picture) }
+        fileSystem.list(folder)
+            .sortedByDescending { fileSystem.metadataOrNull(it)?.lastModifiedAtMillis ?: 0L }
+            .drop(KEPT_COVERS)
+            .forEach { fileSystem.delete(it, mustExist = false) }
+        file.toFileUri().toAndroidUri()
     } catch (e: IOException) {
         Logger.w(e, TAG) { "Couldn't keep the cover of $uri" }
         null

@@ -44,7 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.net.toUri
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.youTubeProxy
@@ -204,7 +204,7 @@ internal fun YouTubeSignInContent(
                     webViewClient = object : WebViewClient() {
                         // YouTube Music finishes loading more than once, it signs in once
                         override fun onPageFinished(view: WebView, url: String?) {
-                            if (signedIn || url?.toUri()?.host != YOUTUBE_MUSIC.toUri().host) return
+                            if (signedIn || url?.toKmpUri()?.host != YOUTUBE_MUSIC.toKmpUri().host) return
                             val cookies =
                                 CookieManager.getInstance().getCookie(YOUTUBE_MUSIC) ?: return
                             if (signIn(cookies)) signedIn = true

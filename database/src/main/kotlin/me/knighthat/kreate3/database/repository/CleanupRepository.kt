@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.database.repository
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 
 /**
  * Deletes what no user keeps, every user's at once: see [cleanUp].

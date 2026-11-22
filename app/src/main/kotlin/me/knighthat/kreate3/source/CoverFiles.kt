@@ -19,15 +19,21 @@
 package me.knighthat.kreate3.source
 
 import android.content.Context
-import android.net.Uri
 import co.touchlab.kermit.Logger
 import coil3.request.Options
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.database.toFilePathOrNull
+import me.knighthat.kreate3.database.toFileUri
 import me.knighthat.kreate3.preferences.Profile
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import kotlin.time.Clock
 
 /**
  * Covers kept as files on the device, which a user's song can have as its own
@@ -42,26 +48,27 @@ import java.io.File
 class CoverFiles(context: Context) {
 
     /** The covers of downloaded songs. */
-    val downloads = File(context.noBackupFilesDir, "download_covers")
+    val downloads: Path = context.noBackupFilesDir.toOkioPath() / "download_covers"
 
     /** Where the files of this device only are. */
-    private val root = context.noBackupFilesDir
+    private val root: Path = context.noBackupFilesDir.toOkioPath()
 
     /** Where every profile's folder is, see [Profile.directory]. */
-    private val profiles = Profile.directory(root, Profile.DEFAULT_ID).parentFile
+    private val profiles: Path? = Profile.directory(root, Profile.DEFAULT_ID).parent
 
     /** The covers the user with [profileId] picked for their songs (a profile's id is its user's). */
-    fun custom(profileId: String): File =
-        File(Profile.directory(root, profileId), CUSTOM_DIRECTORY)
+    fun custom(profileId: String): Path =
+        Profile.directory(root, profileId) / CUSTOM_DIRECTORY
 
     /**
      * The files of [custom], of every profile, by their paths in a backup. The pictures a user
      * picked can't be found again, unlike [downloads].
      */
-    fun backupFiles(): Map<String, File> =
-        profiles?.listFiles().orEmpty().flatMap { profile ->
-            File(profile, CUSTOM_DIRECTORY).listFiles().orEmpty().filter(File::isFile)
-        }.associateBy { it.relativeTo(root).invariantSeparatorsPath }
+    fun backupFiles(): Map<String, Path> =
+        profiles?.let { FileSystem.SYSTEM.listOrNull(it) }.orEmpty().flatMap { profile ->
+            FileSystem.SYSTEM.listOrNull(profile / CUSTOM_DIRECTORY).orEmpty()
+                .filter { FileSystem.SYSTEM.isFile(it) }
+        }.associateBy { it.relativeTo(root).toString() }
             .filterKeys(::isBackupPath)
 
     /**
@@ -69,13 +76,19 @@ class CoverFiles(context: Context) {
      * their paths in a backup. A restore replaces everything, the covers of what was there are
      * gone with it.
      */
-    fun restore(source: File) {
-        profiles?.listFiles().orEmpty().forEach { File(it, CUSTOM_DIRECTORY).deleteRecursively() }
-        source.walkTopDown()
-            .filter(File::isFile)
+    fun restore(source: Path) {
+        val fileSystem = FileSystem.SYSTEM
+        profiles?.let(fileSystem::listOrNull).orEmpty()
+            .forEach { fileSystem.deleteRecursively(it / CUSTOM_DIRECTORY) }
+        fileSystem.listRecursively(source)
+            .filter { fileSystem.isFile(it) }
             .forEach { file ->
-                val path = file.relativeTo(source).invariantSeparatorsPath
-                if (isBackupPath(path)) file.copyTo(File(root, path), overwrite = true)
+                val path = file.relativeTo(source).toString()
+                if (isBackupPath(path)) {
+                    val target = root / path
+                    target.parent?.let(fileSystem::createDirectories)
+                    fileSystem.copy(file, target)
+                }
             }
     }
 
@@ -84,33 +97,33 @@ class CoverFiles(context: Context) {
      * `playlist-3`; only letters, digits, `_` and `-`. The name is never the one of an earlier
      * picture, so a picture that is replaced doesn't show from the cache.
      */
-    fun newPicked(profileId: String, owner: String, extension: String): File =
-        File(custom(profileId), "$owner-${System.currentTimeMillis()}.$extension")
+    fun newPicked(profileId: String, owner: String, extension: String): Path =
+        custom(profileId) / "$owner-${Clock.System.now().toEpochMilliseconds()}.$extension"
 
     /** Whether [cover] is a file [newPicked] made for [owner]. */
     fun isPickedBy(profileId: String, owner: String, cover: Uri?): Boolean {
         val file = cover?.file() ?: return false
-        return file.parentFile == custom(profileId) && file.name.startsWith("$owner-")
+        return file.parent == custom(profileId) && file.name.startsWith("$owner-")
     }
 
     /** What a song's own [cover] is, [CoverKind.NONE] for none. */
     fun kindOf(cover: Uri?): CoverKind {
         val file = cover?.file() ?: return if (cover == null) CoverKind.NONE else CoverKind.OTHER
-        val folder = file.parentFile
+        val folder = file.parent
         return if (folder == downloads)
             CoverKind.DOWNLOADED
-        else if (folder?.name == CUSTOM_DIRECTORY && folder.parentFile?.parentFile == profiles)
+        else if (folder?.name == CUSTOM_DIRECTORY && folder.parent?.parent == profiles)
             CoverKind.CUSTOM
         else
             CoverKind.OTHER
     }
 
     /** The file of the cover downloaded from [address] in [size], see [SMALL_COVER]. */
-    fun downloaded(address: String, size: Int): File = File(downloads, "$address-$size.jpg")
+    fun downloaded(address: String, size: Int): Path = downloads / "$address-$size.jpg"
 
     /** The large cover's file the same cover in [size] is next to, `null` for any other file. */
-    fun sizedLike(large: File, size: Int): File? {
-        if (large.parentFile != downloads) return null
+    fun sizedLike(large: Path, size: Int): Path? {
+        if (large.parent != downloads) return null
         val address = large.name.removeSuffix("-$LARGE_COVER.jpg")
         if (address == large.name) return null
         return downloaded(address, size)
@@ -124,7 +137,8 @@ class CoverFiles(context: Context) {
         try {
             val missing = withContext(Dispatchers.IO) {
                 userSongs.fileThumbnails().filter {
-                    kindOf(it) in KEPT && it.file()?.exists() != true
+                    kindOf(it) in KEPT && it.file()
+                        ?.let { file -> FileSystem.SYSTEM.exists(file) } != true
                 }
             }
             missing.forEach { userSongs.forgetThumbnail(it) }
@@ -144,7 +158,7 @@ class CoverFiles(context: Context) {
         override fun map(data: Uri, options: Options): Uri? {
             if (coverSize(options.size) != SMALL_COVER) return null
             val large = data.file() ?: return null
-            return files.sizedLike(large, SMALL_COVER)?.let(Uri::fromFile)
+            return files.sizedLike(large, SMALL_COVER)?.toFileUri()
         }
     }
 
@@ -183,4 +197,4 @@ enum class CoverKind {
 }
 
 /** The file [this] is the address of, `null` when it isn't a file's. */
-private fun Uri.file(): File? = if (scheme == "file") path?.let(::File) else null
+private fun Uri.file(): Path? = toFilePathOrNull()

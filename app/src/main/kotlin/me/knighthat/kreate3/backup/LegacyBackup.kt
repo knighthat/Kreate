@@ -28,6 +28,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.legacy.LegacyImport
 import me.knighthat.kreate3.database.legacy.LegacyImportException
 import me.knighthat.kreate3.database.legacy.LegacyProfile
@@ -35,9 +36,11 @@ import me.knighthat.kreate3.download.LegacyDownloads
 import me.knighthat.kreate3.download.parseLegacyDownloadIds
 import me.knighthat.kreate3.preferences.PreferencesBackup
 import me.knighthat.kreate3.preferences.Profile
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import okio.buffer
 import okio.source
-import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -148,13 +151,13 @@ class LegacyBackup(
             context: Context,
             preferences: PreferencesBackup,
             input: InputStream,
-            target: File,
+            target: Path,
         ) = withContext(Dispatchers.IO) {
             Logger.i(tag = TAG) { "Reading an archive of the old app" }
-            val work = File(context.cacheDir, WORK_DIRECTORY)
+            val work = context.cacheDir.toOkioPath() / WORK_DIRECTORY
             try {
-                work.deleteRecursively()
-                work.mkdirs()
+                FileSystem.SYSTEM.deleteRecursively(work)
+                FileSystem.SYSTEM.createDirectories(work)
                 val manifest = unpack(input, work)
 
                 // The default profile keeps its id, which is how it is told from the others
@@ -163,16 +166,16 @@ class LegacyBackup(
                         id = if (it.default) Profile.DEFAULT_ID else Uuid.random().toString(),
                         // The old app's `default` is not a name anyone chose
                         name = if (it.default) DEFAULT_NAME else it.name.ifBlank { DEFAULT_NAME },
-                        database = File(work, it.database),
+                        database = work / it.database,
                     )
                 }
                 // Songs on this list keep their place in the library, to be offered again
-                val downloaded = readDownloads(File(work, DOWNLOADS_ENTRY))
+                val downloaded = readDownloads(work / DOWNLOADS_ENTRY)
                 try {
                     LegacyImport.build(
                         context,
                         profiles,
-                        File(target, DATABASE_ENTRY),
+                        target / DATABASE_ENTRY,
                         downloaded.toSet()
                     )
                 } catch (e: LegacyImportException) {
@@ -180,10 +183,10 @@ class LegacyBackup(
                     throw BackupException(R.string.error_backup_damaged)
                 }
                 preferences.writeProfileList(target, profiles.map { it.id })
-                keepDownloads(downloaded, File(target, LegacyDownloads.FILE_NAME))
+                keepDownloads(downloaded, target / LegacyDownloads.FILE_NAME)
                 Logger.i(tag = TAG) { "Imported ${profiles.size} profile(s) of the old app" }
             } finally {
-                work.deleteRecursively()
+                FileSystem.SYSTEM.deleteRecursively(work)
             }
         }
 
@@ -200,23 +203,26 @@ class LegacyBackup(
         private val JSON = Json { ignoreUnknownKeys = true }
 
         /** The ids of `downloaded.json`, none when it is missing or can't be read. */
-        private fun readDownloads(source: File): List<String> =
-            source.takeIf(File::isFile)?.let { parseLegacyDownloadIds(it.readText()) }.orEmpty()
+        private fun readDownloads(source: Path): List<String> =
+            source.takeIf { FileSystem.SYSTEM.isFile(it) }
+                ?.let { parseLegacyDownloadIds(FileSystem.SYSTEM.read(it) { readUtf8() }) }
+                .orEmpty()
 
         /**
          * Keeps [ids] for the user to decide on after the restore, see [LegacyDownloads]. An
          * empty list is not kept, downloads are optional.
          */
-        private fun keepDownloads(ids: List<String>, target: File) {
+        private fun keepDownloads(ids: List<String>, target: Path) {
             if (ids.isEmpty()) return
-            target.writeText(Json.encodeToString(ids))
+            FileSystem.SYSTEM.write(target) { writeUtf8(Json.encodeToString(ids)) }
         }
 
         /**
          * Unpacks the files [LegacyManifest] names from [input] into [target], and checks them.
          * Only paths of the layout are written, so nothing goes outside of [target].
          */
-        internal fun unpack(input: InputStream, target: File): LegacyManifest {
+        internal fun unpack(input: InputStream, target: Path): LegacyManifest {
+            val fileSystem = FileSystem.SYSTEM
             val notAnArchive =
                 BackupException(R.string.error_backup_not_a_backup, R.string.app_name)
 
@@ -229,15 +235,19 @@ class LegacyBackup(
                         )
                     }
                     .forEach { entry ->
-                        val file = File(target, entry.name)
-                        file.parentFile?.mkdirs()
-                        file.outputStream().use { zip.copyTo(it) }
+                        val file = target / entry.name
+                        file.parent?.let(fileSystem::createDirectories)
+                        fileSystem.sink(file).buffer().outputStream().use { zip.copyTo(it) }
                     }
             }
 
-            val manifest = File(target, MANIFEST_ENTRY)
-                .takeIf(File::isFile)
-                ?.let { runCatching { JSON.decodeFromString<LegacyManifest>(it.readText()) }.getOrNull() }
+            val manifest = (target / MANIFEST_ENTRY)
+                .takeIf { fileSystem.isFile(it) }
+                ?.let {
+                    runCatching {
+                        JSON.decodeFromString<LegacyManifest>(fileSystem.read(it) { readUtf8() })
+                    }.getOrNull()
+                }
                 ?.takeIf { it.source == SOURCE }
                 ?: throw notAnArchive
             if (manifest.format > FORMAT) throw BackupException(R.string.error_backup_newer_version)
@@ -252,8 +262,11 @@ class LegacyBackup(
             val header = ByteArray(Backup.SQLITE_HEADER.size)
             for (path in paths) {
                 // Only what was unpacked is named, anything else is damage
-                val file = File(target, path).takeIf { DATABASE_PATH.matches(path) && it.isFile }
-                val read = file?.inputStream()?.use { it.read(header) }
+                val file =
+                    (target / path).takeIf { DATABASE_PATH.matches(path) && fileSystem.isFile(it) }
+                val read = file?.let {
+                    fileSystem.source(it).buffer().inputStream().use { input -> input.read(header) }
+                }
                 if (read != header.size || !header.contentEquals(Backup.SQLITE_HEADER))
                     throw BackupException(R.string.error_backup_damaged)
             }

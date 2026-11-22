@@ -29,7 +29,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.preferences.PreferenceFailure.Store.GLOBAL
-import java.io.File
+import okio.FileSystem
+import okio.Path
 
 /**
  * Keeps `<root>/global.preferences_pb`: [GlobalPreferences] and the profile list of
@@ -42,7 +43,7 @@ import java.io.File
  * instance per process.
  */
 internal class GlobalPreferenceStorage(
-    rootDirectory: File,
+    rootDirectory: Path,
     reports: FailureReports,
 ) : PreferenceStorage {
 
@@ -52,14 +53,14 @@ internal class GlobalPreferenceStorage(
         name = "global preferences",
         replaceDamaged = {
             reports.report(GLOBAL, saving = false, PreferenceFailure.Reason.DAMAGED)
-            val ids = File(rootDirectory, Profile.DIRECTORY_NAME)
-                .listFiles()
-                ?.filter { it.isDirectory }
+            val profiles = rootDirectory / Profile.DIRECTORY_NAME
+            val ids = FileSystem.SYSTEM.listOrNull(profiles)
+                ?.filter { FileSystem.SYSTEM.metadataOrNull(it)?.isDirectory == true }
                 ?.map { it.name }
                 .orEmpty()
             preferencesOf(stringSetPreferencesKey(ProfileManager.PROFILE_IDS) to ids.toSet())
         },
-    ) { File(rootDirectory, FILE_NAME) }
+    ) { rootDirectory / FILE_NAME }
 
     override suspend fun read(profileId: String): Map<String, Any> =
         dataStore.data.first().entries()
@@ -83,7 +84,7 @@ internal class GlobalPreferenceStorage(
         /** Serves the global file, for [ProfileManager] and [GlobalPreferences] to share */
         fun engine(
             scope: CoroutineScope,
-            rootDirectory: File,
+            rootDirectory: Path,
             reports: FailureReports,
         ) = PreferenceEngine(
             storage = GlobalPreferenceStorage(rootDirectory, reports),

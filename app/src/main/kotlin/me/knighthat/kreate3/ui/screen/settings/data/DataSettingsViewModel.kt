@@ -48,6 +48,7 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.database.repository.CleanupRepository
 import me.knighthat.kreate3.database.repository.HistoryRepository
 import me.knighthat.kreate3.database.repository.SongRepository
+import me.knighthat.kreate3.database.toFilePathOrNull
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.imageCacheDir
 import me.knighthat.kreate3.notification.Notifier
@@ -61,7 +62,8 @@ import me.knighthat.kreate3.ui.component.StorageUse
 import me.knighthat.kreate3.ui.component.fileSize
 import me.knighthat.kreate3.ui.component.storageUse
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
-import java.io.File
+import okio.FileSystem
+import okio.Path
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -177,7 +179,7 @@ class DataSettingsViewModel(
      */
     fun clearImageCache(memory: Boolean) = wipe {
         if (memory) loader.memoryCache?.clear()
-        loader.diskCache?.clear() ?: context.imageCacheDir().deleteRecursively()
+        loader.diskCache?.clear() ?: FileSystem.SYSTEM.deleteRecursively(context.imageCacheDir())
     }
 
     /** Deletes every song the song cache keeps, see [SongCaches.clear]. */
@@ -244,7 +246,8 @@ class DataSettingsViewModel(
                 result.playlists.forEach {
                     val owner = PickedCovers.ownerOf(it.playlistId)
                     if (covers.isPickedBy(it.userId, owner, it.thumbnail))
-                        it.thumbnail?.path?.let(::File)?.delete()
+                        it.thumbnail?.toFilePathOrNull()
+                            ?.let { file -> FileSystem.SYSTEM.delete(file, mustExist = false) }
                 }
             }
             Logger.i(tag = TAG) { "Cleaned up the database: $result" }
@@ -275,7 +278,10 @@ class DataSettingsViewModel(
     /** The room the image cache's files take while there is no disk cache to ask. */
     private fun imageCacheFiles(): Long = context.imageCacheDir().filesSize()
 
-    private fun File.filesSize(): Long = walk().filter { it.isFile }.sumOf { it.length() }
+    private fun Path.filesSize(): Long = FileSystem.SYSTEM.listRecursively(this)
+        .sumOf {
+            FileSystem.SYSTEM.metadataOrNull(it)?.takeIf { meta -> meta.isRegularFile }?.size ?: 0L
+        }
 
     private fun <T> Flow<T>.watched(): StateFlow<T?> =
         distinctUntilChanged()

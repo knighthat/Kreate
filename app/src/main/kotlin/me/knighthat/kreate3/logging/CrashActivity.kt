@@ -72,7 +72,8 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import me.knighthat.kreate3.utils.IS_ANDROID_13_AND_UP
-import java.io.File
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import kotlin.system.exitProcess
 
 /**
@@ -89,8 +90,9 @@ class CrashActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val file = intent.getStringExtra(EXTRA_FILE)?.let(::File)
-        val log = file?.takeIf { it.exists() }?.readText().orEmpty()
+        val file = intent.getStringExtra(EXTRA_FILE)?.toPath()
+        val log = file?.takeIf { FileSystem.SYSTEM.exists(it) }
+            ?.let { FileSystem.SYSTEM.read(it) { readUtf8() } }.orEmpty()
 
         setContent {
             CrashTheme {

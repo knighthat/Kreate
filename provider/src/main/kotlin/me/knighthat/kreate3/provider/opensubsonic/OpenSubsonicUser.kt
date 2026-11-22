@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.provider.opensubsonic
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 
 /**
  * The account the app is signed in with on the OpenSubsonic server, as `getUser` says it.

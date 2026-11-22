@@ -20,9 +20,9 @@ package me.knighthat.kreate3.download
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.media3.common.MediaItem
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -32,6 +32,8 @@ import me.knighthat.kreate3.auto.coverSource
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.database.toFilePathOrNull
+import me.knighthat.kreate3.database.toFileUri
 import me.knighthat.kreate3.lyrics.LyricsFinder
 import me.knighthat.kreate3.playback.SongFormatRecorder
 import me.knighthat.kreate3.preferences.Preferences
@@ -46,7 +48,9 @@ import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.screen.player.LyricsSettings
 import me.knighthat.kreate3.ui.screen.player.loadLyrics
 import me.knighthat.kreate3.ui.screen.player.lyricsQuery
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
 import java.security.MessageDigest
 
 /**
@@ -109,7 +113,7 @@ class DownloadedSongStore(
     suspend fun removed(item: MediaItem, remaining: List<MediaItem>) =
         attempt("drop the cover of") {
             val large = coverFile(item)
-            val thumbnail = large?.let(Uri::fromFile)
+            val thumbnail = large?.toFileUri()
             // Nobody has it downloaded anymore
             userSongs.forgetDownload(item.mediaId, thumbnail, everyUser = true)
             if (large == null || thumbnail == null) return@attempt
@@ -119,8 +123,9 @@ class DownloadedSongStore(
             }
             userSongs.forgetThumbnail(thumbnail)
             withContext(Dispatchers.IO) {
-                large.delete()
-                covers.sizedLike(large, SMALL_COVER)?.delete()
+                FileSystem.SYSTEM.delete(large, mustExist = false)
+                covers.sizedLike(large, SMALL_COVER)
+                    ?.let { FileSystem.SYSTEM.delete(it, mustExist = false) }
             }
         }
 
@@ -129,19 +134,19 @@ class DownloadedSongStore(
         val small = covers.sizedLike(large, SMALL_COVER) ?: return
         val source = item.mediaMetadata.artworkUri?.coverSource() ?: return
         for ((file, size) in listOf(small to SMALL_COVER, large to LARGE_COVER)) {
-            if (withContext(Dispatchers.IO) { file.exists() }) continue
+            if (withContext(Dispatchers.IO) { FileSystem.SYSTEM.exists(file) }) continue
             val bitmap = loadCover(item, source, size) ?: return
             withContext(Dispatchers.IO) { write(bitmap, file) }
         }
 
-        val thumbnail = Uri.fromFile(large)
+        val thumbnail = large.toFileUri()
         // Each user who downloaded it
         userSongs.updateDownloaders(item.mediaId) { song ->
             when (covers.kindOf(song.thumbnail)) {
                 CoverKind.NONE, CoverKind.DOWNLOADED -> song.copy(thumbnail = thumbnail)
                 // The user's own stays while its file is there
                 CoverKind.CUSTOM ->
-                    if (song.thumbnail?.path?.let(::File)?.exists() == true)
+                    if (song.thumbnail?.toFilePathOrNull()?.let(FileSystem.SYSTEM::exists) == true)
                         song
                     else
                         song.copy(thumbnail = thumbnail)
@@ -172,11 +177,18 @@ class DownloadedSongStore(
     }
 
     /** Writes [bitmap] to [file], whole or not at all: a cut file would show as a broken cover. */
-    private fun write(bitmap: Bitmap, file: File) {
-        file.parentFile?.mkdirs()
-        val partial = File(file.parentFile, "${file.name}.tmp")
-        partial.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
-        if (!partial.renameTo(file)) partial.delete()
+    private fun write(bitmap: Bitmap, file: Path) {
+        val fileSystem = FileSystem.SYSTEM
+        file.parent?.let(fileSystem::createDirectories)
+        val partial = (file.toString() + ".tmp").toPath()
+        fileSystem.write(partial) {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, outputStream())
+        }
+        try {
+            fileSystem.atomicMove(partial, file)
+        } catch (e: okio.IOException) {
+            fileSystem.delete(partial, mustExist = false)
+        }
     }
 
     private suspend fun saveLyrics(item: MediaItem) {
@@ -200,16 +212,16 @@ class DownloadedSongStore(
      * The large file of the cover of [item], named after the cover's address; `null` without a
      * cover. A cover that already is one of these files is that file.
      */
-    private fun coverFile(item: MediaItem): File? {
+    private fun coverFile(item: MediaItem): Path? {
         val source = item.mediaMetadata.artworkUri?.coverSource() ?: return null
-        if (covers.kindOf(source) == CoverKind.DOWNLOADED) return source.path?.let(::File)
+        if (covers.kindOf(source) == CoverKind.DOWNLOADED) return source.toFilePathOrNull()
         val digest = MessageDigest.getInstance("SHA-256").digest(source.toString().toByteArray())
         val name = digest.take(NAME_BYTES).joinToString("") { "%02x".format(it) }
         return covers.downloaded(name, LARGE_COVER)
     }
 
     /** The cover of [item] once downloaded, as users have it, `null` without a cover. */
-    fun coverOf(item: MediaItem): Uri? = coverFile(item)?.let(Uri::fromFile)
+    fun coverOf(item: MediaItem): Uri? = coverFile(item)?.toFileUri()
 
     /** Runs [block], `false` when it failed, what failed is logged. */
     private suspend fun attempt(what: String, block: suspend () -> Unit): Boolean = try {

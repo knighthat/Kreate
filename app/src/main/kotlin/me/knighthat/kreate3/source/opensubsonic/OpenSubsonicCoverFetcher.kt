@@ -25,6 +25,7 @@ import coil3.disk.DiskCache
 import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.request.Options
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -36,7 +37,6 @@ import me.knighthat.kreate3.source.pictureSide
 import me.knighthat.kreate3.source.readCover
 import me.knighthat.kreate3.source.saveCover
 import java.io.IOException
-import androidx.core.net.toUri as toAndroidUri
 
 /**
  * Loads the covers of an OpenSubsonic server, the `getCoverArt` addresses [OpenSubsonicProvider]
@@ -48,7 +48,7 @@ import androidx.core.net.toUri as toAndroidUri
  * and the detail screens, each kept in Coil's disk cache.
  */
 class OpenSubsonicCoverFetcher(
-    private val uri: android.net.Uri,
+    private val uri: com.eygraber.uri.Uri,
     private val options: Options,
     private val provider: OpenSubsonicProvider,
     private val diskCache: DiskCache?,
@@ -84,7 +84,7 @@ class OpenSubsonicCoverFetcher(
     class Factory(private val provider: OpenSubsonicProvider) : Fetcher.Factory<Uri> {
 
         override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
-            val uri = data.toString().toAndroidUri()
+            val uri = data.toString().toKmpUri()
             return if (provider.isCoverUri(uri)) {
                 OpenSubsonicCoverFetcher(
                     uri,

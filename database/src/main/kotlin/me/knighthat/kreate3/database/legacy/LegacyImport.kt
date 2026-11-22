@@ -29,7 +29,9 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.database.AppDatabase
 import me.knighthat.kreate3.database.entity.SongPlaylistMapEntity
 import me.knighthat.kreate3.database.inTransaction
-import java.io.File
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
 import kotlin.time.Clock
 
 /**
@@ -39,7 +41,7 @@ import kotlin.time.Clock
  * @property name name of the user
  * @property database the old app's database file of that profile
  */
-class LegacyProfile(val id: String, val name: String, val database: File)
+class LegacyProfile(val id: String, val name: String, val database: Path)
 
 /**
  * What an import wrote, totals over every user.
@@ -72,7 +74,7 @@ object LegacyImport {
     suspend fun build(
         context: Context,
         profiles: List<LegacyProfile>,
-        target: File,
+        target: Path,
         downloaded: Set<String> = emptySet(),
     ): LegacyImportResult =
         build(context, profiles, target, BundledSQLiteDriver(), Clock.System, downloaded)
@@ -80,7 +82,7 @@ object LegacyImport {
     internal suspend fun build(
         context: Context,
         profiles: List<LegacyProfile>,
-        target: File,
+        target: Path,
         driver: SQLiteDriver,
         clock: Clock,
         downloaded: Set<String> = emptySet(),
@@ -88,11 +90,11 @@ object LegacyImport {
         require(profiles.map { it.id }.toSet().size == profiles.size) { "Two profiles share an id" }
 
         Logger.i(tag = TAG) { "Importing ${profiles.size} profile(s) of the old app" }
-        target.parentFile?.mkdirs()
+        target.parent?.let(FileSystem.SYSTEM::createDirectories)
         deleteWithJournals(target)
 
         // One file when it's done, with no journal beside it
-        val database = Room.databaseBuilder<AppDatabase>(context, target.path)
+        val database = Room.databaseBuilder<AppDatabase>(context, target.toString())
             .setDriver(driver)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
             .setQueryCoroutineContext(Dispatchers.IO)
@@ -106,7 +108,7 @@ object LegacyImport {
 
             for (profile in profiles) {
                 val library = try {
-                    driver.open(profile.database.path).use { it.readLegacyLibrary() }
+                    driver.open(profile.database.toString()).use { it.readLegacyLibrary() }
                 } catch (e: LegacyImportException) {
                     throw e
                 } catch (e: Exception) {
@@ -155,6 +157,8 @@ object LegacyImport {
         }
     }
 
-    private fun deleteWithJournals(file: File) =
-        listOf("", "-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }
+    private fun deleteWithJournals(file: Path) =
+        listOf("", "-wal", "-shm", "-journal").forEach {
+            FileSystem.SYSTEM.delete((file.toString() + it).toPath(), mustExist = false)
+        }
 }

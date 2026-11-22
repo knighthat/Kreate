@@ -77,6 +77,7 @@ import me.knighthat.kreate3.ui.screen.setupCompletedFile
 import me.knighthat.kreate3.utils.IS_ANDROID_11_AND_UP
 import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
+import okio.FileSystem
 import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 
@@ -163,13 +164,13 @@ class KreateActivity : ComponentActivity() {
         }
 
         // Requires context, must run after `super.onCreate(savedInstanceState)`
-        isSetup = setupCompletedFile().exists()
+        isSetup = FileSystem.SYSTEM.exists(setupCompletedFile())
         audioGranted.value = hasAudioPermission()
         // Don't run subsequent tasks if not yet setup
         if (!isSetup) {
             //<editor-fold defaultstate="collapsed" desc="Skip wizard">
             if (savedInstanceState == null && intent.action == SETUP_WIZARD_SKIP_ACTION) {
-                setupCompletedFile().createNewFile()
+                FileSystem.SYSTEM.write(setupCompletedFile()) {}
                 (applicationContext as KreateApplication).restart()
             }
             //</editor-fold>

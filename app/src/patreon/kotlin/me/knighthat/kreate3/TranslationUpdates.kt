@@ -50,7 +50,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.TranslationUpdates.HASH
 import me.knighthat.kreate3.TranslationUpdates.INTERVAL
-import java.io.File
+import me.knighthat.kreate3.database.isFile
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import java.util.Locale
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -266,7 +269,7 @@ object TranslationUpdates {
             val text = response.bodyAsText()
             val manifest = json.decodeFromString<Manifest>(text)
 
-            val file = AtomicFile(manifestFile())
+            val file = AtomicFile(manifestFile().toFile())
             val out = file.startWrite()
             try {
                 out.write(text.toByteArray())
@@ -289,15 +292,15 @@ object TranslationUpdates {
     private suspend fun readManifest(): Manifest? = withContext(Dispatchers.IO) {
         try {
             val file = manifestFile()
-            if (!file.isFile) return@withContext null
-            json.decodeFromString<Manifest>(AtomicFile(file).readFully().decodeToString())
+            if (!FileSystem.SYSTEM.isFile(file)) return@withContext null
+            json.decodeFromString<Manifest>(AtomicFile(file.toFile()).readFully().decodeToString())
         } catch (e: Exception) {
             Logger.w(e, TAG) { "Couldn't read the kept Crowdin manifest" }
             null
         }
     }
 
-    private fun manifestFile() = File(app.noBackupFilesDir, MANIFEST_FILE)
+    private fun manifestFile(): Path = app.noBackupFilesDir.toOkioPath() / MANIFEST_FILE
 
     // Each language's Android code in its paths, with or without the values- folder of the export
     // pattern: "/content/values-pt-rBR/strings.xml" or "/content/pt-rBR" as "pt-BR",

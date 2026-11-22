@@ -10,6 +10,8 @@ source/ (app-side glue for sources)
   merged in order, de-duplicated.
 - `SongDetails.kt` — `songDetails(origin, songId, youTube, openSubsonic)`: a remote song as its
   source has it now, to store it (`PlayedSongRecorder`, `SongStore`).
+- `KmpUriMapper.kt` — Coil mapper that lets the image loader load a uri-kmp `Uri` (to Coil's own
+  address).
 - `CoverFiles.kt` — covers kept as files under `noBackupFilesDir`: `download_covers` (2 sizes,
   `downloaded(address, size)`, `sizedLike`) and `custom(profileId)` =
   `profiles/<id>/custom_thumbnails` (`backupFiles`/`restore` for the zip backup; `newPlaylistCover`/

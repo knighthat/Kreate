@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.component
 
-import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
@@ -75,6 +74,8 @@ import coil3.compose.AsyncImage
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.auto.coverSource
 import me.knighthat.kreate3.model.Origin
@@ -465,7 +466,12 @@ fun ItemRow(
                 .then(thumbnailModifier)) {
                 Thumbnail(
                     models = thumbnails
-                        ?: listOfNotNull(thumbnailModel(metadata.artworkUri, item.localSongId)),
+                        ?: listOfNotNull(
+                            thumbnailModel(
+                                metadata.artworkUri?.toKmpUri(),
+                                item.localSongId
+                            )
+                        ),
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.matchParentSize(),
                 )

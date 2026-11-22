@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.model.Origin
 
 /**
@@ -94,7 +95,7 @@ private fun ArtistCard(
         modifier = modifier,
     ) {
         Thumbnail(
-            uri = metadata.artworkUri,
+            uri = metadata.artworkUri?.toKmpUri(),
             // Clipped by the picture's modifier
             shape = RectangleShape,
             modifier = Modifier

@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.database.legacy
 
-import android.net.Uri
+import com.eygraber.uri.Uri
 import me.knighthat.kreate3.database.entity.AlbumEntity
 import me.knighthat.kreate3.database.entity.ArtistEntity
 import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity

@@ -18,9 +18,9 @@
 
 package me.knighthat.kreate3.database.view
 
-import android.net.Uri
 import androidx.room.ColumnInfo
 import androidx.room.DatabaseView
+import com.eygraber.uri.Uri
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Duration
 import kotlin.time.Instant

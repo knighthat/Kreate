@@ -39,6 +39,7 @@ android {
 dependencies {
     // Settings that hold one of the shared words, like LyricsSync
     api(project(":model"))
+    api(libs.okio)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.kermit)

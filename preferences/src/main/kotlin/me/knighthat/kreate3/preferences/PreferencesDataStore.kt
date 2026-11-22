@@ -33,7 +33,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
-import java.io.File
+import okio.Path
 import java.io.IOException
 
 /**
@@ -61,9 +61,9 @@ internal fun createPreferencesDataStore(
     steps: List<SchemaStep>,
     name: String,
     replaceDamaged: () -> Preferences,
-    produceFile: () -> File,
+    produceFile: () -> Path,
 ): DataStore<Preferences> =
-    PreferenceDataStoreFactory.create(
+    PreferenceDataStoreFactory.createWithPath(
         corruptionHandler = ReplaceFileCorruptionHandler {
             Logger.e(it, "PreferencesDataStore") { "The $name file is damaged and was replaced" }
             replaceDamaged()

@@ -18,10 +18,10 @@
 
 package me.knighthat.kreate3.database.dao
 
-import android.net.Uri
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Query
+import com.eygraber.uri.Uri
 
 /** A playlist [CleanupDao.deleteEmptyPlaylists] is about to delete, with its picture. */
 internal data class EmptyPlaylistRow(

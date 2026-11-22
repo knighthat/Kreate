@@ -18,6 +18,10 @@
 
 package me.knighthat.kreate3.font
 
+import me.knighthat.kreate3.writeBytes
+import me.knighthat.kreate3.writeText
+import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -27,7 +31,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
-import java.io.File
 
 /** Fonts the user picked: telling a font from any other file, what is kept, and what a backup holds. */
 class FontFilesTest {
@@ -36,7 +39,7 @@ class FontFilesTest {
     val folder = TemporaryFolder()
 
     /** A font file with the table directory of [tags] and nothing behind it. */
-    private fun font(vararg tags: String, magic: Int = 0x00010000): File {
+    private fun font(vararg tags: String, magic: Int = 0x00010000): Path {
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { out ->
             out.writeInt(magic)
@@ -47,7 +50,7 @@ class FontFilesTest {
                 out.write(ByteArray(12))
             }
         }
-        return folder.newFile().apply { writeBytes(bytes.toByteArray()) }
+        return folder.newFile().toOkioPath().apply { writeBytes(bytes.toByteArray()) }
     }
 
     @Test
@@ -55,8 +58,11 @@ class FontFilesTest {
         assertTrue(Sfnt.isFont(font("cmap", "glyf")))
         // OpenType with outlines of its own
         assertTrue(Sfnt.isFont(font("CFF ", magic = 0x4F54544F)))
-        assertFalse(Sfnt.isFont(folder.newFile().apply { writeText("not a font at all") }))
-        assertFalse(Sfnt.isFont(folder.newFile()))
+        assertFalse(
+            Sfnt.isFont(
+                folder.newFile().toOkioPath().apply { writeText("not a font at all") })
+        )
+        assertFalse(Sfnt.isFont(folder.newFile().toOkioPath()))
         assertFalse(Sfnt.isFont(font(magic = 0x00010000)))
     }
 
@@ -64,7 +70,7 @@ class FontFilesTest {
     fun aVariableFontHasAnFvarTable() {
         assertTrue(Sfnt.isVariable(font("cmap", "fvar", "glyf")))
         assertFalse(Sfnt.isVariable(font("cmap", "glyf")))
-        assertFalse(Sfnt.isVariable(folder.newFile().apply { writeText("text") }))
+        assertFalse(Sfnt.isVariable(folder.newFile().toOkioPath().apply { writeText("text") }))
     }
 
     @Test

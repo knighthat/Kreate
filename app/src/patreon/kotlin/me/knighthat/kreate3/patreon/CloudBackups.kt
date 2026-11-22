@@ -44,7 +44,9 @@ import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
-import java.io.File
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
+import okio.buffer
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -79,7 +81,7 @@ class CloudBackups internal constructor(
 ) {
 
     // When the last cloud backup was uploaded, in milliseconds since the epoch
-    private val lastFile = File(context.noBackupFilesDir, LAST_FILE)
+    private val lastFile = context.noBackupFilesDir.toOkioPath() / LAST_FILE
 
     /** How a run ended, for the worker. */
     enum class Outcome {
@@ -136,9 +138,9 @@ class CloudBackups internal constructor(
         return try {
             upload()
             withContext(Dispatchers.IO) {
-                lastFile.writeText(
-                    System.currentTimeMillis().toString()
-                )
+                FileSystem.SYSTEM.write(lastFile) {
+                    writeUtf8(System.currentTimeMillis().toString())
+                }
             }
             remoteBackups.forget()
             Logger.i(tag = TAG) { "Backed up to the cloud" }
@@ -167,14 +169,15 @@ class CloudBackups internal constructor(
     }
 
     private suspend fun upload() {
-        val zip = File(context.cacheDir, "cloud_backup.zip")
+        val zip = context.cacheDir.toOkioPath() / "cloud_backup.zip"
         try {
             // Cleaned up, less to send
-            backup.export(zip.outputStream(), cleanUp = true)
-            val data = withContext(Dispatchers.IO) { zip.readBytes() }
+            backup.export(FileSystem.SYSTEM.sink(zip).buffer().outputStream(), cleanUp = true)
+            val data =
+                withContext(Dispatchers.IO) { FileSystem.SYSTEM.read(zip) { readByteArray() } }
             account.withToken { files.upload(it, fileName(), data) }
         } finally {
-            withContext(Dispatchers.IO) { zip.delete() }
+            withContext(Dispatchers.IO) { FileSystem.SYSTEM.delete(zip, mustExist = false) }
         }
     }
 
@@ -186,7 +189,9 @@ class CloudBackups internal constructor(
 
     /** `0` when there is none or it can't be read. */
     private suspend fun lastBackup(): Long = withContext(Dispatchers.IO) {
-        runCatching { lastFile.readText().trim().toLong() }.getOrDefault(0)
+        runCatching {
+            FileSystem.SYSTEM.read(lastFile) { readUtf8() }.trim().toLong()
+        }.getOrDefault(0)
     }
 
     private fun scheduleNext(delay: Duration) {

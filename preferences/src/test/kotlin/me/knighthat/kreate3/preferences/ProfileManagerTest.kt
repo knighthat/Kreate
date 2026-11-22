@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,8 +34,6 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class ProfileManagerTest {
 
@@ -47,7 +46,7 @@ class ProfileManagerTest {
         }
     }
 
-    private lateinit var root: File
+    private lateinit var root: Path
     private lateinit var scope: CoroutineScope
     private val storage = DeleteRecorder()
     private lateinit var profiles: ProfileManager
@@ -58,7 +57,7 @@ class ProfileManagerTest {
 
     @Before
     fun setUp() {
-        root = Files.createTempDirectory("profiles").toFile()
+        root = tempDirectory("profiles")
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         profiles = ProfileManager(scope, root, storage)
         eventually { profiles.activeId.value == Profile.DEFAULT_ID }
@@ -131,10 +130,10 @@ class ProfileManagerTest {
 
     @Test
     fun aDamagedGlobalFileIsRebuiltFromTheProfileFolders() = runBlocking {
-        val damagedRoot = Files.createTempDirectory("damaged").toFile()
+        val damagedRoot = tempDirectory("damaged")
         Profile.directory(damagedRoot, "work").mkdirs()
         // Not a protobuf message
-        File(damagedRoot, GlobalPreferenceStorage.FILE_NAME).writeBytes(byteArrayOf(-1, -1, -1, -1))
+        (damagedRoot / GlobalPreferenceStorage.FILE_NAME).writeBytes(byteArrayOf(-1, -1, -1, -1))
         try {
             val damaged = ProfileManager(scope, damagedRoot, storage)
 

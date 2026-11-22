@@ -19,7 +19,11 @@
 package me.knighthat.kreate3.logging
 
 import android.content.Context
-import java.io.File
+import me.knighthat.kreate3.database.isFile
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import okio.buffer
 import java.io.OutputStream
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -45,34 +49,36 @@ internal object LogFiles {
     /** The most [tail] reads, a clipboard can't take much more. */
     const val COPY_LIMIT_BYTES = 200 * 1024
 
-    fun logDirectory(context: Context): File =
-        (context.externalCacheDir ?: context.cacheDir).resolve("logs")
+    fun logDirectory(context: Context): Path =
+        (context.externalCacheDir ?: context.cacheDir).toOkioPath() / "logs"
 
-    fun crashDirectory(context: Context): File =
-        (context.getExternalFilesDir(null) ?: context.filesDir).resolve("crashlogs")
+    fun crashDirectory(context: Context): Path =
+        (context.getExternalFilesDir(null) ?: context.filesDir).toOkioPath() / "crashlogs"
 
     /** `kreate.log`, then `kreate.1.log` (the newest of the rolled over ones) and so on. */
-    fun current(directory: File) = File(directory, CURRENT_NAME)
+    fun current(directory: Path) = directory / CURRENT_NAME
 
-    fun rolled(directory: File, index: Int) = File(directory, "kreate.$index.log")
+    fun rolled(directory: Path, index: Int) = directory / "kreate.$index.log"
 
     /** The log files that exist, the newest first. */
-    fun all(directory: File): List<File> {
-        val files = directory.listFiles { file ->
-            file.isFile && file.name.startsWith("kreate") && file.name.endsWith(".log")
+    fun all(directory: Path): List<Path> {
+        val fileSystem = FileSystem.SYSTEM
+        val files = fileSystem.listOrNull(directory).orEmpty().filter { file ->
+            fileSystem.isFile(file) && file.name.startsWith("kreate") && file.name.endsWith(".log")
         }
-            .orEmpty()
-        return files.sortedByDescending { it.lastModified() }
+        return files.sortedByDescending {
+            fileSystem.metadataOrNull(it)?.lastModifiedAtMillis ?: 0L
+        }
     }
 
     /**
      * The end of [file], at most [limit] bytes and starting on a line. Empty when it can't be read.
      */
-    fun tail(file: File, limit: Int = COPY_LIMIT_BYTES): String = try {
-        file.inputStream().use { input ->
-            val length = file.length()
+    fun tail(file: Path, limit: Int = COPY_LIMIT_BYTES): String = try {
+        FileSystem.SYSTEM.source(file).buffer().use { input ->
+            val length = FileSystem.SYSTEM.metadata(file).size ?: 0L
             if (length > limit) input.skip(length - limit)
-            val text = input.readBytes().toString(Charsets.UTF_8)
+            val text = input.readUtf8()
             if (length > limit) text.substringAfter('\n', text) else text
         }
     } catch (_: Exception) {
@@ -83,7 +89,7 @@ internal object LogFiles {
      * The latest of the log: the current file, with the end of the one before when the current one
      * is too short to hold [limit].
      */
-    fun latest(directory: File, limit: Int = COPY_LIMIT_BYTES): String {
+    fun latest(directory: Path, limit: Int = COPY_LIMIT_BYTES): String {
         val files = all(directory)
         val builder = StringBuilder()
         for (file in files.take(2).reversed()) builder.append(tail(file, limit))
@@ -97,7 +103,7 @@ internal object LogFiles {
      * stack trace, belong to it.
      */
     fun latestSince(
-        directory: File,
+        directory: Path,
         sinceMillis: Long,
         limit: Int = COPY_LIMIT_BYTES,
         untilMillis: Long = Long.MAX_VALUE,
@@ -116,12 +122,12 @@ internal object LogFiles {
     }
 
     /** Writes every log file to [output] as a zip. Returns how many files it holds. */
-    fun zip(directory: File, output: OutputStream): Int {
+    fun zip(directory: Path, output: OutputStream): Int {
         val files = all(directory)
         ZipOutputStream(output).use { zip ->
             files.forEach { file ->
                 zip.putNextEntry(ZipEntry(file.name))
-                file.inputStream().use { it.copyTo(zip) }
+                FileSystem.SYSTEM.source(file).buffer().inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
             }
         }

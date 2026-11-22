@@ -19,8 +19,8 @@
 package me.knighthat.kreate3.presence
 
 import android.content.Context
-import android.net.Uri
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

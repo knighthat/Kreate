@@ -18,10 +18,10 @@
 
 package me.knighthat.kreate3.database.repository
 
-import android.net.Uri
 import androidx.paging.PagingData
 import androidx.room.RoomRawQuery
 import androidx.sqlite.SQLiteStatement
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map

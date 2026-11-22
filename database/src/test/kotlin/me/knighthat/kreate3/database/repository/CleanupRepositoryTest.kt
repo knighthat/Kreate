@@ -18,8 +18,8 @@
 
 package me.knighthat.kreate3.database.repository
 
-import android.net.Uri
 import androidx.room.useReaderConnection
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest
 import me.knighthat.kreate3.database.entity.LyricsEntity

@@ -26,14 +26,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okio.Path
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class SecretStoreTest {
 
@@ -61,14 +60,14 @@ class SecretStoreTest {
         }
     }
 
-    private lateinit var root: File
+    private lateinit var root: Path
     private lateinit var scope: CoroutineScope
     private lateinit var storeScope: CoroutineScope
     private lateinit var profiles: ProfileManager
     private lateinit var store: SecretStore
 
     private fun secretsFile(profileId: String) =
-        File(Profile.directory(root, profileId), "secrets.preferences_pb")
+        (Profile.directory(root, profileId) / "secrets.preferences_pb")
 
     private fun eventually(check: () -> Boolean) = runBlocking {
         withTimeout(5_000) { while (!check()) delay(10) }
@@ -83,7 +82,7 @@ class SecretStoreTest {
 
     @Before
     fun setUp() {
-        root = Files.createTempDirectory("secrets").toFile()
+        root = tempDirectory("secrets")
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         profiles = ProfileManager(scope, root, NoStorage())
         eventually { profiles.activeId.value == Profile.DEFAULT_ID }
@@ -108,10 +107,7 @@ class SecretStoreTest {
         eventually { password.value == "hunter2" && key.value == "abc" }
         assertTrue(secretsFile(Profile.DEFAULT_ID).isFile)
         assertFalse(
-            File(
-                Profile.directory(root, Profile.DEFAULT_ID),
-                "preferences.preferences_pb"
-            ).exists()
+            (Profile.directory(root, Profile.DEFAULT_ID) / "preferences.preferences_pb").exists()
         )
     }
 
@@ -191,7 +187,7 @@ class SecretStoreTest {
         // Stopped first, or it may clean the folder up before the file is in it
         storeScope.cancel()
         val orphan = Profile.directory(root, "gone").apply { mkdirs() }
-        File(orphan, "secrets.preferences_pb").writeText("")
+        (orphan / "secrets.preferences_pb").writeText("")
         restart()
 
         eventually { !orphan.exists() }
@@ -204,7 +200,7 @@ class SecretStoreTest {
         device.update("shared")
         profile.update("mine")
         eventually { device.value == "shared" && profile.value == "mine" }
-        assertTrue(File(root, "device_secrets.preferences_pb").isFile)
+        assertTrue((root / "device_secrets.preferences_pb").isFile)
 
         val other = runBlocking { profiles.add("other")!! }
         runBlocking { profiles.switchTo(other) }
@@ -242,7 +238,7 @@ class SecretStoreTest {
             )
         )
         // A folder of its own, two stores can't share the files of setUp's
-        val movedRoot = Files.createTempDirectory("moved").toFile()
+        val movedRoot = tempDirectory("moved")
         val movedScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val movedProfiles = ProfileManager(movedScope, movedRoot, storage)
         eventually { movedProfiles.activeId.value == Profile.DEFAULT_ID }
@@ -254,10 +250,7 @@ class SecretStoreTest {
         // Other preferences stay where they are
         assertEquals(mapOf("theme_mode" to "DARK"), storage.files[Profile.DEFAULT_ID])
         assertTrue(
-            File(
-                Profile.directory(movedRoot, Profile.DEFAULT_ID),
-                "secrets.preferences_pb"
-            ).isFile
+            (Profile.directory(movedRoot, Profile.DEFAULT_ID) / "secrets.preferences_pb").isFile
         )
 
         movedScope.cancel()
@@ -267,7 +260,7 @@ class SecretStoreTest {
     @Test
     fun aDamagedFileIsReportedAndReplaced() {
         secretsFile(Profile.DEFAULT_ID).apply {
-            parentFile!!.mkdirs()
+            parent!!.mkdirs()
             // Not a protobuf message
             writeBytes(byteArrayOf(-1, -1, -1, -1))
         }

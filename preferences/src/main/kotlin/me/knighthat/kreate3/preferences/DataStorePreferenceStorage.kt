@@ -29,7 +29,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.io.File
+import okio.FileSystem
+import okio.Path
 
 /**
  * Keeps one [DataStore] per profile, files are `<root>/profiles/<id>/preferences.preferences_pb`.
@@ -39,7 +40,7 @@ import java.io.File
  * @param onDamaged called when a damaged profile file was replaced with an empty one
  */
 internal class DataStorePreferenceStorage(
-    private val rootDirectory: File,
+    private val rootDirectory: Path,
     private val onDamaged: () -> Unit = {},
 ) : PreferenceStorage {
 
@@ -57,8 +58,7 @@ internal class DataStorePreferenceStorage(
 
     override suspend fun delete(profileId: String) = mutex.withLock {
         openStores.remove(profileId)?.scope?.cancel()
-        profileDirectory(profileId).deleteRecursively()
-        Unit
+        FileSystem.SYSTEM.deleteRecursively(profileDirectory(profileId))
     }
 
     override fun reasonOf(error: Exception): PreferenceFailure.Reason = failureReasonOf(error)
@@ -75,12 +75,12 @@ internal class DataStorePreferenceStorage(
                     onDamaged()
                     emptyPreferences()
                 },
-            ) { File(profileDirectory(profileId), PROFILE_FILE_NAME) }
+            ) { profileDirectory(profileId) / PROFILE_FILE_NAME }
             OpenStore(storeScope, dataStore)
         }.dataStore
     }
 
-    private fun profileDirectory(profileId: String): File =
+    private fun profileDirectory(profileId: String): Path =
         Profile.directory(rootDirectory, profileId)
 
     internal companion object {

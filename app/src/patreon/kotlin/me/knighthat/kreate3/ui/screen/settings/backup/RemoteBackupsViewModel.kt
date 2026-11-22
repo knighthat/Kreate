@@ -50,6 +50,8 @@ import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.patreon.PatreonAccount
 import me.knighthat.kreate3.patreon.PatreonSession
 import me.knighthat.kreate3.patreon.RemoteBackups
+import okio.FileSystem
+import okio.buffer
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -176,7 +178,7 @@ class RemoteBackupsViewModel(
                         return@async
                     }
                     _restoring.value = Restoring(file, Restoring.Step.READING)
-                    zip.inputStream().use { backup.stage(it) }
+                    FileSystem.SYSTEM.source(zip).buffer().inputStream().use { backup.stage(it) }
                     (context.applicationContext as KreateApplication).restart()
                 }.await()
             } catch (e: CancellationException) {
@@ -250,7 +252,10 @@ class RemoteBackupsViewModel(
                         withContext(Dispatchers.IO) {
                             val output = context.contentResolver.openOutputStream(target, "wt")
                                 ?: throw FileNotFoundException("Can't write to the file picked")
-                            output.use { out -> zip.inputStream().use { it.copyTo(out) } }
+                            output.use { out ->
+                                FileSystem.SYSTEM.source(zip).buffer().inputStream()
+                                    .use { it.copyTo(out) }
+                            }
                         }
                     } catch (e: CancellationException) {
                         throw e

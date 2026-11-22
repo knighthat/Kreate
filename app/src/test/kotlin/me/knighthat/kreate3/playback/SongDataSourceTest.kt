@@ -19,7 +19,6 @@
 package me.knighthat.kreate3.playback
 
 import android.content.Context
-import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
@@ -27,15 +26,19 @@ import androidx.media3.datasource.FileDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
+import com.eygraber.uri.Uri
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.model.Song
+import me.knighthat.kreate3.database.toFileUri
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Provider
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.SearchResults
+import me.knighthat.kreate3.writeBytes
 import okhttp3.OkHttpClient
+import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -45,7 +48,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
-import java.io.File
 
 /**
  * Where songs are read from: downloads, then the cache, then their address. Songs are set to
@@ -71,10 +73,10 @@ class SongDataSourceTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 
     private val audio = ByteArray(64 * 1024) { it.toByte() }
-    private val file = File(context.filesDir, "song.bin").apply { writeBytes(audio) }
+    private val file = (context.filesDir.toOkioPath() / "song.bin").apply { writeBytes(audio) }
 
     /** The song's address, `null` for a source that is off. */
-    private var address: Uri? = Uri.fromFile(file)
+    private var address: Uri? = file.toFileUri()
 
     private val local = FakeProvider(Origin.LOCAL) { address }
     private val server = FakeProvider(Origin.OPEN_SUBSONIC) { address }
@@ -108,7 +110,7 @@ class SongDataSourceTest {
         val source = factory.createDataSource()
         val out = ByteArrayOutputStream()
         try {
-            source.open(DataSpec(song.uri))
+            source.open(DataSpec.Builder().setUri(song.uri.toString()).build())
             val buffer = ByteArray(8 * 1024)
             while (true) {
                 val read = source.read(buffer, 0, buffer.size)
@@ -169,7 +171,7 @@ class SongDataSourceTest {
         CacheWriter(
             CacheDataSource(caches.downloads, FileDataSource()),
             DataSpec.Builder()
-                .setUri(Uri.fromFile(file))
+                .setUri(file.toFileUri().toString())
                 .setKey(song.copy(quality = StreamQuality.HIGH).cacheKey)
                 .build(),
             null,
@@ -186,11 +188,11 @@ class SongDataSourceTest {
     /** Writes [bytes] to [cache] as the [quality] copy of [song]. */
     private fun store(cache: Cache, song: QueuedSong, quality: StreamQuality, bytes: ByteArray) {
         val source =
-            File(context.filesDir, "stored-${quality.name}.bin").apply { writeBytes(bytes) }
+            (context.filesDir.toOkioPath() / "stored-${quality.name}.bin").apply { writeBytes(bytes) }
         CacheWriter(
             CacheDataSource(cache, FileDataSource()),
             DataSpec.Builder()
-                .setUri(Uri.fromFile(source))
+                .setUri(source.toFileUri().toString())
                 .setKey(song.copy(quality = quality).cacheKey)
                 .build(),
             null,
@@ -257,7 +259,7 @@ class SongDataSourceTest {
         CacheWriter(
             CacheDataSource(caches.downloads, upstream.createDataSource()),
             DataSpec.Builder()
-                .setUri(song.uri)
+                .setUri(song.uri.toString())
                 .setKey(song.copy(quality = quality).cacheKey)
                 .build(),
             null,

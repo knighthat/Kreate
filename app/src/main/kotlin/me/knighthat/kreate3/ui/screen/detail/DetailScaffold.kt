@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -33,8 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
+import com.eygraber.uri.Uri
+import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.LocalTooltipSide
 import me.knighthat.kreate3.ui.component.TooltipSide
@@ -52,7 +52,7 @@ data class OpenedItem(val name: String?, val picture: Uri?)
 
 /** The [OpenedItem] in the arguments of a screen, nothing when opened by id alone. */
 internal fun SavedStateHandle.openedItem(): OpenedItem =
-    OpenedItem(get<String>(OPENED_NAME), get<String>(OPENED_PICTURE)?.toUri())
+    OpenedItem(get<String>(OPENED_NAME), get<String>(OPENED_PICTURE)?.toKmpUri())
 
 /**
  * The frame of a detail screen: a small top bar with a back button, the [title] of the item (with
