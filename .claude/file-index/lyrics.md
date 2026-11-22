@@ -26,7 +26,8 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
   failed.
 - Sources: `BetterLyricsSource.kt` (TTML), `LyricsPlusSource.kt` (mirrors, JSON),
   `LrcLibSource.kt` (/api/search, LRC) — see `.claude/rules/lyrics.md`. The YouTube one is
-  `app/.../source/youtube/YouTubeLyricsSource.kt` (needs `:provider`), bound in `KreateApplication`'
+  `android/.../source/youtube/YouTubeLyricsSource.kt` (needs `:provider`), bound in
+  `KreateApplication`'
   s Koin module.
 - `LyricsModule.kt` — Koin `lyricsModule`: each source `bind LyricsSource::class`;
   `LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider })`.

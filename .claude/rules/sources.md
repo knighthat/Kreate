@@ -1,10 +1,10 @@
 ---
 paths:
   - "provider/**"
-  - "app/src/main/kotlin/**/source/**"
-  - "app/src/main/kotlin/**/playback/**"
-  - "app/src/main/kotlin/**/ui/screen/settings/network/**"
-  - "app/src/main/kotlin/**/ui/screen/detail/**"
+  - "android/src/main/kotlin/**/source/**"
+  - "android/src/main/kotlin/**/playback/**"
+  - "android/src/main/kotlin/**/ui/screen/settings/network/**"
+  - "android/src/main/kotlin/**/ui/screen/detail/**"
 ---
 
 # External sources (YouTube, OpenSubsonic)

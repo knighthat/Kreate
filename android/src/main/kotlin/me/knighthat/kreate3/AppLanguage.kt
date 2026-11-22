@@ -59,7 +59,7 @@ object AppLanguage {
     /**
      * Languages the app has texts in: English and every translation Crowdin merged into
      * `src/crowdin/res/` before the build (foss, github; see `crowdin.yml` and
-     * `app/build.gradle.kts`), or English and the languages of Crowdin's distribution (patreon,
+     * `android/build.gradle.kts`), or English and the languages of Crowdin's distribution (patreon,
      * see [TranslationUpdates.languages]). Sorted by [displayName].
      */
     val available: List<Locale>

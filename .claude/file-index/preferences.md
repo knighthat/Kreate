@@ -26,7 +26,8 @@ atomicfu lock).
   (`secret(name, device = true)`: `PATREON_TOKEN`, `PATREON_REFRESH`, `PATREON_PROFILE`) are in
   `noBackupFilesDir/device_secrets.preferences_pb`, the same for every profile, kept through resets
   and profile deletion.
-- `app/res/xml/backup_rules.xml` (API ≤30) + `data_extraction_rules.xml` (API 31+) — backup/transfer
+- `android/res/xml/backup_rules.xml` (API ≤30) + `data_extraction_rules.xml` (API 31+) —
+  backup/transfer
   exclusions (`.claude/rules/storage.md`).
 - `preferences/PreferencesBackup.kt` — preference files for a backup (global + profiles/<id>
   /preferences), path check, `restore`, schema versions.; `stagedOpenSubsonic` reads the

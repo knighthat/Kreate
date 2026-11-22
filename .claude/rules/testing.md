@@ -10,11 +10,11 @@ paths:
 - The Kotlin Multiplatform modules (`:model`, `:database`, `:preferences`, `:provider`, `:lyrics`,
   `:shazam`, `:discord`, `:api`) keep their tests in `src/androidHostTest/` (JUnit on the JVM, run
   by `./gradlew :<module>:testAndroidHostTest`); no module has common tests yet, so the JVM
-  target (`jvmTest`) has nothing to run. `:app` keeps `src/test/`.
+  target (`jvmTest`) has nothing to run. `:android` keeps `src/test/`.
 
-- `:app` tests run only on the `githubUniversal` variant:
-  `./gradlew :app:testGithubUniversalDebugUnitTest`.
-  A root `testDebugUnitTest` silently skips `:app`.
+- `:android` tests run only on the `githubUniversal` variant:
+  `./gradlew :android:testGithubUniversalDebugUnitTest`.
+  A root `testDebugUnitTest` silently skips `:android`.
 - To force tests to run again, name the real tasks with `--rerun` (e.g.
   `testGithubUniversalDebugUnitTest --rerun`). `./gradlew test --rerun` and `cleanTest test` report
   success in under a second without running anything. `--rerun` covers only the task right before

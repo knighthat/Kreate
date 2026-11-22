@@ -1,12 +1,12 @@
 #
 # Crowdin CLI configuration (run from .gitlab/ci/crowdin.yml).
 #
-# Only the English texts (app/src/main/res/values/, and app/src/patreon/res/values/ for the patreon
+# Only the English texts (android/src/main/res/values/, and android/src/patreon/res/values/ for the patreon
 # build's own) are written in this repo. Translations are
-# downloaded into app/src/crowdin/res/values-<code>/ before each release, a resource dir of the foss
+# downloaded into android/src/crowdin/res/values-<code>/ before each release, a resource dir of the foss
 # and github builds only (patreon ships none); the app counts every folder it finds there as a
-# supported language (see app/build.gradle.kts). The patreon build pulls its texts from the
-# "android-app-texts" distribution instead (TranslationUpdates in app/src/patreon), which serves what
+# supported language (see android/build.gradle.kts). The patreon build pulls its texts from the
+# "android-app-texts" distribution instead (TranslationUpdates in android/src/patreon), which serves what
 # it had at its last release.
 #
 # Credentials come from the environment, never from this file:
@@ -21,17 +21,17 @@ base_url: "https://api.crowdin.com"
 preserve_hierarchy: true
 
 files:
-  - source: /app/src/main/res/values/*.strings.xml
-    translation: /app/src/crowdin/res/values-%android_code%/%original_file_name%
+  - source: /android/src/main/res/values/*.strings.xml
+    translation: /android/src/crowdin/res/values-%android_code%/%original_file_name%
     # Untranslated texts are left out, Android shows the English ones in their place
     skip_untranslated_strings: true
   # Texts only the patreon build has. It reads them from the distribution like the rest, so the
   # copies downloaded here go nowhere (git-ignored): the foss and github builds don't have these keys
-  - source: /app/src/patreon/res/values/*.strings.xml
-    translation: /app/src/patreon/crowdin/values-%android_code%/%original_file_name%
+  - source: /android/src/patreon/res/values/*.strings.xml
+    translation: /android/src/patreon/crowdin/values-%android_code%/%original_file_name%
     skip_untranslated_strings: true
-  - source: /app/src/main/res/values/plurals.xml
-    translation: /app/src/crowdin/res/values-%android_code%/plurals.xml
+  - source: /android/src/main/res/values/plurals.xml
+    translation: /android/src/crowdin/res/values-%android_code%/plurals.xml
     skip_untranslated_strings: true
   # Store listing (F-Droid reads fastlane/metadata/android/<locale>/), a missing file falls back to
   # en-US. The title stays "Kreate" everywhere, like app_name

@@ -10,7 +10,7 @@
 #                       keeps; a cache that was cleared counts as changed.
 #
 # Each release makes the distribution's manifest newer, so every patreon install downloads its
-# language again at its next check (at most every 48 h, see TranslationUpdates in app/src/patreon):
+# language again at its next check (at most every 48 h, see TranslationUpdates in android/src/patreon):
 # releasing without a change would cost every install requests for nothing. The export goes through
 # the Crowdin API, not the CDN, so checking costs no CDN requests.
 #

@@ -2,7 +2,7 @@
 
 ## Sizes and disk cache
 
-New image sources follow the same two sizes (helpers in `app/.../source/CoverCache.kt`).
+New image sources follow the same two sizes (helpers in `android/.../source/CoverCache.kt`).
 
 - **OpenSubsonic and local:** two sizes in Coil's disk cache. 512 for rows and cards (picked when
   drawn under 512); 1440 for the player and detail screens, also when drawn exactly 512 or when the

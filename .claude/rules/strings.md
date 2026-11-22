@@ -1,8 +1,8 @@
 ---
 paths:
-  - "app/src/main/res/values*/**"
-  - "app/src/patreon/res/values/**"
-  - "app/src/main/kotlin/**/ui/component/EnumLabels.kt"
+  - "android/src/main/res/values*/**"
+  - "android/src/patreon/res/values/**"
+  - "android/src/main/kotlin/**/ui/component/EnumLabels.kt"
 ---
 
 # String resources
@@ -10,7 +10,7 @@ paths:
 What stays a literal: `ui.md`.
 
 Only the English source files (`values/*.xml`) are edited here. Translations come from Crowdin
-(`crowdin.yml`) and are merged into `app/src/crowdin/res/values-*/` (foss and github only,
+(`crowdin.yml`) and are merged into `android/src/crowdin/res/values-*/` (foss and github only,
 patreon ships none) from the `*_l10n` branches; never touch a `values-*/` file there, not even when
 a key is removed, renamed or merged: Crowdin follows the source at
 its next sync.
@@ -20,8 +20,10 @@ its next sync.
 English texts sit in `values/*.strings.xml`, one file per kind of text, picked by the key prefix
 (`plurals.xml` stays one file). Add a string to its file; Crowdin sees a moved string as new, so
 never move keys between files. A text only the patreon build uses goes in the file of the same name
-in `app/src/patreon/res/values/` (Crowdin takes those too, `crowdin.yml`) when it's about Patreon or
-cloud backup; a general one ("Downloading…", "Restore") goes in `app/src/main/res/values/` so every
+in `android/src/patreon/res/values/` (Crowdin takes those too, `crowdin.yml`) when it's about
+Patreon or
+cloud backup; a general one ("Downloading…", "Restore") goes in `android/src/main/res/values/` so
+every
 build can reuse it, as does one that main code uses too.
 
 | File                        | Prefixes                                             |

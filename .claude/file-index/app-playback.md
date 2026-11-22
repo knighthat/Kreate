@@ -1,6 +1,6 @@
-# File index: `:app` playback/
+# File index: `:android` playback/
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
@@ -87,7 +87,8 @@ playback/
   setting → new copy → offline best), pins it for seeks, `readEnded` drops lower copies once the
   read one is whole.
 - `SongDataSource.kt` — `songDataSourceFactory`: local → direct, remote → downloads (read-only) →
-  cache → ResolvingDataSource → `StreamDataSource` (app/OpenSubsonic OkHttp, 403 → `refused`, server
+  cache → ResolvingDataSource → `StreamDataSource` (android/OpenSubsonic OkHttp, 403 → `refused`,
+  server
   Content-Type → `answered`; an http (s) stream unread for `REOPEN_AFTER_MS` 30 s is reopened at
   its read position before the next read); router sets the `CacheCopies` copy as DataSpec key +
   customData,

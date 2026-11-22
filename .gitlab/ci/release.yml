@@ -63,7 +63,7 @@ build:
     GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dkotlin.compiler.execution.strategy=in-process
   # One cache for every tag: it holds the Gradle distribution, the downloaded dependencies and the
   # task outputs of the build cache (org.gradle.caching=true), so a new tag only recompiles what
-  # changed since the last one. Not keyed per ref, a tag never repeats. app/build stays out: the
+  # changed since the last one. Not keyed per ref, a tag never repeats. android/build stays out: the
   # APKs always come from the tagged source.
   cache:
     key: gradle-patreon
@@ -92,11 +92,11 @@ build:
     - ./gradlew --console=plain --build-cache assemblePatreonUniversalRelease assemblePatreonArmv7Release assemblePatreonArm64Release assemblePatreonX86Release assemblePatreonX86_64Release
     - mkdir dist
     - |
-      for apk in app/build/outputs/apk/patreon*/release/kreate-*.apk; do
+      for apk in android/build/outputs/apk/patreon*/release/kreate-*.apk; do
         cp "$apk" "dist/$(basename "$apk")"
       done
     - |
-      MAPPINGS=$(ls app/build/outputs/mapping/patreon*Release/mapping.txt)
+      MAPPINGS=$(ls android/build/outputs/mapping/patreon*Release/mapping.txt)
       test "$(echo "$MAPPINGS" | wc -l)" = 5
       FIRST=$(echo "$MAPPINGS" | head -n 1)
       if echo "$MAPPINGS" | xargs -n 1 cmp -s "$FIRST"; then

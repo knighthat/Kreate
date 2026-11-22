@@ -51,7 +51,10 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Kreate"
-include(":app")
+include(":android")
+include(":composeApp")
+include(":tv")
+include(":desktop")
 include(":database")
 include(":preferences")
 include(":provider")

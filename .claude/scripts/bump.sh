@@ -22,7 +22,7 @@
 #   bump.sh <major|minor|patch|beta|X.Y.Z|X.Y.Z-beta.N> [--keep-code] [--dry-run]
 #
 # - Writes versionName (and versionCode + 1, unless --keep-code) in gradle/libs.versions.toml.
-# - Stable release: checks the bump against app/src/main/res/raw/changelogs.yml (any adds,
+# - Stable release: checks the bump against android/src/main/res/raw/changelogs.yml (any adds,
 #   removes or changes need at least a minor bump), then writes the shortened notes to
 #   fastlane/metadata/android/en-US/changelogs/<versionCode * 10>.txt (500 bytes at most).
 # - Beta release (X.Y.Z-beta.N): no changelog, prints the commit subjects since the last stable tag.
@@ -34,7 +34,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 toml=gradle/libs.versions.toml
-yml=app/src/main/res/raw/changelogs.yml
+yml=android/src/main/res/raw/changelogs.yml
 fastlane_dir=fastlane/metadata/android/en-US/changelogs
 limit=500
 

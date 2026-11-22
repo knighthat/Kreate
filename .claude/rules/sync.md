@@ -1,9 +1,9 @@
 ---
 paths:
   - "provider/**"
-  - "app/src/main/kotlin/**/source/**"
-  - "app/src/main/kotlin/**/ui/screen/detail/**"
-  - "app/src/main/kotlin/**/ui/screen/settings/LibrarySyncSettings.kt"
+  - "android/src/main/kotlin/**/source/**"
+  - "android/src/main/kotlin/**/ui/screen/detail/**"
+  - "android/src/main/kotlin/**/ui/screen/settings/LibrarySyncSettings.kt"
 ---
 
 # Sync and reactions

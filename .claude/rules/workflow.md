@@ -8,7 +8,7 @@
   about the feature behind it. When the request itself says what the setting does and the behavior
   is small (e.g. "Icon only" hiding labels), ask once whether to build that behavior too.
 - **Where things live:** the file index maps every source file to what it does, in parts under
-  `.claude/file-index/` (one per module, `:app` by package; `.claude/file-index.md` lists them).
+  `.claude/file-index/` (one per module, `:android` by package; `.claude/file-index.md` lists them).
   Check it first: grep the folder for a name, or read only the part you need. Ask once whether to
   update it yourself when files are added, moved or removed. `.claude/rule-index.md` does the same
   for

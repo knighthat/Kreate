@@ -134,13 +134,13 @@ object Preferences : KoinComponent {
 
     /**
      * Language tag of the app's texts for this profile (`vi`, `pt-BR`), empty follows the device.
-     * Shown and kept in step with the system by `AppLanguage` in `:app`; set in the UI settings.
+     * Shown and kept in step with the system by `AppLanguage` in `:android`; set in the UI settings.
      */
     val LANGUAGE by lazy { string("language", "") }
 
     /**
      * The font picked for the app's texts in this profile, as `<id>:<name>` (`SavedFont` in
-     * `:app`) with the file it names kept in the profile's `fonts` folder; empty is the bundled
+     * `:android`) with the file it names kept in the profile's `fonts` folder; empty is the bundled
      * Inter. Read by `KreateApp` for the theme, set in the UI settings, the file goes in backups.
      */
     val APP_FONT by lazy { string("app_font", "") }
@@ -397,7 +397,7 @@ object Preferences : KoinComponent {
     /**
      * How many YouTube searches may start in a second when many songs are searched for, one after
      * another (an import's songs YouTube no longer has). 2 by default. Read by `BatchSearches` in
-     * `:app` before each search; a single search isn't held back.
+     * `:android` before each search; a single search isn't held back.
      */
     val YOUTUBE_SEARCHES_PER_SECOND by lazy { int("youtube_searches_per_second", 2) }
 

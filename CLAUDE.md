@@ -7,10 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Android app (Kotlin, Jetpack Compose, Material 3), built with the Gradle wrapper. Dependencies come from the version catalog at `gradle/libs.versions.toml` (`libs.*` aliases); repositories are declared only in `settings.gradle.kts` (`FAIL_ON_PROJECT_REPOS`), so don't add them to module build files.
 
 - Build debug APK: `./gradlew assembleGithubUniversalDebug` (flavors: `platform` × `abi`)
-- Unit tests: `./gradlew test` (JVM, `app/src/test`), the Kotlin Multiplatform modules' tests
+- Unit tests: `./gradlew test` (JVM, `android/src/test`), the Kotlin Multiplatform modules' tests
   (`src/androidHostTest`) with `./gradlew :<module>:testAndroidHostTest`
 - Single unit test:
-  `./gradlew :app:testGithubUniversalDebugUnitTest --tests "me.knighthat.kreate3.ExampleUnitTest"`
+  `./gradlew :android:testGithubUniversalDebugUnitTest --tests "me.knighthat.kreate3.ExampleUnitTest"`
 - Instrumented tests (needs device/emulator): `./gradlew connectedGithubUniversalDebugAndroidTest`;
   it uninstalls the app and wipes its data, read `.claude/rules/testing.md` before running it
 - Lint: `./gradlew lint`

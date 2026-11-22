@@ -18,7 +18,7 @@ save which account or channel a device is signed in as.
   state. The launcher's own start: `cmd package resolve-activity --brief -c
   android.intent.category.LAUNCHER me.knighthat.kreate3` names the component.
 - Install your own build before judging a device result:
-  `ANDROID_SERIAL=emulator-5554 ./gradlew :app:installGithubUniversalDebug`. Without
+  `ANDROID_SERIAL=emulator-5554 ./gradlew :android:installGithubUniversalDebug`. Without
   `ANDROID_SERIAL` Gradle installs on every attached device, a real phone included. Target the
   emulator first; with no emulator attached, ask the maintainer before installing anywhere. The log
   says how many devices got it ("Installed on 1 device").
@@ -98,7 +98,7 @@ save which account or channel a device is signed in as.
 ## In-app instrumented tests
 
 They run inside the app's process, so Koin, Preferences and Secrets are live:
-`./gradlew :app:assembleGithubUniversalDebug :app:assembleGithubUniversalDebugAndroidTest`,
+`./gradlew :android:assembleGithubUniversalDebug :android:assembleGithubUniversalDebugAndroidTest`,
 `adb install -r` both APKs, then
 `adb shell am instrument -w -e class <fqcn> me.knighthat.kreate3.test/androidx.test.runner.AndroidJUnitRunner`,
 afterwards `adb uninstall me.knighthat.kreate3.test` (test APK only). **Never**
@@ -113,7 +113,7 @@ paths with hardware bitmaps off.
 
 ## Release builds
 
-- The release APK (`app/build/outputs/apk/githubUniversal/release/kreate-universal.apk`) is
+- The release APK (`android/build/outputs/apk/githubUniversal/release/kreate-universal.apk`) is
   unsigned without the production key env vars. Sign it with the debug key to install over a debug
   build: `zipalign -f 4`, then
   `apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android`,
@@ -122,7 +122,7 @@ paths with hardware bitmaps off.
   `$sdk.dir/build-tools/<latest>/`. Classes keep their names (`-dontobfuscate`) outside `patreon`,
   so grouping
   dexdump class sizes by package of a `github` build gives code size per library.
-- R8 reports in `app/build/outputs/mapping/<variant>/`, with `mapping.txt`: `seeds.txt`,
+- R8 reports in `android/build/outputs/mapping/<variant>/`, with `mapping.txt`: `seeds.txt`,
   `usage.txt`, `configuration.txt`
   (merged rules tagged by library), `resources.txt`.
 - To try build changes without touching the repo, `rsync` the project (minus `build`, `.gradle`,

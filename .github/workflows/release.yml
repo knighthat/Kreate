@@ -90,7 +90,7 @@ jobs:
     strategy:
       # One failed APK stops the others: no release would be made anyway
       fail-fast: true
-      # The two flavor dimensions of app/build.gradle.kts, capitalized as in the task names. github
+      # The two flavor dimensions of android/build.gradle.kts, capitalized as in the task names. github
       # builds every ABI, foss only the universal APK
       matrix:
         platform: [ Github ]
@@ -154,7 +154,7 @@ jobs:
         if: ${{ !env.ACT }}
         run: |
           shopt -s nullglob
-          apks=(app/build/outputs/apk/*/release/*.apk)
+          apks=(android/build/outputs/apk/*/release/*.apk)
           if [ "${#apks[@]}" != 1 ]; then echo "::error::Expected one APK, found: ${apks[*]}"; exit 1; fi
           # foss and github both name theirs kreate-universal.apk, so foss gets its own name
           name=$(basename "${apks[0]}")

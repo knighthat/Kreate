@@ -1,6 +1,6 @@
-# File index: `:app` ui/component, ui/navigation, ui/theme
+# File index: `:android` ui/component, ui/navigation, ui/theme
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 

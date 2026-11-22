@@ -55,7 +55,7 @@ private const val REFRESH_AHEAD = 5 * 60
 
 /**
  * Where the API sends the browser once the user answered Patreon's page, on the API's allowlist.
- * `PatreonCallbackActivity` takes it (`app/src/patreon/AndroidManifest.xml`).
+ * `PatreonCallbackActivity` takes it (`android/src/patreon/AndroidManifest.xml`).
  */
 internal const val PATREON_REDIRECT = "kreate3://patreon/done"
 

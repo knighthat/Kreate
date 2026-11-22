@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/src/main/kotlin/**/ui/screen/player/**"
+  - "android/src/main/kotlin/**/ui/screen/player/**"
 ---
 
 # Full player

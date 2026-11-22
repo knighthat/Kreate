@@ -26,7 +26,8 @@ The highest qualifying change wins; the parts below it reset to 0 (`3.0.4` + a f
 
 ## Changelog
 
-`app/src/main/res/raw/changelogs.yml` holds the notes of the release being cut (the app shows it),
+`android/src/main/res/raw/changelogs.yml` holds the notes of the release being cut (the app shows
+it),
 English only, never translated: lists `adds`, `removes`, `changes`, `fixes`. Describe the feature
 change, not the library that changed. Entries are short phrases without a trailing period and
 never start with Added/Removed/Changed/Fixed: the list name already says it. Write it before running

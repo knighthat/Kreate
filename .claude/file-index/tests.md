@@ -5,7 +5,7 @@ the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
-Tests mirror the main paths under `src/test/` (`:app`) and `src/androidHostTest/` (the Kotlin
+Tests mirror the main paths under `src/test/` (`:android`) and `src/androidHostTest/` (the Kotlin
 Multiplatform modules: JUnit on the JVM, plus Robolectric in `:database`). `TestFiles.kt` in the
 app, database and preferences
 tests holds okio shorthands (`tempDirectory`, `writeText`, ...).

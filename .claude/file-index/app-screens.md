@@ -1,6 +1,6 @@
-# File index: `:app` ui/screen/
+# File index: `:android` ui/screen/
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
@@ -383,16 +383,16 @@ ui/screen/
     `PATREON_TOKEN`/`PATREON_PROFILE`: "Sign in to enable cloud backup" / "Signed in as" name, else
     username), dimmed with "Not available in …
     build" outside patreon and for profiles other than the default one (naming it)),
-    `network/patreon/PatreonSettingsScreen.kt` (under `app/src/patreon/`; its
+    `network/patreon/PatreonSettingsScreen.kt` (under `android/src/patreon/`; its
     `platformModule` adds the `PatreonSettings` entry as `PlatformEntries`) (Account: sign in
     opens the API's login in the browser / tap to sign out with a dialog, then Tier (`tierTitle`,
     else "Not a patron") and Renewal date (day of `nextChargeDate`, else "None scheduled"), not
     tappable; Check membership again (refresh) while the tier lacks `backups`; Backup: Cloud backup
     switch `GlobalPreferences.CLOUD_BACKUP`, grayed while signed out or when the token's `features`
     lack `backups` (then a tap opens `HOMEPAGE_URL`, the Patreon page)),
-    `network/discord/DiscordSettingsScreen.kt` (under `app/src/nonfree/`; also
+    `network/discord/DiscordSettingsScreen.kt` (under `android/src/nonfree/`; also
     `discordSummary()` and `discordSettingsEntry` for `KreateApp`, foss has stand-ins in
-    `app/src/foss/…/DiscordSettings.kt`: the FOSS text, no page) (main switch, account
+    `android/src/foss/…/DiscordSettings.kt`: the FOSS text, no page) (main switch, account
     row: sign in opens Discord's page / tap to sign out with a dialog, per-source switches with "Show private playlists" (`DISCORD_PRIVATE_PLAYLISTS`) under YouTube Music, largest
     cover `PixelSetting` filled from 1024, Wi-Fi / mobile size `SliderSetting`s on
     `DiscordCovers.sizes`), `network/youtube/` (`YouTubeSettingsScreen.kt`
@@ -409,7 +409,8 @@ ui/screen/
     `BackupViewModel.kt`, SAF export/restore; with a `RemoteBackupPage` from Koin (patreon) a bottom
     bar with Local / Remote tabs (Remote grayed and closed while `RemoteBackupPage.active` is off)
     and its own `MessageHost`; `RemoteBackupPage.kt` is that hook;
-    under `app/src/patreon/`: `RemoteBackupsPage.kt` + `RemoteBackupsViewModel.kt`, the online list
+    under `android/src/patreon/`: `RemoteBackupsPage.kt` + `RemoteBackupsViewModel.kt`, the online
+    list
     (signed out → Sign in opens the Patreon page, no `backups` feature → Upgrade opens
     `HOMEPAGE_URL` and Check again refreshes, failure → Retry, rows of name, size and upload time,
     a tap asks to restore (download or the kept copy, `Backup.stage`, restart; the row says

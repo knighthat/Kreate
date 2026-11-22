@@ -1,6 +1,6 @@
-# File index: `:app` root, notification, auto, preferences, utils, res
+# File index: `:android` root, notification, auto, preferences, utils, res
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
@@ -34,16 +34,17 @@ Root
 - `ProfilesActivity.kt` — list/add/switch/delete profiles.
 - `ServiceSignOut.kt` — sign out of a service that must be told first; every Koin one runs before
   a settings reset deletes the profile's secrets (Discord's in nonfree).
-- `NonFreeNet.kt` — two copies, one per platform set: `app/src/nonfree/…` (github, patreon:
+- `NonFreeNet.kt` — two copies, one per platform set: `android/src/nonfree/…` (github, patreon:
   `nonFreeNetModules(isSetup)` = `presenceModule` + `shazamModule` + the `SongRecognizer` binding)
-  and `app/src/foss/…` (`NonFreeNetOff`, created at start: turns `DISCORD_ENABLED` and
+  and `android/src/foss/…` (`NonFreeNetOff`, created at start: turns `DISCORD_ENABLED` and
   `SHAZAM_ENABLED` off in each profile once it's active and loaded, and again whenever they come
   back on, like after a settings reset); `KreateApplication` adds them.
   `BuildConfig.NON_FREE_NET` says
-  which build it is. `app/src/foss/AndroidManifest.xml` removes `DiscordCallbackActivity`,
+  which build it is. `android/src/foss/AndroidManifest.xml` removes `DiscordCallbackActivity`,
   `DiscordSignInActivity` and
-  `RECORD_AUDIO`; `app/src/patreon/AndroidManifest.xml` removes the Crowdin SDK's `AuthActivity`.
-- `TranslationUpdates.kt` — two copies: `app/src/patreon/…` (APK has English only; `languages`
+  `RECORD_AUDIO`; `android/src/patreon/AndroidManifest.xml` removes the Crowdin SDK's
+  `AuthActivity`.
+- `TranslationUpdates.kt` — two copies: `android/src/patreon/…` (APK has English only; `languages`
   from Crowdin's manifest kept in `noBackupFilesDir/crowdin_manifest.json`, refetched by
   `refresh` (language page) once 48 h old; `check` at start, on configuration changes and every
   48 h on the global scope: downloads the shown non-English language through the Crowdin SDK
@@ -51,16 +52,16 @@ Root
   only) when it has none, or its download is 48 h old and
   the manifest has a newer release; times per tag in `translation_checks`, a failed download is
   forgotten; `delivered` makes `KreateActivity` recreate after a language's first download;
-  `wrap` in both activities' `attachBaseContext`) and `app/src/crowdin/kotlin/…` (foss, github:
+  `wrap` in both activities' `attachBaseContext`) and `android/src/crowdin/kotlin/…` (foss, github:
   does nothing, the APK's texts).
-- `PlatformModule.kt` — one per platform in `app/src/<platform>/…` (`platformModule`, what only
+- `PlatformModule.kt` — one per platform in `android/src/<platform>/…` (`platformModule`, what only
   that build has; patreon: `PatreonAuth` on the app's `HttpClient` with `PATREON_REDIRECT`,
   `PatreonSession` (at start), `PatreonAccount` (at start), `PatreonFiles`, `RemoteBackups`,
   `CloudBackups` (at start), `RemoteBackupsViewModel`, the
   `RemoteBackupPage`, the Patreon page as `PlatformEntries`; foss,
   github: empty);
   `KreateApplication` adds it.
-- patreon/ (under `app/src/patreon/`, patreon build only; `:api` does the requests) —
+- patreon/ (under `android/src/patreon/`, patreon build only; `:api` does the requests) —
   `PatreonSession.kt` (`member`: `PatreonMember(claims, profile)` decoded from the device
   secrets once per change, `null` signed out; `has(feature)` from the token's `features`),
   `CloudBackups.kt` (at start: `start` enqueues `CloudBackupWorker.kt` now, network + battery not
@@ -87,9 +88,10 @@ Root
   waiting), signs out on the refresh's 401; at start, refreshes a token without the `features`
   claim once; `checkMembership` + `checking` refresh on request, failures told),
   `PatreonCallbackActivity.kt` (exported, `kreate3://patreon/done` in
-  `app/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back).
+  `android/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back).
 - presence/ — Discord's Rich Presence on the app's side (`:discord` does the protocol). Only
-  `Doing.kt` and `DiscordCovers.kt` are in `main`; the rest is under `app/src/nonfree/`, left out
+  `Doing.kt` and `DiscordCovers.kt` are in `main`; the rest is under `android/src/nonfree/`, left
+  out
   of foss. `PresenceState` is registered in `KreateApplication` for every build.
   `PresenceModule.kt` (`presenceModule(isSetup)`: a Ktor client without read timeout through the
   network proxy (named `discord`), `DiscordAuth`/`DiscordClient` with `BuildConfig.DISCORD_APP_ID` /
@@ -125,8 +127,8 @@ Root
     limit,
     litterbox `1h`, reused 55 min, a failure waits 10 min).
 - `AppLanguage.kt` — app language, per profile in `Preferences.LANGUAGE` (empty = the device's):
-  `available` from `BuildConfig.LANGUAGES` (English + the `app/src/crowdin/res/values-*` folders
-  with a `*.strings.xml`, listed by `app/build.gradle.kts`) + `TranslationUpdates.languages`
+  `available` from `BuildConfig.LANGUAGES` (English + the `android/src/crowdin/res/values-*` folders
+  with a `*.strings.xml`, listed by `android/build.gradle.kts`) + `TranslationUpdates.languages`
   (patreon; `follow` waits for them), `displayName` in the language itself,
   country/script only when two share a language; `select` (settings), `follow` (started by
   `KreateApplication`: shows each profile's language once it loads, a restored one too) and
@@ -265,7 +267,8 @@ recognition/
 
 - `SongRecognizer.kt` — `SongRecognizer` (start/cancel/`finish(heard)` → `RecognizedSong?`, Koin
   single) and `RecognizedSong` (title, artist, album, cover, `explicit`, `pageUrl`, `searchQuery`).
-- `ShazamSongRecognizer.kt` (under `app/src/nonfree/`, not in foss) — the bound `SongRecognizer`:
+- `ShazamSongRecognizer.kt` (under `android/src/nonfree/`, not in foss) — the bound
+  `SongRecognizer`:
   records the microphone (`AudioRecord`,
   16 kHz mono 16-bit, 44.1 kHz when 16 kHz isn't offered, 20 s at most) on a thread of its own,
   `finish` hands the raw PCM and the app's locale to `:shazam`'s `Shazam` (the search query is
@@ -363,10 +366,10 @@ English texts: `res/values/*.strings.xml` by kind (`common` app name, sources, u
 `semantics` icon descriptions; `wizard`; `dialogs`; `messages` errors and snackbars; `statistics`;
 `notifications`; `constants` enum values), `res/values/plurals.xml`; which prefix goes where:
 `.claude/rules/strings.md`. Texts only the patreon build uses (sign in, cloud and remote backups)
-sit in `app/src/patreon/res/values/`, same file names.
+sit in `android/src/patreon/res/values/`, same file names.
 
 res: `res/resources.properties` (default `en-US`, for the generated locale config),
 `res/raw/terms_of_service.txt`, `res/raw/keep.xml` (keeps AboutLibraries' generated
 `raw/aboutlibraries` through resource shrinking; overrides for POMs lacking details in
-`app/aboutlibraries/licenses/`), `res/font/inter.ttf`; source SVGs for launcher/splash in
+`android/aboutlibraries/licenses/`), `res/font/inter.ttf`; source SVGs for launcher/splash in
 repo-root `assets/`.

@@ -229,15 +229,15 @@ Seen 2026-11-13, cause not confirmed. `PendingImport` (`HomePlaylistsViewModel.k
 recompiled only `PlaylistImporter.kt`, the first use of `PendingImport` crashed with
 `NoSuchFieldError: No field $stable … in class PlaylistImporter$ImportTask`; `$stable` is the
 field the Compose compiler adds for stability. It happened twice; a `--rerun-tasks` compile of
-`:app` before the second time didn't help.
+`:android` before the second time didn't help.
 
 - Made a top-level class (state passed in), an incremental build of the same kind ran fine.
-- A class held by a class of another file, in `:app`, is better top-level than `inner`.
+- A class held by a class of another file, in `:android`, is better top-level than `inner`.
 - Seen that crash anyway: a clean build is the first thing to try, before suspecting the code.
 
 ## Unresolved references after moving files between source folders
 
-Seen 2026-11-15. Moving files from `app/src/main/` to `app/src/nonfree/` (a source dir of
+Seen 2026-11-15. Moving files from `android/src/main/` to `android/src/nonfree/` (a source dir of
 `github` and `patreon` only), the next `compileGithubUniversalDebugKotlin` failed with
 "Unresolved reference 'DiscordPresence'" and "Cannot infer type for type parameter 'T'" in a file
 that moved with it, while `compilePatreonUniversalDebugKotlin` passed on the same files. Kotlin's

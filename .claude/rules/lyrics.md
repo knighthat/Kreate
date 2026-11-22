@@ -1,9 +1,9 @@
 ---
 paths:
   - "lyrics/**"
-  - "app/src/main/kotlin/**/ui/screen/player/Lyrics*"
-  - "app/src/main/kotlin/**/ui/screen/player/SyncedLyrics*"
-  - "app/src/main/kotlin/**/source/youtube/YouTubeLyricsSource.kt"
+  - "android/src/main/kotlin/**/ui/screen/player/Lyrics*"
+  - "android/src/main/kotlin/**/ui/screen/player/SyncedLyrics*"
+  - "android/src/main/kotlin/**/source/youtube/YouTubeLyricsSource.kt"
 ---
 
 # Lyrics

@@ -1,8 +1,8 @@
 ---
 paths:
-  - "app/src/main/kotlin/**/ui/**"
-  - "app/src/main/kotlin/**/source/**"
-  - "app/src/main/kotlin/**/playback/**"
+  - "android/src/main/kotlin/**/ui/**"
+  - "android/src/main/kotlin/**/source/**"
+  - "android/src/main/kotlin/**/playback/**"
 ---
 
 # Covers
