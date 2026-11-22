@@ -16,13 +16,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 // Requests to the project's own API: signing in with Patreon, keeping the user signed in and their
 // backups online.
 // Knows nothing of the app, which hands it a client and keeps the tokens
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
 // Where the API is (sign in, refresh: KREATE_API_URL) and where the files are (backups:
@@ -54,37 +56,57 @@ fun urlOf(key: String): String {
 val apiUrl: String = urlOf("KREATE_API_URL")
 val filesUrl: String = urlOf("KREATE_FILES_URL")
 
-android {
-    namespace = "me.knighthat.kreate3.api"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+// The addresses become constants of the module, a Kotlin Multiplatform library has no BuildConfig
+val generatedDir = layout.buildDirectory.dir("generated/apiConfig")
+val generateApiConfig by tasks.registering {
+    inputs.property("apiUrl", apiUrl)
+    inputs.property("filesUrl", filesUrl)
+    outputs.dir(generatedDir)
+    doLast {
+        val dir = generatedDir.get().asFile.resolve("me/knighthat/kreate3/api").apply { mkdirs() }
+        dir.resolve("BuildConfig.kt").writeText(
+            """
+            package me.knighthat.kreate3.api
 
-    defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
-
-        buildConfigField("String", "API_URL", "\"$apiUrl\"")
-        buildConfigField("String", "FILES_URL", "\"$filesUrl\"")
+            internal object BuildConfig {
+                const val API_URL = "$apiUrl"
+                const val FILES_URL = "$filesUrl"
+            }
+            """.trimIndent() + "\n"
+        )
     }
-
-    buildFeatures {
-        buildConfig = true
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-
-    // Log calls in tests do nothing instead of throwing
-    testOptions.unitTests.isReturnDefaultValues = true
 }
 
-dependencies {
-    implementation(libs.kermit)
-    api(libs.kotlinx.coroutines.core)
-    // The app hands its client over, so its proxy and timeouts apply
-    api(libs.ktor.client.core)
-    implementation(libs.kotlinx.serialization.json)
+kotlin {
+    android {
+        namespace = "me.knighthat.kreate3.api"
+        compileSdk = libs.versions.compileSdk.get().toInt()
+        minSdk = libs.versions.minSdk.get().toInt()
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
 
-    testImplementation(libs.junit)
-    testImplementation(libs.ktor.client.mock)
+        // Log calls in tests do nothing instead of throwing
+        withHostTest { isReturnDefaultValues = true }
+    }
+    jvm() {
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
+    }
+
+    sourceSets {
+        commonMain {
+            kotlin.srcDir(generateApiConfig)
+            dependencies {
+                implementation(libs.kermit)
+                api(libs.kotlinx.coroutines.core)
+                // The app hands its client over, so its proxy and timeouts apply
+                api(libs.ktor.client.core)
+                implementation(libs.okio)
+                implementation(libs.kotlinx.serialization.json)
+            }
+        }
+        // Tests run on the JVM through the Android host test, they use JUnit and runBlocking
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.ktor.client.mock)
+        }
+    }
 }

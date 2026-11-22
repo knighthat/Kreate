@@ -29,6 +29,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.DatabaseBackup
 import me.knighthat.kreate3.database.isDirectory
 import me.knighthat.kreate3.database.isFile
@@ -202,7 +203,7 @@ class Backup(
          * @throws BackupException when it is not a backup, or one this app can't read
          */
         suspend fun stageWithoutRollback(context: Context, input: InputStream) {
-            val preferences = PreferencesBackup(context)
+            val preferences = PreferencesBackup(context.filesDir.toOkioPath())
             stageBuiltWithoutRollback(context) { unpack(input, it, preferences) }
         }
 
@@ -219,7 +220,7 @@ class Backup(
          */
         suspend fun stagedOpenSubsonic(context: Context): StagedOpenSubsonic? =
             try {
-                PreferencesBackup(context)
+                PreferencesBackup(context.filesDir.toOkioPath())
                     .stagedOpenSubsonic(context.noBackupFilesDir.toOkioPath() / PENDING_DIRECTORY)
             } catch (e: Exception) {
                 Logger.w(e, TAG) { "Couldn't read the staged OpenSubsonic server" }
@@ -246,8 +247,8 @@ class Backup(
 
             Logger.i(tag = TAG) { "Restoring the staged backup" }
             try {
-                DatabaseBackup.restore(context, pending / DATABASE_ENTRY)
-                PreferencesBackup(context).restore(pending)
+                DatabaseBackup.restore(DatabasePlatform(context), pending / DATABASE_ENTRY)
+                PreferencesBackup(context.filesDir.toOkioPath()).restore(pending)
                 CoverFiles(context).restore(pending)
                 FontFiles(context).restore(pending)
                 // Songs of the old app to download, a restore of anything else drops a list left
@@ -264,7 +265,7 @@ class Backup(
                 fileSystem.deleteRecursively(pending)
                 if (fileSystem.isFile(rollback))
                     try {
-                        val preferences = PreferencesBackup(context)
+                        val preferences = PreferencesBackup(context.filesDir.toOkioPath())
                         keep(context) {
                             unpack(
                                 fileSystem.source(rollback).buffer().inputStream(),

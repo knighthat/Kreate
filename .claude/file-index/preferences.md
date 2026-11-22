@@ -1,9 +1,14 @@
 # File index: `:preferences`
 
-Paths are relative to `preferences/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree
+Paths are relative to `preferences/src/commonMain/kotlin/me/knighthat/kreate3/`; checked against the
+tree
 on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform, commonMain only. `PreferencesModule.kt` also holds `AppDirectories` (files and
+no-backup folder, the app binds one), `Concurrent.kt` (`ConcurrentMap`/`ConcurrentSet` over an
+atomicfu lock).
 
 - `preferences/Preferences.kt` — every setting (`object Preferences`), keys on disk never renamed;
   `reset()` takes the profile's settings back to defaults, keeping only the ToS checksum

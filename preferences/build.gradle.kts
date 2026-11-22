@@ -15,36 +15,43 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
-android {
-    namespace = "me.knighthat.kreate3.preferences"
-    compileSdk = libs.versions.compileSdk.get().toInt()
-
-    defaultConfig {
+kotlin {
+    android {
+        namespace = "me.knighthat.kreate3.preferences"
+        compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
+
+        // Log calls in tests do nothing instead of throwing
+        withHostTest { isReturnDefaultValues = true }
+    }
+    jvm() {
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+    sourceSets {
+        commonMain.dependencies {
+            // Settings that hold one of the shared words, like LyricsSync
+            api(project(":model"))
+            api(libs.okio)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
+            implementation(libs.kermit)
+            implementation(libs.kotlinx.atomicfu)
+            implementation(libs.androidx.datastore.preferences.core)
+            api(libs.kotlinx.coroutines.core)
+        }
+        // Tests run on the JVM through the Android host test, they use JUnit and runBlocking
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+        }
     }
-
-    // Log calls in tests do nothing instead of throwing
-    testOptions.unitTests.isReturnDefaultValues = true
-}
-
-dependencies {
-    // Settings that hold one of the shared words, like LyricsSync
-    api(project(":model"))
-    api(libs.okio)
-    implementation(platform(libs.koin.bom))
-    implementation(libs.koin.core)
-    implementation(libs.kermit)
-    implementation(libs.androidx.datastore.preferences.core)
-    api(libs.kotlinx.coroutines.core)
-
-    testImplementation(libs.junit)
 }

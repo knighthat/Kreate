@@ -1,8 +1,14 @@
 # File index: `:database`
 
-Paths are relative to `database/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `database/src/commonMain/kotlin/me/knighthat/kreate3/`; checked against the
+tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform (`androidMain`, `jvmMain`, commonMain): `DatabasePlatform.kt` (the file and how
+Room builds it; `DatabasePlatform(context)` in `androidMain/`, `DatabasePlatform(file)` in
+`jvmMain/`), `Normalizing.kt` (`normalizeComposed`, expect/actual), `AppDatabase.kt` has the
+`AppDatabaseConstructor` Room fills in per target.
 
 Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<version>.json`
 (`.claude/scripts/schema.sh` reads it; rules in `.claude/rules/database.md`).

@@ -1,8 +1,31 @@
 # File index: `:provider`
 
-Paths are relative to `provider/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `provider/src/commonMain/kotlin/me/knighthat/kreate3/`, except where a folder
+is named; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform: `commonMain` (everything that needs no platform), `androidMain` and
+`jvmMain`. The OkHttp files (proxies, trust of self-signed servers, actuals) exist twice, the
+same in both, change both; `androidMain` adds the WebView and Context. Files, relative to the same
+package:
+
+- `commonMain`: `Platform.kt` (expect: `StreamClient`, `CertificateException`, `isTlsFailure`,
+  `normalizeCompatibility`, `DeviceLocale`, `deviceLocale`, `systemCountry`), `SourceProxy.kt`
+  (`SourceProxy`, `sourceProxy`, `networkProxy`), `Concurrent.kt` (`ConcurrentMap`, `Counter`),
+  opensubsonic/`SelfSignedCertificate.kt` (`CertificatePin`, `SelfSignedCertificate` and their
+  exceptions), youtube/`YouTubeClients.kt` (interface, `youTubeProxy`, `isYouTubeHost`), youtube/
+  `PoTokenProviderFactory.kt`, youtube/`YouTubeRegion.kt`.
+- `androidMain` and `jvmMain` (the same): `Platform.kt` (the actuals), `HttpClientFactory.kt`,
+  `OkHttpProxies.kt` (`OkHttpClient.Builder.proxy`, SOCKS credentials), opensubsonic/
+  `OpenSubsonicClients.kt`, opensubsonic/`OpenSubsonicProviders.kt`
+  (`OpenSubsonicProvider(base, json)`, `stagedOpenSubsonicProvider`), opensubsonic/
+  `SelfSignedTrustManager.kt`, youtube/`OkHttpYouTubeClients.kt`, youtube/`YouTubeProviders.kt`
+  (`YouTubeProvider(base, factory, json, poTokens)`).
+- `androidMain` only: `ProviderModule.kt` (Koin, gives the YouTube provider its WebView PO tokens),
+  `SystemCountry.kt`, youtube/`PoTokenWebView.kt`, youtube/`WebPoTokenProvider.kt`;
+  `resources/po_token.html` is the page the WebView loads (read through the class loader).
+- `jvmMain` only: nothing besides its `SystemCountry.kt` (androidMain has its own).
 
 - `Provider.kt` — interface every source implements (search, details, library sections); answers
   with DB models, never writes. `Providers.kt` — Origin → Provider lookup. `ProviderModule.kt` —
@@ -18,7 +41,7 @@ Paths are relative to `provider/src/main/kotlin/me/knighthat/kreate3/`; checked 
   `openSubsonicSyncSetting`), `OpenSubsonicSettings.kt`, `OpenSubsonicClients.kt` (dedicated
   OkHttp client), `OpenSubsonicMappers.kt` (JSON → models, `toSongFormat` = `raw`,
   `toTranscodedFormat`), `ServerStream.kt` (`ServerStream`, `RAW_FORMAT`, Content-Type → format
-  tag), `SelfSignedTrustManager.kt` (cert pinning, `CertificatePin`), `ServerCheck.kt`
+  tag), `SelfSignedTrustManager.kt` (cert pinning), `ServerCheck.kt`
   (`ServerInfo.name`),
   `OpenSubsonicServer.kt` (object: what the app knows about the server and the signed in account,
   in memory: `name`/`version` of the active profile's server (every answer of `request` records
@@ -63,8 +86,9 @@ Paths are relative to `provider/src/main/kotlin/me/knighthat/kreate3/`; checked 
 
 ## Proxies (provider and app)
 
-Provider `Proxies.kt` (`SourceProxy` Off/Incomplete/Ready, `sourceProxy()` reader,
-`OkHttpClient.Builder.proxy(source, proxy)` — HTTP proxyAuthenticator, SOCKS via a process-wide
+Provider `SourceProxy.kt` (`SourceProxy` Off/Incomplete/Ready, `sourceProxy()` reader) and
+`OkHttpProxies.kt` (`OkHttpClient.Builder.proxy(source, proxy)` — HTTP proxyAuthenticator, SOCKS via
+a process-wide
 java.net.Authenticator keyed by proxy host:port, Incomplete = interceptor that fails every request),
 `HttpClientFactory.kt` (app's Ktor setup, bound in NetworkModule), `youtube/YouTubeClients.kt` (
 rebuilt per proxy with own pool; `youTubeProxy()`, `isYouTubeHost()`); `OpenSubsonicClients` keys on

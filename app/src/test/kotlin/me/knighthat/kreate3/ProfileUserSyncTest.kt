@@ -19,6 +19,7 @@
 package me.knighthat.kreate3
 
 import android.content.ContextWrapper
+import okio.Path.Companion.toOkioPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -93,7 +94,7 @@ class ProfileUserSyncTest {
         val context = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
             override fun getFilesDir() = root
         }
-        profiles = ProfileManager(scope, context)
+        profiles = ProfileManager(scope, context.filesDir.toOkioPath())
         sync = ProfileUserSync(profiles, users, scope)
         eventually { sync.id.value == Profile.DEFAULT_ID }
     }

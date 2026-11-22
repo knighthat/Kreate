@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.backup.Backup
 import me.knighthat.kreate3.backup.LegacyBackup
 import me.knighthat.kreate3.database.ActiveUser
+import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.databaseModule
 import me.knighthat.kreate3.download.downloadModule
 import me.knighthat.kreate3.font.FontFiles
@@ -60,6 +61,7 @@ import me.knighthat.kreate3.playback.playbackModule
 import me.knighthat.kreate3.playlist.CreatedPlaylists
 import me.knighthat.kreate3.playlist.PlaylistImporter
 import me.knighthat.kreate3.preferences.GlobalPreferences
+import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.presence.PresenceState
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -257,6 +259,15 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     single { ProfileSwitcher(androidContext(), get(), get(), get(), get(), get()) }
                     // What the app is doing, for Discord's presence where the build has it
                     single { PresenceState() }
+                    // Where the database is kept and how Room opens it
+                    single { DatabasePlatform(androidContext()) }
+                    // Where the preferences keep their files
+                    single {
+                        AppDirectories(
+                            files = androidContext().filesDir.toOkioPath(),
+                            noBackupFiles = androidContext().noBackupFilesDir.toOkioPath(),
+                        )
+                    }
                 },
                 databaseModule,
                 preferencesModule,

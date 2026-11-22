@@ -29,8 +29,10 @@ import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.shazam.Shazam
+import me.knighthat.kreate3.shazam.ShazamLocale
 import java.io.IOException
 import java.net.URLDecoder
+import java.util.TimeZone
 import kotlin.concurrent.thread
 import kotlin.time.Duration
 
@@ -72,7 +74,9 @@ class ShazamSongRecognizer(
         val (pcm, rate) = withContext(Dispatchers.IO) { recording.stop() }
         Logger.d(tag = TAG) { "Recorded ${pcm.size} samples at $rate Hz, held for $heard" }
 
-        val locale = context.resources.configuration.locales[0]
+        val locale = context.resources.configuration.locales[0].let {
+            ShazamLocale(it.language, it.country, TimeZone.getDefault().id)
+        }
         return shazam.recognize(pcm, rate, locale)?.let {
             RecognizedSong(
                 title = it.title,

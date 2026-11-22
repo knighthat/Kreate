@@ -1,10 +1,16 @@
 ---
 paths:
   - "**/src/test/**"
+  - "**/src/androidHostTest/**"
   - "**/src/androidTest/**"
 ---
 
 # Tests
+
+- The Kotlin Multiplatform modules (`:model`, `:database`, `:preferences`, `:provider`, `:lyrics`,
+  `:shazam`, `:discord`, `:api`) keep their tests in `src/androidHostTest/` (JUnit on the JVM, run
+  by `./gradlew :<module>:testAndroidHostTest`); no module has common tests yet, so the JVM
+  target (`jvmTest`) has nothing to run. `:app` keeps `src/test/`.
 
 - `:app` tests run only on the `githubUniversal` variant:
   `./gradlew :app:testGithubUniversalDebugUnitTest`.
@@ -27,7 +33,8 @@ paths:
 
 - `asSnapshot()` (paging-testing) hangs forever on `PagingData.empty()`, which repositories emit
   with no active user. Test those cases another way.
-- Database tests use `AndroidSQLiteDriver` under Robolectric (`BundledSQLiteDriver` has no host
+- Database tests (`:database:testAndroidHostTest`) use `AndroidSQLiteDriver` under Robolectric
+  (`BundledSQLiteDriver` has no host
   library). The bundled driver is only testable on a device.
 - The `--add-exports=java.base/jdk.internal.access=ALL-UNNAMED` and
   `--add-opens=java.base/java.io=ALL-UNNAMED` jvmArgs in `testOptions` are required for

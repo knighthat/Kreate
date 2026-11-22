@@ -28,6 +28,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.legacy.LegacyImport
 import me.knighthat.kreate3.database.legacy.LegacyImportException
@@ -120,7 +121,7 @@ class LegacyBackup(
          * yet, like during setup. It opens neither the database nor the preferences.
          */
         suspend fun stageWithoutRollback(context: Context, input: InputStream) {
-            val preferences = PreferencesBackup(context)
+            val preferences = PreferencesBackup(context.filesDir.toOkioPath())
             Backup.stageBuiltWithoutRollback(context) { prepare(context, preferences, input, it) }
         }
 
@@ -173,7 +174,7 @@ class LegacyBackup(
                 val downloaded = readDownloads(work / DOWNLOADS_ENTRY)
                 try {
                     LegacyImport.build(
-                        context,
+                        DatabasePlatform(context),
                         profiles,
                         target / DATABASE_ENTRY,
                         downloaded.toSet()

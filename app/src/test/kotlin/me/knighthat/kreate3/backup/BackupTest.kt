@@ -49,7 +49,7 @@ import java.util.zip.ZipOutputStream
 class BackupTest {
 
     private val context = RuntimeEnvironment.getApplication()
-    private val preferences = PreferencesBackup(context)
+    private val preferences = PreferencesBackup(context.filesDir.toOkioPath())
     private val target: Path = tempDirectory("restore")
     private val pending = (context.noBackupFilesDir.toOkioPath() / Backup.PENDING_DIRECTORY)
     private val rollback = (context.cacheDir.toOkioPath() / Backup.ROLLBACK_FILE)

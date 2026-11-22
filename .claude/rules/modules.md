@@ -7,7 +7,8 @@ paths:
 
 # Modules
 
-Shape: `:model` (pure Kotlin/JVM, no deps) ← `:database`, `:preferences`, `:lyrics`, `:provider`,
+Shape: `:model` (Kotlin Multiplatform, common code, no deps) ← `:database`, `:preferences`,
+`:lyrics`, `:provider`,
 `:app`. `:provider` → `:database`, `:preferences`; `:app` → everything. `:lyrics` sees only
 `:model`; `:database` and `:preferences` don't know each other (`ProfileUserSync` in `:app` bridges
 them). `:discord` (Discord's Rich Presence) depends on no module; `:app` keeps the tokens and hands
@@ -23,6 +24,17 @@ so `main` never names them; UI checks `BuildConfig.FLAVOR_platform == "patreon"`
 (environment, else `local.properties`) at build time, never literals in code; a build without one
 has no such API.
 
+- Every module but `:app` is Kotlin Multiplatform (`kotlin.multiplatform` + the AGP plugin
+  `com.android.kotlin.multiplatform.library`) with an `android` and a `jvm()` target; iOS
+  isn't declared (it needs a Mac to check). Common code has no `java.*`, `javax.*`, `android.*` or
+  OkHttp imports, and nothing checks it: with only JVM targets the compiler accepts them, so grep
+  `src/commonMain` for those imports after a change. A platform need is an `expect` declaration
+  (small leaf things) or an interface the app binds (`AppDirectories`, `DatabasePlatform`).
+  `:provider` keeps the OkHttp network (proxies, trust of self-signed servers) and the actuals of
+  `Platform.kt` twice, in `androidMain` and `jvmMain`: the files are identical, change both.
+  `androidMain` also has the WebView and `Context`. Tests are JVM tests in
+  `src/androidHostTest/` (see `testing.md`). `:api` has no `BuildConfig`: its build file writes
+  `BuildConfig.kt` with the two addresses.
 - Keep modules independent: a module depends only on `:model` plus libraries unless it truly can't
   work without another. Don't add `project(":x")` to reach one or two types.
 - Shared **vocabulary** (enums, ids, tiny data classes; no I/O, Android, Room, Koin or logic) that
