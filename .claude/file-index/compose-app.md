@@ -45,9 +45,14 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
 - `playlist/` whole — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
   `PlaylistToImport`), `PlaylistImporter.kt`, and `PlaylistImportNotifier.kt` (what an import tells
   the user; `PlaylistImportNotifications` implements it).
-- `notification/` — `Notifier.kt` (`Message`, `MessageDuration`, `Notifier`, `undoMessage` and
-  `SystemMessages`, which `:android`'s `SystemNotifications` implements) and `AppChannel.kt`; every
-  other notification class stays in `:android`.
+- `notification/` — `commonMain`: `Notifier.kt` (`Message`, `MessageDuration`, `Notifier` and
+  `SystemMessages`, which `:android`'s `SystemNotifications` implements) and `AppChannel.kt` (the
+  channel names and `notificationId` only); `androidMain`: `NotificationChannels.kt` (`id`,
+  `titleRes`, `descriptionRes`, `importance`, `isSilent` of an `AppChannel`,
+  `createNotificationChannels`) and `UndoMessage.kt` (`undoMessage`); every other notification
+  class stays in `:android`.
+- `ui/component/Messages.kt` (`commonMain`) — snackbar messages: `LocalNotifier`,
+  `LocalMessageHost`, `MessageHost`, `MessageSnackbar`, `ShowMessages` (details in `app-ui.md`).
 - `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`) and
   `SourceNames.kt`
   (`Origin.sourceRes`, `Resources.sourceName`, `Resources.openSubsonicName`).

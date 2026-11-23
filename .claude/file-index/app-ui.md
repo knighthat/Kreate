@@ -139,7 +139,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   per `Tab`, labels dropped under `LocalIconOnly`, `itemModifier`/`iconOverlay` per tab for the
   Songs hold, see `recognition/`) placed by `KreateApp`'s `NavigationSuiteScaffold` (type `None`
   off the tabs), and `TabBar` (the same buttons in a bar, the search results tabs).
-- `Messages.kt` — `LocalNotifier`/`LocalMessageHost` (provided in `KreateApp`), `ShowMessages` (
+- `Messages.kt` — moved to `:composeApp` (`commonMain`, `ui/component/`; `MessageSnackbar` is public
+  now), its preview is in `MessagesPreview.kt`. `LocalNotifier`/`LocalMessageHost` (provided in
+  `KreateApp`), `ShowMessages` (
   collects only while STARTED, read from `currentStateFlow` — not repeatOnLifecycle, lint flags it
   since `KreateActivity` calls setContent in onStart; newest replaces current), `MessageHost` (the
   app scaffold shows it except on Search/SearchResults, which put it above their own bottom bar).

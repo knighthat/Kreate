@@ -74,6 +74,8 @@ kotlin {
             api(libs.compose.ui)
             api(libs.compose.material3)
             implementation(libs.compose.components.resources)
+            // Messages show only while the app is on screen
+            implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.material.kolor)
             // Images: Coil loads them through the Ktor client of their source
             implementation(libs.coil.compose)

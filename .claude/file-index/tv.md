@@ -4,7 +4,8 @@ KreateTV, the Android TV app (`me.knighthat.kreate3.tv`). Dark window and splash
 system's mode, a TV is watched in the dark. Top bar, library navigation, search box, account cards
 and a settings panel are built.
 
-- `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories` and
+- `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories`, a `Notifier`
+  without system notifications, and
   `preferencesModule`. Nothing else of the phone's module list yet.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system

@@ -22,6 +22,7 @@ import android.app.Application
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import okio.Path.Companion.toOkioPath
@@ -41,6 +42,10 @@ class KreateApplication : Application() {
                 module {
                     // Lives as long as the process; use for work that must outlive any screen
                     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+
+                    // The TV app never runs in the background, so no system notifications: a
+                    // message goes to the screen or is dropped
+                    single { Notifier() }
 
                     // Where the preferences keep their files
                     single {

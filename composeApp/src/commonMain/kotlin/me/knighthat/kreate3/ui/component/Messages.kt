@@ -18,9 +18,6 @@
 
 package me.knighthat.kreate3.ui.component
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
@@ -28,9 +25,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SnackbarVisuals
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,7 +72,7 @@ fun MessageHost(modifier: Modifier = Modifier) =
 
 /** A message in the theme's surface colors with an outline, instead of Material's inverse ones. */
 @Composable
-private fun MessageSnackbar(data: SnackbarData) {
+fun MessageSnackbar(data: SnackbarData) {
     val shape = MaterialTheme.shapes.medium
     val borderColor = MaterialTheme.colorScheme.outlineVariant
     Snackbar(
@@ -160,52 +154,3 @@ fun ShowMessages(notifier: Notifier, host: SnackbarHostState) {
         }
     }
 }
-
-//<editor-fold defaultstate="collapsed" desc="Previews">
-
-private class PreviewSnackbarData(
-    message: String,
-    actionLabel: String?,
-    withDismissAction: Boolean,
-) : SnackbarData {
-
-    override val visuals = object : SnackbarVisuals {
-        override val message = message
-        override val actionLabel = actionLabel
-        override val withDismissAction = withDismissAction
-        override val duration = SnackbarDuration.Indefinite
-    }
-
-    override fun performAction() {}
-
-    override fun dismiss() {}
-}
-
-@ComponentPreviews
-@Composable
-private fun MessagesPreview() = PreviewTheme {
-    Surface {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            MessageSnackbar(PreviewSnackbarData("Song added to the queue", null, false))
-            MessageSnackbar(PreviewSnackbarData("Removed from the playlist", "Undo", true))
-            // PlainTooltip only composes inside a TooltipBox, so its look is copied
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                shadowElevation = 4.dp,
-            ) {
-                Text(
-                    "Add to playlist",
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-    }
-}
-
-//</editor-fold>
