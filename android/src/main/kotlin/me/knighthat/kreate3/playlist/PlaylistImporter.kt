@@ -52,53 +52,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.foldedWords
 import me.knighthat.kreate3.source.youtube.BatchSearches
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-
-/**
- * A song to put in an imported playlist, as a file has it.
- *
- * @property id the song's id at its [origin], empty when the file has none
- * @property origin where the song is from, `null` when the file names a source this app doesn't
- * know
- * @property title the song's title, `null` when the file has none
- * @property artists the file's text for its artists, `null` when it has none
- * @property duration its length, `null` when unknown
- * @property thumbnail address of its cover, `null` when the file has none
- * @property artistIds ids of the credited artists at the song's origin, in the order of the names
- * in [artists]; empty when the file has none
- * @property albumId id of its album at the song's origin, `null` when the file has none
- * @property albumName `null` when the file has none
- * @property albumYear `null` when unknown
- * @property albumPosition its place on the album, `null` when unknown
- * @property fromOldApp whether the file is the old Kreate app's, which doesn't name sources
- * @property matchOnYouTube whether it is a track of another service (an Exportify file's, [id]
- * is its Spotify address then), which goes in as the YouTube song matching its [title],
- * [artistNames] and [duration]
- * @property artistNames the names of its artists one by one, empty when the file has them only
- * in [artists]
- * @property isrc its recording's ISRC, `null` when the file has none
- */
-data class PlaylistSong(
-    val id: String,
-    val origin: Origin?,
-    val title: String? = null,
-    val artists: String? = null,
-    val duration: Duration? = null,
-    val thumbnail: String? = null,
-    val artistIds: List<String> = emptyList(),
-    val albumId: String? = null,
-    val albumName: String? = null,
-    val albumYear: Int? = null,
-    val albumPosition: Int? = null,
-    val fromOldApp: Boolean = false,
-    val matchOnYouTube: Boolean = false,
-    val artistNames: List<String> = emptyList(),
-    val isrc: String? = null,
-)
-
-/** A playlist to make out of a file: its [name] and its [songs] in order. */
-data class PlaylistToImport(val name: String, val songs: List<PlaylistSong>)
 
 /** What an import of a playlist file is doing, in order. */
 enum class ImportStep {

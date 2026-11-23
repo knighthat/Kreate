@@ -44,7 +44,8 @@ build can reuse it, as does one that main code uses too.
 ## Texts of the shared code
 
 The texts the code in `:composeApp` reads (errors, import messages, `quoted`, `song`, `playlist`,
-`source_ytm`, `source_opensubsonic`, `status_unknown_file`) live in
+`source_*`, `status_unknown_file`, the tabs' titles and units, the notification channels' names and
+`action_undo`) live in
 `composeApp/src/androidMain/res/values/`, in the file of the same name as here (same prefixes). The
 app reads them through its own `R`, `android.nonTransitiveRClass=false` in `gradle.properties`.
 Their

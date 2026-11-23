@@ -97,6 +97,7 @@ val playbackModule = module {
     single {
         PlaybackControllerImpl(
             context = androidContext(),
+            serviceClass = PlaybackService::class.java,
             radio = get(),
             continuationState = get(),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

@@ -60,8 +60,8 @@ import me.knighthat.kreate3.playback.PlaybackLifecycle
 import me.knighthat.kreate3.playback.playbackModule
 import me.knighthat.kreate3.playlist.CreatedPlaylists
 import me.knighthat.kreate3.playlist.PlaylistImporter
-import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.AppDirectories
+import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.presence.PresenceState
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -77,6 +77,7 @@ import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.SourceNetworkClient
 import me.knighthat.kreate3.source.local.LocalCoverFetcher
 import me.knighthat.kreate3.source.local.LocalCoverKeyer
+import me.knighthat.kreate3.source.local.LocalScanNotifier
 import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
 import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
@@ -209,7 +210,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     single { RouteResults() }
                     // What the picture-in-picture window shows
                     single { PictureInPicture() }
-                    single { LocalScanNotifications(androidContext()) }
+                    single { LocalScanNotifications(androidContext()) } bind LocalScanNotifier::class
 
                     // Covers kept as files: downloaded ones and the user's own
                     single { CoverFiles(androidContext()) }

@@ -19,7 +19,6 @@
 package me.knighthat.kreate3.ui.component
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -88,15 +87,6 @@ import kotlin.math.max
 
 internal val BADGE_SIZE = 12.dp
 internal val ROW_THUMBNAIL_SIZE = 48.dp
-
-/** The name of the source an item comes from, as its own strings say it. */
-@get:StringRes
-internal val Origin.sourceRes: Int
-    get() = when (this) {
-        Origin.LOCAL -> R.string.source_local
-        Origin.YOUTUBE -> R.string.source_ytm
-        Origin.OPEN_SUBSONIC -> R.string.source_opensubsonic
-    }
 
 /**
  * The origins of the playlists a song from this origin can go in: the app's own, and its source's.

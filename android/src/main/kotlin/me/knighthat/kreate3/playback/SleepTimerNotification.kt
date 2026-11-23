@@ -52,30 +52,30 @@ private const val DISABLED_ALPHA = 0.38f
  * Once the timer runs out it becomes [finished]. Neither ever makes a sound, vibrates or pops up,
  * the channel is silent: the user may be asleep.
  */
-internal class SleepTimerNotification(private val context: Context) {
+internal class SleepTimerNotification(private val context: Context) : SleepTimerNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
 
     /** Whether it shows, the user may have swiped it away. */
-    val isShowing: Boolean
+    override val isShowing: Boolean
         get() = active(ID) != null
 
     /**
      * Whether the service is still in the foreground with the timer's notification, under
      * [FOREGROUND_ID]. The system takes it away once the media notification takes over.
      */
-    val isForeground: Boolean
+    override val isForeground: Boolean
         get() = active(FOREGROUND_ID) != null
 
     /**
      * Shows [timer] in place of what showed. The remove and add buttons change it by [removeStep]
      * and [addStep], each is off while it can't.
      */
-    fun show(timer: SleepTimer, removeStep: SleepTimerStep, addStep: SleepTimerStep) =
+    override fun show(timer: SleepTimer, removeStep: SleepTimerStep, addStep: SleepTimerStep) =
         context.notify(ID, build(timer, removeStep, addStep))
 
     /** What [show] shows, for the service to go in the foreground with. */
-    fun build(
+    override fun build(
         timer: SleepTimer,
         removeStep: SleepTimerStep,
         addStep: SleepTimerStep
@@ -171,7 +171,7 @@ internal class SleepTimerNotification(private val context: Context) {
      *
      * @param endedSong media id of the song the timer ended with, `null` in the middle of one
      */
-    fun finished(at: Long, restartWith: Duration?, endedSong: String?) {
+    override fun finished(at: Long, restartWith: Duration?, endedSong: String?) {
         val restart = PendingIntent.getService(
             context,
             RESTART_REQUEST,
@@ -199,10 +199,10 @@ internal class SleepTimerNotification(private val context: Context) {
         context.notify(ID, notification)
     }
 
-    fun cancel() = manager.cancel(ID)
+    override fun cancel() = manager.cancel(ID)
 
     /** Takes away the notification of a running timer, one that [finished] stays. */
-    fun cancelRunning() {
+    override fun cancelRunning() {
         val shown = active(ID) ?: return
         if (shown.notification.flags and Notification.FLAG_ONGOING_EVENT != 0) cancel()
     }

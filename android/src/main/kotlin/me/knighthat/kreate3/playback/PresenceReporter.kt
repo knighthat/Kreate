@@ -27,7 +27,7 @@ import me.knighthat.kreate3.presence.PresenceState
  * Tells [state] which song is in [player], whether it plays and where it is, for Discord. A
  * stopped player (nothing queued, idle or at the end) has no song. Used on the player's thread.
  */
-internal class PresenceReporter(
+class PresenceReporter(
     private val player: Player,
     private val state: PresenceState,
 ) : Player.Listener {

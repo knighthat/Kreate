@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -54,8 +55,11 @@ kotlin {
             api(libs.okio)
             api(libs.uri.kmp)
             // The profile a font belongs to, and the file checks of the database module
-            implementation(project(":database"))
-            implementation(project(":preferences"))
+            api(project(":model"))
+            api(project(":database"))
+            api(project(":preferences"))
+            api(project(":provider"))
+            api(project(":lyrics"))
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
@@ -64,11 +68,29 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.logging)
             implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
+            implementation(libs.okhttp)
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.kotlinx.serialization.json)
+            api(libs.androidx.media3.exoplayer)
+            api(libs.androidx.media3.session)
+            implementation(libs.androidx.media3.datasource.okhttp)
+            api(libs.androidx.paging.common)
+            api(libs.androidx.navigation3.runtime)
+            implementation(libs.androidx.webkit)
+            implementation(libs.koin.android)
+            implementation(libs.kotlin.csv)
+            implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.kotlinx.coroutines.guava)
         }
         // Tests run on the JVM through the Android host test
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
             implementation(libs.robolectric)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }

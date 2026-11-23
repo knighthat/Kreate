@@ -21,4 +21,6 @@
     <string name="quoted">\"%1$s\"</string>
     <string name="source_ytm" translatable="false">YouTube Music</string>
     <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
+    <string name="playlist_type_monthly">Monthly</string>
+    <string name="source_local">On device</string>
 </resources>

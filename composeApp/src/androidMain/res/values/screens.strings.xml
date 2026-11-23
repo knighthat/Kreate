@@ -1,0 +1,29 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Screen titles and texts, tab labels and the headings of groups in lists and sheets. -->
+<resources>
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="screen_search_results_status_none_songs">No songs found for %1$s</string>
+    <string name="screen_search_results_status_none_albums">No albums found for %1$s</string>
+    <string name="screen_search_results_status_none_artists">No artists found for %1$s</string>
+    <string name="screen_search_results_status_none_playlists">No playlists found for %1$s</string>
+</resources>

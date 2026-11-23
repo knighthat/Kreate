@@ -57,29 +57,13 @@
         <item quantity="one">hour</item>
         <item quantity="other">hours</item>
     </plurals>
-    <plurals name="unit_song">
-        <item quantity="one">song</item>
-        <item quantity="other">songs</item>
-    </plurals>
     <plurals name="unit_search">
         <item quantity="one">search</item>
         <item quantity="other">searches</item>
     </plurals>
-    <plurals name="unit_album">
-        <item quantity="one">album</item>
-        <item quantity="other">albums</item>
-    </plurals>
-    <plurals name="unit_artist">
-        <item quantity="one">artist</item>
-        <item quantity="other">artists</item>
-    </plurals>
     <plurals name="unit_file">
         <item quantity="one">file</item>
         <item quantity="other">files</item>
-    </plurals>
-    <plurals name="unit_playlist">
-        <item quantity="one">playlist</item>
-        <item quantity="other">playlists</item>
     </plurals>
     <plurals name="menu_go_to_artist">
         <item quantity="one">go to artist</item>

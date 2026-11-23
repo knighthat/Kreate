@@ -82,10 +82,10 @@ internal fun Context.notify(tag: String?, id: Int, notification: Notification) {
  * screen. Tapping it opens the app; the message's action button isn't offered, it belongs to a
  * screen. Without the user's permission to notify, nothing shows.
  */
-class SystemNotifications(private val context: Context) {
+class SystemNotifications(private val context: Context) : SystemMessages {
 
     /** Shows [message] in place of the last one of its channel, nothing when it has none. */
-    fun post(message: Message) {
+    override fun post(message: Message) {
         val channel = message.channel ?: return
 
         val notification = context.notificationBuilder(channel)

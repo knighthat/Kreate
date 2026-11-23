@@ -22,3 +22,23 @@ logging/ — `AppLog.kt`, `LogFiles.kt`, `NetworkLogger.kt`, `CoilLogger.kt`, `W
 utils/ (`androidMain`) — also `PermUtil.kt` (audio/notification permission helpers).
 
 `AppRestart.kt` (`androidMain`) — see `app.md`.
+
+All in `androidMain` (the descriptions are still in the `:android` parts named here):
+
+- `source/` whole — `app-source.md`. The device scan and loudness workers tell the user through
+  `LocalScanNotifier` (`source/local/LocalScanNotifier.kt`, `LoudnessFailure`); `:android`'s
+  `LocalScanNotifications` implements it and the app binds it.
+- `playback/` but `PlaybackService.kt`, `SleepTimerNotification.kt`, `PlaybackModule.kt` and
+  `PresenceReporter.kt` (they stay in `:android`) — `app-playback.md`. Two interfaces point back to
+  the app: `PlaybackHost.kt` (what `PlaybackLifecycle` asks of the service: `player`, `stop()`) and
+  `SleepTimerNotifier.kt` (what `SleepTimerRunner` shows). `PlaybackControllerImpl` takes the
+  service class as `serviceClass`.
+- `playlist/` — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
+  `PlaylistToImport`, taken out of `PlaylistImporter.kt`, which stays in `:android`).
+- `notification/` — `Notifier.kt` (`Message`, `MessageDuration`, `Notifier`, `undoMessage` and
+  `SystemMessages`, which `:android`'s `SystemNotifications` implements) and `AppChannel.kt`; every
+  other notification class stays in `:android`.
+- `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`) and
+  `SourceNames.kt`
+  (`Origin.sourceRes`, `Resources.sourceName`, `Resources.openSubsonicName`).
+- `ui/navigation/Route.kt` — the routes and `Tab`.

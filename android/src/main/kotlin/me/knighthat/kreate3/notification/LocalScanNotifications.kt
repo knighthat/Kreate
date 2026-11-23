@@ -25,13 +25,15 @@ import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.source.local.LocalScanNotifier
+import me.knighthat.kreate3.source.local.LoudnessFailure
 
 /**
  * The two notifications of [AppChannel.LOCAL_SCAN]: one for reading the device's music, one for
  * measuring its loudness. Each shows a progress bar while its work runs, then what came of it.
  * The songs that couldn't be measured are listed as children of the loudness one.
  */
-class LocalScanNotifications(private val context: Context) {
+class LocalScanNotifications(private val context: Context) : LocalScanNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
 
@@ -40,7 +42,7 @@ class LocalScanNotifications(private val context: Context) {
     private var measuringShownAt = 0L
 
     /** Shows that the device's music is being read. */
-    fun scanning() = context.notify(
+    override fun scanning() = context.notify(
         SCAN_ID,
         progress(context.getString(R.string.notification_local_scan_title_scanning))
             .setProgress(0, 0, true)
@@ -48,7 +50,7 @@ class LocalScanNotifications(private val context: Context) {
     )
 
     /** Shows that [count] songs were read. */
-    fun scanned(count: Int) = context.notify(
+    override fun scanned(count: Int) = context.notify(
         SCAN_ID,
         done(context.getString(R.string.notification_local_scan_title_scanned))
             .setContentText(
@@ -61,13 +63,13 @@ class LocalScanNotifications(private val context: Context) {
     )
 
     /** Takes the scan's notification away, for a scan that was stopped or failed. */
-    fun cancelScan() = manager.cancel(SCAN_ID)
+    override fun cancelScan() = manager.cancel(SCAN_ID)
 
     /**
      * Shows that [measured] of [total] songs went through, measured or not. Shown at most once a
      * second, the system drops updates that come too fast.
      */
-    fun measuring(measured: Int, total: Int) {
+    override fun measuring(measured: Int, total: Int) {
         val now = SystemClock.elapsedRealtime()
         // The songs that failed last time are tried again, their old notifications go
         if (measuringShownAt == 0L)
@@ -95,7 +97,7 @@ class LocalScanNotifications(private val context: Context) {
      * Shows that [analyzed] of [total] songs were measured, with a child notification for each
      * song in [failed], by name.
      */
-    fun measured(analyzed: Int, total: Int, failed: List<String>) {
+    override fun measured(analyzed: Int, total: Int, failed: List<LoudnessFailure>) {
         measuringShownAt = 0L
         cancelFailures()
 
@@ -114,7 +116,9 @@ class LocalScanNotifications(private val context: Context) {
 
         val shown = failed.take(MAX_FAILED_SHOWN)
         // The children first, a summary posted alone shows nothing
-        shown.forEachIndexed { index, name ->
+        shown.forEachIndexed { index, failure ->
+            val name = failure.name
+                ?: context.getString(R.string.notification_local_scan_title_song, failure.songId)
             context.notify(
                 FAILED_FIRST_ID + index,
                 done(name)
@@ -149,7 +153,7 @@ class LocalScanNotifications(private val context: Context) {
     }
 
     /** Takes the loudness notification away, for a run that was stopped. */
-    fun cancelLoudness() {
+    override fun cancelLoudness() {
         measuringShownAt = 0L
         cancelFailures()
         manager.cancel(LOUDNESS_ID)

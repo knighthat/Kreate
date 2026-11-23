@@ -100,7 +100,7 @@ import kotlin.time.Duration.Companion.seconds
  * that connects afterwards gets a new one, unless the lifecycle holds playback stopped.
  */
 @OptIn(UnstableApi::class)
-class PlaybackService : MediaLibraryService(), KoinComponent {
+class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
 
     private val playbackLifecycle: PlaybackLifecycle = get()
 
@@ -121,7 +121,7 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
     private var writes: CompletableJob? = null
 
     /** The player of the session, `null` while there is none. */
-    internal val player: Player?
+    override val player: Player?
         get() = mediaSession?.player
 
     // In the language picked in the app, see AppLanguage
@@ -256,7 +256,7 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
      * @return the writes of the session, the job completes when the last one is done; `null` when
      * there was no session
      */
-    internal fun stop(): Job? {
+    override fun stop(): Job? {
         val writes = releaseSession()
         stopSelf()
         return writes

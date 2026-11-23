@@ -42,12 +42,16 @@ has no such API.
   `BuildConfig.kt` with the two addresses.
 - App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`) and holds
   all the code for now; its shared code is moved to `:composeApp` in steps. `:composeApp` (KMP
-  library, targets `android` and `jvm()`: shared view models, UI state, components, theme, and the
-  Android code phone and TV share) and `:desktop` (JVM app) are empty so far, and `:tv` (Android TV
+  library, targets `android` and `jvm()`: shared view models and UI state, and the
+  Android code phone and TV share; components, theme and screens stay per app) and `:desktop` (JVM
+  app) are empty so far, and `:tv` (Android TV
   app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has no activity yet and
   the `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors as `:android`;
   all
   three depend on `:composeApp`.
+- View models are platform agnostic: they live in `:composeApp` (`androidMain` for now, while they
+  use Android types), unless only one platform uses it (then it stays in that app). Screens and
+  components stay per app.
 - Keep modules independent: a module depends only on `:model` plus libraries unless it truly can't
   work without another. Don't add `project(":x")` to reach one or two types.
 - Shared **vocabulary** (enums, ids, tiny data classes; no I/O, Android, Room, Koin or logic) that
