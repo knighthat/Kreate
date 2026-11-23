@@ -47,6 +47,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.auto.coverSource
 import me.knighthat.kreate3.auto.smallCover
+import me.knighthat.kreate3.download.DownloadNotifier
 import me.knighthat.kreate3.download.SongDownloadService
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.download.songItem
@@ -91,7 +92,7 @@ enum class DownloadedSongAction(@param:StringRes val labelRes: Int) {
 class DownloadNotifications(
     private val context: Context,
     private val scope: CoroutineScope = MainScope(),
-) {
+) : DownloadNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
 
@@ -117,7 +118,7 @@ class DownloadNotifications(
      * @param notMetRequirements what the downloads wait for, like Wi-Fi, see `Requirements`
      * @param waitingForBattery whether the downloads wait for the battery
      */
-    fun downloading(
+    override fun downloading(
         downloads: List<Download>,
         notMetRequirements: Int,
         waitingForBattery: Boolean,
@@ -205,7 +206,7 @@ class DownloadNotifications(
      * Moves the song of [download] to the downloaded ones, with buttons to play it, play it next
      * and queue it.
      */
-    fun downloaded(download: Download) {
+    override fun downloaded(download: Download) {
         val id = download.request.id
         val known = covers[id]
         cancelSong(id)
@@ -229,7 +230,7 @@ class DownloadNotifications(
     }
 
     /** Moves the song of [download] to the failed ones, with a button to try it again. */
-    fun failed(download: Download) {
+    override fun failed(download: Download) {
         val id = download.request.id
         val known = covers[id]
         cancelSong(id)
@@ -255,7 +256,7 @@ class DownloadNotifications(
     }
 
     /** The download with [id] is tried again: it leaves the failed ones. */
-    fun retrying(id: String) {
+    override fun retrying(id: String) {
         manager.cancel(id, FAILED_SONG_ID)
         posted[FAILED_SONG_ID]?.remove(id)
         updateSummary(
@@ -271,7 +272,7 @@ class DownloadNotifications(
      * Takes away every notification of the download with [id], like when it is deleted or tried
      * again.
      */
-    fun removed(id: String) {
+    override fun removed(id: String) {
         cancelSong(id)
         manager.cancel(id, DOWNLOADED_SONG_ID)
         posted[DOWNLOADED_SONG_ID]?.remove(id)

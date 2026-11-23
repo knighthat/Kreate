@@ -23,4 +23,8 @@
     <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
     <string name="playlist_type_monthly">Monthly</string>
     <string name="source_local">On device</string>
+    <string name="source_better_lyrics" translatable="false">Better Lyrics</string>
+    <string name="source_lyrics_plus" translatable="false">LyricsPlus</string>
+    <string name="source_lrclib" translatable="false">LRCLIB</string>
+    <string name="source_lyrics_file">Imported file</string>
 </resources>

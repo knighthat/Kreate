@@ -42,3 +42,14 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   `SourceNames.kt`
   (`Origin.sourceRes`, `Resources.sourceName`, `Resources.openSubsonicName`).
 - `ui/navigation/Route.kt` — the routes and `Tab`.
+- `download/` but `SongDownloadService.kt` and `DownloadModule.kt` (they stay in `:android`) — the
+  download parts of `app.md`. `DownloadNotifier.kt` is what `SongDownloads` tells the user
+  (`DownloadNotifications` implements it); `SongDownloads` takes the service class as
+  `serviceClass`.
+- `auto/CoverSources.kt` — `Context.cover(source, size)`, `Uri.coverSource()` and the constants and
+  `isServedCover` checks of the cover addresses, taken out of `auto/ArtworkProvider.kt` (stays in
+  `:android`).
+- `ui/screen/player/LyricsLoading.kt` — `LyricsState`, `LyricsSettings`, `LyricsRequest`,
+  `MediaItem.lyricsQuery()` and `loadLyrics`, taken out of `LyricsPage.kt` (the page stays in
+  `:android`).
+- `ui/component/SourceNames.kt` also has `LyricsProvider.sourceRes`.

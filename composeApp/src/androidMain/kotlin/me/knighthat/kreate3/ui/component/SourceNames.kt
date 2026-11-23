@@ -21,6 +21,7 @@ package me.knighthat.kreate3.ui.component
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
 
@@ -43,3 +44,14 @@ fun Resources.openSubsonicName(): String =
 /** What texts call [origin]'s source: [openSubsonicName] for OpenSubsonic, else its name. */
 fun Resources.sourceName(origin: Origin): String =
     if (origin == Origin.OPEN_SUBSONIC) openSubsonicName() else getString(origin.sourceRes)
+
+/** The name of a lyrics provider, as its source is called. */
+@get:StringRes
+val LyricsProvider.sourceRes: Int
+    get() = when (this) {
+        LyricsProvider.BETTER_LYRICS -> R.string.source_better_lyrics
+        LyricsProvider.LYRICS_PLUS -> R.string.source_lyrics_plus
+        LyricsProvider.LRCLIB -> R.string.source_lrclib
+        LyricsProvider.YOUTUBE -> R.string.source_ytm
+        LyricsProvider.FILE -> R.string.source_lyrics_file
+    }

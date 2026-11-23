@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.player
 
-import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,109 +73,20 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
-import me.knighthat.kreate3.lyrics.FoundLyrics
-import me.knighthat.kreate3.lyrics.LyricsContent
 import me.knighthat.kreate3.lyrics.LyricsFinder
-import me.knighthat.kreate3.lyrics.LyricsQuery
 import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.lyrics.coarsenedTo
-import me.knighthat.kreate3.lyrics.parseLyrics
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.songTitle
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
-import me.knighthat.kreate3.ui.component.origin
-import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.theme.forLyrics
 import org.koin.compose.koinInject
-import org.koin.core.context.GlobalContext
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "LyricsPage"
-
-/** What the lyrics page shows. */
-internal sealed interface LyricsState {
-
-    data object Loading : LyricsState
-
-    /**
-     * @property text as the source gave it
-     * @property content [text] read, timed no more finely than the user wants
-     * @property source name of the source that found them
-     * @property credit who the source names as the provider of the lyrics
-     */
-    data class Found(
-        val text: String,
-        val content: LyricsContent,
-        val source: String,
-        val credit: String?,
-    ) : LyricsState
-
-    /** The source asked has no lyrics for the song, the others may have. */
-    data class Unavailable(val source: String) : LyricsState
-
-    /** No source has lyrics for the song. */
-    data object Missing : LyricsState
-
-    /** A source couldn't be reached. */
-    data object Failed : LyricsState
-}
-
-/**
- * The lyrics settings, read when the page loads.
- *
- * @property source the provider whose lyrics show, see [Preferences.LYRICS_SOURCE]
- * @property sync the timing the user wants, see [Preferences.LYRICS_SYNC]
- * @property alwaysLive see [Preferences.LYRICS_ALWAYS_LIVE]
- */
-internal data class LyricsSettings(
-    val source: LyricsProvider,
-    val sync: LyricsSync,
-    val alwaysLive: Boolean,
-) {
-
-    companion object {
-
-        fun current() = LyricsSettings(
-            Preferences.LYRICS_SOURCE.value,
-            Preferences.LYRICS_SYNC.value,
-            Preferences.LYRICS_ALWAYS_LIVE.value,
-        )
-    }
-}
-
-/**
- * Lyrics the user asked for with the buttons of the page, instead of the ones of the source of the
- * settings.
- *
- * @property provider whose lyrics show, the one of the settings when `null`; unused by a search
- * @property title what the song is called in the search, the song's own title when `null`
- * @property artist who sings it in the search, the song's own artists when `null`, none when blank
- */
-internal data class LyricsRequest(
-    val provider: LyricsProvider? = null,
-    val title: String? = null,
-    val artist: String? = null,
-) {
-
-    /** Whether the user typed what to search, the song's own words aren't used then. */
-    val isSearch: Boolean
-        get() = title != null || artist != null
-
-    /** [query] as the user changed it. Its album goes with words the user typed, it came with
-     * the song's own. */
-    fun applyTo(query: LyricsQuery): LyricsQuery {
-        if (title == null && artist == null) return query
-        return query.copy(
-            title = title ?: query.title,
-            artists = artist?.let { listOf(it.trim()).filter(String::isNotEmpty) } ?: query.artists,
-            album = null,
-        )
-    }
-}
 
 /**
  * What the buttons under the tabs change on the lyrics page, made for one song. The page tells
@@ -228,85 +138,6 @@ internal val LyricsSync.labelRes: Int
         LyricsSync.LINE -> R.string.constant_lyrics_sync_line
         LyricsSync.NONE -> R.string.constant_lyrics_sync_none
     }
-
-/** What lyrics sources are told about the item, `null` when it has no origin or title. */
-internal fun MediaItem.lyricsQuery(): LyricsQuery? {
-    val origin = origin ?: return null
-    val title = mediaMetadata.title?.toString()?.takeIf { it.isNotBlank() } ?: return null
-    return LyricsQuery(
-        songId = mediaId,
-        origin = origin,
-        title = title,
-        artists = listOfNotNull(mediaMetadata.artist?.toString()?.takeIf { it.isNotBlank() }),
-        album = mediaMetadata.albumTitle?.toString()?.takeIf { it.isNotBlank() },
-        duration = mediaMetadata.durationMs?.milliseconds,
-    )
-}
-
-/**
- * Lyrics of the song of [query] from one source: the one [request] picked, the one of the settings
- * otherwise.
- *
- * 0. Lyrics the user imported from a file ([LyricsProvider.FILE]) come before any source's, even
- *    when the settings say to always fetch, unless [request] picked a source or typed words.
- * 1. The [stored] ones of that source, whatever their timing, unless [remote] asks to fetch them
- *    again or the settings say to always fetch.
- * 2. Otherwise the ones that source finds, [LyricsState.Unavailable] when it has none.
- *
- * A [request] with typed words always fetches, the first lyrics timed as the user wants of every
- * source.
- *
- * Lyrics shown are read with [parseLyrics] and timed no more finely than the user wants. Lyrics
- * fetched are given to [save], replacing the stored ones of their source, unless the settings say
- * to always fetch.
- */
-internal suspend fun loadLyrics(
-    query: LyricsQuery,
-    request: LyricsRequest?,
-    settings: LyricsSettings,
-    remote: Boolean,
-    finder: LyricsFinder,
-    stored: suspend (LyricsProvider) -> Lyrics?,
-    save: (Lyrics) -> Unit,
-): LyricsState {
-    val search = request?.takeIf { it.isSearch }
-    val picked = request?.provider
-    if (search == null && (picked == null || picked == LyricsProvider.FILE)) {
-        stored(LyricsProvider.FILE)?.let { return it.toState(finder, settings) }
-        // Removed since they were picked
-        if (picked == LyricsProvider.FILE) return LyricsState.Missing
-    }
-
-    val source = finder.source(picked ?: settings.source) ?: finder.sources.first()
-    if (search == null && !remote && !settings.alwaysLive)
-        stored(source.provider)?.let { return it.toState(finder, settings) }
-
-    val found: FoundLyrics = try {
-        if (search == null)
-            source.find(query) ?: return LyricsState.Unavailable(source.name)
-        else
-            finder.find(search.applyTo(query), settings.sync) ?: return LyricsState.Missing
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Logger.w(e, TAG) { "Couldn't look up the lyrics of ${query.songId}" }
-        return LyricsState.Failed
-    }
-
-    if (!settings.alwaysLive)
-        save(Lyrics(query.songId, found.text, found.sync, found.source, found.credit))
-    return shown(found.text, finder.nameOf(found.source), found.credit, settings)
-}
-
-private suspend fun Lyrics.toState(finder: LyricsFinder, settings: LyricsSettings) =
-    shown(lyrics, finder.nameOf(source), credit, settings)
-
-private suspend fun shown(text: String, source: String, credit: String?, settings: LyricsSettings) =
-    LyricsState.Found(text, parseLyrics(text).coarsenedTo(settings.sync), source, credit)
-
-/** Name of the source of [provider], the provider's own when it has no source anymore. */
-private fun LyricsFinder.nameOf(provider: LyricsProvider): String =
-    source(provider)?.name ?: GlobalContext.get().get<Context>().getString(provider.sourceRes)
 
 /**
  * The lyrics of [item], with who provides them under them. Timed lyrics follow the song, see

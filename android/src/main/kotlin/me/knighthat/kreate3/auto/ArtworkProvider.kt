@@ -31,12 +31,7 @@ import android.os.ParcelFileDescriptor
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import co.touchlab.kermit.Logger
-import coil3.SingletonImageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
 import coil3.size.Precision
-import coil3.toBitmap
 import com.eygraber.uri.toAndroidUri
 import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.CoroutineScope
@@ -69,9 +64,6 @@ import com.eygraber.uri.Uri as KmpUri
 
 private const val TAG = "ArtworkProvider"
 
-/** Query parameter holding the address of the cover, see [autoArtworkUri]. */
-private const val SOURCE = "source"
-
 /**
  * Query parameter holding the id of a queued song, see [withServedArtwork]. An address with it
  * loads what the player shows for the song, one without it the small cover of a list.
@@ -84,15 +76,10 @@ private const val ORIGIN = "origin"
 /** Query parameter holding the album of a queued song, see [SONG]. */
 private const val ALBUM = "album"
 
-/** Path of every cover address, see [autoArtworkUri]. */
-private const val COVER_PATH = "cover"
-
 /** Quality of the covers handed out, they are encoded again on their way out. */
 private const val QUALITY = 85
 
-private const val AUTHORITY_SUFFIX = ".artwork"
-
-private val Context.artworkAuthority: String get() = "$packageName$AUTHORITY_SUFFIX"
+private val Context.artworkAuthority: String get() = "$packageName$ARTWORK_AUTHORITY_SUFFIX"
 
 /**
  * Hands the covers of the library to Android Auto. Auto only reads `content://` addresses, and
@@ -112,7 +99,7 @@ class ArtworkProvider : ContentProvider(), KoinComponent {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = checkNotNull(context)
-        val source = uri.getQueryParameter(SOURCE)?.toKmpUri()
+        val source = uri.getQueryParameter(ARTWORK_SOURCE_PARAM)?.toKmpUri()
         if (source != null && !context.isServedSource(source))
             throw FileNotFoundException("$uri has no cover")
         val song = uri.getQueryParameter(SONG)
@@ -215,28 +202,6 @@ internal suspend fun Context.smallCover(source: KmpUri): Bitmap? {
         ?: if (sized.toString() != source.toString()) cover(source, SMALL_COVER) else null
 }
 
-/**
- * The cover at [source], drawn at most [size] wide and high, as a bitmap whose pixels can be
- * read; `null` when it can't be loaded.
- *
- * @param source what the image loader takes, an address or a song's local cover
- * @param precision [Precision.INEXACT] to leave a smaller picture at its size
- */
-internal suspend fun Context.cover(
-    source: Any,
-    size: Int,
-    precision: Precision = Precision.EXACT,
-): Bitmap? {
-    val request = ImageRequest.Builder(this)
-        .data(source)
-        .size(size)
-        .precision(precision)
-        // Compressed afterwards, a hardware bitmap can't be read
-        .allowHardware(false)
-        .build()
-    val result = SingletonImageLoader.get(this).execute(request)
-    return (result as? SuccessResult)?.image?.toBitmap()
-}
 
 /**
  * The cover at [source] as a small JPEG, for what can't read [ArtworkProvider], like the system's
@@ -258,14 +223,14 @@ internal suspend fun Context.smallCoverJpeg(source: KmpUri): ByteArray? {
 internal fun Context.autoArtworkUri(cover: Uri?): Uri? = when {
     cover == null || cover.isServedCover -> cover
     cover.scheme == ContentResolver.SCHEME_ANDROID_RESOURCE -> cover
-    else -> coverAddress().appendQueryParameter(SOURCE, cover.toString()).build()
+    else -> coverAddress().appendQueryParameter(ARTWORK_SOURCE_PARAM, cover.toString()).build()
 }
 
 private fun Context.coverAddress(): Uri.Builder =
     Uri.Builder()
         .scheme(ContentResolver.SCHEME_CONTENT)
         .authority(artworkAuthority)
-        .appendPath(COVER_PATH)
+        .appendPath(ARTWORK_COVER_PATH)
 
 /**
  * The song with its cover read through [ArtworkProvider], for the player's queue: Auto's player
@@ -282,7 +247,7 @@ internal fun MediaItem.withServedArtwork(context: Context): MediaItem {
     if (cover == null && localSongId == null) return this
 
     val served = context.coverAddress()
-    cover?.let { served.appendQueryParameter(SOURCE, it.toString()) }
+    cover?.let { served.appendQueryParameter(ARTWORK_SOURCE_PARAM, it.toString()) }
     served.appendQueryParameter(SONG, mediaId)
     origin?.let { served.appendQueryParameter(ORIGIN, it.name) }
     mediaMetadata.extras?.getString(EXTRA_ALBUM_ID)
@@ -291,29 +256,6 @@ internal fun MediaItem.withServedArtwork(context: Context): MediaItem {
         .setMediaMetadata(mediaMetadata.buildUpon().setArtworkUri(served.build()).build())
         .build()
 }
-
-/**
- * The cover an address of [ArtworkProvider] stands for, the address itself for any other. The
- * app loads the original at the size it draws, not the provider's copy. `null` for the address
- * of a song of this device that came without a cover, see [withServedArtwork].
- */
-fun Uri.coverSource(): KmpUri? =
-    if (isServedCover) getQueryParameter(SOURCE)?.toKmpUri() else toKmpUri()
-
-/** [coverSource] of an address that isn't Media3's. */
-fun KmpUri.coverSource(): KmpUri? =
-    if (isServedCover) getQueryParameter(SOURCE)?.toKmpUri() else this
-
-private val KmpUri.isServedCover: Boolean
-    get() = scheme == ContentResolver.SCHEME_CONTENT
-            && authority?.endsWith(AUTHORITY_SUFFIX) == true
-            && pathSegments == listOf(COVER_PATH)
-
-// Told apart without a Context, the authority is the package's followed by this
-private val Uri.isServedCover: Boolean
-    get() = scheme == ContentResolver.SCHEME_CONTENT
-            && authority?.endsWith(AUTHORITY_SUFFIX) == true
-            && pathSegments == listOf(COVER_PATH)
 
 /** Lets [packageName], an app browsing the library like Auto, read the covers. */
 internal fun Context.grantArtwork(packageName: String) {

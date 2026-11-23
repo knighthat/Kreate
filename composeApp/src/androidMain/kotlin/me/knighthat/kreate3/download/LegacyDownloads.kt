@@ -31,11 +31,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Notifier
-import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeItem
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.youtube.toMediaItem
@@ -164,7 +163,7 @@ private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
  * The ids in the old app's `downloaded.json`, a JSON array of YouTube Music ids. Anything that is
  * not an id is skipped, text that is not such an array gives none.
  */
-internal fun parseLegacyDownloadIds(text: String): List<String> = try {
+fun parseLegacyDownloadIds(text: String): List<String> = try {
     Json.parseToJsonElement(text).jsonArray
         .mapNotNull { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
         .filter(VIDEO_ID::matches)

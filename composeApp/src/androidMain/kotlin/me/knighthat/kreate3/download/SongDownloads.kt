@@ -58,11 +58,10 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
-import me.knighthat.kreate3.notification.DownloadNotifications
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.playback.QueuedSong
 import me.knighthat.kreate3.playback.SongCaches
@@ -198,10 +197,11 @@ data class DownloadPlan(val cached: StreamQuality?, val quality: StreamQuality) 
 @OptIn(UnstableApi::class)
 class SongDownloads(
     private val context: Context,
-    internal val manager: DownloadManager,
+    val manager: DownloadManager,
     private val caches: SongCaches,
     private val youTube: YouTubeProvider,
-    private val notifications: DownloadNotifications,
+    private val notifications: DownloadNotifier,
+    private val serviceClass: Class<out DownloadService>,
     private val stored: DownloadedSongStore,
     private val userSongs: UserSongRepository,
     private val notifier: Notifier,
@@ -374,7 +374,7 @@ class SongDownloads(
      * Pauses every download while [pausedForBattery], resumes them otherwise. The download
      * service resumes them when it starts, it calls this again after. Main thread only.
      */
-    internal fun applyBatteryPause() {
+    fun applyBatteryPause() {
         if (pausedForBattery.value) manager.pauseDownloads() else manager.resumeDownloads()
     }
 
@@ -382,7 +382,7 @@ class SongDownloads(
      * The active user no longer wants the download with [id], their cover of it goes. Its file
      * goes once no user wants it, a download still running stops then.
      */
-    internal fun leave(id: String) = scope.launch {
+    fun leave(id: String) = scope.launch {
         val song = QueuedSong.ofCacheKey(id) ?: return@launch
         try {
             val cover = item(id)?.let(stored::coverOf)
@@ -394,7 +394,7 @@ class SongDownloads(
             Logger.w(e, TAG) { "Couldn't forget the download of $id" }
         }
         withContext(Dispatchers.Main) {
-            DownloadService.sendRemoveDownload(context, SongDownloadService::class.java, id, false)
+            DownloadService.sendRemoveDownload(context, serviceClass, id, false)
         }
     }
 
@@ -419,7 +419,7 @@ class SongDownloads(
 
     private fun resumeService() {
         try {
-            DownloadService.sendResumeDownloads(context, SongDownloadService::class.java, true)
+            DownloadService.sendResumeDownloads(context, serviceClass, true)
         } catch (e: IllegalStateException) {
             // Not allowed to start from the background, they go on with the next download
             Logger.w(e, TAG) { "Couldn't resume the downloads" }
@@ -499,7 +499,7 @@ class SongDownloads(
         setDownload(request.id, Download.STATE_QUEUED)
         withContext(Dispatchers.Main) {
             notifications.removed(request.id)
-            DownloadService.sendAddDownload(context, SongDownloadService::class.java, request, true)
+            DownloadService.sendAddDownload(context, serviceClass, request, true)
         }
         return true
     }
@@ -508,7 +508,7 @@ class SongDownloads(
     fun resume(origin: Origin, id: String) = scope.launch(Dispatchers.Main) {
         DownloadService.sendSetStopReason(
             context,
-            SongDownloadService::class.java,
+            serviceClass,
             key(QueuedSong(origin, id)),
             Download.STOP_REASON_NONE,
             true,
@@ -527,7 +527,7 @@ class SongDownloads(
      * next start.
      */
     fun deleteAll() = scope.launch(Dispatchers.Main) {
-        DownloadService.sendRemoveAllDownloads(context, SongDownloadService::class.java, false)
+        DownloadService.sendRemoveAllDownloads(context, serviceClass, false)
     }
 
     /** The song downloaded as [id], as it was given to [download]; `null` when it isn't known. */
@@ -548,7 +548,7 @@ class SongDownloads(
     fun pause(origin: Origin, id: String) = scope.launch(Dispatchers.Main) {
         DownloadService.sendSetStopReason(
             context,
-            SongDownloadService::class.java,
+            serviceClass,
             key(QueuedSong(origin, id)),
             STOP_REASON_PAUSED,
             false,
@@ -561,7 +561,7 @@ class SongDownloads(
             manager.downloadIndex.getDownload(key(QueuedSong(origin, id)))?.request
         } ?: return@launch
         withContext(Dispatchers.Main) {
-            DownloadService.sendAddDownload(context, SongDownloadService::class.java, request, true)
+            DownloadService.sendAddDownload(context, serviceClass, request, true)
         }
     }
 
@@ -721,7 +721,7 @@ class SongDownloads(
         /** The key of the song of [origin] with [id] in [songs]. */
         fun key(origin: Origin, id: String): String = key(QueuedSong(origin, id))
 
-        internal fun isRunning(state: Int) = state == Download.STATE_QUEUED
+        fun isRunning(state: Int) = state == Download.STATE_QUEUED
                 || state == Download.STATE_DOWNLOADING
                 || state == Download.STATE_RESTARTING
     }
@@ -740,7 +740,7 @@ private fun Exception.failureRes(): Int? =
 
 /** The song as a download keeps it, without its address, which the player adds. */
 @OptIn(UnstableApi::class)
-internal fun MediaItem.toDownloadData(): ByteArray {
+fun MediaItem.toDownloadData(): ByteArray {
     val parcel = Parcel.obtain()
     return try {
         // The version it was written with, for a later Media3 to read it
@@ -754,7 +754,7 @@ internal fun MediaItem.toDownloadData(): ByteArray {
 
 /** The song downloaded, `null` when the request doesn't hold one. */
 @OptIn(UnstableApi::class)
-internal val DownloadRequest.songItem: MediaItem?
+val DownloadRequest.songItem: MediaItem?
     get() {
         if (data.isEmpty()) return null
         val parcel = Parcel.obtain()

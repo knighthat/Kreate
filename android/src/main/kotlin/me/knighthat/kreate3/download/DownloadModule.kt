@@ -31,11 +31,12 @@ import me.knighthat.kreate3.playback.downloadDataSourceFactory
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val downloadModule = module {
 
-    single { DownloadNotifications(androidContext(), get()) }
+    single { DownloadNotifications(androidContext(), get()) } bind DownloadNotifier::class
     single {
         val caches = get<SongCaches>()
         val openSubsonic = get<OpenSubsonicProvider>()
@@ -80,6 +81,7 @@ val downloadModule = module {
             caches = get(),
             youTube = get(),
             notifications = get(),
+            serviceClass = SongDownloadService::class.java,
             stored = get(),
             userSongs = get(),
             notifier = get(),

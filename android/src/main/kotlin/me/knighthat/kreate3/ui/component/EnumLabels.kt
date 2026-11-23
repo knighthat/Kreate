@@ -35,7 +35,6 @@ import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.database.model.ReleaseType
 import me.knighthat.kreate3.download.DownloadStage
-import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.screen.account.HistoryRangePreset
@@ -50,17 +49,6 @@ fun <T> labelsOf(options: Iterable<T>, res: (T) -> Int): (T) -> String {
     val labels = options.associateWith { stringResource(res(it)) }
     return { labels.getValue(it) }
 }
-
-/** The name of a lyrics provider, as its source is called. */
-@get:StringRes
-val LyricsProvider.sourceRes: Int
-    get() = when (this) {
-        LyricsProvider.BETTER_LYRICS -> R.string.source_better_lyrics
-        LyricsProvider.LYRICS_PLUS -> R.string.source_lyrics_plus
-        LyricsProvider.LRCLIB -> R.string.source_lrclib
-        LyricsProvider.YOUTUBE -> R.string.source_ytm
-        LyricsProvider.FILE -> R.string.source_lyrics_file
-    }
 
 @get:StringRes
 val HistoryRangePreset.labelRes: Int
