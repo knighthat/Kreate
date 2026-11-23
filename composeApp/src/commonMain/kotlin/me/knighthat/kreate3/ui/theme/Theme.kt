@@ -18,27 +18,20 @@
 
 package me.knighthat.kreate3.ui.theme
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
-import androidx.core.view.WindowCompat
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
-import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import com.materialkolor.dynamicColorScheme as seededColorScheme
 
 private fun ColorPalette.toColorScheme(isDark: Boolean): ColorScheme =
@@ -190,14 +183,14 @@ private fun ColorScheme.pitchBlack(contrastLevel: ContrastLevel): ColorScheme {
 /**
  * @param colorSeed color used as primary by [ThemeMode.THUMBNAIL], [Color.Unspecified] means no seed
  * yet and the static scheme is used. It is runtime-only, never store it.
- * @param fontFamily the font of every text style, the bundled Inter unless the user picked one
+ * @param fontFamily the font of every text style, the bundled Inter unless the app gives one
  */
 @Composable
 fun KreateTheme(
     themeMode: ThemeMode,
     contrastLevel: ContrastLevel,
     colorSeed: Color,
-    fontFamily: FontFamily = interFontFamily,
+    fontFamily: FontFamily = rememberInterFontFamily(),
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -209,6 +202,13 @@ fun KreateTheme(
             || themeMode == ThemeMode.LIGHT_DYNAMIC
             || themeMode == ThemeMode.DARK_DYNAMIC
 
+    // The platform's wallpaper colors, `null` where it has none, it has no contrast levels
+    val dynamicScheme =
+        if (dynamicColor && contrastLevel == ContrastLevel.NORMAL)
+            dynamicColorScheme(darkTheme)
+        else
+            null
+
     val colorScheme = when {
         themeMode == ThemeMode.THUMBNAIL && colorSeed.isSpecified -> seededColorScheme(
             seedColor = colorSeed,
@@ -219,25 +219,13 @@ fun KreateTheme(
         themeMode == ThemeMode.PITCH_BLACK ->
             staticColorScheme(darkTheme = true, contrastLevel).pitchBlack(contrastLevel)
 
-        // Dynamic color is available on Android 12+, it has no contrast levels
-        dynamicColor && contrastLevel == ContrastLevel.NORMAL && IS_ANDROID_12_AND_UP -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+        // It has no contrast levels
+        dynamicScheme != null -> dynamicScheme
 
         else -> staticColorScheme(darkTheme, contrastLevel)
     }
 
-    // Edge-to-edge picks the bar icons from the system's mode, a theme forced to dark or light
-    // (Pitch black on a light phone) would get unreadable icons
-    val window = LocalActivity.current?.window
-    SideEffect {
-        if (window == null) return@SideEffect
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !darkTheme
-            isAppearanceLightNavigationBars = !darkTheme
-        }
-    }
+    SystemBarIcons(darkTheme)
 
     CompositionLocalProvider(LocalChartColors provides chartColors(darkTheme)) {
         MaterialTheme(
@@ -249,7 +237,7 @@ fun KreateTheme(
 }
 
 /** How a seeded scheme, like [ThemeMode.THUMBNAIL]'s, takes this level. */
-internal val ContrastLevel.seedContrast: Double
+val ContrastLevel.seedContrast: Double
     get() = when (this) {
         ContrastLevel.NORMAL -> 0.0
         ContrastLevel.MEDIUM -> 0.5

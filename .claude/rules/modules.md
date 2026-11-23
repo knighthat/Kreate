@@ -50,8 +50,14 @@ has no such API.
   playback, download, playlist import, backup, MusicBrainz, lyrics loading, routes, helpers) and
   the view models, with the texts they read in `src/androidMain/res/values/` (new keys of shared
   code go there; `crowdin.yml` doesn't read them yet). Its tests are in `src/androidHostTest/`.
-  Components, theme and screens stay per app; the theme's color values (`ColorPalettes`, plain
-  ARGB numbers) are shared, `res/values/colors.xml` keeps only what XML reads (`black`, `white`,
+  Components and screens stay per app. The theme is shared: `KreateTheme` and the palettes
+  (`ColorPalettes`, plain ARGB numbers) are in `commonMain` on Compose Multiplatform
+  (`org.jetbrains.compose`; the apps keep androidx Compose, the build merges them), what a platform
+  decides is `expect`/`actual` (`SystemTheme.kt`: wallpaper colors, bar icons), and the bundled
+  Inter
+  is a Compose resource (`composeResources/font/inter.ttf`, `Res.font.inter`, read by
+  `rememberInterFontFamily()`), not `R.font`.
+  `res/values/colors.xml` keeps only what XML reads (`black`, `white`,
   `notification_icon`). The launcher icons (`ic_launcher*`, the mipmaps) and `ic_splash` with its
   `splash_icon` color live in `:composeApp`'s `res/`, so `:tv` and `:android` share them.
 - What `:composeApp` needs from an app that it can't contain (notifications, the playback service,

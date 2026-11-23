@@ -222,8 +222,8 @@ import me.knighthat.kreate3.ui.screen.settings.ui.UiSettingsScreen
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import me.knighthat.kreate3.ui.theme.LocalLyricsFont
 import me.knighthat.kreate3.ui.theme.fontFamilyOf
-import me.knighthat.kreate3.ui.theme.interFontFamily
 import me.knighthat.kreate3.ui.theme.rememberInstalledFont
+import me.knighthat.kreate3.ui.theme.rememberInterFontFamily
 import me.knighthat.kreate3.ui.theme.rememberThumbnailSeed
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.getKoin
@@ -276,8 +276,10 @@ fun KreateApp(
     val songStorage by koinInject<SongDownloads>().songs.collectFlowAsState()
     val appFont = rememberInstalledFont(FontSlot.APP)
     val lyricsFont = rememberInstalledFont(FontSlot.LYRICS)
-    val appFontFamily =
-        remember(appFont) { appFont?.let { fontFamilyOf(it.file) } ?: interFontFamily }
+    val interFontFamily = rememberInterFontFamily()
+    val appFontFamily = remember(appFont, interFontFamily) {
+        appFont?.let { fontFamilyOf(it.file) } ?: interFontFamily
+    }
     val lyricsFontFamily = remember(lyricsFont) { lyricsFont?.let { fontFamilyOf(it.file) } }
 
     val topLevel = rememberTopLevelBackStack()

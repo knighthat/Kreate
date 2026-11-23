@@ -106,3 +106,12 @@ ui/theme/ (`commonMain`)
   its own color type: Compose `Color(value)`).
 - `ColorPalettes.kt` — `ColorPalettes.of(isDark, contrastLevel)`: the six static schemes (light and
   dark × normal, medium, high), what `colors.xml` held before.
+- `Theme.kt` — `KreateTheme(themeMode, contrastLevel, colorSeed, fontFamily)`: palette → Material 3
+  scheme, thumbnail seed (material-kolor), Pitch black, dynamic color through `SystemTheme.kt`;
+  `ColorFamily`, `seedContrast`.
+- `SystemTheme.kt` — `expect` `dynamicColorScheme(darkTheme)` (Android 12+ wallpaper colors, `null`
+  elsewhere) and `SystemBarIcons(darkTheme)`; actuals in `androidMain` and `jvmMain`.
+- `ChartColors.kt` — fixed chart palette per light/dark, `MaterialTheme.chartColors`,
+  `Color.onChart()`. `Type.kt` — `appTypography(family)`.
+- `InterFont.kt` — `rememberInterFontFamily()` (bundled variable Inter, one entry per weight of
+  `weights`, from `composeResources/font/inter.ttf`), `INTER_NAME`.

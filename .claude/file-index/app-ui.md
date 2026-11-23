@@ -203,14 +203,13 @@ ui/navigation/
   `Resources.fileSize` (every size shown in the app, KiB/MiB or kB/MB by `BINARY_SIZES`),
   `StorageUsage` (this user's and all users' text over one stacked bar); Downloaded and Data.
 
-ui/theme/ — `Theme.kt` (`KreateTheme`, palette → Compose scheme, pitch black, contrast),
-`ChartColors.kt` (fixed chart
-palette per light/dark, `MaterialTheme.chartColors`, `Color.onChart()`), `ThumbnailSeed.kt` (
+ui/theme/ — (`Theme.kt`, `ChartColors.kt` and `Type.kt` moved to `:composeApp`, see
+`compose-app.md`)
+`ThumbnailSeed.kt` (
 `rememberThumbnailSeed`, `rememberCoverSeed(models)`, runtime-only — `.claude/rules/storage.md`),
 `CoverTheme.kt` (`CoverTheme(models)`: an album, artist or playlist page seeds its own colors from
 its cover
 while the theme is Thumbnail and the player is empty; `seedContrast` in `Theme.kt`),
-`Type.kt` (Inter, `appTypography(family)`),
 `Fonts.kt` (`rememberInstalledFont(slot)`, `fontFamilyOf(file)` (all weights when the font is
 variable),
 `LocalLyricsFont` + `forLyrics()` applied by the lyrics pages),

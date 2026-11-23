@@ -19,41 +19,7 @@
 package me.knighthat.kreate3.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
-import me.knighthat.kreate3.R
-
-/** The weights a variable font is asked for. */
-internal val weights = listOf(
-    FontWeight.Thin,
-    FontWeight.ExtraLight,
-    FontWeight.Light,
-    FontWeight.Normal,
-    FontWeight.Medium,
-    FontWeight.SemiBold,
-    FontWeight.Bold,
-    FontWeight.ExtraBold,
-    FontWeight.Black,
-)
-
-@OptIn(ExperimentalTextApi::class)
-val interFontFamily = FontFamily(
-    weights.map { weight ->
-        Font(
-            resId = R.font.inter,
-            weight = weight,
-            style = FontStyle.Normal,
-            variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-        )
-    }
-)
-
-/** The name of [interFontFamily], shown where the font is named. */
-const val INTER_NAME = "Inter"
 
 // Default Material 3 typography values
 val baseline = Typography()

@@ -24,6 +24,8 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.jetbrains.compose)
 }
 
 kotlin {
@@ -60,9 +62,17 @@ kotlin {
             api(project(":preferences"))
             api(project(":provider"))
             api(project(":lyrics"))
+            // The theme, shared by every frontend that is Compose
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.ui)
+            implementation(compose.material3)
+            implementation(compose.components.resources)
+            implementation(libs.material.kolor)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.work.runtime)
             implementation(libs.kermit)
             implementation(libs.ktor.client.core)
@@ -102,4 +112,10 @@ tasks.withType<Test>().configureEach {
         "--add-exports=java.base/jdk.internal.access=ALL-UNNAMED",
         "--add-opens=java.base/java.io=ALL-UNNAMED",
     )
+}
+
+// The bundled font is a Compose resource (composeResources/font), read by commonMain
+compose.resources {
+    packageOfResClass = "me.knighthat.kreate3.composeapp.resources"
+    generateResClass = always
 }

@@ -69,7 +69,12 @@ annotation class ComponentPreviews
 /** The app's theme, light or dark like the preview's system. */
 @Composable
 fun PreviewTheme(content: @Composable () -> Unit) =
-    KreateTheme(ThemeMode.AUTOMATIC, ContrastLevel.NORMAL, Color.Unspecified, content = content)
+    KreateTheme(
+        themeMode = ThemeMode.AUTOMATIC,
+        contrastLevel = ContrastLevel.NORMAL,
+        colorSeed = Color.Unspecified,
+        content = content
+    )
 
 /**
  * An item that shows [title] and [subtitle], from [origin] when it is given.

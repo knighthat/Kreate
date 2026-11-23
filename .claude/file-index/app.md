@@ -366,5 +366,6 @@ sit in `android/src/patreon/res/values/`, same file names.
 res: `res/resources.properties` (default `en-US`, for the generated locale config),
 `res/raw/terms_of_service.txt`, `res/raw/keep.xml` (keeps AboutLibraries' generated
 `raw/aboutlibraries` through resource shrinking; overrides for POMs lacking details in
-`android/aboutlibraries/licenses/`), `res/font/inter.ttf`; source SVGs for launcher/splash in
+`android/aboutlibraries/licenses/`), (Inter is in `:composeApp`'s `composeResources/font/`); source
+SVGs for launcher/splash in
 repo-root `assets/`.
