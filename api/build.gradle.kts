@@ -58,7 +58,10 @@ val filesUrl: String = urlOf("KREATE_FILES_URL")
 
 // The addresses become constants of the module, a Kotlin Multiplatform library has no BuildConfig
 val generatedDir = layout.buildDirectory.dir("generated/apiConfig")
-val generateApiConfig by tasks.registering {
+val generateApiConfig = tasks.register("GenerateApiConfig", DefaultTask::class) {
+    group = "build"
+    description = "Writes the API addresses into a BuildConfig the module's code reads"
+
     inputs.property("apiUrl", apiUrl)
     inputs.property("filesUrl", filesUrl)
     outputs.dir(generatedDir)

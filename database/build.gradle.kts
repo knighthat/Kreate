@@ -42,7 +42,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Origin, LyricsSync and the other words models are made of
-            api(project(":model"))
+            api(projects.model)
             api(libs.uri.kmp)
             api(libs.okio)
             implementation(project.dependencies.platform(libs.koin.bom))

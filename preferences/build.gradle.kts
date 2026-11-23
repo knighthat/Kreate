@@ -40,7 +40,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Settings that hold one of the shared words, like LyricsSync
-            api(project(":model"))
+            api(projects.model)
             api(libs.okio)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)

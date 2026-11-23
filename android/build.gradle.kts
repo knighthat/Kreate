@@ -278,24 +278,24 @@ aboutLibraries {
 }
 
 dependencies {
-    implementation(project(":model"))
+    implementation(projects.model)
     // The code phone and TV share
-    implementation(project(":composeApp"))
+    implementation(projects.composeApp)
     implementation(libs.uri.kmp)
     implementation(libs.okio)
-    implementation(project(":database"))
-    implementation(project(":preferences"))
-    implementation(project(":provider"))
-    implementation(project(":lyrics"))
+    implementation(projects.database)
+    implementation(projects.preferences)
+    implementation(projects.provider)
+    implementation(projects.lyrics)
     // Non-free network services, see src/nonfree
-    "githubImplementation"(project(":discord"))
-    "githubImplementation"(project(":shazam"))
-    "patreonImplementation"(project(":discord"))
-    "patreonImplementation"(project(":shazam"))
+    "githubImplementation"(projects.discord)
+    "githubImplementation"(projects.shazam)
+    "patreonImplementation"(projects.discord)
+    "patreonImplementation"(projects.shazam)
     // Texts translated after the build, see src/patreon's TranslationUpdates
     "patreonImplementation"(libs.crowdin.sdk)
     // The project's own API: the Patreon sign in, see src/patreon
-    "patreonImplementation"(project(":api"))
+    "patreonImplementation"(projects.api)
 
     // Core
     implementation(libs.androidx.core.ktx)
@@ -309,10 +309,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.navigation.suite)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.paging.compose)
     implementation(libs.androidx.material3)
     implementation(libs.reorderable)

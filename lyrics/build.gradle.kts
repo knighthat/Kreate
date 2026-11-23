@@ -43,7 +43,7 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.kermit)
             // Queries name the song by its Origin, answers are timed by LyricsSync and name their LyricsProvider
-            api(project(":model"))
+            api(projects.model)
             api(libs.kotlinx.coroutines.core)
             api(libs.okio)
             implementation(libs.ktor.client.core)

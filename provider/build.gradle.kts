@@ -48,11 +48,11 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.kermit)
             // Providers hand out the models of the database
-            api(project(":database"))
+            api(projects.database)
             // Origin, which every provider tags its items with
-            api(project(":model"))
+            api(projects.model)
             // The settings of the providers, see Preferences and Secrets
-            implementation(project(":preferences"))
+            implementation(projects.preferences)
             api(libs.kotlinx.coroutines.core)
             implementation(libs.ktor.client.core)
             implementation(libs.okio)

@@ -28,5 +28,5 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":composeApp"))
+    implementation(projects.composeApp)
 }

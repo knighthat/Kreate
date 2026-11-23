@@ -57,17 +57,17 @@ kotlin {
             api(libs.okio)
             api(libs.uri.kmp)
             // The profile a font belongs to, and the file checks of the database module
-            api(project(":model"))
-            api(project(":database"))
-            api(project(":preferences"))
-            api(project(":provider"))
-            api(project(":lyrics"))
+            api(projects.model)
+            api(projects.database)
+            api(projects.preferences)
+            api(projects.provider)
+            api(projects.lyrics)
             // The theme, shared by every frontend that is Compose
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.ui)
-            implementation(compose.material3)
-            implementation(compose.components.resources)
+            api(libs.compose.runtime)
+            api(libs.compose.foundation)
+            api(libs.compose.ui)
+            api(libs.compose.material3)
+            implementation(libs.compose.components.resources)
             implementation(libs.material.kolor)
         }
         androidMain.dependencies {
