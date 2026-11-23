@@ -115,3 +115,9 @@ ui/theme/ (`commonMain`)
   `Color.onChart()`. `Type.kt` — `appTypography(family)`.
 - `InterFont.kt` — `rememberInterFontFamily()` (bundled variable Inter, one entry per weight of
   `weights`, from `composeResources/font/inter.ttf`), `INTER_NAME`.
+
+preferences/ (`commonMain`, actuals in `androidMain` and `jvmMain`)
+
+- `PreferenceDsl.kt` — `Preference<T>`/`Secret` `.collectAsStateWithLifecycle()` as Compose state:
+  `expect`,
+  Android (phone and TV) uses the lifecycle-aware collector, JVM plain `collectAsState`.

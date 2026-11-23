@@ -19,11 +19,13 @@
 package me.knighthat.kreate3.preferences
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+@Composable
+actual fun <T> Preference<T>.collectAsStateWithLifecycle(): State<T> =
+    this.state.collectAsStateWithLifecycle()
 
 @Composable
-fun <T> Preference<T>.collectAsStateWithLifecycle() = this.state.collectAsStateWithLifecycle()
-
-@Composable
-fun Secret.collectAsStateWithLifecycle() = this.state.collectAsStateWithLifecycle()
+actual fun Secret.collectAsStateWithLifecycle(): State<String> =
+    this.state.collectAsStateWithLifecycle()

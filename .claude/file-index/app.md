@@ -349,8 +349,7 @@ auto/ (Android Auto, browsed through `PlaybackService`)
   `com.google.android.gms.car.application` → `res/xml/automotive_app_desc.xml`; `KreateActivity`
   takes `MEDIA_PLAY_FROM_SEARCH` and starts `PlaybackService` with `VOICE_SEARCH_ACTION`.
 
-preferences/`PreferenceDsl.kt` — `Preference<T>`/`Secret` `.collectAsStateWithLifecycle()` for
-Compose.
+preferences/ — (`PreferenceDsl.kt` is in `:composeApp`)
 
 utils/ — (`PermUtil.kt`, the audio/notification permission helpers, is in `:composeApp`)
 `ScrollbarModifier.kt` (

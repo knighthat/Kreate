@@ -41,9 +41,11 @@ has no such API.
   `src/androidHostTest/` (see `testing.md`). `:api` has no `BuildConfig`: its build file writes
   `BuildConfig.kt` with the two addresses.
 - App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`); `:tv`
-  (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has no
-  activity yet and the `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors
-  as `:android`; `:desktop` (JVM app) is empty so far. All three depend on `:composeApp`.
+  (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has its
+  own `KreateApplication` (starts Koin with `preferencesModule` only so far) and `KreateActivity`
+  (leanback launcher, system splash held until the preferences load, `KreateTheme`), and the
+  `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors as `:android`;
+  `:desktop` (JVM app) is empty so far. All three depend on `:composeApp`.
 - `:composeApp` (KMP library, targets `android` and `jvm()`; `androidResources` on, `R` is
   `me.knighthat.kreate3.composeapp.R`, and `android.nonTransitiveRClass=false` lets `:android`
   reach its keys) holds what phone and TV share: the Android code behind the apps (source,

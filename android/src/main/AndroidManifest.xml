@@ -44,6 +44,7 @@
         android:roundIcon="@mipmap/ic_launcher_black_round"
         android:supportsRtl="true"
         android:name=".KreateApplication"
+        android:banner="@mipmap/banner"
         android:theme="@style/Theme.Kreate">
         <activity
             android:name=".KreateActivity"

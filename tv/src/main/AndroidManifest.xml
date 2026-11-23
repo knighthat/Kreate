@@ -27,7 +27,22 @@
         android:required="true" />
 
     <application
+        android:name=".KreateApplication"
         android:allowBackup="false"
-        android:label="KreateTV" />
+        android:banner="@mipmap/banner"
+        android:icon="@mipmap/ic_launcher_black"
+        android:label="KreateTV"
+        android:roundIcon="@mipmap/ic_launcher_black_round"
+        android:theme="@style/Theme.Kreate">
+        <activity
+            android:name=".KreateActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
 
 </manifest>
