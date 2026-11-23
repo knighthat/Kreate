@@ -52,7 +52,14 @@ has no such API.
   playback, download, playlist import, backup, MusicBrainz, lyrics loading, routes, helpers) and
   the view models, with the texts they read in `src/androidMain/res/values/` (new keys of shared
   code go there; `crowdin.yml` doesn't read them yet). Its tests are in `src/androidHostTest/`.
-  Components and screens stay per app. The theme is shared: `KreateTheme` and the palettes
+  `networkModule(debug)` is `expect`/`actual` there too: OkHttp engine on Android (the pooled
+  `OkHttpClient`, `HttpClientFactory`, proxy, request log), CIO on the desktop (request log, app
+  proxy read at start, plain HTTP
+  proxies only; `:provider` keeps its OkHttp factory). The snackbar (`Messages.kt`) and `Notifier`/
+  `Message`
+  are in `commonMain` too, an `AppChannel` is only a name there and its Android id, texts and
+  importance are extensions in `androidMain`. Other components and screens stay per app. The theme
+  is shared: `KreateTheme` and the palettes
   (`ColorPalettes`, plain ARGB numbers) are in `commonMain` on Compose Multiplatform
   (`org.jetbrains.compose`; the apps keep androidx Compose, the build merges them), what a platform
   decides is `expect`/`actual` (`SystemTheme.kt`: wallpaper colors, bar icons), and the bundled

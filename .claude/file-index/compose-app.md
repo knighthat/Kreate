@@ -15,8 +15,10 @@ recognition/ (`commonMain`)
 utils/ (`androidMain`) — `AndroidVersion.kt` (`IS_ANDROID_<n>_AND_UP` version checks lint reads as
 SDK_INT checks).
 
-logging/ — `AppLog.kt`, `LogFiles.kt`, `NetworkLogger.kt`, `CoilLogger.kt`, `WorkerLogging.kt` in
-`androidMain`, `Redaction.kt` in `commonMain`: what `app.md`'s logging entry describes, except
+logging/ — `AppLog.kt`, `LogFiles.kt`, `WorkerLogging.kt` in
+`androidMain`, `Redaction.kt`, `NetworkLogger.kt` and `CoilLogger.kt` in `commonMain`: what `app.md`
+'s logging entry
+describes, except
 `LogActions.kt`, `CrashHandler.kt` and `CrashActivity.kt`, which stay in `:android`.
 
 utils/ (`androidMain`) — also `PermUtil.kt` (audio/notification permission helpers).
@@ -26,7 +28,8 @@ utils/ (`androidMain`) — also `PermUtil.kt` (audio/notification permission hel
 `NetworkModule.kt` — `expect` `networkModule(debug)`, the Koin module of the app's Ktor client:
 `androidMain` OkHttp (shared `OkHttpClient` with timeouts/retries from Preferences and HTTP/2 pings
 every 15 s, `HttpClientFactory`, proxy variant, request log), `jvmMain` CIO (timeouts from
-Preferences, no proxy or log yet). `HttpClientDefaults.kt` (`commonMain`) — `appJson()` and
+Preferences, request log, the app proxy read at start: plain HTTP proxies only, SOCKS and
+proxies with a sign in block requests). `HttpClientDefaults.kt` (`commonMain`) — `appJson()` and
 `HttpClientConfig.appDefaults` (JSON bodies, retries on server errors).
 
 All in `androidMain` (the descriptions are still in the `:android` parts named here):

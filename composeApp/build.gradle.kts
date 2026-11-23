@@ -75,14 +75,16 @@ kotlin {
             api(libs.compose.material3)
             implementation(libs.compose.components.resources)
             implementation(libs.material.kolor)
+            // Images: Coil loads them through the Ktor client of their source
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
+            // Logging
+            api(libs.kermit)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.work.runtime)
-            implementation(libs.kermit)
-            implementation(libs.coil.compose)
-            implementation(libs.coil.network.ktor)
             implementation(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
             api(libs.androidx.media3.exoplayer)

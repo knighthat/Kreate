@@ -326,14 +326,12 @@ dependencies {
     implementation(libs.aboutlibraries.core)
 
     // Networking
-    implementation(libs.okhttp)
     implementation(libs.ktor.client.core)
     implementation(libs.kotlinx.serialization.json)
 
     // Playback, remote audio goes through the OkHttp client of its source
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
-    implementation(libs.androidx.media3.datasource.okhttp)
 
     // Theming
     implementation(libs.material.kolor)
@@ -345,7 +343,6 @@ dependencies {
     // Koin
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
-    implementation(libs.kermit)
     implementation(libs.kotlin.csv)
     implementation(libs.koin.androidx.compose)
 
