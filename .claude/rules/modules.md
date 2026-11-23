@@ -84,6 +84,13 @@ has no such API.
   use Android types), unless only one platform uses it (then it stays in that app:
   `SongRecognitionViewModel`, `RouteViewModel`). `ViewModelModule` stays in `:android`. Screens and
   components stay per app.
+- The platform modules (`:android`, `:tv`, `:desktop`) hold UI code only: screens, components,
+  and the wiring that starts the app. Logic (sources, playback, repositories, view models, helpers)
+  lives in `:composeApp`, in `commonMain` when it can be, else in the platform's source set there.
+  The one exception is a feature that exists on that platform alone (Android Auto, picture in
+  picture, the patreon flavor's sign in): its logic stays in that module. Don't put logic in an
+  app because the platform type it needs is awkward to abstract; make an interface in
+  `:composeApp` and bind it there, like the ones above.
 - Keep modules independent: a module depends only on `:model` plus libraries unless it truly can't
   work without another. Don't add `project(":x")` to reach one or two types.
 - Shared **vocabulary** (enums, ids, tiny data classes; no I/O, Android, Room, Koin or logic) that

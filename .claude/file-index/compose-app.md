@@ -135,3 +135,13 @@ preferences/ (`commonMain`, actuals in `androidMain` and `jvmMain`)
 - `PreferenceDsl.kt` — `Preference<T>`/`Secret` `.collectAsStateWithLifecycle()` as Compose state:
   `expect`,
   Android (phone and TV) uses the lifecycle-aware collector, JVM plain `collectAsState`.
+
+Moved to `commonMain` (same packages, entries above and in `app-*.md` still describe them):
+`AppRestart.kt`, `AppRestarter.kt`, `ServiceSignOut.kt`, `playlist/PlaylistSong.kt`,
+`source/DeviceReactions.kt`, `source/SongDetails.kt`, `source/SongStore.kt`,
+`source/local/LocalScanNotifier.kt`, `source/local/LoudnessMeter.kt`,
+`source/youtube/BatchSearches.kt`,
+`ui/component/CoverEditMode.kt`, `ui/screen/detail/ShareLinks.kt`,
+`ui/screen/settings/data/DeviceStorage.kt`,
+`ui/screen/settings/network/opensubsonic/OpenSubsonicSettingsViewModel.kt`,
+`ui/screen/settings/network/youtube/YouTubeAccountViewModel.kt`.

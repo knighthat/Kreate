@@ -76,6 +76,9 @@ kotlin {
             implementation(libs.compose.components.resources)
             // Messages show only while the app is on screen
             implementation(libs.androidx.lifecycle.runtime.compose)
+            // View models and their saved state
+            api(libs.androidx.lifecycle.viewmodel)
+            api(libs.androidx.lifecycle.viewmodel.savedstate)
             implementation(libs.material.kolor)
             // Images: Coil loads them through the Ktor client of their source
             implementation(libs.coil.compose)
@@ -92,7 +95,6 @@ kotlin {
             api(libs.androidx.media3.exoplayer)
             api(libs.androidx.media3.session)
             implementation(libs.androidx.media3.datasource.okhttp)
-            api(libs.androidx.paging.common)
             api(libs.androidx.navigation3.runtime)
             implementation(libs.androidx.webkit)
             implementation(libs.aboutlibraries.core)
