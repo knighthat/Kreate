@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import com.android.build.api.variant.impl.VariantOutputImpl
+
 // KreateTV: the Android TV app, its own listing (F-Droid and IzzyOnDroid list one app per
 // applicationId). The phone app is :app and keeps me.knighthat.kreate3
 plugins {
@@ -34,6 +36,42 @@ android {
         versionName = libs.versions.versionName.get()
     }
 
+    // Same platforms as :android's github and foss, patreon is phone only, the ABI flavors match too
+    flavorDimensions += listOf("platform", "abi")
+    productFlavors {
+        create("github") {
+            dimension = "platform"
+            isDefault = true
+            versionNameSuffix = "+$name"
+        }
+        create("foss") {
+            dimension = "platform"
+            versionNameSuffix = "+$name"
+        }
+
+        // Same split and version codes as :android: the last digit tells the architecture,
+        // universal being 0 so an APK made for the device always wins over it
+        val baseVersionCode = libs.versions.versionCode.get().toInt() * 10
+        listOf(
+            "armv7" to "armeabi-v7a",
+            "arm64" to "arm64-v8a",
+            "x86" to "x86",
+            "x86_64" to "x86_64",
+        ).forEachIndexed { index, (name, abi) ->
+            create(name) {
+                dimension = "abi"
+                //noinspection ChromeOsAbiSupport
+                ndk.abiFilters += abi
+                versionCode = baseVersionCode + index + 1
+            }
+        }
+        create("universal") {
+            dimension = "abi"
+            isDefault = true
+            versionCode = baseVersionCode
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
@@ -42,4 +80,33 @@ android {
 
 dependencies {
     implementation(project(":composeApp"))
+}
+
+// Groups that are closed source or phone home, none may reach the foss flavor (root build.gradle.kts)
+@Suppress("UNCHECKED_CAST")
+val proprietaryGroups = rootProject.extra["proprietaryGroups"] as List<String>
+
+androidComponents {
+    onVariants { variant ->
+        if (variant.productFlavors.toMap()["platform"] == "foss") {
+            val runtime = variant.runtimeConfiguration
+            val verify =
+                tasks.register("verify${variant.name.replaceFirstChar { it.uppercase() }}Dependencies") {
+                    group = "verification"
+                    description = "Fails when ${variant.name} pulls in a proprietary library"
+                    doLast {
+                        val found = runtime.incoming.resolutionResult.allComponents
+                            .mapNotNull { it.moduleVersion }
+                            .filter { m -> proprietaryGroups.any { m.group.startsWith(it) } }
+                            .map { "${it.group}:${it.name}:${it.version}" }
+                        check(found.isEmpty()) { "foss must not depend on: $found" }
+                    }
+                }
+            tasks.matching { it.name == "pre${variant.name.replaceFirstChar { c -> c.uppercase() }}Build" }
+                .configureEach { dependsOn(verify) }
+        }
+        val abi = variant.productFlavors.toMap().getValue("abi")
+        // The public API has no way to rename an APK yet
+        variant.outputs.forEach { (it as VariantOutputImpl).outputFileName.set("kreate-androidtv-$abi.apk") }
+    }
 }

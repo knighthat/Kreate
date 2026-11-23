@@ -44,7 +44,9 @@ has no such API.
   all the code for now; its shared code is moved to `:composeApp` in steps. `:composeApp` (KMP
   library, targets `android` and `jvm()`: shared view models, UI state, components, theme, and the
   Android code phone and TV share) and `:desktop` (JVM app) are empty so far, and `:tv` (Android TV
-  app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has no activity yet; all
+  app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has no activity yet and
+  the `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors as `:android`;
+  all
   three depend on `:composeApp`.
 - Keep modules independent: a module depends only on `:model` plus libraries unless it truly can't
   work without another. Don't add `project(":x")` to reach one or two types.
@@ -68,7 +70,8 @@ versionCode = catalog
 `versionCode` × 10 + ABI digit (universal 0, armv7 1, arm64 2, x86 3, x86_64 4). `foss` must meet
 F-Droid standards: no telemetry, no proprietary libraries (`verifyFoss…Dependencies` fails
 `preBuild` on a banned group, extend `proprietaryGroups` in
-`android/build.gradle.kts`), no dependency blob in the APK. Don't add a library there without
+the root `build.gradle.kts`, shared with `:tv`), no dependency blob in the APK. Don't add a library
+there without
 checking
 its
 license and what it phones home.

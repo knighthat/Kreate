@@ -233,24 +233,9 @@ android {
     }
 }
 
-// Groups that are closed source or phone home, none may reach the foss flavor
-val proprietaryGroups = listOf(
-    "com.google.android.gms",
-    "com.google.android.play",
-    "com.google.firebase",
-    "com.google.mlkit",
-    "com.google.android.datatransport",
-    "com.android.billingclient",
-    "com.google.android.ump",
-    "com.crashlytics",
-    "io.sentry",
-    "com.facebook",
-    "com.appsflyer",
-    "com.amplitude",
-    "com.mixpanel",
-    "com.bugsnag",
-    "com.microsoft.appcenter",
-)
+// Groups that are closed source or phone home, none may reach the foss flavor (root build.gradle.kts)
+@Suppress("UNCHECKED_CAST")
+val proprietaryGroups = rootProject.extra["proprietaryGroups"] as List<String>
 
 androidComponents {
     // Flavors only change packaging, so tests run on one of them
