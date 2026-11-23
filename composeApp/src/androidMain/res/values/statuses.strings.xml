@@ -19,4 +19,9 @@
 <!-- Single-word statuses that are not tied to one setting (off, on, ...). -->
 <resources>
     <string name="status_unknown_file">Unknown file</string>
+    <string name="status_off">Off</string>
+    <string name="status_unlimited">Unlimited</string>
+    <string name="status_backup_saved">Backup saved</string>
+    <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
+    <string name="status_couldnt_save_backup">Couldn\'t save the backup</string>
 </resources>

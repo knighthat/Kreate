@@ -36,7 +36,6 @@
     <string name="screen_title_player">Player</string>
     <string name="screen_title_ui">UI</string>
     <string name="screen_title_font_preview">Font preview</string>
-    <string name="screen_title_network">Network</string>
     <string name="screen_title_backup">Backup</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Screen title; "sign in" is a verb (log in to the account) -->
     <string name="screen_title_sign_in_to_youtube">Sign in to %1$s</string>
@@ -137,14 +136,7 @@
     <string name="status_downloads_waiting_for_wifi">Waiting for Wi-Fi</string>
     <string name="status_downloads_waiting_for_battery">Waiting, the battery is low</string>
     <!-- %1$s is the downloaded part of a file and %2$s the whole file, both file sizes, e.g. "1.2 MB of 4 MB" -->
-    <string name="status_download_progress">%1$s of %2$s</string>
-    <string name="status_download_next_in_line">Next in line</string>
-    <string name="status_download_in_line_2">2nd in line</string>
-    <string name="status_download_in_line_3">3rd in line</string>
-    <string name="status_download_in_line_4">4th in line</string>
-    <string name="status_download_in_line_5">5th in line</string>
     <!-- %1$s is a percentage, e.g. 40%. A download that was paused (stopped for a while) when it reached that point -->
-    <string name="status_download_paused_at">Paused at %1$s</string>
     <string name="screen_download_queue_status_nothing">Nothing is being downloaded</string>
     <string name="screen_statistics_status_nothing_this_month">Nothing played this month</string>
     <string name="screen_player_status_timer_on_hold_song_end">On hold, until the song ends</string>

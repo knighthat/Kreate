@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,34 +46,6 @@ import me.knighthat.kreate3.ui.component.ComponentPreviews
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.theme.ChartColors
 import me.knighthat.kreate3.ui.theme.chartColors
-
-/** What the app keeps on the device, a part of [DeviceStorage]. */
-enum class StoragePart { IMAGE_CACHE, SONG_CACHE, SONG_DOWNLOADS, DOWNLOAD_COVERS, LYRICS }
-
-/** The room [part] takes, as a number and as text. */
-@Immutable
-data class PartUse(val part: StoragePart, val bytes: Long, val size: String)
-
-/**
- * The device's storage: [usedBytes] of [totalBytes] taken, [parts] of it by the app, the rest by
- * other apps and the system.
- *
- * @property app the room every part takes together, as text
- */
-@Immutable
-data class DeviceStorage(
-    val totalBytes: Long,
-    val usedBytes: Long,
-    val parts: List<PartUse>,
-    val total: String,
-    val used: String,
-    val app: String,
-) {
-
-    /** The room other apps and the system take. */
-    val otherBytes: Long
-        get() = (usedBytes - parts.sumOf { it.bytes }).coerceAtLeast(0)
-}
 
 /**
  * How full the device is, like a phone's storage page: one bar of the app's parts, each in its own

@@ -76,14 +76,6 @@
     <string name="constant_stream_quality_opensubsonic_medium">Medium, up to 128 kbps</string>
     <string name="constant_stream_quality_opensubsonic_high">High, up to 320 kbps, lossless songs are converted</string>
     <string name="constant_stream_quality_opensubsonic_original">Original, the file as it is</string>
-    <string name="constant_stream_quality_low">Low</string>
-    <string name="constant_stream_quality_medium">Medium</string>
-    <string name="constant_stream_quality_high">High</string>
-    <string name="constant_stream_quality_original">Original</string>
-    <string name="constant_download_stage_downloading">Downloading</string>
-    <string name="constant_download_stage_queued">Queued</string>
-    <string name="constant_download_stage_paused">Paused</string>
-    <string name="constant_download_stage_failed">Failed</string>
     <string name="constant_import_step_reading">Reading the file</string>
     <string name="constant_import_step_waiting">Waiting for your answer</string>
     <string name="constant_import_step_searching">Searching for missing songs</string>

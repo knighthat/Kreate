@@ -80,6 +80,7 @@ kotlin {
             api(libs.androidx.paging.common)
             api(libs.androidx.navigation3.runtime)
             implementation(libs.androidx.webkit)
+            implementation(libs.aboutlibraries.core)
             implementation(libs.koin.android)
             implementation(libs.kotlin.csv)
             implementation(libs.kotlinx.coroutines.android)

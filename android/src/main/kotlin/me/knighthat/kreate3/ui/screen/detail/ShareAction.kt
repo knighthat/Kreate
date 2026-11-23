@@ -37,11 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.model.Origin
@@ -58,25 +53,6 @@ import me.knighthat.kreate3.ui.component.localSongId
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.component.origin
 import org.koin.compose.koinInject
-
-/** Whether the user may make shares on the server, `false` until that is known. */
-internal fun OpenSubsonicProvider.canShare(scope: CoroutineScope): StateFlow<Boolean> =
-    flow { emit(shareRole() != false) }
-        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), false)
-
-/**
- * A link to [item] that anyone can open, asked of the server at every tap. It gives a share it
- * has already or makes one. Links aren't stored, a share can expire or be deleted on the server.
- *
- * @param name shown on the shared page of a new share
- * @return the link, or why there is none
- */
-internal suspend fun OpenSubsonicProvider.shareLinkOf(
-    item: Shareable,
-    name: String?,
-): Result<String> = runCatching {
-    checkNotNull(shareLink(item, name)) { "The server is turned off" }
-}
 
 /** Opens the system's share sheet with [link], titled [title]. */
 internal fun Context.shareLink(title: String?, link: String) {

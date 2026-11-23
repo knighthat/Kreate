@@ -94,15 +94,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.constant.PlaylistButton
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.presence.BrowsedKind
 import me.knighthat.kreate3.presence.ShowBrowsingOnDiscord
-import me.knighthat.kreate3.provider.Providers
-import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.Blur
 import me.knighthat.kreate3.ui.component.BlurredCover
@@ -130,7 +127,6 @@ import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPictureBelow
 import me.knighthat.kreate3.ui.component.rememberPlaylistExport
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
-import me.knighthat.kreate3.ui.component.songThumbnailModels
 
 /** Share of the screen's width the framed cover takes. */
 private const val FRAMED_COVER_WIDTH = 0.62f
@@ -814,19 +810,6 @@ private fun FramedTopBar(
         )
     }
 }
-
-/**
- * Covers of the songs of a playlist for [PlaylistDetailScaffold]'s grid, each cover once, in the
- * playlist's order, stopping at the fourth so a long list isn't walked on the main thread. A
- * song's cover is the first of [songThumbnailModels] at [HEADER_ARTWORK], the sharp one the
- * player shows, not the small one of its row.
- */
-internal fun List<MediaItem>.songCovers(providers: Providers): List<Any> =
-    asSequence()
-        .mapNotNull { songThumbnailModels(it, providers, HEADER_ARTWORK).firstOrNull() }
-        .distinct()
-        .take(GRID_COVERS)
-        .toList()
 
 /**
  * The sheet of a playlist's ⋮ button: Play next, Add to queue and Share as buttons, then for a

@@ -57,3 +57,45 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
 - `backup/` whole (`Backup.kt`, `LegacyBackup.kt`) and `musicbrainz/MusicBrainz.kt` — `app.md`. The
   app's version name is a constructor parameter of `MusicBrainz` (`appVersion`), for its
   User-Agent; the app passes `BuildConfig.VERSION_NAME`.
+- `ui/screen/home/` view models — `HomeSongsViewModel`, `HomeArtistsViewModel`,
+  `HomeAlbumsViewModel`, `HomePlaylistsViewModel`, `CreatePlaylistViewModel`, with `LiveItems.kt`
+  and
+  `OriginFilter.kt` (their screens are in `:android`, see `app-screens.md`). The albums and
+  playlists view models take a `CollectionSongs` (`source/CollectionSongs.kt`: the songs of a
+  collection item); `AutoLibrary` implements it and `PlaybackModule` binds it.
+- `ui/screen/search/` view models — `SearchViewModel` (with `SearchViewModelTest`) and
+  `SearchResultsViewModel`; the screens stay in `:android`.
+- `ui/screen/account/` view models — `HistoryViewModel`, `LikedViewModel`, `DislikedViewModel`,
+  `StatisticsViewModel`, `GroupStatisticsViewModel`, `SongStatisticsViewModel`,
+  `DownloadedViewModel`, `DownloadQueueViewModel`, `LegacyDownloadsViewModel`, with
+  `HistoryGroups.kt`, `ListeningCharts.kt`, `SongReactions.kt` and `TimeSpent.kt`
+  (`Resources.timeSpent`,
+  taken out of `HistoryScreen.kt`). Also from mixed files of `:android`:
+  `ui/component/StorageSizes.kt`
+  (`StorageUse`, `storageUse`, `fileSize`, out of `StorageUsage.kt`), `ui/component/EnumLabels.kt`
+  (only `StreamQuality.labelRes` and `DownloadStage.labelRes`; the rest stays in `:android`) and
+  `ui/screen/detail/SourceToggle.kt` (`itemName`, `serverFailure`, `youTubeFailure`, the toggles'
+  logic).
+- `ui/screen/detail/` and `ui/screen/details/` view models — all of them (edit, local, OpenSubsonic,
+  YouTube detail/more, song/album/artist details), with their tests, `PlaylistEdit.kt`, and what
+  they use taken out of mixed files of `:android`: `detail/LiveDetail.kt` (`LiveState`,
+  `LiveDetailViewModel`, `LiveSection`, the server-off/not-found helpers), `detail/OpenedItem.kt`
+  (`OpenedItem`, `openedItem`, out of `DetailScaffold.kt`), `detail/ShareLinks.kt` (`canShare`,
+  `shareLinkOf`, out of `ShareAction.kt`), `detail/PlaylistCovers.kt` (`songCovers`, out of
+  `PlaylistDetail.kt`), `ui/component/CoverEditMode.kt` (out of `CoverEdit.kt`) and
+  `ui/component/SongThumbnails.kt` (`songThumbnailModels`, `thumbnailModel`, `localSongId`,
+  `memoryCacheKey`, `GRID_COVERS`, out of `ItemParts.kt` and `PlaylistItem.kt`). The composables
+  stay
+  in `:android`.
+- `ui/screen/settings/` view models — `network/opensubsonic/OpenSubsonicSettingsViewModel`,
+  `network/youtube/YouTubeAccountViewModel` and `about/OpenSourceLicensesViewModel`. The last takes
+  the raw resource the AboutLibraries plugin wrote (`licensesRes`) from the app, which binds it with
+  `R.raw.aboutlibraries` in `ViewModelModule.kt`. Also `SettingsViewModel`, `backup/BackupViewModel`
+  and
+  `data/DataSettingsViewModel`, which reach the app through `AppRestarter.kt` (`KreateApplication`
+  implements it: `restartApp()`, `restartAfterPlayback()`) and `LanguageSelector.kt` (bound in
+  `KreateApplication`'s Koin module to `AppLanguage.select`). `ServiceSignOut.kt`, `ImageCache.kt`
+  (`Context.imageCacheDir()`) and `ui/screen/settings/data/DeviceStorage.kt` (`DeviceStorage`,
+  `PartUse`, `StoragePart`, out of `DeviceStorageUsage.kt`) came along. Only
+  `SongRecognitionViewModel`
+  and `RouteViewModel` stay in `:android`.

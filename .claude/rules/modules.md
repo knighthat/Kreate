@@ -40,17 +40,26 @@ has no such API.
   `androidMain` also has the WebView and `Context`. Tests are JVM tests in
   `src/androidHostTest/` (see `testing.md`). `:api` has no `BuildConfig`: its build file writes
   `BuildConfig.kt` with the two addresses.
-- App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`) and holds
-  all the code for now; its shared code is moved to `:composeApp` in steps. `:composeApp` (KMP
-  library, targets `android` and `jvm()`: shared view models and UI state, and the
-  Android code phone and TV share; components, theme and screens stay per app) and `:desktop` (JVM
-  app) are empty so far, and `:tv` (Android TV
-  app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has no activity yet and
-  the `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors as `:android`;
-  all
-  three depend on `:composeApp`.
+- App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`); `:tv`
+  (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has no
+  activity yet and the `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors
+  as `:android`; `:desktop` (JVM app) is empty so far. All three depend on `:composeApp`.
+- `:composeApp` (KMP library, targets `android` and `jvm()`; `androidResources` on, `R` is
+  `me.knighthat.kreate3.composeapp.R`, and `android.nonTransitiveRClass=false` lets `:android`
+  reach its keys) holds what phone and TV share: the Android code behind the apps (source,
+  playback, download, playlist import, backup, MusicBrainz, lyrics loading, routes, helpers) and
+  the view models, with the texts they read in `src/androidMain/res/values/` (new keys of shared
+  code go there; `crowdin.yml` doesn't read them yet). Its tests are in `src/androidHostTest/`.
+  Components, theme and screens stay per app.
+- What `:composeApp` needs from an app that it can't contain (notifications, the playback service,
+  Android Auto, `KreateApplication`, `AppLanguage`) is an interface in `:composeApp` that `:android`
+  implements and binds in Koin: `PlaybackHost`, `SleepTimerNotifier`, `SystemMessages`,
+  `DownloadNotifier`, `PlaylistImportNotifier`, `CollectionSongs`, `AppRestarter`,
+  `LanguageSelector`. Values like the version or a raw resource id are constructor parameters, not
+  `BuildConfig` or `R` of the app. Moving code across modules drops `internal`.
 - View models are platform agnostic: they live in `:composeApp` (`androidMain` for now, while they
-  use Android types), unless only one platform uses it (then it stays in that app). Screens and
+  use Android types), unless only one platform uses it (then it stays in that app:
+  `SongRecognitionViewModel`, `RouteViewModel`). `ViewModelModule` stays in `:android`. Screens and
   components stay per app.
 - Keep modules independent: a module depends only on `:model` plus libraries unless it truly can't
   work without another. Don't add `project(":x")` to reach one or two types.

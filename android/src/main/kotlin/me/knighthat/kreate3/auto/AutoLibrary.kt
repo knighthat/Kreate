@@ -48,6 +48,7 @@ import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.liveAlbums
 import me.knighthat.kreate3.source.liveArtists
 import me.knighthat.kreate3.source.livePlaylists
@@ -79,7 +80,7 @@ internal class AutoLibrary(
     private val openSubsonic: OpenSubsonicProvider,
     private val youTube: YouTubeProvider,
     private val radio: Radio,
-) {
+) : CollectionSongs {
 
     /** The top of the library, its children are the tabs. */
     fun root(): MediaItem = folder(
@@ -154,7 +155,7 @@ internal class AutoLibrary(
      * @throws me.knighthat.kreate3.provider.opensubsonic.ServerException like [children]
      * @throws me.knighthat.kreate3.provider.youtube.YouTubeException like [children]
      */
-    suspend fun songsOf(tab: Tab, item: MediaItem): List<MediaItem> =
+    override suspend fun songsOf(tab: Tab, item: MediaItem): List<MediaItem> =
         withContext(Dispatchers.Default) {
             Preferences.awaitLoaded()
             songsOf(collectionOf(tab, item)).filter { it.mediaMetadata.isPlayable == true }

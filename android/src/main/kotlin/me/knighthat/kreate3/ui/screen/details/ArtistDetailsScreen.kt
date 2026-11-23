@@ -310,7 +310,10 @@ private fun ArtistMatchList(
                 .padding(16.dp),
         ) { CircularProgressIndicator() }
 
-        search.error != null -> Text(search.error, color = MaterialTheme.colorScheme.error)
+        search.error != null -> Text(
+            checkNotNull(search.error),
+            color = MaterialTheme.colorScheme.error
+        )
 
         matches.isEmpty() -> Text(
             stringResource(R.string.dialog_body_find_artist_no_matches),

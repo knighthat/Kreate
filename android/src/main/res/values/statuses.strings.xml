@@ -18,12 +18,10 @@
 
 <!-- Single-word statuses that are not tied to one setting (off, on, ...). -->
 <resources>
-    <string name="status_off">Off</string>
     <string name="status_system">System</string>
     <string name="status_online">Online</string>
     <string name="status_checking">Checking…</string>
     <string name="status_signed_in">Signed in</string>
-    <string name="status_unlimited">Unlimited</string>
     <string name="status_not_set">Not set</string>
     <!-- Under a menu entry that is grayed out because its feature is switched off in settings -->
     <string name="status_disabled_in_settings">Disabled in settings</string>
@@ -59,11 +57,8 @@
     <string name="status_saving">Saving…</string>
     <string name="status_downloading">Downloading…</string>
     <string name="status_deleting">Deleting…</string>
-    <string name="status_backup_saved">Backup saved</string>
     <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
-    <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
     <!-- A backup file of the app (profiles, settings and library) couldn't be written -->
-    <string name="status_couldnt_save_backup">Couldn\'t save the backup</string>
     <!-- The sign in page of an online service (e.g. Discord, Patreon) is open in the browser and the app waits for it to finish -->
     <string name="status_waiting_for_sign_in_page">Waiting for the sign in page…</string>
     <!-- Value of a date row (e.g. a membership's renewal date) when no date is coming -->

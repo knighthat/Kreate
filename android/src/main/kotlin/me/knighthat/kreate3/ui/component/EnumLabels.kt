@@ -34,7 +34,6 @@ import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.database.model.ReleaseType
-import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.screen.account.HistoryRangePreset
@@ -181,25 +180,6 @@ val PlaybackLogin.labelRes: Int
         PlaybackLogin.NEVER -> R.string.constant_playback_login_never
         PlaybackLogin.ON_FAILURE -> R.string.constant_playback_login_on_failure
         PlaybackLogin.ALWAYS -> R.string.constant_playback_login_always
-    }
-
-/** How good a song is, in a word, see [youTubeLabelRes] for what it means there. */
-@get:StringRes
-val StreamQuality.labelRes: Int
-    get() = when (this) {
-        StreamQuality.LOW -> R.string.constant_stream_quality_low
-        StreamQuality.MEDIUM -> R.string.constant_stream_quality_medium
-        StreamQuality.HIGH -> R.string.constant_stream_quality_high
-        StreamQuality.ORIGINAL -> R.string.constant_stream_quality_original
-    }
-
-@get:StringRes
-val DownloadStage.labelRes: Int
-    get() = when (this) {
-        DownloadStage.DOWNLOADING -> R.string.constant_download_stage_downloading
-        DownloadStage.QUEUED -> R.string.constant_download_stage_queued
-        DownloadStage.PAUSED -> R.string.constant_download_stage_paused
-        DownloadStage.FAILED -> R.string.constant_download_stage_failed
     }
 
 /** What an import of a playlist file is doing, under its placeholder's name. */

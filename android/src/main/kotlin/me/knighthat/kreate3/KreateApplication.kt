@@ -86,22 +86,24 @@ import me.knighthat.kreate3.ui.navigation.RouteResults
 import me.knighthat.kreate3.ui.screen.player.PictureInPicture
 import me.knighthat.kreate3.ui.screen.setupCompletedFile
 import okio.FileSystem
-import okio.Path
 import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.android.get
+import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.concurrent.thread
 
-class KreateApplication : Application(), SingletonImageLoader.Factory {
+class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestarter {
 
     /**
      * Starts the app over in a new process, the current one ends. The task is cleared and started
      * again the way the launcher starts it, [configure] can add to that start, like an action and
      * extras for the new [KreateActivity] to read.
      */
+    override fun restartApp() = restart()
+
     internal fun restart(configure: Intent.() -> Unit = {}) {
         // The enabled launcher icon, see AppIcon
         val component = packageManager.getLaunchIntentForPackage(packageName)
@@ -116,7 +118,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
      * [restart] once playback stopped and what the player saves is written, see
      * [PlaybackLifecycle.restartAround]. Runs in the global scope, leaving the screen doesn't stop it.
      */
-    internal fun restartAfterPlayback(): Job = get<CoroutineScope>().launch {
+    override fun restartAfterPlayback(): Job = get<CoroutineScope>().launch {
         get<PlaybackLifecycle>().restartAround { restart() }
     }
 
@@ -212,6 +214,12 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     // What the picture-in-picture window shows
                     single { PictureInPicture() }
                     single { LocalScanNotifications(androidContext()) } bind LocalScanNotifier::class
+                    single<AppRestarter> { androidApplication() as KreateApplication }
+                    single<LanguageSelector> {
+                        LanguageSelector { scope, locale ->
+                            AppLanguage.select(androidContext(), scope, locale)
+                        }
+                    }
 
                     // Covers kept as files: downloaded ones and the user's own
                     single { CoverFiles(androidContext()) }
@@ -308,5 +316,3 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
     }
 }
 
-/** The folder of the image loader's disk cache, see [GlobalPreferences.IMAGE_DISK_CACHE]. */
-internal fun Context.imageCacheDir(): Path = cacheDir.toOkioPath() / "coil3_image_cache"

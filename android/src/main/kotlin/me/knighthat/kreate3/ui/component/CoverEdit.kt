@@ -43,18 +43,6 @@ import me.knighthat.kreate3.R
 /** How much a cover darkens under the handle or the remove button over it. */
 private const val COVER_SCRIM_ALPHA = 0.55f
 
-/** What the covers of an editable list of songs do, like the queue or a playlist. */
-enum class CoverEditMode {
-    /** Nothing, they are only covers. */
-    NONE,
-
-    /** Each one is a handle to drag its song to another place in the list. */
-    REORDER,
-
-    /** Each one is a button that takes its song out of the list. */
-    REMOVE,
-}
-
 /**
  * A handle to drag a song, alone where the cover would be, for [SongItem]'s `thumbnailOverlay` in
  * rows that leave the cover out, like an album's.

@@ -90,7 +90,6 @@ import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import java.util.TimeZone
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -422,21 +421,6 @@ private fun HistorySheet(
 
 private fun Resources.ago(plural: Int, count: Int): String =
     getString(R.string.status_ago, getQuantityString(plural, count, count))
-
-/** [time] in minutes, in hours and minutes from an hour, in seconds under a minute. */
-internal fun Resources.timeSpent(time: Duration): String {
-    if (time < 1.minutes) {
-        val seconds = time.inWholeSeconds.toInt()
-        return getQuantityString(R.plurals.second, seconds, seconds)
-    }
-    val hours = time.inWholeHours.toInt()
-    val minutes = (time.inWholeMinutes % 60).toInt()
-    val inMinutes = getQuantityString(R.plurals.minute, minutes, minutes)
-    if (hours == 0) return inMinutes
-
-    val inHours = getQuantityString(R.plurals.hour, hours, hours)
-    return if (minutes == 0) inHours else "$inHours $inMinutes"
-}
 
 @ScreenPreviews
 @Composable

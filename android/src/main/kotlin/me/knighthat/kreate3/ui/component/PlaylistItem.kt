@@ -57,9 +57,6 @@ import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.ui.navigation.playlistRoute
 
-/** How many covers make a grid, fewer show the first one alone. */
-internal const val GRID_COVERS = 4
-
 /** Colorfulness of the background behind a playlist's initial, in HCT chroma. */
 private const val INITIAL_CHROMA = 36.0
 
