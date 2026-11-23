@@ -19,11 +19,10 @@
 package me.knighthat.kreate3
 
 import kotlinx.coroutines.CoroutineScope
-import java.util.Locale
 
 /** Changes the language of the app for the active profile. */
 fun interface LanguageSelector {
 
-    /** Picks [locale] and shows it, `null` for the device's language. */
-    fun select(scope: CoroutineScope, locale: Locale?)
+    /** Picks the language with the BCP 47 tag [languageTag] and shows it, `null` for the device's language. */
+    fun select(scope: CoroutineScope, languageTag: String?)
 }

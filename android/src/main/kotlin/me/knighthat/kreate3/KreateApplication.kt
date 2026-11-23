@@ -94,6 +94,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.util.Locale
 import kotlin.concurrent.thread
 
 class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestarter {
@@ -217,8 +218,12 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                     single { LocalScanNotifications(androidContext()) } bind LocalScanNotifier::class
                     single<AppRestarter> { androidApplication() as KreateApplication }
                     single<LanguageSelector> {
-                        LanguageSelector { scope, locale ->
-                            AppLanguage.select(androidContext(), scope, locale)
+                        LanguageSelector { scope, languageTag ->
+                            AppLanguage.select(
+                                androidContext(),
+                                scope,
+                                languageTag?.let(Locale::forLanguageTag),
+                            )
                         }
                     }
 

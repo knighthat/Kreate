@@ -250,7 +250,7 @@ class PlaylistImporter(
     suspend fun readCsv(uri: Uri): List<PlaylistToImport> = withContext(Dispatchers.IO) {
         val rows = context.contentResolver.openInputStream(uri)
             ?.bufferedReader()
-            ?.use(::parsePlaylistCsv)
+            ?.use { parsePlaylistCsv(it.readText()) }
             ?: throw java.io.FileNotFoundException("Can't open $uri")
         val name = fileName(uri)
         val exportify = rows.isNotEmpty() && rows.all { it.song.matchOnYouTube }

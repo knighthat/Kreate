@@ -145,3 +145,7 @@ Moved to `commonMain` (same packages, entries above and in `app-*.md` still desc
 `ui/screen/settings/data/DeviceStorage.kt`,
 `ui/screen/settings/network/opensubsonic/OpenSubsonicSettingsViewModel.kt`,
 `ui/screen/settings/network/youtube/YouTubeAccountViewModel.kt`.
+Also in `commonMain`: `LanguageSelector.kt` (takes a BCP 47 tag, not a `Locale`),
+`musicbrainz/MusicBrainz.kt`,
+`playlist/PlaylistCsv.kt` (`parsePlaylistCsv` and `readCsv` take the file's text, not a `Reader`),
+`playlist/CreatedPlaylists.kt`, `source/ArtistPictures.kt`.

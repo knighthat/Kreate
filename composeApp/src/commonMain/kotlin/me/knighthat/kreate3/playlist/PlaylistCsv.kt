@@ -22,7 +22,6 @@ import com.jsoizo.kotlincsv.csvReader
 import com.jsoizo.kotlincsv.reader.ExcessFieldsRowBehaviour
 import com.jsoizo.kotlincsv.reader.InsufficientFieldsRowBehaviour
 import me.knighthat.kreate3.model.Origin
-import java.io.Reader
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -163,8 +162,8 @@ data class PlaylistFileRow(val playlistName: String?, val song: PlaylistSong)
  *
  * @throws InvalidHeaderException when the header isn't one of either kind, or the file is empty
  */
-fun parsePlaylistCsv(reader: Reader): List<PlaylistFileRow> {
-    val records = readCsv(reader).iterator()
+fun parsePlaylistCsv(text: String): List<PlaylistFileRow> {
+    val records = readCsv(text).iterator()
     if (!records.hasNext()) throw InvalidHeaderException(missing = PlaylistCsvColumns.HEADER)
 
     // A byte order mark sticks to the first name
@@ -340,10 +339,5 @@ private val CSV_READER = csvReader {
  * @throws com.jsoizo.kotlincsv.exceptions.MalformedCsvException when the text breaks the format,
  * e.g. a quote that never closes
  */
-fun readCsv(reader: Reader): Sequence<List<String>> {
-    val chars = generateSequence { reader.read().takeIf { it >= 0 }?.toChar() }
-        .withIndex()
-        .filterNot { (index, char) -> index == 0 && char == '\uFEFF' }
-        .map { it.value }
-    return CSV_READER.read(chars)
-}
+fun readCsv(text: String): Sequence<List<String>> =
+    CSV_READER.read(text.removePrefix("\uFEFF").asSequence())

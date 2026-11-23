@@ -24,13 +24,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import java.io.StringReader
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class PlaylistCsvTest {
 
-    private fun parse(text: String) = parsePlaylistCsv(StringReader(text))
+    private fun parse(text: String) = parsePlaylistCsv(text)
 
     @Test
     fun oldAppFileIsRead() {
@@ -296,7 +295,7 @@ class PlaylistCsvTest {
                 listOf("x", "y", "", ""),
                 listOf("x", "y", "z", "w"),
             ),
-            readCsv(StringReader("\uFEFFa,\"b, c\",\"d\ne\",\r\n\nx,y\nx,y,z,w,v")).toList(),
+            readCsv("\uFEFFa,\"b, c\",\"d\ne\",\r\n\nx,y\nx,y,z,w,v").toList(),
         )
     }
 

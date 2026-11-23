@@ -83,6 +83,9 @@ kotlin {
             // Images: Coil loads them through the Ktor client of their source
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
+            // Locks for what threads share, and the playlist CSV reader
+            implementation(libs.kotlinx.atomicfu)
+            implementation(libs.kotlin.csv)
             // Logging
             api(libs.kermit)
         }
@@ -99,7 +102,6 @@ kotlin {
             implementation(libs.androidx.webkit)
             implementation(libs.aboutlibraries.core)
             implementation(libs.koin.android)
-            implementation(libs.kotlin.csv)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.kotlinx.coroutines.guava)
         }

@@ -22,7 +22,6 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playlist.parsePlaylistCsv
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.StringReader
 import kotlin.time.Duration.Companion.seconds
 
 class PlaylistFilesTest {
@@ -103,7 +102,7 @@ class PlaylistFilesTest {
 
     @Test
     fun csvReadsBackAsWritten() {
-        val rows = parsePlaylistCsv(StringReader(csv()))
+        val rows = parsePlaylistCsv(csv())
 
         assertEquals(listOf("42", "dQw4w9WgXcQ", "srv1"), rows.map { it.song.id })
         val first = rows.first().song

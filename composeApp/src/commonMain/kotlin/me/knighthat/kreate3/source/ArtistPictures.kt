@@ -19,6 +19,8 @@
 package me.knighthat.kreate3.source
 
 import com.eygraber.uri.Uri
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -27,7 +29,6 @@ import me.knighthat.kreate3.database.model.UserArtistView
 import me.knighthat.kreate3.database.repository.ArtistRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Fills in the picture of stored artists that have none. Artists stored from the songs crediting
@@ -41,7 +42,10 @@ class ArtistPictures(
 ) {
 
     /** Artists asked for during this run, each is asked once even when the source had nothing. */
-    private val asked: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val askedLock = SynchronizedObject()
+    private val asked = HashSet<String>()
+
+    private fun ask(artistId: String): Boolean = synchronized(askedLock) { asked.add(artistId) }
 
     /**
      * Asks the source of each of [shown] without a picture for one and stores it on the artist,
@@ -49,7 +53,7 @@ class ArtistPictures(
      * that is off or fails leaves the artist as it is.
      */
     fun fillMissing(shown: List<UserArtistView>) {
-        shown.filter { it.thumbnail == null && it.origin != Origin.LOCAL && asked.add(it.artistId) }
+        shown.filter { it.thumbnail == null && it.origin != Origin.LOCAL && ask(it.artistId) }
             .forEach { artist -> scope.launch { fetch(artist.artistId, artist.origin) } }
     }
 
@@ -61,7 +65,7 @@ class ArtistPictures(
     suspend fun pictureOf(artistId: String, origin: Origin): Uri? {
         val artist = artists.find(artistId).first()
         artist?.thumbnail?.let { return it }
-        if (origin == Origin.LOCAL || !asked.add(artistId)) return null
+        if (origin == Origin.LOCAL || !ask(artistId)) return null
         return fetch(artistId, origin)
     }
 

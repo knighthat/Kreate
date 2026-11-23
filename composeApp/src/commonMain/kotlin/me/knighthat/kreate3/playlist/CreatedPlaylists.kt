@@ -19,6 +19,8 @@
 package me.knighthat.kreate3.playlist
 
 import co.touchlab.kermit.Logger
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -34,7 +36,6 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.LibrarySection
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.youTubeSyncSetting
-import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -59,7 +60,8 @@ class CreatedPlaylists(
     private val scope: CoroutineScope,
 ) {
 
-    private val nextKey = AtomicLong()
+    private val keyLock = SynchronizedObject()
+    private var nextKey = 0L
     private val _waiting = MutableStateFlow(emptyList<CreatedPlaylist>())
     private val _settled = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -84,7 +86,7 @@ class CreatedPlaylists(
     fun add(id: String, name: String) {
         if (!LibrarySection.PLAYLISTS.youTubeSyncSetting.value) return
 
-        val playlist = CreatedPlaylist(nextKey.getAndIncrement(), id, name)
+        val playlist = CreatedPlaylist(synchronized(keyLock) { nextKey++ }, id, name)
         _waiting.update { listOf(playlist) + it }
         scope.launch {
             try {
