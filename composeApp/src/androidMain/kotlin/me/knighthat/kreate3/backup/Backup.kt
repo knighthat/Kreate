@@ -28,9 +28,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import me.knighthat.kreate3.R
-import me.knighthat.kreate3.database.DatabasePlatform
+import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.DatabaseBackup
+import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.isDirectory
 import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.download.LegacyDownloads
@@ -58,7 +58,7 @@ import java.util.zip.ZipOutputStream
  * @param profilePreferences schema version of the profile preferences files
  */
 @Serializable
-internal data class BackupManifest(
+data class BackupManifest(
     val format: Int,
     val appVersion: Long,
     val database: Int,
@@ -112,39 +112,39 @@ class Backup(
 
     private suspend fun exportNow(output: OutputStream, cleanUp: Boolean) =
         withContext(Dispatchers.IO) {
-        Logger.i(tag = TAG) { "Exporting a backup" }
+            Logger.i(tag = TAG) { "Exporting a backup" }
             val snapshot = context.cacheDir.toOkioPath() / "backup_$DATABASE_ENTRY"
-        try {
-            // The pictures of playlists the clean up deleted go nowhere
-            val removed = if (cleanUp) {
-                database.exportCleaned(snapshot).mapNotNullTo(mutableSetOf()) { it.path }
-            } else {
-                database.export(snapshot)
-                emptySet()
-            }
-            ZipOutputStream(output.buffered()).use { zip ->
-                zip.putNextEntry(ZipEntry(MANIFEST_ENTRY))
-                zip.write(JSON.encodeToString(currentManifest(context)).toByteArray())
-                zip.closeEntry()
+            try {
+                // The pictures of playlists the clean up deleted go nowhere
+                val removed = if (cleanUp) {
+                    database.exportCleaned(snapshot).mapNotNullTo(mutableSetOf()) { it.path }
+                } else {
+                    database.export(snapshot)
+                    emptySet()
+                }
+                ZipOutputStream(output.buffered()).use { zip ->
+                    zip.putNextEntry(ZipEntry(MANIFEST_ENTRY))
+                    zip.write(JSON.encodeToString(currentManifest(context)).toByteArray())
+                    zip.closeEntry()
 
-                zip.putFile(DATABASE_ENTRY, snapshot)
-                preferences.files().forEach { (path, file) -> zip.putFile(path, file) }
-                // Pictures the user picked, kept outside of the system's backups
-                CoverFiles(context).backupFiles()
-                    .filterValues { it.toString() !in removed }
-                    .forEach { (path, file) -> zip.putFile(path, file) }
-                // The fonts users picked, kept outside of the system's backups too
-                FontFiles(context).backupFiles()
-                    .forEach { (path, file) -> zip.putFile(path, file) }
+                    zip.putFile(DATABASE_ENTRY, snapshot)
+                    preferences.files().forEach { (path, file) -> zip.putFile(path, file) }
+                    // Pictures the user picked, kept outside of the system's backups
+                    CoverFiles(context).backupFiles()
+                        .filterValues { it.toString() !in removed }
+                        .forEach { (path, file) -> zip.putFile(path, file) }
+                    // The fonts users picked, kept outside of the system's backups too
+                    FontFiles(context).backupFiles()
+                        .forEach { (path, file) -> zip.putFile(path, file) }
+                }
+                Logger.i(tag = TAG) { "The backup was exported" }
+            } catch (e: Exception) {
+                Logger.e(e, TAG) { "Exporting the backup failed" }
+                throw e
+            } finally {
+                FileSystem.SYSTEM.delete(snapshot, mustExist = false)
             }
-            Logger.i(tag = TAG) { "The backup was exported" }
-        } catch (e: Exception) {
-            Logger.e(e, TAG) { "Exporting the backup failed" }
-            throw e
-        } finally {
-            FileSystem.SYSTEM.delete(snapshot, mustExist = false)
         }
-    }
 
     /**
      * Checks the backup in [input], closes it, and keeps it for [applyPendingRestore], with a
@@ -160,7 +160,7 @@ class Backup(
      * laid out like an unpacked backup (`kreate.db` and the preference files), and throws
      * [BackupException] when it can't.
      */
-    internal suspend fun stageBuilt(fill: suspend (Path) -> Unit) = withContext(Dispatchers.IO) {
+    suspend fun stageBuilt(fill: suspend (Path) -> Unit) = withContext(Dispatchers.IO) {
         val rollback = context.cacheDir.toOkioPath() / ROLLBACK_FILE
         Logger.i(tag = TAG) { "Staging a backup to restore" }
         try {
@@ -185,16 +185,16 @@ class Backup(
         private const val MANIFEST_ENTRY = "manifest.json"
         private const val DATABASE_ENTRY = "kreate.db"
 
-        internal const val PENDING_DIRECTORY = "restore"
+        const val PENDING_DIRECTORY = "restore"
 
         /** Backup of what was there before a restore, in the cache folder. */
-        internal const val ROLLBACK_FILE = "rollback.zip"
+        const val ROLLBACK_FILE = "rollback.zip"
 
         private val NOT_A_BACKUP = R.string.error_backup_not_a_backup
 
         private val JSON = Json { ignoreUnknownKeys = true }
 
-        internal val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray()
+        val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray()
 
         /**
          * Same as [stage] without a backup to roll back to, for an install with nothing to lose
@@ -208,7 +208,7 @@ class Backup(
         }
 
         /** [stageBuilt] without a backup to roll back to, see [stageWithoutRollback]. */
-        internal suspend fun stageBuiltWithoutRollback(
+        suspend fun stageBuiltWithoutRollback(
             context: Context,
             fill: suspend (Path) -> Unit
         ) =
@@ -281,7 +281,7 @@ class Backup(
             }
         }
 
-        internal fun currentManifest(context: Context) = BackupManifest(
+        fun currentManifest(context: Context) = BackupManifest(
             format = FORMAT,
             appVersion = PackageInfoCompat.getLongVersionCode(
                 context.packageManager.getPackageInfo(context.packageName, 0)
@@ -295,7 +295,7 @@ class Backup(
          * Unpacks the backup in [input] to [target], and checks it can be restored.
          * [target] is emptied first, and left with whatever was unpacked when it throws.
          */
-        internal fun unpack(input: InputStream, target: Path, preferences: PreferencesBackup) {
+        fun unpack(input: InputStream, target: Path, preferences: PreferencesBackup) {
             val fileSystem = FileSystem.SYSTEM
             fileSystem.deleteRecursively(target)
             fileSystem.createDirectories(target)

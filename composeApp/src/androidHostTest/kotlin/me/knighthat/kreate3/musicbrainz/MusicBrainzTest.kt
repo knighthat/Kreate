@@ -50,6 +50,7 @@ class MusicBrainzTest {
                 respond(body, status)
             }),
             json,
+            appVersion = "test",
         )
 
     private fun match(

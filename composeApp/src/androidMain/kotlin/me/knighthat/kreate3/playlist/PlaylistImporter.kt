@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.model.Song
@@ -44,7 +44,6 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.AppChannel
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.MessageDuration
-import me.knighthat.kreate3.notification.PlaylistImportNotifications
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.SongLookup
 import me.knighthat.kreate3.provider.youtube.YouTubeException
@@ -217,7 +216,7 @@ class PlaylistImporter(
     private val youTube: YouTubeProvider,
     private val catalog: RemoteCatalogRepository,
     private val searches: BatchSearches,
-    private val notifications: PlaylistImportNotifications,
+    private val notifications: PlaylistImportNotifier,
 ) {
 
     private val nextKey = AtomicLong()
@@ -719,7 +718,7 @@ class ImportTask internal constructor(
     private val nextKey: AtomicLong,
     names: List<String>,
     step: ImportStep,
-    private val notifications: PlaylistImportNotifications? = null,
+    private val notifications: PlaylistImportNotifier? = null,
 ) : AutoCloseable {
 
     @Volatile
@@ -817,7 +816,7 @@ class ImportTask internal constructor(
 }
 
 /** Finds a file's device song among the device songs of the library, see [PlaylistImporter]. */
-internal class LocalMatcher(songs: List<Song>) {
+class LocalMatcher(songs: List<Song>) {
 
     private val byId = songs.associateBy { it.id }
     private val byTitle = songs.filter { it.name != null }.groupBy { it.name!!.trim() }
@@ -909,7 +908,7 @@ fun importFailedMessage(resources: Resources, error: Throwable): Message {
 }
 
 /** Why songs were skipped, a lowercase fragment. */
-internal fun ImportSkip.text(resources: Resources): String = when (this) {
+fun ImportSkip.text(resources: Resources): String = when (this) {
     ImportSkip.NO_ID -> resources.getString(R.string.error_reason_import_no_id)
     ImportSkip.UNKNOWN_SOURCE -> resources.getString(R.string.error_reason_import_unknown_source)
     ImportSkip.NOT_ON_DEVICE -> resources.getString(R.string.error_reason_import_not_on_device)

@@ -18,7 +18,6 @@
 
 <!-- App name, source names, units and other single words shared across the app. -->
 <resources>
-    <string name="app_name" translatable="false">Kreate</string>
     <string name="lufs_symbol" translatable="false">LUFS</string>
     <string name="percent_sign" translatable="false">%</string>
     <!-- %1$d is a whole number, the percentage sign follows it -->

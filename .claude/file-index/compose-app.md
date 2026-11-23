@@ -33,8 +33,9 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   the app: `PlaybackHost.kt` (what `PlaybackLifecycle` asks of the service: `player`, `stop()`) and
   `SleepTimerNotifier.kt` (what `SleepTimerRunner` shows). `PlaybackControllerImpl` takes the
   service class as `serviceClass`.
-- `playlist/` — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
-  `PlaylistToImport`, taken out of `PlaylistImporter.kt`, which stays in `:android`).
+- `playlist/` whole — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
+  `PlaylistToImport`), `PlaylistImporter.kt`, and `PlaylistImportNotifier.kt` (what an import tells
+  the user; `PlaylistImportNotifications` implements it).
 - `notification/` — `Notifier.kt` (`Message`, `MessageDuration`, `Notifier`, `undoMessage` and
   `SystemMessages`, which `:android`'s `SystemNotifications` implements) and `AppChannel.kt`; every
   other notification class stays in `:android`.
@@ -53,3 +54,6 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   `MediaItem.lyricsQuery()` and `loadLyrics`, taken out of `LyricsPage.kt` (the page stays in
   `:android`).
 - `ui/component/SourceNames.kt` also has `LyricsProvider.sourceRes`.
+- `backup/` whole (`Backup.kt`, `LegacyBackup.kt`) and `musicbrainz/MusicBrainz.kt` — `app.md`. The
+  app's version name is a constructor parameter of `MusicBrainz` (`appVersion`), for its
+  User-Agent; the app passes `BuildConfig.VERSION_NAME`.

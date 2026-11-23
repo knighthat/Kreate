@@ -27,7 +27,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.legacy.LegacyImport
@@ -56,7 +56,7 @@ import kotlin.uuid.Uuid
  * @param profiles one entry per profile of the old app
  */
 @Serializable
-internal data class LegacyManifest(
+data class LegacyManifest(
     val format: Int,
     val source: String,
     val appVersion: String? = null,
@@ -73,7 +73,7 @@ internal data class LegacyManifest(
  * @param schema schema version of the database, only for people to read
  */
 @Serializable
-internal data class LegacyProfileEntry(
+data class LegacyProfileEntry(
     val name: String,
     val database: String,
     val default: Boolean = false,
@@ -112,7 +112,7 @@ class LegacyBackup(
     suspend fun stage(input: InputStream) =
         backup.stageBuilt { prepare(context, preferences, input, it) }
 
-    internal companion object {
+    companion object {
 
         const val SOURCE = "kreate-legacy"
 
@@ -222,7 +222,7 @@ class LegacyBackup(
          * Unpacks the files [LegacyManifest] names from [input] into [target], and checks them.
          * Only paths of the layout are written, so nothing goes outside of [target].
          */
-        internal fun unpack(input: InputStream, target: Path): LegacyManifest {
+        fun unpack(input: InputStream, target: Path): LegacyManifest {
             val fileSystem = FileSystem.SYSTEM
             val notAnArchive =
                 BackupException(R.string.error_backup_not_a_backup, R.string.app_name)

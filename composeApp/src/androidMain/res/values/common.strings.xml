@@ -27,4 +27,5 @@
     <string name="source_lyrics_plus" translatable="false">LyricsPlus</string>
     <string name="source_lrclib" translatable="false">LRCLIB</string>
     <string name="source_lyrics_file">Imported file</string>
+    <string name="app_name" translatable="false">Kreate</string>
 </resources>

@@ -45,7 +45,6 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import me.knighthat.kreate3.BuildConfig
 import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -216,7 +215,13 @@ data class MusicBrainzAlbum(
  * [MusicBrainz](https://musicbrainz.org), an open database of music anyone can edit. It is asked
  * at most once a second, all callers together, as its rules ask; a faster client is blocked.
  */
-class MusicBrainz(private val client: HttpClient, private val json: Json) {
+class MusicBrainz(
+    private val client: HttpClient,
+    private val json: Json,
+    appVersion: String,
+) {
+
+    private val userAgent = "Kreate/$appVersion ( https://github.com/knighthat/Kreate )"
 
     private val gate = Mutex()
     private var lastRequest: TimeSource.Monotonic.ValueTimeMark? = null
@@ -361,7 +366,7 @@ class MusicBrainz(private val client: HttpClient, private val json: Json) {
         try {
             val response = client.get("$BASE_URL/$path") {
                 // MusicBrainz blocks clients that don't name themselves
-                header(HttpHeaders.UserAgent, USER_AGENT)
+                header(HttpHeaders.UserAgent, userAgent)
                 accept(ContentType.Application.Json)
                 parameter("fmt", "json")
                 block()
@@ -505,8 +510,6 @@ class MusicBrainz(private val client: HttpClient, private val json: Json) {
 
     companion object {
         private const val BASE_URL = "https://musicbrainz.org/ws/2"
-        private const val USER_AGENT =
-            "Kreate/${BuildConfig.VERSION_NAME} ( https://github.com/knighthat/Kreate )"
         private const val SEARCH_LIMIT = 25
         private val REQUEST_INTERVAL = 1.seconds
 
@@ -545,7 +548,7 @@ class MusicBrainz(private val client: HttpClient, private val json: Json) {
         }
 
         @JvmName("bestArtist")
-        internal fun List<MusicBrainzArtistMatch>.best(name: String): MusicBrainzArtistMatch? {
+        fun List<MusicBrainzArtistMatch>.best(name: String): MusicBrainzArtistMatch? {
             val top = maxOfOrNull { it.score } ?: return null
             val candidates = filter { it.score >= top - SCORE_MARGIN }
             return candidates.firstOrNull { it.name == name.trim() }
@@ -554,7 +557,7 @@ class MusicBrainz(private val client: HttpClient, private val json: Json) {
         }
 
         @JvmName("bestAlbum")
-        internal fun List<MusicBrainzAlbumMatch>.best(title: String): MusicBrainzAlbumMatch? {
+        fun List<MusicBrainzAlbumMatch>.best(title: String): MusicBrainzAlbumMatch? {
             val top = maxOfOrNull { it.score } ?: return null
             val candidates = filter { it.score >= top - SCORE_MARGIN }
             val named = candidates.filter { it.title.equals(title.trim(), ignoreCase = true) }
@@ -562,7 +565,7 @@ class MusicBrainz(private val client: HttpClient, private val json: Json) {
             return named.firstOrNull { it.type == "Album" } ?: named.first()
         }
 
-        internal fun List<MusicBrainzMatch>.best(
+        fun List<MusicBrainzMatch>.best(
             title: String,
             length: Duration?,
         ): MusicBrainzMatch? {

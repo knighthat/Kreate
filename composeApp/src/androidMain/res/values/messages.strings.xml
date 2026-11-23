@@ -54,4 +54,7 @@
     <string name="snackbar_playlist_import_not_looked_up">One or more songs were removed or made private on %1$s, so none were looked up. They were imported as the file has them.</string>
     <string name="snackbar_playlist_import_not_looked_up_unreachable">Couldn\'t reach %1$s, so no songs were looked up. They were imported as the file has them.</string>
     <string name="snackbar_old_app_downloads_started">Downloading %1$s from the old app</string>
+    <string name="error_backup_not_a_backup">Not a %1$s backup</string>
+    <string name="error_backup_newer_version">Backup is from a newer version, update the app</string>
+    <string name="error_backup_damaged">Backup is damaged</string>
 </resources>

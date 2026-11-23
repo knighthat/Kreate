@@ -19,9 +19,6 @@
 <!-- Errors shown to the user and snackbar messages. -->
 <resources>
     <!-- %1$s is the name of this app, Kreate. The chosen file isn't a backup made by it -->
-    <string name="error_backup_not_a_backup">Not a %1$s backup</string>
-    <string name="error_backup_newer_version">Backup is from a newer version, update the app</string>
-    <string name="error_backup_damaged">Backup is damaged</string>
     <string name="error_player_not_ready">Player not ready</string>
     <string name="error_no_equalizer">No equalizer found</string>
     <string name="error_no_browser">No app can open links</string>

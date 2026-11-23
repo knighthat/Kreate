@@ -59,6 +59,7 @@ import me.knighthat.kreate3.notification.createNotificationChannels
 import me.knighthat.kreate3.playback.PlaybackLifecycle
 import me.knighthat.kreate3.playback.playbackModule
 import me.knighthat.kreate3.playlist.CreatedPlaylists
+import me.knighthat.kreate3.playlist.PlaylistImportNotifier
 import me.knighthat.kreate3.playlist.PlaylistImporter
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.GlobalPreferences
@@ -238,7 +239,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     single { SongStore(get(), get(), get(), get()) }
                     // Local playlists made out of playlist files
                     single { BatchSearches(get()) }
-                    single { PlaylistImportNotifications(androidContext()) }
+                    single { PlaylistImportNotifications(androidContext()) } bind PlaylistImportNotifier::class
                     single {
                         PlaylistImporter(
                             androidContext(),
@@ -256,7 +257,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     // Pictures of artists stored from song credits, which carry none
                     single { ArtistPictures(get(), get(), get()) }
                     // Recordings and their releases, for the song details page
-                    single { MusicBrainz(get(), get()) }
+                    single { MusicBrainz(get(), get(), BuildConfig.VERSION_NAME) }
                     single { ProfileSwitcher(androidContext(), get(), get(), get(), get(), get()) }
                     // What the app is doing, for Discord's presence where the build has it
                     single { PresenceState() }

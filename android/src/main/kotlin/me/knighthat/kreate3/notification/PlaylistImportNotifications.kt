@@ -27,6 +27,7 @@ import androidx.core.app.NotificationManagerCompat
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.playlist.FailedSong
 import me.knighthat.kreate3.playlist.ImportStep
+import me.knighthat.kreate3.playlist.PlaylistImportNotifier
 import me.knighthat.kreate3.playlist.PlaylistOutcome
 import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.playlist.text
@@ -39,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap
  * searched for. Then each playlist gets one saying how it went; the songs that didn't go in are
  * its children, one each, by name. Imports going on at the same time each have their own.
  */
-class PlaylistImportNotifications(private val context: Context) {
+class PlaylistImportNotifications(private val context: Context) : PlaylistImportNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
 
@@ -54,7 +55,12 @@ class PlaylistImportNotifications(private val context: Context) {
      * of how many with a progress bar while searching. A new step or new names show at once, a new
      * count at most once a second: the system drops updates that come too fast.
      */
-    fun progress(importId: Long, names: List<String>, step: ImportStep, searched: SearchCount?) {
+    override fun progress(
+        importId: Long,
+        names: List<String>,
+        step: ImportStep,
+        searched: SearchCount?
+    ) {
         val now = SystemClock.elapsedRealtime()
         val state = step to names
         if (shownState[importId] == state && now - (shownAt[importId] ?: 0L) < PROGRESS_INTERVAL_MS)
@@ -92,7 +98,7 @@ class PlaylistImportNotifications(private val context: Context) {
     }
 
     /** Takes the progress of the import [importId] away, it ended or was dropped. */
-    fun cancelProgress(importId: Long) {
+    override fun cancelProgress(importId: Long) {
         shownAt.remove(importId)
         shownState.remove(importId)
         manager.cancel(progressTag(importId), PROGRESS_ID)
@@ -102,7 +108,7 @@ class PlaylistImportNotifications(private val context: Context) {
      * Shows how the playlist [key] of an import went, see [PlaylistOutcome]: all its songs went
      * in, some did (each one that didn't as a child), or none did.
      */
-    fun result(key: Long, outcome: PlaylistOutcome) {
+    override fun result(key: Long, outcome: PlaylistOutcome) {
         val group = "$GROUP_PREFIX$key"
         val summary = context.notificationBuilder(AppChannel.PLAYLIST_IMPORT)
             .setAutoCancel(true)
