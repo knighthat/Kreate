@@ -43,7 +43,7 @@ private val SECRET_HEADER = Regex(
  * [text] with the values of credentials, tokens and cookies replaced by `<redacted>`: query
  * parameters named like one, the user info of an address and the headers that hold one.
  */
-internal fun redact(text: String): String {
+fun redact(text: String): String {
     if (text.isEmpty()) return text
     return text
         .replace(SECRET_PARAMETER, "$1<redacted>")
@@ -52,7 +52,7 @@ internal fun redact(text: String): String {
 }
 
 /** Header names whose values are never printed by the network logging. */
-internal fun isSecretHeader(name: String): Boolean {
+fun isSecretHeader(name: String): Boolean {
     val lower = name.lowercase()
     return lower in SECRET_HEADERS || lower.startsWith("x-goog-") || lower.startsWith("x-youtube-")
 }

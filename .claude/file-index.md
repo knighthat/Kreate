@@ -11,6 +11,7 @@ part for the folder you work in. Module shape and rules: `.claude/rules/modules.
 | `app-source.md`   | `:android` `source/`: app-side glue for local, OpenSubsonic and YouTube sources, covers, reactions                                              |
 | `app-ui.md`       | `:android` `ui/component/`, `ui/navigation/`, `ui/theme/`                                                                                       |
 | `app-screens.md`  | `:android` `ui/screen/`: every screen and its view model                                                                                        |
+| `compose-app.md`  | `:composeApp`: the code `:android`, `:tv` and `:desktop` share                                                                                  |
 | `model.md`        | `:model`: shared enums and small types                                                                                                          |
 | `database.md`     | `:database`: Room database, DAOs, repositories, paging, schema                                                                                  |
 | `preferences.md`  | `:preferences`: settings, secrets, profiles, backups of preferences                                                                             |

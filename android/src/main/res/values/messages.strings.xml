@@ -18,17 +18,6 @@
 
 <!-- Errors shown to the user and snackbar messages. -->
 <resources>
-    <string name="error_playback_file_missing">file doesn\'t exist</string>
-    <string name="error_playback_permission_denied">permission denied</string>
-    <string name="error_playback_no_connection">no connection</string>
-    <string name="error_playback_server_refused">server denied access</string>
-    <string name="error_playback_file_damaged">file is damaged</string>
-    <string name="error_playback_format_unsupported">format not supported</string>
-    <string name="error_playback_decoding_failed">decoding failed</string>
-    <string name="error_playback_source_off">source unavailable</string>
-    <string name="error_playback_not_playable">nothing to play</string>
-    <string name="error_playback_too_slow">took too long to load</string>
-    <string name="error_unknown">unknown error</string>
     <!-- %1$s is the name of this app, Kreate. The chosen file isn't a backup made by it -->
     <string name="error_backup_not_a_backup">Not a %1$s backup</string>
     <string name="error_backup_newer_version">Backup is from a newer version, update the app</string>
@@ -66,9 +55,7 @@
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="error_export_playlist">Couldn\'t export %1$s</string>
     <string name="error_loudness_failed">Loudness measurement failed</string>
-    <string name="error_nothing_to_play">Nothing to play</string>
     <!-- %1$s is what the user said to a voice assistant, in quotes (the user's own text). Nothing in the library matched it -->
-    <string name="error_voice_search_no_match">Couldn\'t find %1$s</string>
     <string name="error_open_file">Couldn\'t open this file</string>
     <string name="error_open_link">Couldn\'t open this link</string>
     <string name="error_font_wrong_type">Pick a .ttf or .otf file</string>
@@ -119,8 +106,6 @@
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. Certificate = the server's security certificate -->
     <string name="error_server_certificate_changed">%1$s\'s certificate changed, check it in %2$s settings</string>
     <string name="error_download_failed">Couldn\'t download</string>
-    <string name="error_download_not_saved">Couldn\'t download, the song couldn\'t be saved</string>
-    <string name="error_downloads_full">Downloads are full, delete some or raise their size in settings</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the album in quotes. The source has no such album -->
     <string name="error_source_not_found_album">%1$s doesn\'t have the album %2$s</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the album's title isn't known; "this album" is the album the user opened -->
@@ -165,29 +150,17 @@
     <string name="error_reason_signed_out">you\'re signed out of %1$s</string>
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). A lowercase fragment used as the reason in "Couldn't sync ...: <reason>". Certificate = the server's security certificate -->
     <string name="error_reason_certificate_changed">%1$s\'s certificate changed</string>
-    <string name="error_reason_unknown">something went wrong</string>
     <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The playlist file gives no id for the song -->
-    <string name="error_reason_import_no_id">no song id</string>
     <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The playlist file names no music source for the songs, or one this app doesn't know -->
-    <string name="error_reason_import_unknown_source">unknown source</string>
     <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs were files on a device and this device's library doesn't have them -->
-    <string name="error_reason_import_not_on_device">not on this device</string>
     <!-- %1$s is the name of a music source, OpenSubsonic (proper noun, don't decline it). A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs aren't from the server the user is signed in to -->
-    <string name="error_reason_import_not_on_server">not from your %1$s server</string>
     <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". A song of another music source already uses the same id in the library -->
-    <string name="error_reason_import_id_taken">another song has the same id</string>
     <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The file lists the song twice for the same playlist -->
-    <string name="error_reason_import_duplicate">already in the playlist</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs were looked up again and the source no longer has them -->
-    <string name="error_reason_import_gone">no longer on %1$s</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Lowercase fragment after "3 songs skipped:": tracks of another service's playlist (e.g. Spotify) for which no song with the same title, artist and length was found on that source -->
-    <string name="error_reason_import_no_match">no match on %1$s</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Lowercase fragment after "3 songs skipped:": the source couldn't be reached, or refused, before these tracks were searched for -->
-    <string name="error_reason_import_not_searched">not searched, %1$s couldn\'t be reached</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Importing = making playlists out of a file the user picked -->
-    <string name="error_import_playlists">Couldn\'t import playlists: %1$s</string>
     <!-- The picked file isn't a playlist file of this app or its old version: its header row (the column names) is wrong. Shown alone, the wrong columns only go to the app log -->
-    <string name="error_import_playlists_bad_columns">Not a playlist file</string>
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. Asks the user to log in to the server, "sign in" is a verb -->
     <string name="error_server_not_configured">Sign in to %1$s in %2$s settings</string>
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Its answer wasn't a valid OpenSubsonic answer -->
@@ -200,9 +173,7 @@
     <string name="error_file_damaged">the file was damaged</string>
 
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known; %2$s is the reason, a short text, e.g. "file doesn't exist" -->
-    <string name="snackbar_cant_play">Couldn\'t play %1$s: %2$s</string>
     <string name="snackbar_old_app_downloads_confirm">Tap the back arrow to confirm your selection</string>
-    <string name="snackbar_this_song">this song</string>
     <string name="snackbar_this_album">this album</string>
     <string name="snackbar_this_artist">this artist</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Settings = the user's preferences; "defaults" = the original values -->
@@ -228,17 +199,11 @@
     <!-- %1$s is a file name in quotes; the file was written where the user picked -->
     <string name="snackbar_file_saved">Saved %1$s</string>
     <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is a counted plural of playlists, e.g. "2 playlists". The songs of a playlist file went into new playlists -->
-    <string name="snackbar_playlists_imported">Imported %1$s into %2$s</string>
     <!-- %1$s is a counted plural of songs, e.g. "3 songs"; %2$s is the reason, a lowercase fragment from the error_reason_import_* strings. Shown under the import's result, one line per reason -->
-    <string name="snackbar_playlist_import_skipped">%1$s skipped: %2$s</string>
     <!-- The playlist file the user picked lists no songs -->
-    <string name="snackbar_playlist_import_empty">The file has no songs</string>
     <!-- None of the songs of the playlist file could be imported; the reasons follow on the next lines -->
-    <string name="snackbar_playlist_import_nothing">No songs imported</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Shown under the import's result: the source refused to look the songs up again, which a song taken down or made private does, so they went in as the file has them -->
-    <string name="snackbar_playlist_import_not_looked_up">One or more songs were removed or made private on %1$s, so none were looked up. They were imported as the file has them.</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Shown under the import's result: the source couldn't be reached (e.g. the connection dropped) to look the songs up again, so they went in as the file has them -->
-    <string name="snackbar_playlist_import_not_looked_up_unreachable">Couldn\'t reach %1$s, so no songs were looked up. They were imported as the file has them.</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="snackbar_playlist_exported">Exported %1$s</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
@@ -289,7 +254,6 @@
     <!-- %1$s is the name of the playlist, in quotes -->
     <string name="error_create_playlist">Couldn\'t create %1$s</string>
     <!-- %1$s is a counted plural, e.g. "3 songs". Their download starts, the songs come from the old version of this app -->
-    <string name="snackbar_old_app_downloads_started">Downloading %1$s from the old app</string>
     <!-- %1$s is Discord -->
     <string name="error_discord_sign_in">Couldn\'t sign in to %1$s</string>
     <!-- %1$s is Discord. The app was closed during the sign in, it has to be started again -->

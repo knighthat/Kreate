@@ -39,7 +39,7 @@ import java.util.zip.ZipOutputStream
  * Crash logs are kept longer, in `Android/data/<app id>/files/crashlogs`. Neither is backed up.
  * Both fall back to the app's private folders without external storage.
  */
-internal object LogFiles {
+object LogFiles {
 
     const val CURRENT_NAME = "kreate.log"
 

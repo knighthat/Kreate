@@ -31,6 +31,15 @@ kotlin {
         compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
         compilerOptions.jvmTarget = JvmTarget.JVM_21
+
+        // The texts of the shared code, in src/androidMain/res
+        androidResources.enable = true
+
+        // Log calls in tests do nothing instead of throwing
+        withHostTest {
+            isReturnDefaultValues = true
+            isIncludeAndroidResources = true
+        }
     }
     jvm {
         compilerOptions.jvmTarget = JvmTarget.JVM_21
@@ -41,6 +50,33 @@ kotlin {
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
             api(libs.kotlinx.coroutines.core)
+            // Paths and Uris are in the public API of the shared code
+            api(libs.okio)
+            api(libs.uri.kmp)
+            // The profile a font belongs to, and the file checks of the database module
+            implementation(project(":database"))
+            implementation(project(":preferences"))
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.work.runtime)
+            implementation(libs.kermit)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.logging)
+            implementation(libs.coil.compose)
+        }
+        // Tests run on the JVM through the Android host test
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.robolectric)
         }
     }
+}
+
+// Robolectric sets up Android's file descriptors through JDK internals
+tasks.withType<Test>().configureEach {
+    jvmArgs(
+        "--add-exports=java.base/jdk.internal.access=ALL-UNNAMED",
+        "--add-opens=java.base/java.io=ALL-UNNAMED",
+    )
 }

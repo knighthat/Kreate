@@ -34,7 +34,7 @@ import co.touchlab.kermit.Logger as AppLogger
  * Headers that identify the user ([isSecretHeader]) are never printed, and every line goes through
  * [redact] like the rest of the log.
  */
-internal fun LoggingConfig.appLogging(debug: Boolean) {
+fun LoggingConfig.appLogging(debug: Boolean) {
     logger = object : Logger {
         override fun log(message: String) {
             if (debug)

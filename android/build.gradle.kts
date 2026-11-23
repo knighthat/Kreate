@@ -279,6 +279,8 @@ aboutLibraries {
 
 dependencies {
     implementation(project(":model"))
+    // The code phone and TV share
+    implementation(project(":composeApp"))
     implementation(libs.uri.kmp)
     implementation(libs.okio)
     implementation(project(":database"))

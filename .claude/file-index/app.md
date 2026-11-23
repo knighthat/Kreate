@@ -6,7 +6,8 @@ Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked a
 
 Root
 
-- `AppRestart.kt` — `readOnce(preference)` for settings read once by app-wide singletons (network
+- `AppRestart.kt` (in `:composeApp`) — `readOnce(preference)` for settings read once by app-wide
+  singletons (network
   timeouts/retries, song cache + downloads sizes, image caches); `needed` = one of them changed
   since, lights the settings pages' restart-app button.
 - `KreateApplication.kt` — `startKoin` with every module; global `CoroutineScope` single;
@@ -138,11 +139,12 @@ Root
   restarts the app there); that file also holds the last shown tag.
 - `AppIcon.kt` — launcher icon choice (BLACK default, GRADIENT): enables one manifest
   `activity-alias` of `KreateActivity`, state lives in PackageManager, not Preferences.
-- logging/ — `AppLog.kt` (Kermit setup: Logcat + `FileLogWriter`, rolls `kreate.log` over in
+- logging/ — in `:composeApp` (see `compose-app.md`): `AppLog.kt` (Kermit setup: Logcat +
+  `FileLogWriter`, rolls `kreate.log` over in
   `externalCacheDir/logs`, queues until the level is known, `follow` applies the `GlobalPreferences`
   log settings), `LogFiles.kt` (folders, tail, zip), `LogActions.kt` (Copy/Export of the settings),
   `Redaction.kt` (`redact` for every written text, signed storage links too, `isSecretHeader`),
-  `CrashHandler.kt` (uncaught
+  `CrashHandler.kt` (here, uncaught
   handler, crash log in `getExternalFilesDir/crashlogs`, `deleteExpired`), `CrashActivity.kt`
   (`:crash` process screen: Copy/Export/Close/Restart, no Koin), `NetworkLogger.kt` (Ktor
   `Logging`), `CoilLogger.kt` (Coil `Logger`), `WorkerLogging.kt` (`logged` for workers).
@@ -162,11 +164,6 @@ Root
   other case), `artist` lookup (area, life span and places, aliases, genres, ISNIs, url links); one
   request a second across callers, named User-Agent.
 - `ViewModelModule.kt` — Koin: every `viewModel { }` declaration. Add new ViewModels here.
-- font/ — `FontFiles.kt` (Koin single; `SavedFont` = the `<id>:<name>` a font preference stores,
-  `FontSlot` APP/LYRICS; fonts picked by the user in `noBackupFilesDir/profiles/<id>/fonts/
-  <slot>-<id>.font`: `stage` (copy + check), `keep`, `forget`, `backupFiles`/`restore`/
-  `isBackupPath` for the zip), `Sfnt.kt` (reads a font's table directory: is it a font, is it
-  variable).
 - backup/`Backup.kt` — zip export (one at a time, `Mutex`; `cleanUp = true` for the cloud backup:
   `exportCleaned`, removed playlists' pictures left out; `manifest.json`, `kreate.db` via VACUUM
   INTO, preference files;
@@ -265,8 +262,6 @@ notification/
 
 recognition/
 
-- `SongRecognizer.kt` — `SongRecognizer` (start/cancel/`finish(heard)` → `RecognizedSong?`, Koin
-  single) and `RecognizedSong` (title, artist, album, cover, `explicit`, `pageUrl`, `searchQuery`).
 - `ShazamSongRecognizer.kt` (under `android/src/nonfree/`, not in foss) — the bound
   `SongRecognizer`:
   records the microphone (`AudioRecord`,
@@ -357,8 +352,8 @@ auto/ (Android Auto, browsed through `PlaybackService`)
 preferences/`PreferenceDsl.kt` — `Preference<T>`/`Secret` `.collectAsStateWithLifecycle()` for
 Compose.
 
-utils/ — `AndroidVersion.kt` (`IS_ANDROID_<n>_AND_UP` version checks lint reads as SDK_INT checks),
-`PermUtil.kt` (audio/notification permission helpers), `ScrollbarModifier.kt` (
+utils/ — (`PermUtil.kt`, the audio/notification permission helpers, is in `:composeApp`)
+`ScrollbarModifier.kt` (
 `Modifier.verticalScrollbar`).
 
 English texts: `res/values/*.strings.xml` by kind (`common` app name, sources, units; `statuses`;

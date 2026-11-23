@@ -29,7 +29,7 @@ import coil3.util.Logger as CoilLogger
  * trace of an error; `false` (release) logs warnings and errors only, one line each: the message
  * and the kind of error, no stack trace.
  */
-internal class KermitCoilLogger(private val detailed: Boolean) : CoilLogger {
+class KermitCoilLogger(private val detailed: Boolean) : CoilLogger {
 
     override var minLevel: CoilLogger.Level =
         if (detailed) CoilLogger.Level.Debug else CoilLogger.Level.Warn

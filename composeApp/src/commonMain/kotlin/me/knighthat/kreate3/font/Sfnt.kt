@@ -27,7 +27,7 @@ import okio.Path
  * first font is read), enough to tell a font from any other file and a variable font from a static
  * one.
  */
-internal object Sfnt {
+object Sfnt {
 
     private const val TRUE_TYPE = 0x00010000
     private const val OPEN_TYPE = 0x4F54544F // "OTTO"

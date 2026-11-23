@@ -96,10 +96,10 @@ object AppLog {
      * entries at the user's level or Info, whichever is more detailed. They are never written to
      * the files for it, the files follow the user's level.
      */
-    internal fun recent(): RecentLog = writer?.recent() ?: RecentLog(null, "")
+    fun recent(): RecentLog = writer?.recent() ?: RecentLog(null, "")
 
     /** When this run of the app (this process) started, in epoch milliseconds. */
-    internal fun sessionStart(): Long =
+    fun sessionStart(): Long =
         System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime())
 
     /** Waits, for at most [timeoutMillis], until what was logged so far is in the file. */
@@ -107,7 +107,7 @@ object AppLog {
         writer?.flush(timeoutMillis)
     }
 
-    internal val LogLevel.severity: Severity
+    val LogLevel.severity: Severity
         get() = when (this) {
             LogLevel.VERBOSE -> Severity.Verbose
             LogLevel.DEBUG -> Severity.Debug
@@ -120,13 +120,13 @@ object AppLog {
 }
 
 /** How many entries [AppLog.recent] keeps. */
-internal const val RECENT_ENTRIES = 200
+const val RECENT_ENTRIES = 200
 
 /**
  * @param oldestMillis when the oldest entry of [text] was logged, `null` without any
  * @param text the entries as they are written to the log files
  */
-internal class RecentLog(val oldestMillis: Long?, val text: String)
+class RecentLog(val oldestMillis: Long?, val text: String)
 
 /**
  * Writes each message to Logcat and appends it to `kreate.log` in [directory], rolling the file
@@ -135,7 +135,7 @@ internal class RecentLog(val oldestMillis: Long?, val text: String)
  * Writing happens on a thread of its own at background priority, a call only formats nothing and
  * queues. A queue that is full (the disk stalled) drops messages rather than make the caller wait.
  */
-internal class FileLogWriter(private val directory: Path) : LogWriter() {
+class FileLogWriter(private val directory: Path) : LogWriter() {
 
     private val logcat = platformLogWriter()
 

@@ -41,6 +41,16 @@ build can reuse it, as does one that main code uses too.
 | `notifications.strings.xml` | `notification_*`                                     |
 | `constants.strings.xml`     | `constant_*`                                         |
 
+## Texts of the shared code
+
+The texts the code in `:composeApp` reads (errors, import messages, `quoted`, `song`, `playlist`,
+`source_ytm`, `source_opensubsonic`, `status_unknown_file`) live in
+`composeApp/src/androidMain/res/values/`, in the file of the same name as here (same prefixes). The
+app reads them through its own `R`, `android.nonTransitiveRClass=false` in `gradle.properties`.
+Their
+Crowdin source and translations are not set up yet: `crowdin.yml` only reads `android/`, and the
+`values-*` copies stay in `android/src/crowdin/res/`.
+
 ## Format
 
 - Every placeholder in `*.strings.xml` and `plurals.xml` is positional, even when there is only one:

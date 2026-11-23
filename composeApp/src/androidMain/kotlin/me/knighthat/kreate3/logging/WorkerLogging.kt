@@ -29,7 +29,7 @@ import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
  * attempt, then how it ended and after how long. A task that is stopped says why where Android
  * tells (API 31+). A crash of it is logged before it goes on to [ListenableWorker]'s own handling.
  */
-internal suspend fun ListenableWorker.logged(
+suspend fun ListenableWorker.logged(
     tag: String,
     work: suspend () -> ListenableWorker.Result,
 ): ListenableWorker.Result {

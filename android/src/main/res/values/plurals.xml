@@ -33,10 +33,6 @@
         <item quantity="one">%1$d play</item>
         <item quantity="other">%1$d plays</item>
     </plurals>
-    <plurals name="song">
-        <item quantity="one">%1$d song</item>
-        <item quantity="other">%1$d songs</item>
-    </plurals>
     <plurals name="hour">
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
@@ -80,10 +76,6 @@
     <plurals name="unit_file">
         <item quantity="one">file</item>
         <item quantity="other">files</item>
-    </plurals>
-    <plurals name="playlist">
-        <item quantity="one">%1$d playlist</item>
-        <item quantity="other">%1$d playlists</item>
     </plurals>
     <plurals name="unit_playlist">
         <item quantity="one">playlist</item>

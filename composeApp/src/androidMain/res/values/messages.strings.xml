@@ -1,0 +1,57 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Errors shown to the user and snackbar messages. -->
+<resources>
+    <string name="error_playback_file_missing">file doesn\'t exist</string>
+    <string name="error_playback_permission_denied">permission denied</string>
+    <string name="error_playback_no_connection">no connection</string>
+    <string name="error_playback_server_refused">server denied access</string>
+    <string name="error_playback_file_damaged">file is damaged</string>
+    <string name="error_playback_format_unsupported">format not supported</string>
+    <string name="error_playback_decoding_failed">decoding failed</string>
+    <string name="error_playback_source_off">source unavailable</string>
+    <string name="error_playback_not_playable">nothing to play</string>
+    <string name="error_playback_too_slow">took too long to load</string>
+    <string name="error_unknown">unknown error</string>
+    <string name="error_nothing_to_play">Nothing to play</string>
+    <string name="error_voice_search_no_match">Couldn\'t find %1$s</string>
+    <string name="error_download_not_saved">Couldn\'t download, the song couldn\'t be saved</string>
+    <string name="error_downloads_full">Downloads are full, delete some or raise their size in settings</string>
+    <string name="error_reason_unknown">something went wrong</string>
+    <string name="error_reason_import_no_id">no song id</string>
+    <string name="error_reason_import_unknown_source">unknown source</string>
+    <string name="error_reason_import_not_on_device">not on this device</string>
+    <string name="error_reason_import_not_on_server">not from your %1$s server</string>
+    <string name="error_reason_import_id_taken">another song has the same id</string>
+    <string name="error_reason_import_duplicate">already in the playlist</string>
+    <string name="error_reason_import_gone">no longer on %1$s</string>
+    <string name="error_reason_import_no_match">no match on %1$s</string>
+    <string name="error_reason_import_not_searched">not searched, %1$s couldn\'t be reached</string>
+    <string name="error_import_playlists">Couldn\'t import playlists: %1$s</string>
+    <string name="error_import_playlists_bad_columns">Not a playlist file</string>
+    <string name="snackbar_cant_play">Couldn\'t play %1$s: %2$s</string>
+    <string name="snackbar_this_song">this song</string>
+    <string name="snackbar_playlists_imported">Imported %1$s into %2$s</string>
+    <string name="snackbar_playlist_import_skipped">%1$s skipped: %2$s</string>
+    <string name="snackbar_playlist_import_empty">The file has no songs</string>
+    <string name="snackbar_playlist_import_nothing">No songs imported</string>
+    <string name="snackbar_playlist_import_not_looked_up">One or more songs were removed or made private on %1$s, so none were looked up. They were imported as the file has them.</string>
+    <string name="snackbar_playlist_import_not_looked_up_unreachable">Couldn\'t reach %1$s, so no songs were looked up. They were imported as the file has them.</string>
+    <string name="snackbar_old_app_downloads_started">Downloading %1$s from the old app</string>
+</resources>
