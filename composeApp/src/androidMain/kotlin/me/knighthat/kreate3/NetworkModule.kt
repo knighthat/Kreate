@@ -20,10 +20,7 @@ package me.knighthat.kreate3
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.HttpRequestRetry
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.Logging
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.logging.appLogging
 import me.knighthat.kreate3.preferences.Preferences
@@ -31,6 +28,7 @@ import me.knighthat.kreate3.provider.HttpClientFactory
 import me.knighthat.kreate3.provider.networkProxy
 import me.knighthat.kreate3.provider.proxy
 import okhttp3.OkHttpClient
+import org.koin.core.module.Module
 import org.koin.dsl.module
 import java.util.concurrent.TimeUnit
 
@@ -38,20 +36,18 @@ import java.util.concurrent.TimeUnit
 private const val PING_INTERVAL_SECONDS = 15L
 
 /**
- * Networking shared by the whole app. Timeouts and retries come from [Preferences] when the
- * clients are built, so a change applies from the next launch.
+ * Android binds, on top of what [networkModule] says:
  *
  * - [OkHttpClient]: the one client, so connections and threads are pooled. Derive a variant
  *   with `client.newBuilder()`, it shares the pool. It has no HTTP cache on purpose.
- * - [Json]: the one configuration for reading and writing JSON.
- * - [HttpClientFactory]: Ktor on top of an [OkHttpClient], with JSON bodies, retries on server
- *   errors and the log of each request, see [appLogging]. Compression needs no plugin, OkHttp handles gzip.
- *   Sources make theirs with it on the client they derive, like one going through a proxy.
- * - [HttpClient]: the factory's client, for what isn't a source, on a variant of that same
- *   [OkHttpClient] going through the proxy of [Preferences.NETWORK_PROXY_ENABLED]. Sources go
- *   through it too, unless they have a proxy of their own.
+ * - [HttpClientFactory]: Ktor on top of an [OkHttpClient], with the log of each request, see
+ *   [appLogging]. Compression needs no plugin, OkHttp handles gzip. Sources make theirs with it on
+ *   the client they derive, like one going through a proxy.
+ * - [HttpClient]: the factory's client, on a variant of that same [OkHttpClient] going through the
+ *   proxy of [Preferences.NETWORK_PROXY_ENABLED]. Sources go through it too, unless they have a
+ *   proxy of their own.
  */
-val networkModule = module {
+actual fun networkModule(debug: Boolean): Module = module {
     single {
         OkHttpClient.Builder()
             .connectTimeout(
@@ -70,12 +66,7 @@ val networkModule = module {
             .build()
     }
 
-    single {
-        Json {
-            ignoreUnknownKeys = true
-            explicitNulls = false
-        }
-    }
+    single { appJson() }
 
     single {
         val json = get<Json>()
@@ -83,16 +74,11 @@ val networkModule = module {
             HttpClient(OkHttp) {
                 engine { preconfigured = okHttp }
 
-                install(ContentNegotiation) { json(json) }
-
-                install(HttpRequestRetry) {
-                    retryOnServerErrors(AppRestart.readOnce(Preferences.NETWORK_MAX_RETRIES))
-                    exponentialDelay()
-                }
+                appDefaults(json, AppRestart.readOnce(Preferences.NETWORK_MAX_RETRIES))
 
                 // Debug builds log headers too, release builds only the address and the status. Never
                 // a body or a header that identifies the user, see appLogging
-                install(Logging) { appLogging(debug = BuildConfig.DEBUG) }
+                install(Logging) { appLogging(debug) }
             }
         }
     }

@@ -328,10 +328,6 @@ dependencies {
     // Networking
     implementation(libs.okhttp)
     implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.okhttp)
-    implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.client.logging)
-    implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
 
     // Playback, remote audio goes through the OkHttp client of its source

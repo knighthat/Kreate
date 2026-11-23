@@ -23,6 +23,12 @@ utils/ (`androidMain`) — also `PermUtil.kt` (audio/notification permission hel
 
 `AppRestart.kt` (`androidMain`) — see `app.md`.
 
+`NetworkModule.kt` — `expect` `networkModule(debug)`, the Koin module of the app's Ktor client:
+`androidMain` OkHttp (shared `OkHttpClient` with timeouts/retries from Preferences and HTTP/2 pings
+every 15 s, `HttpClientFactory`, proxy variant, request log), `jvmMain` CIO (timeouts from
+Preferences, no proxy or log yet). `HttpClientDefaults.kt` (`commonMain`) — `appJson()` and
+`HttpClientConfig.appDefaults` (JSON bodies, retries on server errors).
+
 All in `androidMain` (the descriptions are still in the `:android` parts named here):
 
 - `source/` whole — `app-source.md`. The device scan and loudness workers tell the user through

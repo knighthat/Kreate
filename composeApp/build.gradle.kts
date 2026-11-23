@@ -53,6 +53,12 @@ kotlin {
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
             api(libs.kotlinx.coroutines.core)
+            // The app's HTTP client, see NetworkModule: OkHttp engine on Android, CIO on the desktop
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.client.logging)
+            implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.kotlinx.serialization.json)
             // Paths and Uris are in the public API of the shared code
             api(libs.okio)
             api(libs.uri.kmp)
@@ -75,15 +81,10 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.work.runtime)
             implementation(libs.kermit)
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.logging)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
             implementation(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.serialization.kotlinx.json)
-            implementation(libs.kotlinx.serialization.json)
             api(libs.androidx.media3.exoplayer)
             api(libs.androidx.media3.session)
             implementation(libs.androidx.media3.datasource.okhttp)
@@ -95,6 +96,9 @@ kotlin {
             implementation(libs.kotlin.csv)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.kotlinx.coroutines.guava)
+        }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.cio)
         }
         // Tests run on the JVM through the Android host test
         getByName("androidHostTest").dependencies {
