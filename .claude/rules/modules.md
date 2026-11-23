@@ -57,6 +57,11 @@ has no such API.
   `DownloadNotifier`, `PlaylistImportNotifier`, `CollectionSongs`, `AppRestarter`,
   `LanguageSelector`. Values like the version or a raw resource id are constructor parameters, not
   `BuildConfig` or `R` of the app. Moving code across modules drops `internal`.
+- A file in `:composeApp` and one in an app must not have the same name in the same package: both
+  compile to one facade class (`EnumLabelsKt`), the APK keeps one of them and the other's
+  functions fail at run time with `NoSuchMethodError`, which no build catches. Rename a file or
+  give one `@file:JvmName("Shared…")` (`SharedEnumLabels`, `SharedLiveDetail` do). Check with a
+  search for equal file names under both `src` folders after moving files.
 - View models are platform agnostic: they live in `:composeApp` (`androidMain` for now, while they
   use Android types), unless only one platform uses it (then it stays in that app:
   `SongRecognitionViewModel`, `RouteViewModel`). `ViewModelModule` stays in `:android`. Screens and

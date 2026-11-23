@@ -279,10 +279,14 @@ class DataSettingsViewModel(
     /** The room the image cache's files take while there is no disk cache to ask. */
     private fun imageCacheFiles(): Long = context.imageCacheDir().filesSize()
 
-    private fun Path.filesSize(): Long = FileSystem.SYSTEM.listRecursively(this)
-        .sumOf {
+    /** The bytes of the files under this folder, 0 while it doesn't exist (nothing wrote there yet). */
+    private fun Path.filesSize(): Long {
+        if (!FileSystem.SYSTEM.exists(this)) return 0L
+
+        return FileSystem.SYSTEM.listRecursively(this).sumOf {
             FileSystem.SYSTEM.metadataOrNull(it)?.takeIf { meta -> meta.isRegularFile }?.size ?: 0L
         }
+    }
 
     private fun <T> Flow<T>.watched(): StateFlow<T?> =
         distinctUntilChanged()

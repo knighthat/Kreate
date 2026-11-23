@@ -54,6 +54,7 @@ import me.knighthat.kreate3.notification.DownloadNotifications
 import me.knighthat.kreate3.notification.LocalScanNotifications
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.notification.PlaylistImportNotifications
+import me.knighthat.kreate3.notification.SystemMessages
 import me.knighthat.kreate3.notification.SystemNotifications
 import me.knighthat.kreate3.notification.createNotificationChannels
 import me.knighthat.kreate3.playback.PlaybackLifecycle
@@ -207,8 +208,8 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
                     // Messages for the user, as system notifications while no screen shows them
-                    single { SystemNotifications(androidContext()) }
-                    single { Notifier(get()) }
+                    single { SystemNotifications(androidContext()) } bind SystemMessages::class
+                    single { Notifier(get<SystemMessages>()) }
                     // Answers of pages opened for one, see rememberRouteResult
                     single { RouteResults() }
                     // What the picture-in-picture window shows

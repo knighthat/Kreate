@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+@file:JvmName("SharedLiveDetail")
+
 package me.knighthat.kreate3.ui.screen.detail
 
 import android.content.Context

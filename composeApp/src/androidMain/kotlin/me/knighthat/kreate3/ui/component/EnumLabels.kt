@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+@file:JvmName("SharedEnumLabels")
+
 package me.knighthat.kreate3.ui.component
 
 import androidx.annotation.StringRes
