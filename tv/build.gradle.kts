@@ -37,6 +37,36 @@ android {
         versionName = libs.versions.versionName.get()
     }
 
+    // Same key as :android, credentials come from the environment, never from files in the repo
+    val productionStorePassword = providers.environmentVariable("PRODUCTION_STORE_PASSWORD")
+    val productionKeyPassword = providers.environmentVariable("PRODUCTION_KEY_PASSWORD")
+
+    signingConfigs {
+        create("production") {
+            storeFile = rootProject.file(".ignore.d/keystores/production.jks")
+            keyAlias = "kreate"
+            storePassword = productionStorePassword.orNull
+            keyPassword = productionKeyPassword.orNull
+        }
+    }
+
+    buildTypes {
+        release {
+            // Without the credentials, release builds stay unsigned
+            //noinspection WrongGradleMethod
+            if (listOf(productionStorePassword, productionKeyPassword).all { it.isPresent })
+                signingConfig = signingConfigs.getByName("production")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // Shrunk and optimized, but names stay readable (proguard-dontobfuscate.pro)
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+                "proguard-dontobfuscate.pro"
+            )
+        }
+    }
+
     // Same platforms as :android's github and foss, patreon is phone only, the ABI flavors match too
     flavorDimensions += listOf("platform", "abi")
     productFlavors {
