@@ -22,6 +22,13 @@
     <string name="tab_albums">Albums</string>
     <string name="tab_artists">Artists</string>
     <string name="tab_playlists">Playlists</string>
+    <string name="screen_title_account">Account</string>
+    <string name="screen_title_history">History</string>
+    <string name="screen_title_statistics">Statistics</string>
+    <string name="screen_title_liked">Liked</string>
+    <string name="screen_title_disliked">Disliked</string>
+    <string name="screen_title_downloaded">Downloaded</string>
+    <string name="screen_title_switch_profile">Switch profile</string>
     <string name="screen_search_results_status_none_songs">No songs found for %1$s</string>
     <string name="screen_search_results_status_none_albums">No albums found for %1$s</string>
     <string name="screen_search_results_status_none_artists">No artists found for %1$s</string>

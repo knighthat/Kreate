@@ -37,7 +37,6 @@
     <string name="action_not_now">Not now</string>
     <string name="action_accept">Accept</string>
     <string name="action_deny">Deny</string>
-    <string name="action_search">Search</string>
     <string name="action_create">Create</string>
     <string name="action_try_again">Try again</string>
     <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
@@ -64,7 +63,6 @@
     <string name="menu_recognize_song">Recognize song</string>
     <string name="menu_remove_imported_lyrics">Remove imported lyrics</string>
     <string name="action_use_original">Use original</string>
-    <string name="action_clear">Clear</string>
     <string name="action_undislike">Undislike</string>
     <string name="action_unlike">Unlike</string>
     <string name="action_grant">Grant</string>

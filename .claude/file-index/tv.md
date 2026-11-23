@@ -1,17 +1,45 @@
 # :tv
 
 KreateTV, the Android TV app (`me.knighthat.kreate3.tv`). Dark window and splash whatever the
-system's mode, a TV is watched in the dark. Nothing but the theme is shown yet.
+system's mode, a TV is watched in the dark. Top bar, library navigation, search box, account cards
+and a settings panel are built.
 
 - `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories` and
   `preferencesModule`. Nothing else of the phone's module list yet.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
-  frame until `Preferences.awaitLoaded()`, then `KreateTheme` (theme mode and contrast from
-  `Preferences`) around an empty `Surface`. No `core-splashscreen`: the system splash didn't show on
-  the TV, and holding the first frame with it left a transparent window.
+  frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
+  splash didn't show on the TV, and holding the first frame with it left a transparent window.
+- `ui/screen/KreateApp.kt` — `KreateTheme` (theme mode and contrast from `Preferences`), the top bar
+  and a navigation3 `NavDisplay` over a plain back stack that starts at `Home`; a top tab replaces
+  the
+  stack's one entry. Settings isn't a route: `SettingsModal` is shown over the screen.
+- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`. Not `NavKey`/serializable: the
+  back stack isn't saved.
+- `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (a label for now).
+- `ui/screen/SearchScreen.kt` — top row, 10% in from each side: a display-only search box over the
+  source chips in a wrapping row (the width the keyboard leaves; the phone's sources and
+  `SEARCH_ORIGIN`, chips only
+  with more than one), `OnScreenKeyboard` (40% wide, 20% of the screen's height) and under it
+  Backspace, Clear and Search (outline only while focused); selecting the tab focuses the keyboard.
+  The query is kept in `KreateApp`.
+- `ui/screen/AccountScreen.kt` — the phone's account entries (History, Statistics, Liked, Disliked,
+  Downloaded, Switch profile) as 16:9 cards in a grid, focus = outline + scale; they do nothing.
+- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, Settings icon at the
+  end. The tab with the cursor expands (outlined, with its text), the selected one's icon animates
+  to undimmed, the rest are dimmed; no backgrounds.
+- `ui/component/OnScreenKeyboard.kt` — text (one-time caps), number and ASCII special keyboards, the
+  switching keys and space in a column on the right;
+  the key that switches gives the cursor to the key that leads back.
+- `ui/component/LibraryRail.kt` — `LibraryTab` (Songs, Albums, Artists, Playlists) as a column of
+  icons, same dimming and focus outline.
+- `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
+  scrim; Back or a tap outside slides it out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.
-- `res/` — `Theme.Kreate` (dark window background; `ic_splash` is `:composeApp`'s),
+- `res/` — `home`, `account_circle` icons and `tab_home`, `tab_search` (the other texts, the account
+  icons,
+  `search` and `settings` are `:composeApp`'s); `Theme.Kreate` (dark window background; `ic_splash`
+  is `:composeApp`'s),
   `window_background` and a `splash_icon` override (light logo in any mode), the launcher banner is
   still to be made from
   `assets/tv_banner.svg` (320×180, black: "Kreate" in white and "TV" in pink `#F468B9` on one line,

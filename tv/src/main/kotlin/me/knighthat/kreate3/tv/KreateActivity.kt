@@ -22,21 +22,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.delay
 import me.knighthat.kreate3.preferences.Preferences
-import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.tv.ui.screen.KreateApp
 import me.knighthat.kreate3.tv.ui.screen.SplashScreen
-import me.knighthat.kreate3.ui.theme.KreateTheme
-import kotlin.time.Duration.Companion.seconds
 
 class KreateActivity : ComponentActivity() {
 
@@ -55,17 +48,7 @@ class KreateActivity : ComponentActivity() {
             }
 
             if (isReady) {
-                val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
-                val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
-
-                KreateTheme(
-                    themeMode = themeMode,
-                    contrastLevel = contrastLevel,
-                    colorSeed = Color.Unspecified,
-                ) {
-                    // The screens come here
-                    Surface(Modifier.fillMaxSize()) {}
-                }
+                KreateApp()
             } else {
                 SplashScreen()
             }
