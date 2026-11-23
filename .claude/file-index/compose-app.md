@@ -99,3 +99,10 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   `PartUse`, `StoragePart`, out of `DeviceStorageUsage.kt`) came along. Only
   `SongRecognitionViewModel`
   and `RouteViewModel` stay in `:android`.
+
+ui/theme/ (`commonMain`)
+
+- `ColorPalette.kt` — one Material 3 scheme as ARGB `Long`s, no UI toolkit (each frontend makes
+  its own color type: Compose `Color(value)`).
+- `ColorPalettes.kt` — `ColorPalettes.of(isDark, contrastLevel)`: the six static schemes (light and
+  dark × normal, medium, high), what `colors.xml` held before.

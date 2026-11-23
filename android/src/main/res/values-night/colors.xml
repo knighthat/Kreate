@@ -17,6 +17,5 @@
   -->
 
 <resources>
-    <color name="splash_icon">@color/on_background_dark</color>
-    <color name="notification_icon">@color/on_surface_dark</color>
+    <color name="notification_icon">#FFE7E0E8</color>
 </resources>

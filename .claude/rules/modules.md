@@ -50,7 +50,10 @@ has no such API.
   playback, download, playlist import, backup, MusicBrainz, lyrics loading, routes, helpers) and
   the view models, with the texts they read in `src/androidMain/res/values/` (new keys of shared
   code go there; `crowdin.yml` doesn't read them yet). Its tests are in `src/androidHostTest/`.
-  Components, theme and screens stay per app.
+  Components, theme and screens stay per app; the theme's color values (`ColorPalettes`, plain
+  ARGB numbers) are shared, `res/values/colors.xml` keeps only what XML reads (`black`, `white`,
+  `notification_icon`). The launcher icons (`ic_launcher*`, the mipmaps) and `ic_splash` with its
+  `splash_icon` color live in `:composeApp`'s `res/`, so `:tv` and `:android` share them.
 - What `:composeApp` needs from an app that it can't contain (notifications, the playback service,
   Android Auto, `KreateApplication`, `AppLanguage`) is an interface in `:composeApp` that `:android`
   implements and binds in Koin: `PlaybackHost`, `SleepTimerNotifier`, `SystemMessages`,
