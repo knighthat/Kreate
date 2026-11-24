@@ -18,10 +18,7 @@
 
 package me.knighthat.kreate3.ui.screen.account
 
-import android.content.Context
-import android.content.res.Resources
 import android.text.format.DateUtils
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +38,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_dislike_song
+import me.knighthat.kreate3.composeapp.resources.error_remove_dislike
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_dislike
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_dislike_count
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_dislike_some_failed
+import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.database.model.DislikedSong
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.repository.UserSongRepository
@@ -52,7 +55,12 @@ import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
+import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.toMediaItem
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Instant
 
 /**
@@ -70,7 +78,6 @@ class DislikedRow(val item: MediaItem, val time: String, val query: Int)
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DislikedViewModel(
-    private val context: Context,
     private val songRepository: UserSongRepository,
     private val openSubsonicLibrary: OpenSubsonicLibrary,
     private val youTubeLibrary: YouTubeLibrary,
@@ -137,14 +144,14 @@ class DislikedViewModel(
                     song.songId,
                     song.origin,
                     song.name,
-                    R.string.error_remove_dislike
+                    Res.string.error_remove_dislike
                 ) { likedAt ->
                     likedAt?.takeUnless { it.toEpochMilliseconds() < 0 }
                 }
             }
             val done = songs.filterIndexed { index, _ -> failures[index] == null }
             val undo = done.takeIf { it.isNotEmpty() }?.let { { dislikeAgain(it, onDone) } }
-            undislikedMessage(context.resources, failures, undo)?.let(onDone)
+            undislikedMessage(failures, undo)?.let(onDone)
         }
     }
 
@@ -156,11 +163,11 @@ class DislikedViewModel(
         scope.launch {
             val failures = songs.mapNotNull { song ->
                 playback.remove(playback.queue.value.filter { it.mediaId == song.songId })
-                react(song.songId, song.origin, song.name, R.string.error_dislike_song) {
+                react(song.songId, song.origin, song.name, Res.string.error_dislike_song) {
                     it ?: song.likedAt
                 }
             }
-            failures.firstOrNull()?.let { onFailed(Message(it, MessageDuration.LONG)) }
+            failures.firstOrNull()?.let { onFailed(Message(it.get(), MessageDuration.LONG)) }
         }
     }
 
@@ -168,10 +175,10 @@ class DislikedViewModel(
         songId: String,
         origin: Origin,
         name: String?,
-        @StringRes asked: Int,
+        asked: StringResource,
         change: (Instant?) -> Instant?,
-    ): String? = reactToSong(
-        context, songRepository, openSubsonicLibrary, youTubeLibrary,
+    ): UiText? = reactToSong(
+        songRepository, openSubsonicLibrary, youTubeLibrary,
         songId, origin, name, asked, change,
     )
 
@@ -199,52 +206,46 @@ fun relativeTime(millis: Long, now: Long): String =
  * done, and how many failed when some did. `null` when there was no song. With [undo], a message
  * saying some were done has an Undo button running it.
  */
-fun undislikedMessage(
-    resources: Resources,
-    failures: List<String?>,
+suspend fun undislikedMessage(
+    failures: List<UiText?>,
     undo: (() -> Unit)? = null,
 ): Message? = removedReactionMessage(
-    resources,
     failures,
     undo,
-    R.string.snackbar_removed_from_dislike,
-    R.string.snackbar_removed_from_dislike_count,
-    R.string.snackbar_removed_from_dislike_some_failed,
+    Res.string.snackbar_removed_from_dislike,
+    Res.string.snackbar_removed_from_dislike_count,
+    Res.string.snackbar_removed_from_dislike_some_failed,
 )
 
 /**
  * [undislikedMessage] for any reaction: [done] is the text for one song done, [counted] takes
  * "3 songs" for several, [someFailed] also takes how many failed.
  */
-fun removedReactionMessage(
-    resources: Resources,
-    failures: List<String?>,
+suspend fun removedReactionMessage(
+    failures: List<UiText?>,
     undo: (() -> Unit)?,
-    @StringRes done: Int,
-    @StringRes counted: Int,
-    @StringRes someFailed: Int,
+    done: StringResource,
+    counted: StringResource,
+    someFailed: StringResource,
 ): Message? {
     val failed = failures.count { it != null }
     val succeeded = failures.size - failed
     val text = when {
         failures.isEmpty() -> return null
         failures.size == 1 -> failures.single()
-            ?.let { return Message(it, MessageDuration.LONG) }
-            ?: resources.getString(done)
+            ?.let { return Message(it.get(), MessageDuration.LONG) }
+            ?: getString(done)
 
-        failed == 0 -> resources.getString(
-            counted,
-            resources.getQuantityString(R.plurals.song, succeeded, succeeded)
-        )
+        failed == 0 -> getString(counted, getPluralString(Res.plurals.song, succeeded, succeeded))
 
-        else -> resources.getString(
+        else -> getString(
             someFailed,
-            resources.getQuantityString(R.plurals.song, succeeded, succeeded),
-            failed
+            getPluralString(Res.plurals.song, succeeded, succeeded),
+            failed,
         )
     }
     return when {
-        undo != null -> undoMessage(resources, text, undo)
+        undo != null -> undoMessage(text, undo)
         failed > 0 -> Message(text, MessageDuration.LONG)
         else -> Message(text)
     }

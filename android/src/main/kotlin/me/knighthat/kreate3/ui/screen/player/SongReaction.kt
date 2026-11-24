@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.player
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_dislike_song
+import me.knighthat.kreate3.composeapp.resources.error_like_song
+import me.knighthat.kreate3.composeapp.resources.error_remove_dislike
+import me.knighthat.kreate3.composeapp.resources.error_remove_like
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_dislike
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
@@ -46,10 +53,14 @@ import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.ui.component.LocalNotifier
+import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.screen.detail.serverFailure
 import me.knighthat.kreate3.ui.screen.detail.youTubeFailure
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -116,9 +127,9 @@ internal fun rememberSongReaction(item: MediaItem): SongReaction {
      *
      * @return whether it was saved
      */
-    fun itemName() = resources.itemName(item.songTitle(), R.string.snackbar_this_song)
+    fun itemName() = itemName(item.songTitle(), Res.string.snackbar_this_song)
 
-    suspend fun save(@StringRes asked: Int, change: (Instant?) -> Instant?): Boolean = try {
+    suspend fun save(asked: StringResource, change: (Instant?) -> Instant?): Boolean = try {
         // Only a song in the database can be added to the library
         if (song == null) songs.store(songId, origin)
         when (origin) {
@@ -131,14 +142,14 @@ internal fun rememberSongReaction(item: MediaItem): SongReaction {
         throw e
     } catch (e: ServerException) {
         // The reaction is already taken back
-        notifier.post(Message(e.serverFailure(resources, itemName()), MessageDuration.LONG))
+        notifier.post(Message(e.serverFailure(itemName()).get(), MessageDuration.LONG))
         false
     } catch (e: YouTubeException) {
-        notifier.post(Message(e.youTubeFailure(resources, itemName()), MessageDuration.LONG))
+        notifier.post(Message(e.youTubeFailure(itemName()).get(), MessageDuration.LONG))
         false
     } catch (e: Exception) {
         Logger.w(e, TAG) { "Couldn't save the reaction to $songId" }
-        notifier.post(Message(resources.getString(asked, itemName()), MessageDuration.LONG))
+        notifier.post(Message(UiText.Res(asked, itemName()).get(), MessageDuration.LONG))
         false
     }
 
@@ -147,31 +158,31 @@ internal fun rememberSongReaction(item: MediaItem): SongReaction {
         val removing = reaction == to
         val before = song?.likedAt
         val asked = when {
-            removing && to == Reaction.LIKED -> R.string.error_remove_like
-            removing -> R.string.error_remove_dislike
-            to == Reaction.LIKED -> R.string.error_like_song
-            else -> R.string.error_dislike_song
+            removing && to == Reaction.LIKED -> Res.string.error_remove_like
+            removing -> Res.string.error_remove_dislike
+            to == Reaction.LIKED -> Res.string.error_like_song
+            else -> Res.string.error_dislike_song
         }
         if (!save(asked) { if (removing) null else likedAt() }) return@launch
         // The song leaves or rejoins the lists, a like only changes its button
         if (to != Reaction.DISLIKED) return@launch
 
         val text = if (removing) {
-            resources.getString(R.string.snackbar_removed_from_dislike)
+            getString(Res.string.snackbar_removed_from_dislike)
         } else {
-            val title = item.songTitle()?.let { resources.getString(R.string.quoted, it) }
-                ?: resources.getString(R.string.snackbar_this_song)
+            val title = item.songTitle()?.let { getString(Res.string.quoted, it) }
+                ?: getString(Res.string.snackbar_this_song)
             resources.getString(R.string.snackbar_disliked, title)
         }
-        notifier.post(undoMessage(resources, text) {
+        notifier.post(undoMessage(text) {
             scope.launch {
                 // The dislike back, it leaves the queue again
                 if (removing) playback.remove(listOf(item))
                 save(
                     if (removing)
-                        R.string.error_dislike_song
+                        Res.string.error_dislike_song
                     else
-                        R.string.error_remove_dislike
+                        Res.string.error_remove_dislike
                 ) { before }
             }
         })

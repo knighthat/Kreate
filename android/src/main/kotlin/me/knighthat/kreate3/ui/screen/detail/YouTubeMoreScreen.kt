@@ -43,6 +43,9 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_unreachable
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.AlbumItem
 import me.knighthat.kreate3.ui.component.ArtistItem
@@ -51,6 +54,7 @@ import me.knighthat.kreate3.ui.component.RefreshBox
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 private const val ITEM_SIZE = 120
@@ -108,8 +112,8 @@ private fun YouTubeMoreContent(
                     ) {
                         Text(
                             text = stringResource(
-                                R.string.error_unreachable,
-                                stringResource(R.string.source_ytm)
+                                Res.string.error_unreachable,
+                                stringResource(Res.string.source_ytm)
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

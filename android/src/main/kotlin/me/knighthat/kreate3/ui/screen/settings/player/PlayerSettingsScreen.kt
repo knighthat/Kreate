@@ -40,12 +40,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.auto.voiceSearchOrigins
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.minute
+import me.knighthat.kreate3.composeapp.resources.second
+import me.knighthat.kreate3.composeapp.resources.song
+import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.unit_song
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.SleepTimerStep
@@ -64,6 +69,7 @@ import me.knighthat.kreate3.ui.component.RestartPlayerButton
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.player.LYRICS_TEXT_SIZES
 import me.knighthat.kreate3.ui.screen.player.labelRes
@@ -77,6 +83,8 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
 
@@ -248,11 +256,11 @@ private fun PlayerSettingsContent(
             title = stringResource(R.string.setting_title_fetch_more_songs),
             value = queueFetchAhead,
             range = 1..20,
-            unit = { pluralStringResource(R.plurals.unit_song, it) },
+            unit = { pluralStringResource(Res.plurals.unit_song, it) },
             onSelect = { Preferences.QUEUE_FETCH_AHEAD_SONGS.update(it) },
             summary = stringResource(
                 R.string.setting_description_fetch_more_songs,
-                pluralStringResource(R.plurals.song, queueFetchAhead, queueFetchAhead),
+                pluralStringResource(Res.plurals.song, queueFetchAhead, queueFetchAhead),
             ),
         )
         if (queuePersisted)
@@ -262,7 +270,7 @@ private fun PlayerSettingsContent(
                 range = 1..5 * 60,
                 summary = stringResource(
                     R.string.setting_description_save_interval,
-                    pluralStringResource(R.plurals.second, queueSaveInterval, queueSaveInterval)
+                    pluralStringResource(Res.plurals.second, queueSaveInterval, queueSaveInterval)
                 ),
                 onSelect = { Preferences.PERSISTENT_QUEUE_SAVE_INTERVAL.update(it) },
             )
@@ -335,14 +343,14 @@ private fun PlayerSettingsContent(
             summary = SongLoadControl.KEPT_PLAYED_MS.div(1000).let {
                 stringResource(
                     R.string.setting_description_keep_what_was_played,
-                    pluralStringResource(R.plurals.second, it, it)
+                    pluralStringResource(Res.plurals.second, it, it)
                 )
             },
         )
 
         SettingsSection(stringResource(R.string.setting_header_sleep_timer))
         val sleepTimerLabels = SleepTimerStep.entries.associateWith { step ->
-            step.minutes?.let { pluralStringResource(R.plurals.minute, it, it) }
+            step.minutes?.let { pluralStringResource(Res.plurals.minute, it, it) }
                 ?: stringResource(R.string.sleep_timer_to_end_of_song)
         }
         ChoiceSetting(
@@ -381,7 +389,7 @@ private fun PlayerSettingsContent(
             note = {
                 stringResource(
                     R.string.setting_description_minimum_play_time,
-                    pluralStringResource(R.plurals.second, it.toInt(), it)
+                    pluralStringResource(Res.plurals.second, it.toInt(), it)
                 )
             },
         )
@@ -454,8 +462,8 @@ private fun PlayerSettingsContent(
         SettingsItem(
             title = stringResource(R.string.screen_title_voice_search),
             summary = voiceSearchOrigins.takeIf { it.isNotEmpty() }
-                ?.joinToString(", ") { resources.getString(it.sourceRes) }
-                ?: stringResource(R.string.status_off),
+                ?.joinToString(", ") { resources.sourceName(it) }
+                ?: stringResource(Res.string.status_off),
             onClick = onOpenVoiceSearch,
         )
     }

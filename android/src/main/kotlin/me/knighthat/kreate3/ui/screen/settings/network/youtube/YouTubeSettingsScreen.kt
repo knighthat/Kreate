@@ -35,6 +35,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.preferences.Preferences
@@ -61,6 +63,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import java.text.Collator
 import java.util.IllformedLocaleException
@@ -116,7 +119,7 @@ fun YouTubeSettingsScreen(
         // Signed out requests go through it too
         proxy = {
             ProxySettings(
-                source = stringResource(R.string.source_ytm),
+                source = stringResource(Res.string.source_ytm),
                 enabled = Preferences.YOUTUBE_PROXY_ENABLED,
                 type = Preferences.YOUTUBE_PROXY_TYPE,
                 host = Preferences.YOUTUBE_PROXY_HOST,
@@ -165,18 +168,18 @@ private fun YouTubeSettingsContent(
     // A choice only when the account has several channels
     val canSwitch = channels.size > 1
 
-    SettingsPage(stringResource(R.string.source_ytm), onBack, modifier) {
+    SettingsPage(stringResource(Res.string.source_ytm), onBack, modifier) {
         MainSwitch(
             title = stringResource(
                 R.string.setting_title_use_youtube_account,
-                stringResource(R.string.source_ytm)
+                stringResource(Res.string.source_ytm)
             ),
             summary = stringResource(
                 if (enabled)
                     R.string.setting_description_use_youtube_account_on
                 else
                     R.string.setting_description_use_youtube_account_off,
-                stringResource(R.string.source_ytm)
+                stringResource(Res.string.source_ytm)
             ),
             checked = enabled,
             onCheckedChange = onEnabledChange,
@@ -216,7 +219,7 @@ private fun YouTubeSettingsContent(
                 YouTubeAccountState.Ended -> SettingsItem(
                     title = stringResource(
                         R.string.status_signed_out,
-                        stringResource(R.string.source_ytm)
+                        stringResource(Res.string.source_ytm)
                     ),
                     summary = stringResource(R.string.setting_description_account_status_session_ended),
                     onClick = onSignIn,
@@ -231,7 +234,7 @@ private fun YouTubeSettingsContent(
                         R.string.setting_description_account_status_failed,
                         state.reason ?: stringResource(
                             R.string.setting_description_account_status_unreachable,
-                            stringResource(R.string.source_ytm),
+                            stringResource(Res.string.source_ytm),
                         )
                     ),
                     onClick = onRetry,
@@ -263,7 +266,7 @@ private fun YouTubeSettingsContent(
                         Text(
                             stringResource(
                                 R.string.dialog_title_sign_out,
-                                stringResource(R.string.source_ytm)
+                                stringResource(Res.string.source_ytm)
                             )
                         )
                     },
@@ -271,7 +274,7 @@ private fun YouTubeSettingsContent(
                         Text(
                             stringResource(
                                 R.string.dialog_body_sign_out_of_youtube,
-                                stringResource(R.string.source_ytm)
+                                stringResource(Res.string.source_ytm)
                             )
                         )
                     },
@@ -302,7 +305,7 @@ private fun YouTubeSettingsContent(
             unit = { pluralStringResource(R.plurals.unit_search, it) },
             summary = stringResource(
                 R.string.setting_description_searches_per_second,
-                stringResource(R.string.source_ytm),
+                stringResource(Res.string.source_ytm),
             ),
             onSelect = { Preferences.YOUTUBE_SEARCHES_PER_SECOND.update(it) },
         )
@@ -412,6 +415,6 @@ private fun YouTubeSettingsPreview() = PreviewTheme {
                 onMobileChange = {},
             )
         },
-        proxy = { PreviewProxySettings(stringResource(R.string.source_ytm)) },
+        proxy = { PreviewProxySettings(stringResource(Res.string.source_ytm)) },
     )
 }

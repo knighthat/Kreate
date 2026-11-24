@@ -20,26 +20,19 @@
 
 package me.knighthat.kreate3.ui.component
 
-import androidx.annotation.StringRes
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_high
+import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_low
+import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_medium
+import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_original
 import me.knighthat.kreate3.constant.StreamQuality
-import me.knighthat.kreate3.download.DownloadStage
+import org.jetbrains.compose.resources.StringResource
 
 /** How good a song is, in a word, see [youTubeLabelRes] for what it means there. */
-@get:StringRes
-val StreamQuality.labelRes: Int
+val StreamQuality.labelRes: StringResource
     get() = when (this) {
-        StreamQuality.LOW -> R.string.constant_stream_quality_low
-        StreamQuality.MEDIUM -> R.string.constant_stream_quality_medium
-        StreamQuality.HIGH -> R.string.constant_stream_quality_high
-        StreamQuality.ORIGINAL -> R.string.constant_stream_quality_original
-    }
-
-@get:StringRes
-val DownloadStage.labelRes: Int
-    get() = when (this) {
-        DownloadStage.DOWNLOADING -> R.string.constant_download_stage_downloading
-        DownloadStage.QUEUED -> R.string.constant_download_stage_queued
-        DownloadStage.PAUSED -> R.string.constant_download_stage_paused
-        DownloadStage.FAILED -> R.string.constant_download_stage_failed
+        StreamQuality.LOW -> Res.string.constant_stream_quality_low
+        StreamQuality.MEDIUM -> Res.string.constant_stream_quality_medium
+        StreamQuality.HIGH -> Res.string.constant_stream_quality_high
+        StreamQuality.ORIGINAL -> Res.string.constant_stream_quality_original
     }

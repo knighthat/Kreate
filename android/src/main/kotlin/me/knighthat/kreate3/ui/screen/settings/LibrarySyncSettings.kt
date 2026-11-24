@@ -21,10 +21,13 @@ package me.knighthat.kreate3.ui.screen.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.LibrarySection
+import org.jetbrains.compose.resources.stringResource
 
 /** What [mode] does to the synced albums. */
 @Composable
@@ -89,7 +92,7 @@ internal fun LibrarySyncSettings(
     syncs: Map<LibrarySection, Boolean>,
     onSyncChange: (LibrarySection, Boolean) -> Unit,
 ) = LibrarySection.entries.forEach { section ->
-    val source = stringResource(R.string.source_ytm)
+    val source = stringResource(Res.string.source_ytm)
     val checked = syncs.getValue(section)
     val mode = if (checked) SyncMode.LIKED else SyncMode.OFF
     val (title, summary) = when (section) {

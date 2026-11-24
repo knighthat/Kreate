@@ -33,11 +33,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.minute
 import me.knighthat.kreate3.ui.component.SectionTitle
+import org.jetbrains.compose.resources.pluralStringResource
 import kotlin.time.Duration
 
 // The parts the statistics of a song, an album and an artist share
@@ -99,7 +101,7 @@ internal fun NumberLines(lines: List<Pair<String, String>>) = Column(
 internal fun MinutesText(time: Duration) {
     val minutes = time.inWholeMinutes.toInt()
     Text(
-        pluralStringResource(R.plurals.minute, minutes, minutes),
+        pluralStringResource(Res.plurals.minute, minutes, minutes),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

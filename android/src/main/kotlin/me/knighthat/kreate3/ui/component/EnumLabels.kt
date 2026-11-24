@@ -38,6 +38,7 @@ import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.screen.account.HistoryRangePreset
 import me.knighthat.kreate3.ui.screen.account.StatisticsPeriod
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * The texts of [options] for a choice, read from [res] once so a non-composable `label` can look
@@ -46,6 +47,13 @@ import me.knighthat.kreate3.ui.screen.account.StatisticsPeriod
 @Composable
 fun <T> labelsOf(options: Iterable<T>, res: (T) -> Int): (T) -> String {
     val labels = options.associateWith { stringResource(res(it)) }
+    return { labels.getValue(it) }
+}
+
+/** [labelsOf] for compose resources. */
+@Composable
+fun <T> labelsOfResources(options: Iterable<T>, res: (T) -> StringResource): (T) -> String {
+    val labels = options.associateWith { org.jetbrains.compose.resources.stringResource(res(it)) }
     return { labels.getValue(it) }
 }
 

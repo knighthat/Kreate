@@ -101,6 +101,7 @@ import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.theme.chartColors
 import me.knighthat.kreate3.ui.theme.onChart
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt

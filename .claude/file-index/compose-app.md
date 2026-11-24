@@ -149,3 +149,24 @@ Also in `commonMain`: `LanguageSelector.kt` (takes a BCP 47 tag, not a `Locale`)
 `musicbrainz/MusicBrainz.kt`,
 `playlist/PlaylistCsv.kt` (`parsePlaylistCsv` and `readCsv` take the file's text, not a `Reader`),
 `playlist/CreatedPlaylists.kt`, `source/ArtistPictures.kt`.
+
+Texts (`commonMain/composeResources/values/`, see `strings.md`): the shared code's strings and
+plurals,
+read as `Res.string.x`; `androidMain/res/values/android.strings.xml` holds Android-resource copies
+of the
+ones `R.string` readers still need. New in `commonMain` for them: `ui/component/UiText.kt` (`UiText`
+`Res`/`Plural`/`Plain`/`Join`, `asString()` in a composition, `get()` in a coroutine),
+`ui/component/DecimalText.kt` (`decimalText`, `expect`, actuals in `androidMain` and `jvmMain`).
+Moved there with them: `notification/UndoMessage.kt` (suspend `undoMessage(text, undo)`),
+`ui/component/EnumLabels.kt` (`StreamQuality.labelRes`), `SourceNames.kt` (`sourceRes`,
+`sourceName`, `openSubsonicName` as `UiText`), `StorageSizes.kt` (`fileSize` as `UiText`, suspend
+`storageUse`), `ui/screen/account/TimeSpent.kt` (`timeSpent` as `UiText`), `SongReactions.kt`
+(`reactToSong` returns a `UiText?`), `ui/screen/detail/SourceToggle.kt` (`failure` returns a
+`UiText`;
+`itemName`, `named`, `serverFailure`, `youTubeFailure`). The `Resources`-based twins for code that
+can't
+suspend are in `androidMain`: `notification/AndroidUndoMessage.kt`,
+`ui/component/AndroidSourceNames.kt`,
+`AndroidStorageSizes.kt`, `ui/screen/account/AndroidTimeSpent.kt`,
+`ui/screen/detail/AndroidItemNames.kt`;
+`ui/component/DownloadStageLabels.kt` has `DownloadStage.labelRes`.

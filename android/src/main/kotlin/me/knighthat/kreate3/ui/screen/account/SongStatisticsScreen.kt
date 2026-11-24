@@ -34,6 +34,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_statistics
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -42,6 +44,7 @@ import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.minutes
 
@@ -92,7 +95,7 @@ private fun SongStatisticsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) = DetailScaffold(
     title = state?.item?.mediaMetadata?.title?.toString()
-        ?: stringResource(R.string.screen_title_statistics),
+        ?: stringResource(Res.string.screen_title_statistics),
     onBack = onBack,
     modifier = modifier,
     contentPadding = contentPadding,

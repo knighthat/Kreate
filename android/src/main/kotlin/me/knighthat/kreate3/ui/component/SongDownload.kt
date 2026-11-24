@@ -45,6 +45,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.download.DownloadPlan
 import me.knighthat.kreate3.download.SongDownloads
@@ -52,6 +54,7 @@ import me.knighthat.kreate3.download.SongStorage
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /**
@@ -266,7 +269,7 @@ private fun DeleteDownloadDialog(
                     R.string.dialog_body_stop_download
                 else
                     R.string.dialog_body_delete_download,
-                stringResource(R.string.quoted, title),
+                stringResource(Res.string.quoted, title),
             )
         )
     },

@@ -68,6 +68,7 @@ import me.knighthat.kreate3.source.ExportedSong
 import me.knighthat.kreate3.source.PlaylistExportSongs
 import me.knighthat.kreate3.source.PlaylistFiles
 import me.knighthat.kreate3.ui.screen.detail.itemName
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import java.io.IOException
 

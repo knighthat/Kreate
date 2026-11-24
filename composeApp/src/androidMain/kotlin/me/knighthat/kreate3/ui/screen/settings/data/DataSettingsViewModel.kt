@@ -44,7 +44,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.AppRestarter
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_database_cleaned_up
+import me.knighthat.kreate3.composeapp.resources.snackbar_database_not_cleaned_up
+import me.knighthat.kreate3.composeapp.resources.snackbar_database_nothing_to_clean_up
+import me.knighthat.kreate3.composeapp.resources.snackbar_listening_history_cleared
+import me.knighthat.kreate3.composeapp.resources.snackbar_listening_history_not_cleared
+import me.knighthat.kreate3.composeapp.resources.snackbar_search_history_cleared
+import me.knighthat.kreate3.composeapp.resources.snackbar_search_history_not_cleared
 import me.knighthat.kreate3.database.repository.CleanupRepository
 import me.knighthat.kreate3.database.repository.HistoryRepository
 import me.knighthat.kreate3.database.repository.SongRepository
@@ -60,10 +67,12 @@ import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.PickedCovers
 import me.knighthat.kreate3.ui.component.StorageUse
 import me.knighthat.kreate3.ui.component.fileSize
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.storageUse
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
 import okio.FileSystem
 import okio.Path
+import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -114,7 +123,7 @@ class DataSettingsViewModel(
             Preferences.BINARY_SIZES.state,
         ) { _, limit, binary ->
             val used = loader.diskCache?.size ?: imageCacheFiles()
-            context.storageUse(used, used, limit, binary) { context.cacheDir.usableSpace }
+            storageUse(used, used, limit, binary) { context.cacheDir.usableSpace }
         }.watched()
 
     /** The song cache out of [GlobalPreferences.MEDIA3_CACHE_SIZE], `null` until known. */
@@ -125,7 +134,7 @@ class DataSettingsViewModel(
             Preferences.BINARY_SIZES.state,
         ) { _, limit, binary ->
             val used = caches.cache.cacheSpace
-            context.storageUse(used, used, limit, binary) { context.cacheDir.usableSpace }
+            storageUse(used, used, limit, binary) { context.cacheDir.usableSpace }
         }.watched()
 
     /**
@@ -138,7 +147,7 @@ class DataSettingsViewModel(
             GlobalPreferences.MEDIA3_DOWNLOAD_SIZE.state,
             Preferences.BINARY_SIZES.state,
         ) { overview, limit, binary ->
-            context.storageUse(overview.userBytes, overview.allBytes, limit, binary) {
+            storageUse(overview.userBytes, overview.allBytes, limit, binary) {
                 context.noBackupFilesDir.usableSpace
             }
         }.watched()
@@ -162,7 +171,7 @@ class DataSettingsViewModel(
                 StoragePart.DOWNLOAD_COVERS to covers.downloads.filesSize(),
                 StoragePart.LYRICS to lyrics,
             )
-            val size = { bytes: Long -> context.resources.fileSize(bytes, binary) }
+            val size: suspend (Long) -> String = { bytes -> fileSize(bytes, binary).get() }
             val used = device.totalBytes - device.availableBytes
             DeviceStorage(
                 totalBytes = device.totalBytes,
@@ -195,14 +204,14 @@ class DataSettingsViewModel(
     fun clearSearchHistory() = scope.launch {
         val message = try {
             history.clearSearches()
-            R.string.snackbar_search_history_cleared
+            Res.string.snackbar_search_history_cleared
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Logger.w(e, TAG) { "Couldn't clear the search history" }
-            R.string.snackbar_search_history_not_cleared
+            Res.string.snackbar_search_history_not_cleared
         }
-        notifier.post(context.getString(message))
+        notifier.post(getString(message))
     }
 
     /**
@@ -212,12 +221,12 @@ class DataSettingsViewModel(
     fun clearListeningHistory() = scope.launch {
         try {
             val removed = history.clearPlays()
-            val text = context.getString(R.string.snackbar_listening_history_cleared)
+            val text = getString(Res.string.snackbar_listening_history_cleared)
             if (removed.isEmpty()) {
                 notifier.post(text)
                 return@launch
             }
-            notifier.post(undoMessage(context.resources, text) {
+            notifier.post(undoMessage(text) {
                 scope.launch {
                     try {
                         history.restorePlays(removed)
@@ -232,7 +241,7 @@ class DataSettingsViewModel(
             throw e
         } catch (e: Exception) {
             Logger.w(e, TAG) { "Couldn't clear the listening history" }
-            notifier.post(context.getString(R.string.snackbar_listening_history_not_cleared))
+            notifier.post(getString(Res.string.snackbar_listening_history_not_cleared))
         }
     }
 
@@ -253,16 +262,16 @@ class DataSettingsViewModel(
             }
             Logger.i(tag = TAG) { "Cleaned up the database: $result" }
             if (result.isEmpty)
-                R.string.snackbar_database_nothing_to_clean_up
+                Res.string.snackbar_database_nothing_to_clean_up
             else
-                R.string.snackbar_database_cleaned_up
+                Res.string.snackbar_database_cleaned_up
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Logger.w(e, TAG) { "Couldn't clean up the database" }
-            R.string.snackbar_database_not_cleaned_up
+            Res.string.snackbar_database_not_cleaned_up
         }
-        notifier.post(context.getString(message))
+        notifier.post(getString(message))
     }
 
     /** Restarts the app once the settings are written, see [AppRestarter.restartAfterPlayback]. */

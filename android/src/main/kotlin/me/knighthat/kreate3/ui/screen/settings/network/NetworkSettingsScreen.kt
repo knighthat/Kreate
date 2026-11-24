@@ -30,6 +30,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_network
+import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Profile
@@ -62,6 +68,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.ui.screen.settings.network.discord.discordSummary
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
 
@@ -112,11 +119,11 @@ private fun YouTubeAccountState.summary(): String = when (this) {
 
     YouTubeAccountState.Ended -> stringResource(
         R.string.status_signed_out,
-        stringResource(R.string.source_ytm)
+        stringResource(Res.string.source_ytm)
     )
     is YouTubeAccountState.Failed -> reason ?: stringResource(
         R.string.setting_description_account_status_unreachable,
-        stringResource(R.string.source_ytm)
+        stringResource(Res.string.source_ytm)
     )
 }
 
@@ -153,7 +160,7 @@ private fun CheckState.serverName(server: String): String = when (this) {
 
         ServerCheck.NotSubsonic -> stringResource(
             R.string.setting_description_configure_opensubsonic_status_not_opensubsonic,
-            stringResource(R.string.source_opensubsonic)
+            stringResource(Res.string.source_opensubsonic)
         )
         // Not what a ping returns
         ServerCheck.Disabled, ServerCheck.NotConfigured, is ServerCheck.Rejected ->
@@ -259,7 +266,7 @@ private fun NetworkSettingsContent(
     proxy: @Composable () -> Unit,
 ) {
     SettingsPage(
-        stringResource(R.string.screen_title_network),
+        stringResource(Res.string.screen_title_network),
         onBack,
         modifier,
         restartApp = true
@@ -296,18 +303,18 @@ private fun NetworkSettingsContent(
         SettingsItem(
             title = stringResource(
                 R.string.setting_title_configure_source,
-                stringResource(R.string.source_ytm)
+                stringResource(Res.string.source_ytm)
             ),
-            summary = if (youtubeEnabled) youtubeAccount.summary() else stringResource(R.string.status_off),
+            summary = if (youtubeEnabled) youtubeAccount.summary() else stringResource(Res.string.status_off),
             onClick = { onOpen(YouTubeSettings) },
         )
         SettingsItem(
             title = stringResource(
                 R.string.setting_title_configure_source,
-                stringResource(R.string.source_opensubsonic)
+                stringResource(Res.string.source_opensubsonic)
             ),
             summary = when {
-                !openSubsonicEnabled -> stringResource(R.string.status_off)
+                !openSubsonicEnabled -> stringResource(Res.string.status_off)
                 url.isEmpty() -> stringResource(R.string.setting_description_configure_opensubsonic_status_no_server)
                 else -> server.serverName(serverName)
             },
@@ -338,7 +345,7 @@ private fun NetworkSettingsContent(
             } else {
                 val only = stringResource(
                     R.string.setting_description_patreon_status_default_profile_only,
-                    stringResource(R.string.quoted, defaultProfileName),
+                    stringResource(Res.string.quoted, defaultProfileName),
                 )
                 "$patreon\n$only"
             },

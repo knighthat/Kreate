@@ -18,11 +18,23 @@
 
 package me.knighthat.kreate3.ui.component
 
-import android.content.Context
-import android.content.res.Resources
 import androidx.compose.runtime.Immutable
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.bytes
+import me.knighthat.kreate3.composeapp.resources.gb
+import me.knighthat.kreate3.composeapp.resources.gib
+import me.knighthat.kreate3.composeapp.resources.kb
+import me.knighthat.kreate3.composeapp.resources.kib
+import me.knighthat.kreate3.composeapp.resources.mb
+import me.knighthat.kreate3.composeapp.resources.mib
+import me.knighthat.kreate3.composeapp.resources.pb
+import me.knighthat.kreate3.composeapp.resources.pib
+import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.status_unlimited
+import me.knighthat.kreate3.composeapp.resources.tb
+import me.knighthat.kreate3.composeapp.resources.tib
 import me.knighthat.kreate3.preferences.Preferences
+import org.jetbrains.compose.resources.getString
 
 /**
  * The room something takes on the device out of its limit, as numbers and as text.
@@ -60,14 +72,14 @@ data class StorageUse(
  * @param binary the units of the texts, see [fileSize]
  * @param freeBytes the room left where it is kept, asked only without a limit
  */
-fun Context.storageUse(
+suspend fun storageUse(
     userBytes: Long,
     allBytes: Long,
     limitBytes: Long,
     binary: Boolean,
     freeBytes: () -> Long,
 ): StorageUse {
-    val size = { bytes: Long -> resources.fileSize(bytes, binary) }
+    val size: suspend (Long) -> String = { bytes -> fileSize(bytes, binary).get() }
     return StorageUse(
         userBytes = userBytes,
         allBytes = allBytes,
@@ -80,21 +92,26 @@ fun Context.storageUse(
         user = size(userBytes),
         all = size(allBytes),
         limit = when {
-            limitBytes <= 0 -> getString(R.string.status_off)
-            limitBytes == Long.MAX_VALUE -> getString(R.string.status_unlimited)
+            limitBytes <= 0 -> getString(Res.string.status_off)
+            limitBytes == Long.MAX_VALUE -> getString(Res.string.status_unlimited)
             else -> size(limitBytes)
         },
     )
 }
 
 /** Unit strings of [fileSize] from bytes up, in units of 1024. */
-val BINARY_UNITS = intArrayOf(
-    R.string.bytes, R.string.kib, R.string.mib, R.string.gib, R.string.tib, R.string.pib,
+val BINARY_UNITS = listOf(
+    Res.string.bytes,
+    Res.string.kib,
+    Res.string.mib,
+    Res.string.gib,
+    Res.string.tib,
+    Res.string.pib,
 )
 
 /** Unit strings of [fileSize] from bytes up, in units of 1000. */
-val DECIMAL_UNITS = intArrayOf(
-    R.string.bytes, R.string.kb, R.string.mb, R.string.gb, R.string.tb, R.string.pb,
+val DECIMAL_UNITS = listOf(
+    Res.string.bytes, Res.string.kb, Res.string.mb, Res.string.gb, Res.string.tb, Res.string.pb,
 )
 
 /**
@@ -102,7 +119,7 @@ val DECIMAL_UNITS = intArrayOf(
  * otherwise. Like Android's short file sizes: past 900 it goes to the next unit, and it keeps two
  * digits under 1, one under 10, none above.
  */
-fun Resources.fileSize(bytes: Long, binary: Boolean = Preferences.BINARY_SIZES.value): String {
+fun fileSize(bytes: Long, binary: Boolean = Preferences.BINARY_SIZES.value): UiText {
     val units = if (binary) BINARY_UNITS else DECIMAL_UNITS
     val base = if (binary) 1024.0 else 1000.0
     var value = bytes.toDouble()
@@ -111,10 +128,10 @@ fun Resources.fileSize(bytes: Long, binary: Boolean = Preferences.BINARY_SIZES.v
         value /= base
         unit++
     }
-    val format = when {
-        unit == 0 || value >= 10 -> "%.0f"
-        value < 1 -> "%.2f"
-        else -> "%.1f"
+    val digits = when {
+        unit == 0 || value >= 10 -> 0
+        value < 1 -> 2
+        else -> 1
     }
-    return getString(units[unit], format.format(configuration.locales[0], value))
+    return UiText.Res(units[unit], decimalText(value, digits))
 }

@@ -45,6 +45,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.percent
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
 import me.knighthat.kreate3.download.UnfinishedDownload
@@ -56,6 +58,7 @@ import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -210,7 +213,7 @@ private fun DownloadState(download: UnfinishedDownload, modifier: Modifier = Mod
             } else {
                 ProgressRing(percent, ring)
                 Text(
-                    stringResource(R.string.percent, percent),
+                    stringResource(Res.string.percent, percent),
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
                 )

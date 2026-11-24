@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -65,10 +64,14 @@ import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.song
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
-import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.CreatedPlaylist
+import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.ImportingPlaylist
 import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.preferences.Preferences
@@ -78,14 +81,16 @@ import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.CreatePlaylistButton
 import me.knighthat.kreate3.ui.component.ImportingPlaylistItem
-import me.knighthat.kreate3.ui.component.PendingPlaylistItem
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
+import me.knighthat.kreate3.ui.component.PendingPlaylistItem
 import me.knighthat.kreate3.ui.component.PlaylistItem
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewPlaylists
 import me.knighthat.kreate3.ui.component.rememberQueueActions
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -204,8 +209,8 @@ private fun LookUpSongsDialog(
         Text(
             stringResource(
                 R.string.dialog_body_look_up_songs,
-                pluralStringResource(R.plurals.song, songs, songs),
-                stringResource(R.string.source_ytm),
+                pluralStringResource(Res.plurals.song, songs, songs),
+                stringResource(Res.string.source_ytm),
             ) + "\n\n" + stringResource(
                 R.string.dialog_body_look_up_songs_1,
                 resources.roughLength(searchTime),
@@ -256,8 +261,8 @@ private fun SearchSongsDialog(
                 Text(
                     stringResource(
                         R.string.dialog_body_search_songs,
-                        pluralStringResource(R.plurals.song, songs, songs),
-                        stringResource(R.string.source_ytm),
+                        pluralStringResource(Res.plurals.song, songs, songs),
+                        stringResource(Res.string.source_ytm),
                     ) + "\n\n" + stringResource(
                         R.string.dialog_body_search_songs_1,
                         resources.roughLength(searchTime),
@@ -282,7 +287,7 @@ private fun SearchSongsDialog(
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(onClick = { onAnswer(draft) }, enabled = canSearch) {
-                    Text(stringResource(R.string.action_search))
+                    Text(stringResource(Res.string.action_search))
                 }
                 TextButton(onClick = { onAnswer(null) }) {
                     Text(stringResource(R.string.action_cancel))
@@ -393,7 +398,7 @@ private fun HomePlaylistsContent(
         val gridState = rememberLazyGridState()
         val waitingForYouTube = stringResource(
             R.string.status_waiting_for_source,
-            stringResource(R.string.source_ytm),
+            stringResource(Res.string.source_ytm),
         )
         // The grid keeps its first item in view when items come in above it: scroll up when a
         // placeholder is made so it shows. Keys only grow, a larger one is a new placeholder;

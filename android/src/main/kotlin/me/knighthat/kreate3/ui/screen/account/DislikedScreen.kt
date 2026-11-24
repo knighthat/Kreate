@@ -63,6 +63,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_disliked
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigButton
@@ -80,6 +82,7 @@ import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -167,7 +170,7 @@ private fun DislikedContent(
         )
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_disliked),
+        title = stringResource(Res.string.screen_title_disliked),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,

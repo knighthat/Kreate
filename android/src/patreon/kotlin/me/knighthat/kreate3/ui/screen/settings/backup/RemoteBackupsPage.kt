@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.api.RemoteFile
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -62,6 +64,7 @@ import me.knighthat.kreate3.ui.navigation.LocalNavigator
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsViewModel.Restoring.Step
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import java.text.DateFormat
 import java.util.Date
@@ -233,7 +236,7 @@ private fun RemoteBackupsContent(
                 Text(
                     stringResource(
                         R.string.dialog_body_delete_backup,
-                        stringResource(R.string.quoted, file.name)
+                        stringResource(Res.string.quoted, file.name)
                     )
                 )
             },

@@ -25,7 +25,8 @@ import com.eygraber.uri.Uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.database.model.ReleaseType
 import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
@@ -95,10 +96,7 @@ class OpenSubsonicAlbumDetailViewModel(
             userAlbums.syncBookmark(albumId, on)
         },
         failure = { e, _ ->
-            e.serverFailure(
-                context.resources,
-                context.resources.itemName(opened.name, R.string.snackbar_this_album)
-            )
+            e.serverFailure(itemName(opened.name, Res.string.snackbar_this_album))
         },
     )
 

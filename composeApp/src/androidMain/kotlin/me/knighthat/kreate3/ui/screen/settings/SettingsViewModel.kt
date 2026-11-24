@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.settings
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
@@ -28,13 +27,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.LanguageSelector
 import me.knighthat.kreate3.ServiceSignOut
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_settings_reset
 import me.knighthat.kreate3.font.FontFiles
 import me.knighthat.kreate3.font.FontSlot
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.ProfileManager
 import me.knighthat.kreate3.preferences.Secrets
+import org.jetbrains.compose.resources.getString
 import org.koin.core.component.KoinComponent
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -45,7 +46,6 @@ import kotlin.coroutines.cancellation.CancellationException
  * @param scope the app's global scope, a reset goes on when the page closes
  */
 class SettingsViewModel(
-    private val context: Context,
     private val fonts: FontFiles,
     private val profiles: ProfileManager,
     private val notifier: Notifier,
@@ -82,7 +82,7 @@ class SettingsViewModel(
         } catch (e: Exception) {
             Logger.w(e, TAG) { "Couldn't delete the fonts after a reset" }
         }
-        notifier.post(context.getString(R.string.snackbar_settings_reset))
+        notifier.post(getString(Res.string.snackbar_settings_reset))
 
         // Older Android versions restart the app for it
         if (language.isNotEmpty())

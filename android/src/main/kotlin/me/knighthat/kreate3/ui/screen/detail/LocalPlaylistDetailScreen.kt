@@ -50,6 +50,8 @@ import androidx.paging.compose.itemKey
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
@@ -71,6 +73,7 @@ import me.knighthat.kreate3.ui.component.songsLabel
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.LocalPlaylist
 import me.knighthat.kreate3.ui.theme.CoverTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import sh.calvin.reorderable.ReorderableItem
@@ -334,7 +337,7 @@ private fun LocalPlaylistDetailContent(
                 Text(
                     stringResource(
                         R.string.dialog_body_delete_playlist,
-                        stringResource(R.string.quoted, name.orEmpty())
+                        stringResource(Res.string.quoted, name.orEmpty())
                     )
                 )
             },

@@ -76,9 +76,13 @@ import coil3.request.crossfade
 import com.eygraber.uri.Uri
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.max
 
@@ -322,12 +326,12 @@ fun OriginBadge(
     contentDescription = when (origin) {
         Origin.LOCAL -> stringResource(R.string.semantic_on_this_device)
         Origin.YOUTUBE ->
-            stringResource(R.string.semantic_from_youtube, stringResource(R.string.source_ytm))
+            stringResource(R.string.semantic_from_youtube, stringResource(Res.string.source_ytm))
 
         Origin.OPEN_SUBSONIC ->
             stringResource(
                 R.string.semantic_from_opensubsonic,
-                stringResource(R.string.source_opensubsonic),
+                stringResource(Res.string.source_opensubsonic),
             )
     },
     tint = tint,

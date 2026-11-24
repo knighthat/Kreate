@@ -18,9 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.account
 
-import android.content.Context
-import android.content.res.Resources
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,7 +37,12 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_like_song
+import me.knighthat.kreate3.composeapp.resources.error_remove_like
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_like
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_like_count
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_like_some_failed
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.paging.SortDirection
 import me.knighthat.kreate3.database.paging.SortOrder
@@ -51,7 +53,10 @@ import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.MessageDuration
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
+import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.toMediaItem
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
 /**
@@ -69,7 +74,6 @@ class LikedRow(val item: MediaItem, val time: String, val query: Int)
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LikedViewModel(
-    private val context: Context,
     private val songRepository: UserSongRepository,
     private val openSubsonicLibrary: OpenSubsonicLibrary,
     private val youTubeLibrary: YouTubeLibrary,
@@ -143,13 +147,13 @@ class LikedViewModel(
             val songs = songRepository.listLiked(origins)
             // Only a like goes, a dislike made meanwhile stays
             val failures = songs.map { song ->
-                react(song, R.string.error_remove_like) { likedAt ->
+                react(song, Res.string.error_remove_like) { likedAt ->
                     likedAt?.takeIf { it.toEpochMilliseconds() < 0 }
                 }
             }
             val done = songs.filterIndexed { index, _ -> failures[index] == null }
             val undo = done.takeIf { it.isNotEmpty() }?.let { { likeAgain(it, onDone) } }
-            unlikedMessage(context.resources, failures, undo)?.let(onDone)
+            unlikedMessage(failures, undo)?.let(onDone)
         }
     }
 
@@ -160,18 +164,18 @@ class LikedViewModel(
     private fun likeAgain(songs: List<UserSongView>, onFailed: (Message) -> Unit) {
         scope.launch {
             val failures = songs.mapNotNull { song ->
-                react(song, R.string.error_like_song) { it ?: song.likedAt }
+                react(song, Res.string.error_like_song) { it ?: song.likedAt }
             }
-            failures.firstOrNull()?.let { onFailed(Message(it, MessageDuration.LONG)) }
+            failures.firstOrNull()?.let { onFailed(Message(it.get(), MessageDuration.LONG)) }
         }
     }
 
     private suspend fun react(
         song: UserSongView,
-        @StringRes asked: Int,
+        asked: StringResource,
         change: (Instant?) -> Instant?,
-    ): String? = reactToSong(
-        context, songRepository, openSubsonicLibrary, youTubeLibrary,
+    ): UiText? = reactToSong(
+        songRepository, openSubsonicLibrary, youTubeLibrary,
         song.songId, song.origin, song.name, asked, change,
     )
 
@@ -186,15 +190,13 @@ class LikedViewModel(
  * What to say once the likes of some songs were taken back, [failures] holding each song's
  * failure, `null` for the ones done, see [removedReactionMessage].
  */
-fun unlikedMessage(
-    resources: Resources,
-    failures: List<String?>,
+suspend fun unlikedMessage(
+    failures: List<UiText?>,
     undo: (() -> Unit)? = null,
 ): Message? = removedReactionMessage(
-    resources,
     failures,
     undo,
-    R.string.snackbar_removed_from_like,
-    R.string.snackbar_removed_from_like_count,
-    R.string.snackbar_removed_from_like_some_failed,
+    Res.string.snackbar_removed_from_like,
+    Res.string.snackbar_removed_from_like_count,
+    Res.string.snackbar_removed_from_like_some_failed,
 )

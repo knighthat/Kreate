@@ -34,12 +34,19 @@ import me.knighthat.kreate3.AppRestarter
 import me.knighthat.kreate3.backup.Backup
 import me.knighthat.kreate3.backup.BackupException
 import me.knighthat.kreate3.backup.LegacyBackup
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.setting_description_backup_status_default_profile_only
+import me.knighthat.kreate3.composeapp.resources.status_backup_saved
+import me.knighthat.kreate3.composeapp.resources.status_couldnt_read_backup
+import me.knighthat.kreate3.composeapp.resources.status_couldnt_save_backup
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.notification.AppChannel
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.Profile
 import me.knighthat.kreate3.preferences.ProfileManager
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -80,10 +87,10 @@ class BackupViewModel(
 
     fun export(uri: Uri) = run(
         BackupTask.EXPORT,
-        context.getString(R.string.status_couldnt_save_backup)
+        Res.string.status_couldnt_save_backup
     ) {
         backup.export(openStream { context.contentResolver.openOutputStream(uri, "wt") })
-        notifier.post(context.getString(R.string.status_backup_saved))
+        notifier.post(getString(Res.string.status_backup_saved))
     }
 
     /**
@@ -92,7 +99,7 @@ class BackupViewModel(
      */
     fun restore(uri: Uri) = run(
         BackupTask.RESTORE,
-        context.getString(R.string.status_couldnt_read_backup),
+        Res.string.status_couldnt_read_backup,
         AppChannel.OTHER,
     ) {
         val isLegacy = openStream { context.contentResolver.openInputStream(uri) }
@@ -110,7 +117,7 @@ class BackupViewModel(
      */
     private fun run(
         task: BackupTask,
-        failure: String,
+        failure: StringResource,
         channel: AppChannel? = null,
         work: suspend () -> Unit,
     ) {
@@ -119,9 +126,9 @@ class BackupViewModel(
             viewModelScope.launch {
                 val name = userRepository.find(Profile.DEFAULT_ID).first()?.name ?: return@launch
                 notifier.post(
-                    context.getString(
-                        R.string.setting_description_backup_status_default_profile_only,
-                        context.getString(R.string.quoted, name)
+                    getString(
+                        Res.string.setting_description_backup_status_default_profile_only,
+                        getString(Res.string.quoted, name)
                     )
                 )
             }
@@ -137,9 +144,9 @@ class BackupViewModel(
             } catch (e: BackupException) {
                 notifier.post(e.describe(context), channel)
             } catch (_: IOException) {
-                notifier.post(failure, channel)
+                notifier.post(getString(failure), channel)
             } catch (_: SecurityException) {
-                notifier.post(failure, channel)
+                notifier.post(getString(failure), channel)
             } finally {
                 _working.value = null
             }

@@ -18,6 +18,13 @@
 
 <!-- Screen titles and texts, tab labels and the headings of groups in lists and sheets. -->
 <resources>
+    <string name="status_download_progress">%1$s of %2$s</string>
+    <string name="status_download_next_in_line">Next in line</string>
+    <string name="status_download_in_line_2">2nd in line</string>
+    <string name="status_download_in_line_3">3rd in line</string>
+    <string name="status_download_in_line_4">4th in line</string>
+    <string name="status_download_in_line_5">5th in line</string>
+    <string name="status_download_paused_at">Paused at %1$s</string>
     <string name="tab_songs">Songs</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_artists">Artists</string>
@@ -33,12 +40,5 @@
     <string name="screen_search_results_status_none_albums">No albums found for %1$s</string>
     <string name="screen_search_results_status_none_artists">No artists found for %1$s</string>
     <string name="screen_search_results_status_none_playlists">No playlists found for %1$s</string>
-    <string name="status_download_progress">%1$s of %2$s</string>
-    <string name="status_download_next_in_line">Next in line</string>
-    <string name="status_download_in_line_2">2nd in line</string>
-    <string name="status_download_in_line_3">3rd in line</string>
-    <string name="status_download_in_line_4">4th in line</string>
-    <string name="status_download_in_line_5">5th in line</string>
-    <string name="status_download_paused_at">Paused at %1$s</string>
     <string name="screen_title_network">Network</string>
 </resources>

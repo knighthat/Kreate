@@ -96,6 +96,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.UserArtistRepository
@@ -118,6 +120,7 @@ import me.knighthat.kreate3.ui.screen.detail.rememberSongShare
 import me.knighthat.kreate3.ui.screen.player.LocalPlayerSheet
 import me.knighthat.kreate3.ui.screen.player.Reaction
 import me.knighthat.kreate3.ui.screen.player.rememberSongReaction
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.max
 import kotlin.math.min
@@ -879,7 +882,7 @@ private fun PlaylistPicker(
         CreatePlaylistButton({ close { openRoute(CreatePlaylist(item.mediaId, item.origin)) } })
     }
 
-    if (sections) PickerHeader(stringResource(R.string.source_local))
+    if (sections) PickerHeader(stringResource(Res.string.source_local))
     if (picker.playlists?.isEmpty() == true)
         PickerStatus(stringResource(R.string.status_no_playlists_yet))
     picker.playlists?.forEach { playlist ->

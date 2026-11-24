@@ -45,6 +45,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_downloaded
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
@@ -66,6 +68,7 @@ import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -169,7 +172,7 @@ private fun DownloadedContent(
         )
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_downloaded),
+        title = stringResource(Res.string.screen_title_downloaded),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,

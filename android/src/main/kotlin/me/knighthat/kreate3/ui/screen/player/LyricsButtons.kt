@@ -54,7 +54,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -64,6 +63,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.source_lyrics_file
+import me.knighthat.kreate3.composeapp.resources.unit_artist
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.lyrics.LyricsFinder
 import me.knighthat.kreate3.model.LyricsProvider
@@ -73,6 +76,8 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.utils.IS_ANDROID_13_AND_UP
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /**
@@ -142,7 +147,7 @@ internal fun LyricsButtons(
                 )
             }
             if (imported) {
-                val fileName = stringResource(R.string.source_lyrics_file)
+                val fileName = stringResource(Res.string.source_lyrics_file)
                 DropdownMenuItem(
                     text = { Text(fileName) },
                     leadingIcon = {
@@ -351,7 +356,7 @@ private fun LyricsSearchDialog(
                     value = typedArtist,
                     onValueChange = { typedArtist = it },
                     label = {
-                        val artistName = pluralStringResource(R.plurals.unit_artist, 1)
+                        val artistName = pluralStringResource(Res.plurals.unit_artist, 1)
                         Text(artistName.replaceFirstChar { it.uppercase() })
                     },
                     singleLine = true,
@@ -364,7 +369,7 @@ private fun LyricsSearchDialog(
             TextButton(
                 onClick = search,
                 enabled = typedTitle.isNotBlank()
-            ) { Text(stringResource(R.string.action_search)) }
+            ) { Text(stringResource(Res.string.action_search)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )

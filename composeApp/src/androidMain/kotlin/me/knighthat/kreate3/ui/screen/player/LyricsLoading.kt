@@ -18,11 +18,9 @@
 
 package me.knighthat.kreate3.ui.screen.player
 
-import android.content.Context
 import androidx.media3.common.MediaItem
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.lyrics.FoundLyrics
 import me.knighthat.kreate3.lyrics.LyricsContent
@@ -34,8 +32,7 @@ import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.origin
-import me.knighthat.kreate3.ui.component.sourceRes
-import org.koin.core.context.GlobalContext
+import me.knighthat.kreate3.ui.component.sourceName
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "LyricsPage"
@@ -197,5 +194,5 @@ suspend fun shown(text: String, source: String, credit: String?, settings: Lyric
     LyricsState.Found(text, parseLyrics(text).coarsenedTo(settings.sync), source, credit)
 
 /** Name of the source of [provider], the provider's own when it has no source anymore. */
-fun LyricsFinder.nameOf(provider: LyricsProvider): String =
-    source(provider)?.name ?: GlobalContext.get().get<Context>().getString(provider.sourceRes)
+suspend fun LyricsFinder.nameOf(provider: LyricsProvider): String =
+    source(provider)?.name ?: sourceName(provider)

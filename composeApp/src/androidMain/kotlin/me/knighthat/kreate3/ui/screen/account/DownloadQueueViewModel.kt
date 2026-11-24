@@ -29,7 +29,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_download_failed
+import me.knighthat.kreate3.composeapp.resources.percent
+import me.knighthat.kreate3.composeapp.resources.status_download_in_line_2
+import me.knighthat.kreate3.composeapp.resources.status_download_in_line_3
+import me.knighthat.kreate3.composeapp.resources.status_download_in_line_4
+import me.knighthat.kreate3.composeapp.resources.status_download_in_line_5
+import me.knighthat.kreate3.composeapp.resources.status_download_next_in_line
+import me.knighthat.kreate3.composeapp.resources.status_download_paused_at
+import me.knighthat.kreate3.composeapp.resources.status_download_progress
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
 import me.knighthat.kreate3.download.DownloadsOverview
@@ -37,8 +46,10 @@ import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.download.UnfinishedDownload
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.fileSize
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.origin
+import org.jetbrains.compose.resources.getString
 
 /** How long the downloads are still followed once the screen stops, through a rotation. */
 val WHILE_SHOWN = SharingStarted.WhileSubscribed(5_000)
@@ -93,8 +104,8 @@ open class DownloadQueueViewModel(
     }
 
     /** @param binary the units of the sizes, see [fileSize] */
-    private fun List<UnfinishedDownload>.toRows(binary: Boolean): List<UnfinishedRow> {
-        val size = { bytes: Long -> context.resources.fileSize(bytes, binary) }
+    private suspend fun List<UnfinishedDownload>.toRows(binary: Boolean): List<UnfinishedRow> {
+        val size: suspend (Long) -> String = { bytes -> fileSize(bytes, binary).get() }
         var queued = 0
         return map { download ->
             val place = if (download.stage == DownloadStage.QUEUED) ++queued else 0
@@ -106,13 +117,16 @@ open class DownloadQueueViewModel(
      * See [UnfinishedRow.status]; [place] is its place among the queued ones, from 1, [size] writes
      * a size.
      */
-    private fun UnfinishedDownload.status(place: Int, size: (Long) -> String): String =
+    private suspend fun UnfinishedDownload.status(
+        place: Int,
+        size: suspend (Long) -> String
+    ): String =
         when (stage) {
             DownloadStage.DOWNLOADING -> {
                 val bytes = size(bytes)
                 totalBytes?.let {
-                    context.getString(
-                        R.string.status_download_progress,
+                    getString(
+                        Res.string.status_download_progress,
                         bytes,
                         size(it)
                     )
@@ -120,28 +134,28 @@ open class DownloadQueueViewModel(
                     ?: bytes
             }
 
-            DownloadStage.QUEUED -> context.getString(
+            DownloadStage.QUEUED -> getString(
                 when (place) {
-                    1 -> R.string.status_download_next_in_line
-                    2 -> R.string.status_download_in_line_2
-                    3 -> R.string.status_download_in_line_3
-                    4 -> R.string.status_download_in_line_4
-                    5 -> R.string.status_download_in_line_5
+                    1 -> Res.string.status_download_next_in_line
+                    2 -> Res.string.status_download_in_line_2
+                    3 -> Res.string.status_download_in_line_3
+                    4 -> Res.string.status_download_in_line_4
+                    5 -> Res.string.status_download_in_line_5
                     else -> stage.labelRes
                 }
             )
 
             DownloadStage.PAUSED -> percent?.let {
-                context.getString(
-                    R.string.status_download_paused_at,
-                    context.getString(R.string.percent, it),
+                getString(
+                    Res.string.status_download_paused_at,
+                    getString(Res.string.percent, it),
                 )
-            } ?: context.getString(stage.labelRes)
+            } ?: getString(stage.labelRes)
 
             // The reasons are written to follow a song's name, lowercase
             DownloadStage.FAILED -> failure?.let {
                 context.getString(it).replaceFirstChar(Char::uppercase)
             }
-                ?: context.getString(R.string.error_download_failed)
+                ?: getString(Res.string.error_download_failed)
         }
 }

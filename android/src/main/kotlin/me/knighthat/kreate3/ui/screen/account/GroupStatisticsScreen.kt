@@ -48,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_statistics
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
@@ -56,6 +58,7 @@ import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -102,7 +105,7 @@ private fun GroupStatisticsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) = DetailScaffold(
     title = state?.item?.mediaMetadata?.title?.toString()
-        ?: stringResource(R.string.screen_title_statistics),
+        ?: stringResource(Res.string.screen_title_statistics),
     onBack = onBack,
     modifier = modifier,
     contentPadding = contentPadding,

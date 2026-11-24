@@ -20,7 +20,6 @@ package me.knighthat.kreate3.ui.screen.account
 
 import android.content.Context
 import android.text.format.DateUtils
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -47,7 +46,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_history
 import me.knighthat.kreate3.database.model.PeriodPlay
 import me.knighthat.kreate3.database.model.PeriodSummary
 import me.knighthat.kreate3.database.model.PlaybackHistory
@@ -57,6 +57,8 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.ui.component.toMediaItem
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import java.util.TimeZone
 
 private const val TAG = "HistoryViewModel"
@@ -172,7 +174,7 @@ class HistoryViewModel(
     fun delete(row: HistoryRow, onDone: (Message) -> Unit) {
         scope.launch {
             val removed = history.deletePlay(row.playId) ?: return@launch
-            onDone(undoable(R.string.snackbar_removed_from_history, listOf(removed)))
+            onDone(undoable(Res.string.snackbar_removed_from_history, listOf(removed)))
         }
     }
 
@@ -188,8 +190,8 @@ class HistoryViewModel(
     }
 
     /** [text] with an Undo that puts back [plays], on the app's scope. */
-    private fun undoable(@StringRes text: Int, plays: List<PlaybackHistory>): Message =
-        undoMessage(context.resources, context.getString(text)) {
+    private suspend fun undoable(text: StringResource, plays: List<PlaybackHistory>): Message =
+        undoMessage(getString(text)) {
             scope.launch {
                 try {
                     history.restorePlays(plays)

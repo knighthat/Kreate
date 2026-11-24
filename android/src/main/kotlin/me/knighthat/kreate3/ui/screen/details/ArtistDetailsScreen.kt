@@ -57,6 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtistMatch
 import me.knighthat.kreate3.musicbrainz.MusicBrainzLink
@@ -67,6 +70,7 @@ import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.screen.detail.itemName
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What MusicBrainz knows about an artist: who they are, where from, when they began and ended,
@@ -135,7 +139,7 @@ private fun ArtistDetailsContent(
         ) { CircularProgressIndicator() }
 
         ArtistDetailsState.NotFound -> Notice(padding) {
-            val musicBrainz = stringResource(R.string.source_musicbrainz)
+            val musicBrainz = stringResource(Res.string.source_musicbrainz)
             val artist = LocalResources.current.itemName(
                 name.ifBlank { null },
                 R.string.snackbar_this_artist
@@ -219,7 +223,7 @@ private fun ArtistFacts(artist: MusicBrainzArtist, onOpenLink: (String) -> Unit)
     Fact(
         label = stringResource(
             R.string.details_musicbrainz_id,
-            stringResource(R.string.source_musicbrainz)
+            stringResource(Res.string.source_musicbrainz)
         ),
         value = artist.id,
         onClick = { onOpenLink(artist.url) },
@@ -289,7 +293,7 @@ private fun ArtistSearchDialog(
             TextButton(
                 onClick = start,
                 enabled = typedName.isNotBlank(),
-            ) { Text(stringResource(R.string.action_search)) }
+            ) { Text(stringResource(Res.string.action_search)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )

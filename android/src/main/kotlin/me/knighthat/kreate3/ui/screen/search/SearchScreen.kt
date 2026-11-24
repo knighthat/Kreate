@@ -83,7 +83,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -103,6 +102,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.model.SearchHistory
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
@@ -120,7 +122,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.TooltipSide
-import me.knighthat.kreate3.ui.component.labelsOf
+import me.knighthat.kreate3.ui.component.labelsOfResources
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -128,6 +130,8 @@ import me.knighthat.kreate3.ui.component.rememberMiniPlayerSpace
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.abs
 
@@ -322,7 +326,7 @@ private fun SearchSheet(
             items = origins,
             selected = origin,
             onSelect = onOriginChange,
-            label = labelsOf(Origin.entries) { it.sourceRes },
+            label = labelsOfResources(Origin.entries) { it.sourceRes },
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         SectionTitle(stringResource(R.string.section_header_look_for))
@@ -567,7 +571,7 @@ private fun SearchContent(
                         Origin.LOCAL -> stringResource(R.string.screen_search_hint_library)
                         Origin.YOUTUBE -> stringResource(
                             R.string.screen_search_hint_source,
-                            stringResource(R.string.source_ytm)
+                            stringResource(Res.string.source_ytm)
                         )
 
                         Origin.OPEN_SUBSONIC ->
@@ -591,7 +595,7 @@ private fun SearchContent(
                     query.isEmpty() -> stringResource(R.string.screen_search_status_no_history)
                     else -> stringResource(
                         R.string.screen_search_status_no_suggestions,
-                        stringResource(R.string.quoted, query)
+                        stringResource(Res.string.quoted, query)
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,

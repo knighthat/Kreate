@@ -74,7 +74,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
@@ -91,6 +90,7 @@ import me.knighthat.kreate3.ui.component.SettingsButton
 import me.knighthat.kreate3.ui.component.TooltipSide
 import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.sourceRes
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**

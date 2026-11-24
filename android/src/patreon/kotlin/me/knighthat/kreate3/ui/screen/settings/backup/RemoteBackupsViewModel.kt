@@ -45,6 +45,9 @@ import me.knighthat.kreate3.api.PatreonTierException
 import me.knighthat.kreate3.api.RemoteFile
 import me.knighthat.kreate3.backup.Backup
 import me.knighthat.kreate3.backup.BackupException
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.status_couldnt_read_backup
 import me.knighthat.kreate3.notification.AppChannel
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.patreon.PatreonAccount
@@ -188,7 +191,7 @@ class RemoteBackupsViewModel(
             } catch (e: IOException) {
                 Logger.w(e, TAG) { "Couldn't restore the backup" }
                 notifier.post(
-                    context.getString(R.string.status_couldnt_read_backup),
+                    context.getString(Res.string.status_couldnt_read_backup),
                     AppChannel.BACKUP,
                 )
             } finally {
@@ -214,7 +217,7 @@ class RemoteBackupsViewModel(
                     notifier.post(
                         context.getString(
                             R.string.snackbar_remote_backup_deleted,
-                            context.getString(R.string.quoted, file.name)
+                            context.getString(Res.string.quoted, file.name)
                         )
                     )
                 }
@@ -268,7 +271,7 @@ class RemoteBackupsViewModel(
                 notifier.post(
                     context.getString(
                         R.string.snackbar_file_saved,
-                        context.getString(R.string.quoted, file.name)
+                        context.getString(Res.string.quoted, file.name)
                     )
                 )
             } catch (e: CancellationException) {

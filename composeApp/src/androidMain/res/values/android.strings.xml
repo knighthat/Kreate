@@ -16,8 +16,39 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Errors shown to the user and snackbar messages. -->
+<!-- Button texts and menu items. -->
+<!-- Copies of texts in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
 <resources>
+    <string name="action_undo">Undo</string>
+    <string name="action_search">Search</string>
+    <string name="action_clear">Clear</string>
+    <string name="quoted">\"%1$s\"</string>
+    <string name="source_ytm" translatable="false">YouTube Music</string>
+    <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
+    <string name="source_local">On device</string>
+    <string name="source_better_lyrics" translatable="false">Better Lyrics</string>
+    <string name="source_lyrics_plus" translatable="false">LyricsPlus</string>
+    <string name="source_lrclib" translatable="false">LRCLIB</string>
+    <string name="source_lyrics_file">Imported file</string>
+    <string name="percent">%1$d%%</string>
+    <string name="bytes">%1$s B</string>
+    <string name="kib">%1$s KiB</string>
+    <string name="mib">%1$s MiB</string>
+    <string name="gib">%1$s GiB</string>
+    <string name="tib">%1$s TiB</string>
+    <string name="pib">%1$s PiB</string>
+    <string name="kb">%1$s kB</string>
+    <string name="mb">%1$s MB</string>
+    <string name="gb">%1$s GB</string>
+    <string name="tb">%1$s TB</string>
+    <string name="pb">%1$s PB</string>
+    <string name="playlist_type_monthly">Monthly</string>
+    <string name="app_name" translatable="false">Kreate</string>
+    <string name="error_reason_unknown">something went wrong</string>
+    <string name="snackbar_this_song">this song</string>
+    <string name="error_download_failed">Couldn\'t download</string>
+    <string name="error_server_certificate_untrusted">%1$s\'s certificate isn\'t trusted</string>
+    <string name="error_unreachable">Can\'t reach %1$s</string>
     <string name="error_playback_file_missing">file doesn\'t exist</string>
     <string name="error_playback_permission_denied">permission denied</string>
     <string name="error_playback_no_connection">no connection</string>
@@ -33,7 +64,6 @@
     <string name="error_voice_search_no_match">Couldn\'t find %1$s</string>
     <string name="error_download_not_saved">Couldn\'t download, the song couldn\'t be saved</string>
     <string name="error_downloads_full">Downloads are full, delete some or raise their size in settings</string>
-    <string name="error_reason_unknown">something went wrong</string>
     <string name="error_reason_import_no_id">no song id</string>
     <string name="error_reason_import_unknown_source">unknown source</string>
     <string name="error_reason_import_not_on_device">not on this device</string>
@@ -46,7 +76,6 @@
     <string name="error_import_playlists">Couldn\'t import playlists: %1$s</string>
     <string name="error_import_playlists_bad_columns">Not a playlist file</string>
     <string name="snackbar_cant_play">Couldn\'t play %1$s: %2$s</string>
-    <string name="snackbar_this_song">this song</string>
     <string name="snackbar_playlists_imported">Imported %1$s into %2$s</string>
     <string name="snackbar_playlist_import_skipped">%1$s skipped: %2$s</string>
     <string name="snackbar_playlist_import_empty">The file has no songs</string>
@@ -57,39 +86,15 @@
     <string name="error_backup_not_a_backup">Not a %1$s backup</string>
     <string name="error_backup_newer_version">Backup is from a newer version, update the app</string>
     <string name="error_backup_damaged">Backup is damaged</string>
-    <string name="error_download_failed">Couldn\'t download</string>
-    <string name="error_like_song">Couldn\'t like %1$s</string>
-    <string name="error_remove_like">Couldn\'t remove the like from %1$s</string>
-    <string name="error_dislike_song">Couldn\'t dislike %1$s</string>
-    <string name="error_remove_dislike">Couldn\'t remove the dislike from %1$s</string>
-    <string name="snackbar_removed_from_dislike">Removed from dislike</string>
-    <string name="snackbar_removed_from_like">Removed from likes</string>
-    <string name="snackbar_removed_from_history">Removed from history</string>
-    <string name="snackbar_removed_from_dislike_count">%1$s removed from dislike</string>
-    <string name="snackbar_removed_from_dislike_some_failed">%1$s removed from dislike, %2$d failed</string>
-    <string name="snackbar_removed_from_like_count">%1$s removed from likes</string>
-    <string name="snackbar_removed_from_like_some_failed">%1$s removed from likes, %2$d failed</string>
-    <string name="error_server_certificate_untrusted">%1$s\'s certificate isn\'t trusted</string>
-    <string name="error_sync_failed">Couldn\'t sync %1$s: %2$s. Change reverted.</string>
-    <string name="error_reason_unreachable">can\'t reach %1$s</string>
-    <string name="error_reason_refused">%1$s refused</string>
-    <string name="error_reason_signed_out">you\'re signed out of %1$s</string>
-    <string name="error_reason_certificate_changed">%1$s\'s certificate changed</string>
     <string name="error_playlist_save_changes">Couldn\'t save the changes: %1$s</string>
     <string name="snackbar_changes_saved">Changes saved</string>
     <string name="error_playlist_changed_on_server">The playlist changed on the server, your changes weren\'t saved</string>
-    <string name="error_unreachable">Can\'t reach %1$s</string>
-    <string name="error_details">Couldn\'t get details from %1$s</string>
     <string name="error_source_not_found_album">%1$s doesn\'t have the album %2$s</string>
     <string name="error_source_not_found_album_unnamed">%1$s doesn\'t have this album</string>
     <string name="error_source_not_found_artist">%1$s doesn\'t have the artist %2$s</string>
     <string name="error_source_not_found_artist_unnamed">%1$s doesn\'t have this artist</string>
     <string name="error_source_not_found_playlist">%1$s doesn\'t have the playlist %2$s</string>
     <string name="error_source_not_found_playlist_unnamed">%1$s doesn\'t have this playlist</string>
-    <string name="error_bookmark_album">Couldn\'t bookmark %1$s</string>
-    <string name="error_remove_bookmark">Couldn\'t remove the bookmark of %1$s</string>
-    <string name="error_follow_artist">Couldn\'t follow %1$s</string>
-    <string name="error_unfollow_artist">Couldn\'t unfollow %1$s</string>
     <string name="snackbar_this_album">this album</string>
     <string name="snackbar_this_artist">this artist</string>
     <string name="snackbar_this_playlist">this playlist</string>
@@ -101,12 +106,49 @@
     <string name="error_server_unexpected">%1$s sent something unexpected</string>
     <string name="error_server_load">Couldn\'t load this from %1$s</string>
     <string name="error_server_off">%1$s is turned off, turn it on in %2$s settings</string>
-    <string name="snackbar_settings_reset">Settings back to default</string>
-    <string name="snackbar_search_history_cleared">Search history cleared</string>
-    <string name="snackbar_search_history_not_cleared">Couldn\'t clear search history</string>
-    <string name="snackbar_listening_history_cleared">Listening history cleared</string>
-    <string name="snackbar_listening_history_not_cleared">Couldn\'t clear listening history</string>
-    <string name="snackbar_database_cleaned_up">Unused data removed</string>
-    <string name="snackbar_database_nothing_to_clean_up">Nothing to clean up</string>
-    <string name="snackbar_database_not_cleaned_up">Couldn\'t clean up the database</string>
+    <plurals name="song">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="second">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="hour">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="playlist">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="unit_song">
+        <item quantity="one">song</item>
+        <item quantity="other">songs</item>
+    </plurals>
+    <plurals name="unit_album">
+        <item quantity="one">album</item>
+        <item quantity="other">albums</item>
+    </plurals>
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="screen_title_account">Account</string>
+    <string name="screen_title_history">History</string>
+    <string name="screen_title_statistics">Statistics</string>
+    <string name="screen_title_liked">Liked</string>
+    <string name="screen_title_disliked">Disliked</string>
+    <string name="screen_title_downloaded">Downloaded</string>
+    <string name="screen_title_switch_profile">Switch profile</string>
+    <string name="screen_title_network">Network</string>
+    <string name="semantic_settings">Settings</string>
+    <string name="status_off">Off</string>
+    <string name="status_unlimited">Unlimited</string>
+    <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
+    <string name="status_unknown_file">Unknown file</string>
 </resources>

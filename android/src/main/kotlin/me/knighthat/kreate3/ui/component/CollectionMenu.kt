@@ -58,6 +58,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.PlaylistRepository
@@ -91,6 +93,7 @@ import me.knighthat.kreate3.ui.screen.detail.canShare
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.screen.detail.rememberLinkShare
 import me.knighthat.kreate3.ui.screen.detail.shareLinkOf
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /** The height of an album or artist card once it is lifted as a row above its menu. */
@@ -634,7 +637,7 @@ internal fun CollectionMenuContent(
                 Text(
                     stringResource(
                         R.string.dialog_body_delete_playlist,
-                        stringResource(R.string.quoted, title.orEmpty())
+                        stringResource(Res.string.quoted, title.orEmpty())
                     )
                 )
             },

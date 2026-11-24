@@ -67,7 +67,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_settings
 import me.knighthat.kreate3.constant.QueueAction
+import org.jetbrains.compose.resources.stringResource
 
 /** Alpha of a [FilterIconButton] that isn't selected, the disabled one of Material. */
 private const val UNSELECTED_FILTER_ALPHA = .38f
@@ -341,7 +344,7 @@ private fun ToggleAction(
 
 @Composable
 fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.settings, stringResource(R.string.semantic_settings), onClick, modifier)
+    IconAction(R.drawable.settings, stringResource(Res.string.semantic_settings), onClick, modifier)
 
 /**
  * Pauses while [isPlaying], plays otherwise. The icon shows what a tap does.

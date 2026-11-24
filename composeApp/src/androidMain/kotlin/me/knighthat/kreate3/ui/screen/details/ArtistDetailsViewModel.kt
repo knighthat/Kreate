@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.details
 
-import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,11 +29,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_details
+import me.knighthat.kreate3.composeapp.resources.error_unreachable
+import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtistMatch
 import me.knighthat.kreate3.ui.navigation.ArtistDetails
+import org.jetbrains.compose.resources.getString
 import java.io.IOException
 
 /** What the artist details page shows. */
@@ -69,7 +72,6 @@ data class ArtistSearch(
  */
 class ArtistDetailsViewModel(
     savedStateHandle: SavedStateHandle,
-    private val context: Context,
     private val musicBrainz: MusicBrainz,
 ) : ViewModel() {
 
@@ -150,12 +152,12 @@ class ArtistDetailsViewModel(
         }
     }
 
-    private fun failure(e: Exception): String {
-        val musicBrainz = context.getString(R.string.source_musicbrainz)
+    private suspend fun failure(e: Exception): String {
+        val musicBrainz = getString(Res.string.source_musicbrainz)
         return if (e is IOException)
-            context.getString(R.string.error_unreachable, musicBrainz)
+            getString(Res.string.error_unreachable, musicBrainz)
         else
-            context.getString(R.string.error_details, musicBrainz)
+            getString(Res.string.error_details, musicBrainz)
     }
 
     private companion object {

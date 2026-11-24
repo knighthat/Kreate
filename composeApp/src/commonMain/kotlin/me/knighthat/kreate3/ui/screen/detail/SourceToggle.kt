@@ -18,9 +18,8 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
-import android.content.res.Resources
-import androidx.annotation.StringRes
 import co.touchlab.kermit.Logger
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,15 +28,26 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_reason_certificate_changed
+import me.knighthat.kreate3.composeapp.resources.error_reason_refused
+import me.knighthat.kreate3.composeapp.resources.error_reason_signed_out
+import me.knighthat.kreate3.composeapp.resources.error_reason_unknown
+import me.knighthat.kreate3.composeapp.resources.error_reason_unreachable
+import me.knighthat.kreate3.composeapp.resources.error_server_certificate_untrusted
+import me.knighthat.kreate3.composeapp.resources.error_sync_failed
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.MessageDuration
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.youtube.YouTubeException
+import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.openSubsonicName
-import java.util.concurrent.atomic.AtomicInteger
+import org.jetbrains.compose.resources.StringResource
 
 private const val TAG = "SourceToggle"
 
@@ -54,7 +64,7 @@ class SourceToggle(
     private val scope: CoroutineScope,
     private val notifier: Notifier,
     private val send: suspend (on: Boolean) -> Unit,
-    private val failure: (e: Exception, on: Boolean) -> String,
+    private val failure: (e: Exception, on: Boolean) -> UiText,
 ) {
 
     private val _isOn = MutableStateFlow<Boolean?>(null)
@@ -63,7 +73,7 @@ class SourceToggle(
     private val sending = Mutex()
 
     /** Counts taps, a failed one only flips back when no tap came after it. */
-    private val taps = AtomicInteger()
+    private val taps = atomic(0)
 
     /** `null` while it isn't known, or when it can't be changed, like while signed out. */
     val isOn: StateFlow<Boolean?> = _isOn.asStateFlow()
@@ -87,8 +97,8 @@ class SourceToggle(
                     throw e
                 } catch (e: Exception) {
                     Logger.w(e, TAG) { "The source didn't take the change" }
-                    if (taps.get() == tap) _isOn.compareAndSet(on, !on)
-                    notifier.post(Message(failure(e, on), MessageDuration.LONG))
+                    if (taps.value == tap) _isOn.compareAndSet(on, !on)
+                    notifier.post(Message(failure(e, on).get(), MessageDuration.LONG))
                 }
             }
         }
@@ -96,55 +106,55 @@ class SourceToggle(
 }
 
 /** [name] in quotes, or [fallback], like "this album", while the name isn't known. */
-fun Resources.itemName(name: String?, @StringRes fallback: Int): String =
-    name?.let { getString(R.string.quoted, it) } ?: getString(fallback)
+fun itemName(name: String?, fallback: StringResource): UiText =
+    name?.let { UiText.Res(Res.string.quoted, it) } ?: UiText.Res(fallback)
 
 /**
  * [withName] filled with [args] and the quoted [name], or [without] filled with [args] alone while
  * the name isn't known.
  */
-fun Resources.named(
+fun named(
     name: String?,
-    @StringRes withName: Int,
-    @StringRes without: Int,
+    withName: StringResource,
+    without: StringResource,
     vararg args: Any,
-): String {
-    val known = name?.takeIf { it.isNotBlank() } ?: return getString(without, *args)
-    return getString(withName, *args, getString(R.string.quoted, known))
+): UiText {
+    val known = name?.takeIf { it.isNotBlank() } ?: return UiText.Res(without, *args)
+    return UiText.Res(withName, *args, UiText.Res(Res.string.quoted, known))
 }
 
 /**
  * What to tell the user when the OpenSubsonic server didn't take a change to [item], see
  * [itemName]. The change is already reverted.
  */
-fun Exception.serverFailure(resources: Resources, item: String): String {
-    val server = resources.openSubsonicName()
+fun Exception.serverFailure(item: UiText): UiText {
+    val server = openSubsonicName()
     val reason = when ((this as? ServerException)?.check) {
-        is ServerCheck.Rejected -> resources.getString(R.string.error_reason_refused, server)
-        is ServerCheck.Unreachable -> resources.getString(R.string.error_reason_unreachable, server)
+        is ServerCheck.Rejected -> UiText.Res(Res.string.error_reason_refused, server)
+        is ServerCheck.Unreachable -> UiText.Res(Res.string.error_reason_unreachable, server)
         is ServerCheck.UntrustedCertificate ->
-            resources.getString(R.string.error_server_certificate_untrusted, server)
+            UiText.Res(Res.string.error_server_certificate_untrusted, server)
 
         is ServerCheck.CertificateChanged ->
-            resources.getString(R.string.error_reason_certificate_changed, server)
+            UiText.Res(Res.string.error_reason_certificate_changed, server)
 
-        else -> resources.getString(R.string.error_reason_unknown)
+        else -> UiText.Res(Res.string.error_reason_unknown)
     }
-    return resources.getString(R.string.error_sync_failed, item, reason)
+    return UiText.Res(Res.string.error_sync_failed, item, reason)
 }
 
 /**
  * What to tell the user when YouTube didn't take a change to [item], see [itemName]. The change
  * is already reverted.
  */
-fun Exception.youTubeFailure(resources: Resources, item: String): String {
+fun Exception.youTubeFailure(item: UiText): UiText {
     val e = this as? YouTubeException
-    val youTube = resources.getString(R.string.source_ytm)
+    val youTube = UiText.Res(Res.string.source_ytm)
     val reason = when {
-        e == null -> resources.getString(R.string.error_reason_unknown)
-        e.signedOut -> resources.getString(R.string.error_reason_signed_out, youTube)
-        e.status == null -> resources.getString(R.string.error_reason_unreachable, youTube)
-        else -> resources.getString(R.string.error_reason_refused, youTube)
+        e == null -> UiText.Res(Res.string.error_reason_unknown)
+        e.signedOut -> UiText.Res(Res.string.error_reason_signed_out, youTube)
+        e.status == null -> UiText.Res(Res.string.error_reason_unreachable, youTube)
+        else -> UiText.Res(Res.string.error_reason_refused, youTube)
     }
-    return resources.getString(R.string.error_sync_failed, item, reason)
+    return UiText.Res(Res.string.error_sync_failed, item, reason)
 }

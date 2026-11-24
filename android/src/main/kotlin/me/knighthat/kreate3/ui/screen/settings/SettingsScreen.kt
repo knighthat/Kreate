@@ -26,6 +26,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_network
+import me.knighthat.kreate3.composeapp.resources.setting_description_backup_status_default_profile_only
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Profile
 import me.knighthat.kreate3.preferences.ProfileManager
@@ -40,6 +45,7 @@ import me.knighthat.kreate3.ui.navigation.NetworkSettings
 import me.knighthat.kreate3.ui.navigation.PlayerSettings
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.navigation.UiSettings
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -111,11 +117,11 @@ private fun SettingsContent(
             onClick = { onOpen(UiSettings) },
         )
         SettingsItem(
-            title = stringResource(R.string.screen_title_network),
+            title = stringResource(Res.string.screen_title_network),
             summary = stringResource(
                 R.string.setting_description_network,
                 server,
-                stringResource(R.string.source_ytm)
+                stringResource(Res.string.source_ytm)
             ),
             onClick = { onOpen(NetworkSettings) },
         )
@@ -126,8 +132,8 @@ private fun SettingsContent(
                 backupDescription
             } else {
                 val only = stringResource(
-                    R.string.setting_description_backup_status_default_profile_only,
-                    stringResource(R.string.quoted, defaultProfileName),
+                    Res.string.setting_description_backup_status_default_profile_only,
+                    stringResource(Res.string.quoted, defaultProfileName),
                 )
                 "$backupDescription\n$only"
             },

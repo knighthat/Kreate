@@ -22,9 +22,8 @@ import android.content.res.Resources
 import me.knighthat.kreate3.composeapp.R
 
 /**
- * [text] with an Undo button that runs [undo], on the main thread: it hands any slow work to a
- * scope that outlives the screen, the message can outlive it. Only on screen, never as a system
- * notification.
+ * [undoMessage] for code that can't suspend, like a tap handler, reading the Undo label from
+ * Android resources.
  */
 fun undoMessage(resources: Resources, text: String, undo: () -> Unit): Message = Message(
     text = text,

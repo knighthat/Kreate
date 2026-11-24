@@ -50,8 +50,10 @@ has no such API.
   `me.knighthat.kreate3.composeapp.R`, and `android.nonTransitiveRClass=false` lets `:android`
   reach its keys) holds what phone and TV share: the Android code behind the apps (source,
   playback, download, playlist import, backup, MusicBrainz, lyrics loading, routes, helpers) and
-  the view models, with the texts they read in `src/androidMain/res/values/` (new keys of shared
-  code go there; `crowdin.yml` doesn't read them yet). Its tests are in `src/androidHostTest/`.
+  the view models, with the texts they read in `src/commonMain/composeResources/values/` (new keys
+  of
+  shared code go there, see `strings.md`; `crowdin.yml` doesn't read them yet). Its tests are in
+  `src/androidHostTest/`.
   `networkModule(debug)` is `expect`/`actual` there too: OkHttp engine on Android (the pooled
   `OkHttpClient`, `HttpClientFactory`, proxy, request log), CIO on the desktop (request log, app
   proxy read at start, plain HTTP

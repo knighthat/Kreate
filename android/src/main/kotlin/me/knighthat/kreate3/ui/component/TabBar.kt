@@ -34,9 +34,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.stringResource
 
 /** Narrowest window, in dp, whose home tabs get the rail instead of the bottom bar. */
 private const val RAIL_MIN_WIDTH = 600

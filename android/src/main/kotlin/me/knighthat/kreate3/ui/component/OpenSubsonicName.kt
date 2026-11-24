@@ -20,11 +20,12 @@ package me.knighthat.kreate3.ui.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
+import org.jetbrains.compose.resources.stringResource
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle as collectPreference
 
 /**
@@ -36,5 +37,5 @@ internal fun openSubsonicName(): String {
     val answered by OpenSubsonicServer.answered.collectAsStateWithLifecycle()
     val url by Preferences.OPEN_SUBSONIC_URL.collectPreference()
     return answered?.let { OpenSubsonicServer.infoAt(url)?.name }
-        ?: stringResource(R.string.source_opensubsonic)
+        ?: stringResource(Res.string.source_opensubsonic)
 }

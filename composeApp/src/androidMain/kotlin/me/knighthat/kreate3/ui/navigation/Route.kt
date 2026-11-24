@@ -20,16 +20,29 @@ package me.knighthat.kreate3.ui.navigation
 
 import android.os.Bundle
 import androidx.annotation.DrawableRes
-import androidx.annotation.PluralsRes
-import androidx.annotation.StringRes
 import androidx.media3.common.MediaItem
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_search_results_status_none_albums
+import me.knighthat.kreate3.composeapp.resources.screen_search_results_status_none_artists
+import me.knighthat.kreate3.composeapp.resources.screen_search_results_status_none_playlists
+import me.knighthat.kreate3.composeapp.resources.screen_search_results_status_none_songs
+import me.knighthat.kreate3.composeapp.resources.tab_albums
+import me.knighthat.kreate3.composeapp.resources.tab_artists
+import me.knighthat.kreate3.composeapp.resources.tab_playlists
+import me.knighthat.kreate3.composeapp.resources.tab_songs
+import me.knighthat.kreate3.composeapp.resources.unit_album
+import me.knighthat.kreate3.composeapp.resources.unit_artist
+import me.knighthat.kreate3.composeapp.resources.unit_playlist
+import me.knighthat.kreate3.composeapp.resources.unit_song
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.remoteId
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Every screen the app can show. Entries on the back stack are instances of this.
@@ -627,26 +640,26 @@ fun itemRoute(tab: Tab, item: MediaItem): Route? = when (tab) {
  */
 enum class Tab(
     val route: Route,
-    @param:StringRes val title: Int,
-    @param:PluralsRes val noun: Int,
-    @param:StringRes val noResults: Int,
+    val title: StringResource,
+    val noun: PluralStringResource,
+    val noResults: StringResource,
     @param:DrawableRes val icon: Int,
 ) {
     SONGS(
-        Songs, R.string.tab_songs, R.plurals.unit_song,
-        R.string.screen_search_results_status_none_songs, R.drawable.music_note
+        Songs, Res.string.tab_songs, Res.plurals.unit_song,
+        Res.string.screen_search_results_status_none_songs, R.drawable.music_note
     ),
     ALBUMS(
-        Albums, R.string.tab_albums, R.plurals.unit_album,
-        R.string.screen_search_results_status_none_albums, R.drawable.album
+        Albums, Res.string.tab_albums, Res.plurals.unit_album,
+        Res.string.screen_search_results_status_none_albums, R.drawable.album
     ),
     ARTISTS(
-        Artists, R.string.tab_artists, R.plurals.unit_artist,
-        R.string.screen_search_results_status_none_artists, R.drawable.mic
+        Artists, Res.string.tab_artists, Res.plurals.unit_artist,
+        Res.string.screen_search_results_status_none_artists, R.drawable.mic
     ),
     PLAYLISTS(
-        Playlists, R.string.tab_playlists, R.plurals.unit_playlist,
-        R.string.screen_search_results_status_none_playlists, R.drawable.queue_music
+        Playlists, Res.string.tab_playlists, Res.plurals.unit_playlist,
+        Res.string.screen_search_results_status_none_playlists, R.drawable.queue_music
     );
 
     companion object {

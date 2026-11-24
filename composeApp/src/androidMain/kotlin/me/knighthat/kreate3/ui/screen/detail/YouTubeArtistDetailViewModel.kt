@@ -23,6 +23,10 @@ import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.CoroutineScope
 import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_follow_artist
+import me.knighthat.kreate3.composeapp.resources.error_unfollow_artist
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
@@ -34,6 +38,7 @@ import me.knighthat.kreate3.source.withoutDisliked
 import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
+import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 
@@ -117,14 +122,14 @@ class YouTubeArtistDetailViewModel(
             }
         },
         failure = { e, on ->
-            val artist = context.resources.itemName(opened.name, R.string.snackbar_this_artist)
+            val artist = itemName(opened.name, Res.string.snackbar_this_artist)
             if (onDevice != null) {
-                context.getString(
-                    if (on) R.string.error_follow_artist else R.string.error_unfollow_artist,
+                UiText.Res(
+                    if (on) Res.string.error_follow_artist else Res.string.error_unfollow_artist,
                     artist
                 )
             } else {
-                e.youTubeFailure(context.resources, artist)
+                e.youTubeFailure(artist)
             }
         },
     )

@@ -73,7 +73,8 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.material3)
-            implementation(libs.compose.components.resources)
+            // Texts are compose resources (composeResources/values), the apps read them through Res
+            api(libs.compose.components.resources)
             // Messages show only while the app is on screen
             implementation(libs.androidx.lifecycle.runtime.compose)
             // View models and their saved state
@@ -130,4 +131,6 @@ tasks.withType<Test>().configureEach {
 compose.resources {
     packageOfResClass = "me.knighthat.kreate3.composeapp.resources"
     generateResClass = always
+    // The apps read the texts too
+    publicResClass = true
 }

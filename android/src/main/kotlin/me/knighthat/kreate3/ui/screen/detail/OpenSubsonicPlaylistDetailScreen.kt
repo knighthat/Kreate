@@ -34,6 +34,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
@@ -51,6 +54,7 @@ import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
 import me.knighthat.kreate3.ui.theme.CoverTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -82,8 +86,8 @@ fun OpenSubsonicPlaylistDetailScreen(
     val name = (state as? LiveState.Ready)?.value?.name
     val deleted = stringResource(
         R.string.snackbar_playlist_deleted,
-        name?.let { stringResource(R.string.quoted, it) }
-            ?: stringResource(R.string.snackbar_this_playlist)
+        name?.let { stringResource(Res.string.quoted, it) }
+            ?: stringResource(Res.string.snackbar_this_playlist)
     )
 
     val cover = (state as? LiveState.Ready)?.value?.thumbnail

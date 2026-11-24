@@ -43,10 +43,12 @@ import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.StorageUse
 import me.knighthat.kreate3.ui.component.fileSize
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.storageUse
 import me.knighthat.kreate3.ui.component.toMediaItem
+import org.jetbrains.compose.resources.getString
 
 /**
  * A whole download: its [item], and [file] saying its size and quality.
@@ -131,7 +133,7 @@ class DownloadedViewModel(
             Preferences.BINARY_SIZES.state,
         ) { overview, limit, binary ->
             overview ?: return@combine null
-            context.storageUse(overview.userBytes, overview.allBytes, limit, binary) {
+            storageUse(overview.userBytes, overview.allBytes, limit, binary) {
                 context.noBackupFilesDir.usableSpace
             }
         }.distinctUntilChanged()
@@ -163,15 +165,15 @@ class DownloadedViewModel(
      *
      * @param binary the units of its size, see [fileSize]
      */
-    private fun DownloadedSong.toRow(
+    private suspend fun DownloadedSong.toRow(
         files: Map<String, DownloadedFile>,
         binary: Boolean,
     ): DownloadedRow? {
         val file = files[song.songId] ?: return null
-        val size = context.resources.fileSize(file.bytes, binary)
+        val size = fileSize(file.bytes, binary).get()
         return DownloadedRow(
             item = song.toMediaItem() ?: return null,
-            file = file.quality?.let { "$size · ${context.getString(it.labelRes)}" } ?: size,
+            file = file.quality?.let { "$size · ${getString(it.labelRes)}" } ?: size,
             disliked = song.likedAt?.let { it.toEpochMilliseconds() < 0 } == true,
         )
     }

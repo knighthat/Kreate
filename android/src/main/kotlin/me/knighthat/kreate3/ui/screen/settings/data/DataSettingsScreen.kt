@@ -51,6 +51,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_clear
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.song
+import me.knighthat.kreate3.composeapp.resources.status_unlimited
+import me.knighthat.kreate3.composeapp.resources.unit_song
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
@@ -71,6 +77,8 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SettingsSummary
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import kotlin.math.roundToInt
@@ -223,7 +231,7 @@ private fun DataSettingsContent(
         val defaultProfileOnly = defaultProfileName?.let {
             stringResource(
                 R.string.setting_description_default_profile_only,
-                stringResource(R.string.quoted, it)
+                stringResource(Res.string.quoted, it)
             )
         }
         val cacheWarning = { used: String, bytes: Long ->
@@ -252,7 +260,7 @@ private fun DataSettingsContent(
                 Wipe(
                     stringResource(R.string.dialog_title_clear_image_cache),
                     stringResource(R.string.dialog_body_clear_image_cache_1),
-                    stringResource(R.string.action_clear),
+                    stringResource(Res.string.action_clear),
                     it,
                     option = stringResource(R.string.dialog_body_clear_image_cache_2),
                 )
@@ -273,7 +281,7 @@ private fun DataSettingsContent(
                 Wipe(
                     stringResource(R.string.dialog_title_clear_song_cache),
                     stringResource(R.string.dialog_body_clear_song_cache),
-                    stringResource(R.string.action_clear),
+                    stringResource(Res.string.action_clear),
                     { _ -> it() },
                 )
             },
@@ -310,11 +318,11 @@ private fun DataSettingsContent(
             title = stringResource(R.string.setting_title_parallel_downloads),
             value = parallelDownloads,
             range = 1..6,
-            unit = { pluralStringResource(R.plurals.unit_song, it) },
+            unit = { pluralStringResource(Res.plurals.unit_song, it) },
             onSelect = { Preferences.DOWNLOAD_PARALLEL_COUNT.update(it) },
             summary = stringResource(
                 R.string.setting_description_parallel_downloads,
-                pluralStringResource(R.plurals.song, parallelDownloads, parallelDownloads),
+                pluralStringResource(Res.plurals.song, parallelDownloads, parallelDownloads),
             ),
             leadingIcon = { SliderIcon(R.drawable.insert_drive_file) },
             trailingIcon = { SliderIcon(R.drawable.insert_drive_file_stack) },
@@ -385,14 +393,14 @@ private fun DataSettingsContent(
             title = stringResource(R.string.setting_title_clear_search_history),
             dialogTitle = stringResource(R.string.dialog_title_clear_search_history),
             dialogBody = stringResource(R.string.dialog_body_clear_search_history),
-            action = stringResource(R.string.action_clear),
+            action = stringResource(Res.string.action_clear),
             onConfirm = onClearSearchHistory,
         )
         ConfirmSetting(
             title = stringResource(R.string.setting_title_clear_listening_history),
             dialogTitle = stringResource(R.string.dialog_title_clear_listening_history),
             dialogBody = stringResource(R.string.dialog_body_clear_listening_history),
-            action = stringResource(R.string.action_clear),
+            action = stringResource(Res.string.action_clear),
             onConfirm = onClearListeningHistory,
         )
         val cleanUpDescription = stringResource(R.string.setting_description_clean_up_database)
@@ -403,7 +411,7 @@ private fun DataSettingsContent(
             } else {
                 val only = stringResource(
                     R.string.setting_description_clean_up_database_status_default_profile_only,
-                    stringResource(R.string.quoted, defaultProfileName),
+                    stringResource(Res.string.quoted, defaultProfileName),
                 )
                 "$cleanUpDescription\n$only"
             },
@@ -628,7 +636,7 @@ private fun SizeDialog(
                             )
                         )
                     },
-                    placeholder = { Text(stringResource(R.string.status_unlimited)) },
+                    placeholder = { Text(stringResource(Res.string.status_unlimited)) },
                     singleLine = true,
                     isError = picked == null,
                     supportingText = {

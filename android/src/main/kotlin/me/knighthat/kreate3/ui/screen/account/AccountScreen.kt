@@ -39,6 +39,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.ProfilesActivity
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_account
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -49,6 +51,7 @@ import me.knighthat.kreate3.ui.navigation.Liked
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.navigation.Statistics
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the active profile has done and kept, and the way to another profile.
@@ -92,7 +95,7 @@ private fun AccountContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     DetailScaffold(
-        title = stringResource(R.string.screen_title_account),
+        title = stringResource(Res.string.screen_title_account),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,

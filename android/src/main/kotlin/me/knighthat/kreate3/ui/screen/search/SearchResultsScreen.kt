@@ -52,6 +52,8 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.presence.ShowSearchingOnDiscord
@@ -73,6 +75,7 @@ import me.knighthat.kreate3.ui.component.rememberMiniPlayerSpace
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 private const val ALBUM_ITEM_SIZE = 120
@@ -236,7 +239,7 @@ private fun SearchResultsContent(
                     else -> Notice(
                         stringResource(
                             selected.noResults,
-                            stringResource(R.string.quoted, query),
+                            stringResource(Res.string.quoted, query),
                         )
                     )
                 }

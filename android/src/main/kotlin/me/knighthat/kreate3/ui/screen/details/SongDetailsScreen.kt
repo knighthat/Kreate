@@ -53,7 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -65,6 +64,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
+import me.knighthat.kreate3.composeapp.resources.unit_artist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzMatch
 import me.knighthat.kreate3.musicbrainz.MusicBrainzRecording
 import me.knighthat.kreate3.musicbrainz.MusicBrainzRelease
@@ -76,6 +79,8 @@ import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.screen.detail.itemName
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -145,7 +150,7 @@ private fun SongDetailsContent(
         ) { CircularProgressIndicator() }
 
         SongDetailsState.NotFound -> Notice(padding) {
-            val musicBrainz = stringResource(R.string.source_musicbrainz)
+            val musicBrainz = stringResource(Res.string.source_musicbrainz)
             val song =
                 LocalResources.current.itemName(title.ifBlank { null }, R.string.snackbar_this_song)
             Message(
@@ -280,7 +285,7 @@ private fun RecordingFacts(recording: MusicBrainzRecording, onOpenLink: (String)
     Fact(
         label = stringResource(
             R.string.details_musicbrainz_id,
-            stringResource(R.string.source_musicbrainz)
+            stringResource(Res.string.source_musicbrainz)
         ),
         value = recording.id,
         onClick = { onOpenLink(recording.url) },
@@ -365,7 +370,7 @@ private fun RecordingSearchDialog(
                     value = typedArtist,
                     onValueChange = { typedArtist = it },
                     label = {
-                        val artistName = pluralStringResource(R.plurals.unit_artist, 1)
+                        val artistName = pluralStringResource(Res.plurals.unit_artist, 1)
                         Text(artistName.replaceFirstChar { it.uppercase() })
                     },
                     singleLine = true,
@@ -379,7 +384,7 @@ private fun RecordingSearchDialog(
             TextButton(
                 onClick = start,
                 enabled = typedTitle.isNotBlank(),
-            ) { Text(stringResource(R.string.action_search)) }
+            ) { Text(stringResource(Res.string.action_search)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )

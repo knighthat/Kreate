@@ -69,6 +69,7 @@ import me.knighthat.kreate3.tv.R
 import me.knighthat.kreate3.tv.ui.component.OnScreenKeyboard
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.composeapp.R as AppR
+import org.jetbrains.compose.resources.stringResource as stringResourceOf
 
 /** Share of the screen's height the keyboard takes. */
 private const val KEYBOARD_HEIGHT_FRACTION = 0.2f
@@ -150,7 +151,7 @@ private fun SearchContent(
                             FilterChip(
                                 selected = it == origin,
                                 onClick = { onOriginChange(it) },
-                                label = { Text(stringResource(it.sourceRes)) }
+                                label = { Text(stringResourceOf(it.sourceRes)) }
                             )
                         }
                     }

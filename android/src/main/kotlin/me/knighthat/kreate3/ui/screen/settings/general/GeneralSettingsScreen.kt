@@ -50,6 +50,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.app_name
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.second
+import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.constant.LogLevel
 import me.knighthat.kreate3.constant.PlaylistButton
 import me.knighthat.kreate3.constant.QueueAction
@@ -82,6 +87,8 @@ import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.utils.AUDIO_PERMISSION
 import me.knighthat.kreate3.utils.IS_ANDROID_11_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlow
 
@@ -246,7 +253,7 @@ private fun GeneralSettingsContent(
             } else {
                 stringResource(
                     R.string.setting_description_local_scan_no_permission,
-                    stringResource(R.string.app_name)
+                    stringResource(Res.string.app_name)
                 )
             },
             enabled = audioGranted,
@@ -290,7 +297,7 @@ private fun GeneralSettingsContent(
             ),
         )
         if (exitOnBack) {
-            val off = stringResource(R.string.status_off)
+            val off = stringResource(Res.string.status_off)
             // 0 seconds closes the app at once
             SecondSetting(
                 title = stringResource(R.string.setting_title_confirm_exit),
@@ -302,7 +309,7 @@ private fun GeneralSettingsContent(
                 } else {
                     stringResource(
                         R.string.setting_description_confirm_exit_status_on,
-                        pluralStringResource(R.plurals.second, exitTimeout, exitTimeout)
+                        pluralStringResource(Res.plurals.second, exitTimeout, exitTimeout)
                     )
                 },
                 number = { if (it == 0) off else it.toString() },
@@ -397,7 +404,7 @@ private fun GeneralSettingsContent(
             SettingsSummary(
                 stringResource(
                     R.string.setting_description_default_profile_only,
-                    stringResource(R.string.quoted, defaultProfileName)
+                    stringResource(Res.string.quoted, defaultProfileName)
                 )
             )
         SliderSetting(

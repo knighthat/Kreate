@@ -44,12 +44,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_settings
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The settings, a panel sliding in from the end over a dimmed screen. It is a window of its own
@@ -102,7 +103,7 @@ fun SettingsModal(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Text(
-                        text = stringResource(R.string.semantic_settings),
+                        text = stringResource(Res.string.semantic_settings),
                         style = MaterialTheme.typography.headlineMedium,
                         modifier = Modifier.padding(32.dp)
                     )

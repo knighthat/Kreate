@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import me.knighthat.kreate3.notification.Notifier
+import me.knighthat.kreate3.ui.component.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -51,7 +52,7 @@ class SourceToggleTest {
             notifier.messages.collect { messages += it.text }
         }
         return SourceToggle(backgroundScope, notifier, send) { _, on ->
-            if (on) "Couldn't turn it on" else "Couldn't turn it off"
+            UiText.Plain(if (on) "Couldn't turn it on" else "Couldn't turn it off")
         }
     }
 

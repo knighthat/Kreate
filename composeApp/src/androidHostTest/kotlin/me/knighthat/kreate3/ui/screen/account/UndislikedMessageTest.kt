@@ -17,49 +17,57 @@
  */
 package me.knighthat.kreate3.ui.screen.account
 
+import kotlinx.coroutines.test.runTest
 import me.knighthat.kreate3.notification.MessageDuration
+import me.knighthat.kreate3.ui.component.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class UndislikedMessageTest {
 
-    private val resources = RuntimeEnvironment.getApplication().resources
+    @Test
+    fun noSongSaysNothing() = runTest {
+        assertNull(undislikedMessage(emptyList()))
+    }
 
     @Test
-    fun noSongSaysNothing() = assertNull(undislikedMessage(resources, emptyList()))
+    fun oneSongDoneSaysSo() = runTest {
+        assertEquals("Removed from dislike", undislikedMessage(listOf(null))?.text)
+    }
 
     @Test
-    fun oneSongDoneSaysSo() =
-        assertEquals("Removed from dislike", undislikedMessage(resources, listOf(null))?.text)
-
-    @Test
-    fun oneSongFailedSaysWhy() {
-        val message = undislikedMessage(resources, listOf("Can't reach YouTube"))
+    fun oneSongFailedSaysWhy() = runTest {
+        val message = undislikedMessage(listOf(UiText.Plain("Can't reach YouTube")))
         assertEquals("Can't reach YouTube", message?.text)
         assertEquals(MessageDuration.LONG, message?.duration)
     }
 
     @Test
-    fun severalSongsDoneAreCounted() = assertEquals(
-        "3 songs removed from dislike",
-        undislikedMessage(resources, listOf(null, null, null))?.text,
-    )
+    fun severalSongsDoneAreCounted() = runTest {
+        assertEquals(
+            "3 songs removed from dislike",
+            undislikedMessage(listOf(null, null, null))?.text
+        )
+    }
 
     @Test
-    fun severalSongsCountTheFailedOnes() {
-        val message = undislikedMessage(resources, listOf(null, "refused", null, "unreachable"))
+    fun severalSongsCountTheFailedOnes() = runTest {
+        val message = undislikedMessage(
+            listOf(null, UiText.Plain("refused"), null, UiText.Plain("unreachable")),
+        )
         assertEquals("2 songs removed from dislike, 2 failed", message?.text)
         assertEquals(MessageDuration.LONG, message?.duration)
     }
 
     @Test
-    fun severalSongsAllFailed() = assertEquals(
-        "0 songs removed from dislike, 2 failed",
-        undislikedMessage(resources, listOf("refused", "refused"))?.text,
-    )
+    fun severalSongsAllFailed() = runTest {
+        assertEquals(
+            "0 songs removed from dislike, 2 failed",
+            undislikedMessage(listOf(UiText.Plain("refused"), UiText.Plain("refused")))?.text,
+        )
+    }
 }

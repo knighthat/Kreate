@@ -37,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
@@ -69,6 +71,7 @@ import me.knighthat.kreate3.ui.screen.settings.syncAlbumsDescription
 import me.knighthat.kreate3.ui.screen.settings.syncArtistsDescription
 import me.knighthat.kreate3.ui.screen.settings.syncPlaylistsDescription
 import me.knighthat.kreate3.ui.screen.settings.syncSongsDescription
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import java.text.DateFormat
 import java.util.Date
@@ -107,7 +110,7 @@ private fun CheckState.serverSummary(server: String): String? = when (this) {
 
         ServerCheck.NotSubsonic -> stringResource(
             R.string.setting_description_server_status_not_opensubsonic,
-            stringResource(R.string.source_opensubsonic)
+            stringResource(Res.string.source_opensubsonic)
         )
         // Not checked, the row is hidden for these
         ServerCheck.Disabled, ServerCheck.NotConfigured, is ServerCheck.Rejected -> null
@@ -154,7 +157,7 @@ private fun CheckState.credentialsSummary(server: String): String? = when (this)
 
         ServerCheck.NotSubsonic -> stringResource(
             R.string.setting_description_server_status_not_opensubsonic,
-            stringResource(R.string.source_opensubsonic)
+            stringResource(Res.string.source_opensubsonic)
         )
         ServerCheck.Disabled, ServerCheck.NotConfigured -> null
     }
@@ -454,9 +457,9 @@ private fun OpenSubsonicSettingsContent(
     var askForget by remember { mutableStateOf(false) }
     var askTrust by remember { mutableStateOf(false) }
 
-    SettingsPage(stringResource(R.string.source_opensubsonic), onBack, modifier) {
+    SettingsPage(stringResource(Res.string.source_opensubsonic), onBack, modifier) {
         MainSwitch(
-            title = stringResource(R.string.source_opensubsonic),
+            title = stringResource(Res.string.source_opensubsonic),
             summary = stringResource(R.string.setting_description_use_opensubsonic, server),
             checked = enabled,
             onCheckedChange = { Preferences.OPEN_SUBSONIC_ENABLED.update(it) },

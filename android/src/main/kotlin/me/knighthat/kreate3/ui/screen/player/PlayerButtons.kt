@@ -48,13 +48,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.delay
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.hour
+import me.knighthat.kreate3.composeapp.resources.minute
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.SleepTimer
 import me.knighthat.kreate3.playback.SleepTimerAction
@@ -67,6 +69,7 @@ import me.knighthat.kreate3.ui.component.LocalSongMenuHost
 import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.openPlaying
+import org.jetbrains.compose.resources.pluralStringResource
 import kotlin.time.Duration.Companion.minutes
 
 /** Minutes the sleep timer can be set to. */
@@ -157,9 +160,9 @@ private fun SleepTimerButton(controller: PlaybackController) = Box {
             // A running timer counts down, no row stays its match
             SleepTimerItem(
                 if (minutes == 60)
-                    pluralStringResource(R.plurals.hour, 1, 1)
+                    pluralStringResource(Res.plurals.hour, 1, 1)
                 else
-                    pluralStringResource(R.plurals.minute, minutes, minutes),
+                    pluralStringResource(Res.plurals.minute, minutes, minutes),
                 isChecked = false,
             ) {
                 open = false

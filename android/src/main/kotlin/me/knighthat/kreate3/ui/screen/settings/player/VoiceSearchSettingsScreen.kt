@@ -39,6 +39,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.auto.voiceSearchOrigins
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.app_name
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -47,6 +50,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.settings.DISABLED_ALPHA
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
+import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableColumn
 
 /**
@@ -106,10 +110,10 @@ private fun VoiceSearchSettingsContent(
         text = stringResource(
             R.string.screen_voice_search_hint_order,
             stringResource(
-                R.string.quoted,
+                Res.string.quoted,
                 stringResource(
                     R.string.screen_voice_search_hint_phrase,
-                    stringResource(R.string.app_name)
+                    stringResource(Res.string.app_name)
                 )
             ),
         ),

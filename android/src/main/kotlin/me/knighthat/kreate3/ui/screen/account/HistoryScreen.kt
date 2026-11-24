@@ -65,6 +65,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_history
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.PeriodSummary
 import me.knighthat.kreate3.model.Origin
@@ -87,6 +89,7 @@ import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.queue
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import java.util.TimeZone
@@ -207,7 +210,7 @@ private fun HistoryContent(
         )
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_history),
+        title = stringResource(Res.string.screen_title_history),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,

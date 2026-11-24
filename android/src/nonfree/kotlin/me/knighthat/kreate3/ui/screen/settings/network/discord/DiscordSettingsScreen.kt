@@ -36,6 +36,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_local
+import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.discord.DiscordUser
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -54,6 +59,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SliderSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
 
@@ -74,7 +80,7 @@ private fun DiscordAccountState.summary(): String = when (this) {
 fun discordSummary(account: DiscordAccount = koinInject()): String {
     val enabled by Preferences.DISCORD_ENABLED.collectAsStateWithLifecycle()
     val state by account.state.collectFlowAsState()
-    return if (enabled) state.summary() else stringResource(R.string.status_off)
+    return if (enabled) state.summary() else stringResource(Res.string.status_off)
 }
 
 /** Discord's page, see [DiscordSettingsScreen]. */
@@ -203,7 +209,7 @@ private fun DiscordSettingsContent(
         SettingsSection(stringResource(R.string.setting_header_sources))
         val sourceSummary = stringResource(R.string.setting_description_discord_source)
         SwitchSetting(
-            title = stringResource(R.string.source_ytm),
+            title = stringResource(Res.string.source_ytm),
             checked = youTube,
             onCheckedChange = { Preferences.DISCORD_YOUTUBE.update(it) },
             summary = sourceSummary,
@@ -217,13 +223,13 @@ private fun DiscordSettingsContent(
             enabled = youTube,
         )
         SwitchSetting(
-            title = stringResource(R.string.source_opensubsonic),
+            title = stringResource(Res.string.source_opensubsonic),
             checked = openSubsonic,
             onCheckedChange = { Preferences.DISCORD_OPEN_SUBSONIC.update(it) },
             summary = stringResource(R.string.setting_description_discord_source_uploaded),
         )
         SwitchSetting(
-            title = stringResource(R.string.source_local),
+            title = stringResource(Res.string.source_local),
             checked = local,
             onCheckedChange = { Preferences.DISCORD_LOCAL.update(it) },
             summary = stringResource(R.string.setting_description_discord_source_uploaded),

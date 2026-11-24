@@ -48,12 +48,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_clear
 import me.knighthat.kreate3.constant.ProxyType
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SecureScreen
 import me.knighthat.kreate3.ui.navigation.RouteResults
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /** Width of the port field, room for 5 digits beside the host. */
@@ -160,7 +163,7 @@ private fun ProxyEditorContent(
             TextButton(
                 onClick = { onSave(ProxyConfig()) },
                 enabled = !empty || start != ProxyConfig(),
-            ) { Text(stringResource(R.string.action_clear)) }
+            ) { Text(stringResource(Res.string.action_clear)) }
             TextButton(
                 onClick = {
                     val user = username.trim()

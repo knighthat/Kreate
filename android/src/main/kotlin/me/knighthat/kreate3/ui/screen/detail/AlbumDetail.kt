@@ -94,6 +94,8 @@ import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import com.materialkolor.hct.Hct
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.unit_album
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.ReleaseType
 import me.knighthat.kreate3.model.Origin
@@ -127,6 +129,7 @@ import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.navigation.artistRoute
 import me.knighthat.kreate3.ui.theme.rememberCoverSeed
+import org.jetbrains.compose.resources.pluralStringResource
 import kotlin.math.roundToInt
 
 /** Edge of the cover beside the name. */
@@ -523,7 +526,7 @@ private fun HorizontalAlbumLayout(
                 modifier = album.contents,
                 title = {
                     val kind = album.releaseType?.let { stringResource(it.labelRes) }
-                        ?: pluralStringResource(R.plurals.unit_album, 1)
+                        ?: pluralStringResource(Res.plurals.unit_album, 1)
                     HeaderPaneTitle(
                         name = album.name,
                         origin = album.origin,
@@ -661,7 +664,7 @@ private fun TintedHeader(
             {
                 Text(
                     (releaseType?.let { stringResource(it.labelRes) }
-                        ?: pluralStringResource(R.plurals.unit_album, 1)).uppercase(),
+                        ?: pluralStringResource(Res.plurals.unit_album, 1)).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     color = dim,
                     modifier = contents,

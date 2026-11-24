@@ -46,12 +46,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.youTubeProxy
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SecureScreen
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /** Google's sign in page, which lands on YouTube Music once the user is signed in. */
@@ -79,7 +82,7 @@ private fun SignInScaffold(
 ) = DetailScaffold(
     stringResource(
         R.string.screen_title_sign_in_to_youtube,
-        stringResource(R.string.source_ytm)
+        stringResource(Res.string.source_ytm)
     ), onBack, modifier, content = content
 )
 

@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
@@ -108,10 +110,7 @@ class YouTubePlaylistDetailViewModel(
         notifier,
         send = { on -> provider.savePlaylist(playlistId, on) },
         failure = { e, _ ->
-            e.youTubeFailure(
-                context.resources,
-                context.resources.itemName(opened.name, R.string.snackbar_this_playlist)
-            )
+            e.youTubeFailure(itemName(opened.name, Res.string.snackbar_this_playlist))
         },
     )
 

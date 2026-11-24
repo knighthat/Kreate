@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
@@ -55,6 +58,7 @@ import me.knighthat.kreate3.ui.component.rememberYouTubePlaylistActions
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
 import me.knighthat.kreate3.ui.theme.CoverTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -85,8 +89,8 @@ fun YouTubePlaylistDetailScreen(
     val name = (state as? LiveState.Ready)?.value?.name
     val deleted = stringResource(
         R.string.snackbar_playlist_deleted,
-        name?.let { stringResource(R.string.quoted, it) }
-            ?: stringResource(R.string.snackbar_this_playlist)
+        name?.let { stringResource(Res.string.quoted, it) }
+            ?: stringResource(Res.string.snackbar_this_playlist)
     )
     val actions = remember(viewModel, notifier, resources, deleted, deleteFailed, onBack) {
         PlaylistEditActions(

@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_clear
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.CoverEditMode
@@ -71,6 +73,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.clearUndoable
 import me.knighthat.kreate3.ui.component.stopUndoable
+import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -370,7 +373,15 @@ private fun ClearQueueDialog(onDismiss: () -> Unit, onConfirm: (removeCurrent: B
                     }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(removeCurrent) }) { Text(stringResource(R.string.action_clear)) } },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(removeCurrent) }) {
+                Text(
+                    stringResource(
+                        Res.string.action_clear
+                    )
+                )
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

@@ -23,6 +23,10 @@ import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.CoroutineScope
 import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_bookmark_album
+import me.knighthat.kreate3.composeapp.resources.error_remove_bookmark
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
@@ -37,6 +41,7 @@ import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
 import me.knighthat.kreate3.source.youtube.tab
 import me.knighthat.kreate3.source.youtube.toMediaItem
+import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 
@@ -124,14 +129,14 @@ class YouTubeAlbumDetailViewModel(
             }
         },
         failure = { e, on ->
-            val album = context.resources.itemName(opened.name, R.string.snackbar_this_album)
+            val album = itemName(opened.name, Res.string.snackbar_this_album)
             if (onDevice != null) {
-                context.getString(
-                    if (on) R.string.error_bookmark_album else R.string.error_remove_bookmark,
+                UiText.Res(
+                    if (on) Res.string.error_bookmark_album else Res.string.error_remove_bookmark,
                     album
                 )
             } else {
-                e.youTubeFailure(context.resources, album)
+                e.youTubeFailure(album)
             }
         },
     )

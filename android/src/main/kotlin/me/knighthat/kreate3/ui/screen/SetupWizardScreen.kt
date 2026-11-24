@@ -122,6 +122,11 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.backup.Backup
 import me.knighthat.kreate3.backup.BackupException
 import me.knighthat.kreate3.backup.LegacyBackup
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.app_name
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
@@ -160,6 +165,7 @@ import okhttp3.OkHttpClient
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toOkioPath
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -296,7 +302,10 @@ private fun Welcome() {
 
             Entry(
                 stringResource(PAGE_TITLES[PAGE_PERMISSIONS]),
-                stringResource(R.string.wizard_permissions_entry, stringResource(R.string.app_name))
+                stringResource(
+                    R.string.wizard_permissions_entry,
+                    stringResource(Res.string.app_name)
+                )
             )
             Entry(
                 stringResource(PAGE_TITLES[PAGE_IMPORT]),
@@ -384,7 +393,7 @@ private fun Permissions() {
     }
 
     StepColumn {
-        Text(stringResource(R.string.wizard_permissions_intro, stringResource(R.string.app_name)))
+        Text(stringResource(R.string.wizard_permissions_intro, stringResource(Res.string.app_name)))
 
         PermissionItem(
             title = stringResource(R.string.wizard_music),
@@ -457,7 +466,7 @@ private fun SignIn(
         Text(stringResource(R.string.wizard_sign_in_intro))
         Tile(
             Origin.YOUTUBE,
-            stringResource(R.string.source_ytm),
+            stringResource(Res.string.source_ytm),
             when {
                 !youTubeSignedIn -> null
                 youTubeChannelChoice ->
@@ -469,7 +478,7 @@ private fun SignIn(
         )
         Tile(
             Origin.OPEN_SUBSONIC,
-            stringResource(R.string.source_opensubsonic),
+            stringResource(Res.string.source_opensubsonic),
             openSubsonicStatus,
             onOpenSubsonic
         )
@@ -482,7 +491,7 @@ private fun SignIn(
  */
 @Composable
 private fun CheckState.wizardSummary(): String {
-    val server = stringResource(R.string.source_opensubsonic)
+    val server = stringResource(Res.string.source_opensubsonic)
     return when (this) {
         CheckState.Idle, CheckState.Checking ->
             stringResource(R.string.status_checking_server, server)
@@ -589,7 +598,7 @@ private fun OpenSubsonicSignInStep(
     val apiKey by Secrets.OPEN_SUBSONIC_API_KEY.collectAsStateWithLifecycle()
 
     OpenSubsonicSignInContent(
-        server = stringResource(R.string.source_opensubsonic),
+        server = stringResource(Res.string.source_opensubsonic),
         url = url,
         auth = auth,
         username = username,
@@ -636,7 +645,7 @@ private fun QualityChoices(
 ) {
     Text(stringResource(R.string.wizard_quality_intro))
 
-    Text(stringResource(R.string.source_ytm), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(Res.string.source_ytm), style = MaterialTheme.typography.titleMedium)
     StreamQualitySettings(
         wifi = youTubeWifi,
         mobile = youTubeMobile,
@@ -651,7 +660,7 @@ private fun QualityChoices(
 
     if (openSubsonicSignedIn) {
         Text(
-            stringResource(R.string.source_opensubsonic),
+            stringResource(Res.string.source_opensubsonic),
             style = MaterialTheme.typography.titleMedium
         )
         StreamQualitySettings(
@@ -683,7 +692,7 @@ private fun Import(
         }
 
     StepColumn {
-        Text(stringResource(R.string.wizard_import_intro, stringResource(R.string.app_name)))
+        Text(stringResource(R.string.wizard_import_intro, stringResource(Res.string.app_name)))
 
         val ready = imported && !importing
         // The theme has no green, so it is picked by how dark the theme is
@@ -735,7 +744,7 @@ private fun Settings(
             } else {
                 stringResource(
                     R.string.wizard_profile_intro,
-                    stringResource(R.string.quoted, DEFAULT_PROFILE_NAME)
+                    stringResource(Res.string.quoted, DEFAULT_PROFILE_NAME)
                 )
             }
         )

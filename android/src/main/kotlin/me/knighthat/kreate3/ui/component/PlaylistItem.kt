@@ -53,9 +53,12 @@ import androidx.media3.common.MediaMetadata
 import com.eygraber.uri.toKmpUri
 import com.materialkolor.hct.Hct
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.ui.navigation.playlistRoute
+import org.jetbrains.compose.resources.stringResource
 
 /** Colorfulness of the background behind a playlist's initial, in HCT chroma. */
 private const val INITIAL_CHROMA = 36.0
@@ -359,7 +362,7 @@ private fun PlaylistItemPreview() = PreviewTheme {
                 "Late night",
                 stringResource(
                     R.string.status_waiting_for_source,
-                    stringResource(R.string.source_ytm),
+                    stringResource(Res.string.source_ytm),
                 ),
             )
         }

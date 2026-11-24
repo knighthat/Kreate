@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_statistics
 import me.knighthat.kreate3.database.model.ListeningSummary
 import me.knighthat.kreate3.database.model.OriginTime
 import me.knighthat.kreate3.model.Origin
@@ -67,6 +69,7 @@ import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewArtists
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import java.util.TimeZone
 import kotlin.math.roundToInt
@@ -143,7 +146,7 @@ private fun StatisticsContent(
         )
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_statistics),
+        title = stringResource(Res.string.screen_title_statistics),
         subtitle = periodText(filter.range),
         onBack = onBack,
         modifier = modifier,

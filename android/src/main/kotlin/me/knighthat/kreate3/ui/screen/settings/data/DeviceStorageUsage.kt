@@ -42,10 +42,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.ui.component.ComponentPreviews
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.theme.ChartColors
 import me.knighthat.kreate3.ui.theme.chartColors
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * How full the device is, like a phone's storage page: one bar of the app's parts, each in its own
@@ -66,7 +69,7 @@ internal fun DeviceStorageUsage(storage: DeviceStorage, modifier: Modifier = Mod
         Text(
             stringResource(
                 R.string.statistics_storage_app_uses,
-                stringResource(R.string.app_name),
+                stringResource(Res.string.app_name),
                 storage.app,
             ),
             style = MaterialTheme.typography.bodyMedium,

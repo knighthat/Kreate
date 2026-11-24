@@ -3,6 +3,8 @@ paths:
   - "android/src/main/res/values*/**"
   - "android/src/patreon/res/values/**"
   - "android/src/main/kotlin/**/ui/component/EnumLabels.kt"
+  - "composeApp/src/commonMain/composeResources/values/**"
+  - "composeApp/src/androidMain/res/values/**"
 ---
 
 # String resources
@@ -43,14 +45,32 @@ build can reuse it, as does one that main code uses too.
 
 ## Texts of the shared code
 
-The texts the code in `:composeApp` reads (errors, import messages, `quoted`, `song`, `playlist`,
-`source_*`, `status_unknown_file`, the tabs' titles and units, the notification channels' names and
-`action_undo`, `app_name` and the backup errors) live in
-`composeApp/src/androidMain/res/values/`, in the file of the same name as here (same prefixes). The
-app reads them through its own `R`, `android.nonTransitiveRClass=false` in `gradle.properties`.
-Their
-Crowdin source and translations are not set up yet: `crowdin.yml` only reads `android/`, and the
-`values-*` copies stay in `android/src/crowdin/res/`.
+The texts the code in `:composeApp` reads (everything of `composeApp`'s `values/*.strings.xml` but
+`notifications.strings.xml`, plus the plurals) are compose resources in
+`composeApp/src/commonMain/composeResources/values/`, in the file of the same name as here (same
+prefixes). Their Crowdin source and translations are not set up yet: `crowdin.yml` only reads
+`android/`, and the `values-*` copies stay in `android/src/crowdin/res/`.
+
+How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, public):
+
+- A composable: `stringResource(Res.string.x)` / `pluralStringResource(Res.plurals.x, n, n)` from
+  `org.jetbrains.compose.resources` (the androidx function of the same name takes an `Int`: a file
+  may import both).
+- A coroutine: `getString(Res.string.x, args)` / `getPluralString`, they are `suspend`.
+- Code that can't do either (a helper, a mapper) returns a `UiText` (`UiText.Res`, `.Plural`,
+  `.Plain`, `.Join`) and the caller reads it with `asString()` (composable) or `get()` (suspend):
+  `itemName`, `named`, `timeSpent`, `fileSize`, `sourceName`, `serverFailure` do. Another `UiText`
+  can be an argument.
+- Compose resources unescape only `\n`, `\t`, `\\` and `\uXXXX` and format only `%1$s` and `%1$d`:
+  write `'` and `"` plain in them (never `\'`), and a literal percent sign as `%` (never `%%`).
+- `Res.string.x` is a `StringResource`, not an `Int`: an API that takes `@StringRes` can't take it.
+
+`composeApp/src/androidMain/res/values/android.strings.xml` holds Android-resource copies of the
+texts that code reading `R.string` still needs (notifications, Android Auto, the playback service,
+`Context.getString` helpers like `Resources.itemName`, TV's `AppR`), with the quotes escaped and
+`%%` for the percent sign. It is generated from the compose resources: change the text in
+`composeResources` and in the copy, and delete the copy once nothing reads `R.string.<key>` of it.
+`notifications.strings.xml` stays an Android resource (notification builders can't suspend).
 
 ## Format
 

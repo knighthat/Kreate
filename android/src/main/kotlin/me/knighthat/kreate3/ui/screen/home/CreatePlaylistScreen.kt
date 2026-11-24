@@ -76,6 +76,7 @@ import me.knighthat.kreate3.ui.component.playlistOrigins
 import me.knighthat.kreate3.ui.component.rememberMiniPlayerSpace
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /** The places a playlist can be made, in the order the pills show them. */

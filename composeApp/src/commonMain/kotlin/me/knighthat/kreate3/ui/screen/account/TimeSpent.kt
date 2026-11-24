@@ -18,22 +18,25 @@
 
 package me.knighthat.kreate3.ui.screen.account
 
-import android.content.res.Resources
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.hour
+import me.knighthat.kreate3.composeapp.resources.minute
+import me.knighthat.kreate3.composeapp.resources.second
+import me.knighthat.kreate3.ui.component.UiText
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /** [time] in minutes, in hours and minutes from an hour, in seconds under a minute. */
-fun Resources.timeSpent(time: Duration): String {
+fun timeSpent(time: Duration): UiText {
     if (time < 1.minutes) {
         val seconds = time.inWholeSeconds.toInt()
-        return getQuantityString(R.plurals.second, seconds, seconds)
+        return UiText.Plural(Res.plurals.second, seconds, seconds)
     }
     val hours = time.inWholeHours.toInt()
     val minutes = (time.inWholeMinutes % 60).toInt()
-    val inMinutes = getQuantityString(R.plurals.minute, minutes, minutes)
+    val inMinutes = UiText.Plural(Res.plurals.minute, minutes, minutes)
     if (hours == 0) return inMinutes
 
-    val inHours = getQuantityString(R.plurals.hour, hours, hours)
-    return if (minutes == 0) inHours else "$inHours $inMinutes"
+    val inHours = UiText.Plural(Res.plurals.hour, hours, hours)
+    return if (minutes == 0) inHours else UiText.Join(listOf(inHours, inMinutes))
 }

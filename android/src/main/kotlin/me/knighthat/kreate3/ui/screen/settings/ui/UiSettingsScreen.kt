@@ -31,6 +31,11 @@ import me.knighthat.kreate3.AppIcon
 import me.knighthat.kreate3.AppLanguage
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.TranslationUpdates
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.gb
+import me.knighthat.kreate3.composeapp.resources.gib
+import me.knighthat.kreate3.composeapp.resources.mb
+import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.preferences.Preferences
@@ -46,6 +51,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
 
@@ -226,14 +232,14 @@ private fun binarySizesSummary(binary: Boolean): String {
     return if (binary) {
         stringResource(
             R.string.setting_description_binary_sizes,
-            stringResource(R.string.mib, count(1024)),
-            stringResource(R.string.gib, count(1)),
+            stringResource(Res.string.mib, count(1024)),
+            stringResource(Res.string.gib, count(1)),
         )
     } else {
         stringResource(
             R.string.setting_description_binary_sizes,
-            stringResource(R.string.mb, count(1000)),
-            stringResource(R.string.gb, count(1)),
+            stringResource(Res.string.mb, count(1000)),
+            stringResource(Res.string.gb, count(1)),
         )
     }
 }

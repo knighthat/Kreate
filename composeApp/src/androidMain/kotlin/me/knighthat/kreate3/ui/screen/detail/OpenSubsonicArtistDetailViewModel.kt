@@ -34,7 +34,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Notifier
@@ -141,10 +142,7 @@ class OpenSubsonicArtistDetailViewModel(
             userArtists.syncFollow(artistId, on)
         },
         failure = { e, _ ->
-            e.serverFailure(
-                context.resources,
-                context.resources.itemName(opened.name, R.string.snackbar_this_artist)
-            )
+            e.serverFailure(itemName(opened.name, Res.string.snackbar_this_artist))
         },
     )
 
