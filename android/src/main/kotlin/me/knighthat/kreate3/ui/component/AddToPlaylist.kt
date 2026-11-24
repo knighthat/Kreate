@@ -157,7 +157,6 @@ internal fun rememberAddToPlaylist(item: MediaItem): AddToPlaylist {
                 )
             } else {
                 undoMessage(
-                    resources,
                     resources.getString(R.string.snackbar_added_to_playlist, playlist),
                     undoing(playlist, undo),
                 )

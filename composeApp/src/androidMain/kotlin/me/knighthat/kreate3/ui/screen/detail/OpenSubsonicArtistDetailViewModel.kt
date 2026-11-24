@@ -96,7 +96,7 @@ class OpenSubsonicArtistDetailViewModel(
     /** What the screen shows of the artist until the server answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
-    override val notFound: String get() = context.serverOff()
+    override suspend fun notFound(): String = serverOff()
 
     private val _topSongs = MutableStateFlow<LiveState<TopSongs>>(LiveState.Loading)
 

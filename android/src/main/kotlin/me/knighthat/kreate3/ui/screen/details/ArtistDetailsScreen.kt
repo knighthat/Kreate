@@ -48,7 +48,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -59,6 +58,7 @@ import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtistMatch
@@ -67,6 +67,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
 import me.knighthat.kreate3.ui.component.SectionTitle
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.screen.detail.itemName
@@ -140,10 +141,7 @@ private fun ArtistDetailsContent(
 
         ArtistDetailsState.NotFound -> Notice(padding) {
             val musicBrainz = stringResource(Res.string.source_musicbrainz)
-            val artist = LocalResources.current.itemName(
-                name.ifBlank { null },
-                R.string.snackbar_this_artist
-            )
+            val artist = itemName(name.ifBlank { null }, Res.string.snackbar_this_artist).asString()
             Message(
                 stringResource(
                     R.string.screen_artist_details_status_not_found,

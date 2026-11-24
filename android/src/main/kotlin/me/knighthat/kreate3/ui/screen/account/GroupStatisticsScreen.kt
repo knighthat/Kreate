@@ -55,6 +55,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.Thumbnail
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
@@ -189,7 +190,7 @@ private fun GroupNumbers(group: StatisticsGroup, state: GroupStatisticsState) {
             stringResource(R.string.statistics_plays) to
                     "${state.plays}",
             stringResource(R.string.statistics_time_listened) to
-                    resources.timeSpent(state.timeSpent),
+                    timeSpent(state.timeSpent).asString(),
             stringResource(R.string.statistics_songs_played) to
                     "${state.songsPlayed}",
             stringResource(if (album) R.string.statistics_album_first_discovered else R.string.statistics_artist_first_discovered) to

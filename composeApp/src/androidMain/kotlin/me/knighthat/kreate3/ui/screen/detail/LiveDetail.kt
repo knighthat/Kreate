@@ -21,7 +21,6 @@
 package me.knighthat.kreate3.ui.screen.detail
 
 import android.content.Context
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -40,14 +39,31 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_server_certificate_changed
+import me.knighthat.kreate3.composeapp.resources.error_server_certificate_untrusted
+import me.knighthat.kreate3.composeapp.resources.error_server_code
+import me.knighthat.kreate3.composeapp.resources.error_server_load
+import me.knighthat.kreate3.composeapp.resources.error_server_not_configured
+import me.knighthat.kreate3.composeapp.resources.error_server_off
+import me.knighthat.kreate3.composeapp.resources.error_server_unexpected
+import me.knighthat.kreate3.composeapp.resources.error_server_unreachable
+import me.knighthat.kreate3.composeapp.resources.error_source_refused
+import me.knighthat.kreate3.composeapp.resources.error_unreachable
+import me.knighthat.kreate3.composeapp.resources.screen_title_network
+import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.source.withoutDislikedSongs
-import me.knighthat.kreate3.ui.component.openSubsonicName
+import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.get
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
 /**
  * Where fetching an item of an online catalog or the OpenSubsonic server stands. What it fetched is only kept by the screen,
@@ -98,7 +114,7 @@ abstract class LiveDetailViewModel<T : Any>(
         .stateIn(viewModelScope, SharingStarted.Eagerly, LiveState.Loading)
 
     /** What [load] says when [fetch] finds nothing, like "YouTube doesn't have this album". */
-    protected abstract val notFound: String
+    protected abstract suspend fun notFound(): String
 
     /** @return `null` when the catalog doesn't have the item */
     protected abstract suspend fun fetch(): T?
@@ -147,13 +163,13 @@ abstract class LiveDetailViewModel<T : Any>(
         try {
             // Turning the answer into the page takes long, never on the main thread
             withContext(background) { fetch() }?.let { LiveState.Ready(it) }
-                ?: LiveState.Failed(notFound)
+                ?: LiveState.Failed(notFound())
         } catch (e: CancellationException) {
             throw e
         } catch (e: YouTubeException) {
-            LiveState.Failed(e.reason(context))
+            LiveState.Failed(e.reason())
         } catch (e: ServerException) {
-            LiveState.Failed(e.reason(context))
+            LiveState.Failed(e.reason())
         }
 }
 
@@ -169,63 +185,62 @@ suspend fun <T> askServerOrNull(block: suspend () -> T?): T? =
     }
 
 /** What a screen of the OpenSubsonic server says when the provider gives nothing. */
-fun Context.serverOff(): String =
-    getString(
-        R.string.error_server_off,
-        resources.openSubsonicName(),
-        getString(R.string.screen_title_network)
-    )
+suspend fun serverOff(): String = getString(
+    Res.string.error_server_off,
+    sourceName(Origin.OPEN_SUBSONIC).get(),
+    getString(Res.string.screen_title_network),
+)
 
 /**
  * What a screen of YouTube says when it doesn't have the item: [withName] says it with the item's
  * [name], [without] while the name isn't known.
  */
-fun Context.youTubeNotFound(
+suspend fun youTubeNotFound(
     name: String?,
-    @StringRes withName: Int,
-    @StringRes without: Int,
-): String = resources.named(name, withName, without, getString(R.string.source_ytm))
+    withName: StringResource,
+    without: StringResource,
+): String = named(name, withName, without, UiText.Res(Res.string.source_ytm)).get()
 
 /** What to tell the user when YouTube couldn't be reached or refused. */
-fun YouTubeException.reason(context: Context): String {
-    val youTube = context.getString(R.string.source_ytm)
+suspend fun YouTubeException.reason(): String {
+    val youTube = getString(Res.string.source_ytm)
     return if (status == null && !signedOut) {
-        context.getString(R.string.error_unreachable, youTube)
+        getString(Res.string.error_unreachable, youTube)
     } else {
-        context.getString(R.string.error_source_refused, youTube, message.orEmpty())
+        getString(Res.string.error_source_refused, youTube, message.orEmpty())
     }
 }
 
 /** What to tell the user when the OpenSubsonic server couldn't give an item. */
-fun ServerException.reason(context: Context): String {
-    val server = context.resources.openSubsonicName()
+suspend fun ServerException.reason(): String {
+    val server = sourceName(Origin.OPEN_SUBSONIC).get()
     return when (val check = check) {
-        is ServerCheck.Rejected -> context.getString(
-            R.string.error_source_refused,
+        is ServerCheck.Rejected -> getString(
+            Res.string.error_source_refused,
             server,
-            check.message.ifEmpty { context.getString(R.string.error_server_code, check.code) },
+            check.message.ifEmpty { getString(Res.string.error_server_code, check.code) },
         )
 
         is ServerCheck.Unreachable ->
-            context.getString(R.string.error_server_unreachable, server, check.reason)
+            getString(Res.string.error_server_unreachable, server, check.reason)
 
         is ServerCheck.UntrustedCertificate ->
-            context.getString(R.string.error_server_certificate_untrusted, server)
+            getString(Res.string.error_server_certificate_untrusted, server)
 
-        is ServerCheck.CertificateChanged -> context.getString(
-            R.string.error_server_certificate_changed,
+        is ServerCheck.CertificateChanged -> getString(
+            Res.string.error_server_certificate_changed,
             server,
-            context.getString(R.string.screen_title_network),
+            getString(Res.string.screen_title_network),
         )
 
-        ServerCheck.NotSubsonic -> context.getString(R.string.error_server_unexpected, server)
-        ServerCheck.NotConfigured -> context.getString(
-            R.string.error_server_not_configured,
+        ServerCheck.NotSubsonic -> getString(Res.string.error_server_unexpected, server)
+        ServerCheck.NotConfigured -> getString(
+            Res.string.error_server_not_configured,
             server,
-            context.getString(R.string.screen_title_network),
+            getString(Res.string.screen_title_network),
         )
 
-        else -> context.getString(R.string.error_server_load, server)
+        else -> getString(Res.string.error_server_load, server)
     }
 }
 

@@ -60,6 +60,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
@@ -124,18 +126,18 @@ internal fun rememberPlaylistExport(
     var asking by remember { mutableStateOf<List<ExportedSong>?>(null) }
     var request by remember { mutableStateOf<ExportRequest?>(null) }
 
-    fun quotedName() = resources.itemName(
+    suspend fun quotedName() = itemName(
         currentName?.takeIf { it.isNotBlank() },
-        R.string.snackbar_this_playlist
-    )
+        Res.string.snackbar_this_playlist
+    ).get()
 
     fun onPicked(uri: Uri?) {
         val picked = request
         request = null
         if (uri != null && picked != null) {
-            val shown = quotedName()
             val playlistName = currentName.orEmpty()
             appScope.launch {
+                val shown = quotedName()
                 val saved = writePlaylist(resolver, uri, picked, playlistId, playlistName)
                 // The file picker just closed: the app's screen may not show messages again yet,
                 // and a message posted before it does would be dropped

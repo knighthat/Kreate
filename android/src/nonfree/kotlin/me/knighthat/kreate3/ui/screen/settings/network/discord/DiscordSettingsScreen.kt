@@ -49,6 +49,7 @@ import me.knighthat.kreate3.presence.DiscordAccountState
 import me.knighthat.kreate3.presence.DiscordCovers
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.fileSize
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.navigation.DiscordSettings
@@ -249,18 +250,19 @@ private fun DiscordSettingsContent(
             onSelect = { Preferences.DISCORD_COVER_SIZE.update(it) },
         )
         val sizes = DiscordCovers.sizes(binary)
+        val sizeLabels = sizes.associateWith { fileSize(it.toLong(), binary).asString() }
         SliderSetting(
             title = stringResource(R.string.setting_title_on_wifi),
             value = DiscordCovers.snap(wifiBytes, binary),
             options = sizes,
-            label = { resources.fileSize(it.toLong(), binary) },
+            label = { sizeLabels.getValue(it) },
             onSelect = { Preferences.DISCORD_COVER_BYTES_WIFI.update(it) },
         )
         SliderSetting(
             title = stringResource(R.string.setting_title_on_mobile_data),
             value = DiscordCovers.snap(mobileBytes, binary),
             options = sizes,
-            label = { resources.fileSize(it.toLong(), binary) },
+            label = { sizeLabels.getValue(it) },
             onSelect = { Preferences.DISCORD_COVER_BYTES_MOBILE.update(it) },
         )
 

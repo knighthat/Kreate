@@ -22,10 +22,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.CoroutineScope
-import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.error_bookmark_album
 import me.knighthat.kreate3.composeapp.resources.error_remove_bookmark
+import me.knighthat.kreate3.composeapp.resources.error_source_not_found_album
+import me.knighthat.kreate3.composeapp.resources.error_source_not_found_album_unnamed
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.repository.UserAlbumRepository
@@ -96,12 +97,11 @@ class YouTubeAlbumDetailViewModel(
     /** What the screen shows of the album until YouTube answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
-    override val notFound: String
-        get() = context.youTubeNotFound(
+    override suspend fun notFound(): String = youTubeNotFound(
             opened.name,
-            R.string.error_source_not_found_album,
-            R.string.error_source_not_found_album_unnamed
-        )
+        Res.string.error_source_not_found_album,
+        Res.string.error_source_not_found_album_unnamed
+    )
 
     /** The playlist of the album's songs, which is what YouTube saves to the library. */
     @Volatile

@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.settings.data
 
-import android.content.res.Resources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,8 +52,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_clear
+import me.knighthat.kreate3.composeapp.resources.gb
+import me.knighthat.kreate3.composeapp.resources.gib
+import me.knighthat.kreate3.composeapp.resources.mb
+import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.song
+import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.composeapp.resources.status_unlimited
 import me.knighthat.kreate3.composeapp.resources.unit_song
 import me.knighthat.kreate3.database.repository.UserRepository
@@ -68,6 +72,7 @@ import me.knighthat.kreate3.ui.component.SliderIcon
 import me.knighthat.kreate3.ui.component.StopSlider
 import me.knighthat.kreate3.ui.component.StorageUsage
 import me.knighthat.kreate3.ui.component.StorageUse
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.fileSize
 import me.knighthat.kreate3.ui.screen.settings.ConfirmSetting
 import me.knighthat.kreate3.ui.screen.settings.CountSetting
@@ -227,18 +232,21 @@ private fun DataSettingsContent(
         restartApp = true
     ) {
         val resources = LocalResources.current
-        val size = { bytes: Long -> resources.fileSize(bytes, binarySizes) }
         val defaultProfileOnly = defaultProfileName?.let {
             stringResource(
                 R.string.setting_description_default_profile_only,
                 stringResource(Res.string.quoted, it)
             )
         }
-        val cacheWarning = { used: String, bytes: Long ->
+        val cacheWarning: @Composable (String, Long) -> String = { used, bytes ->
             if (bytes <= 0)
-                resources.getString(R.string.dialog_body_turn_off_cache, used)
+                stringResource(R.string.dialog_body_turn_off_cache, used)
             else
-                resources.getString(R.string.dialog_body_shrink_cache, used, size(bytes))
+                stringResource(
+                    R.string.dialog_body_shrink_cache,
+                    used,
+                    fileSize(bytes, binarySizes).asString(),
+                )
         }
 
         SettingsSection(stringResource(R.string.setting_header_storage))
@@ -298,9 +306,13 @@ private fun DataSettingsContent(
             // Downloads apply at once, nothing to restart for
             shrinkWarning = { used, bytes ->
                 if (bytes <= 0)
-                    resources.getString(R.string.dialog_body_turn_off_downloads, used)
+                    stringResource(R.string.dialog_body_turn_off_downloads, used)
                 else
-                    resources.getString(R.string.dialog_body_shrink_downloads, used, size(bytes))
+                    stringResource(
+                        R.string.dialog_body_shrink_downloads,
+                        used,
+                        fileSize(bytes, binarySizes).asString(),
+                    )
             },
             onRestart = null,
             wipe = onDeleteAllDownloads?.let {
@@ -461,7 +473,7 @@ private fun StorageSetting(
     binary: Boolean,
     storage: StorageUse?,
     onSave: (Long) -> Unit,
-    shrinkWarning: (used: String, size: Long) -> String,
+    shrinkWarning: @Composable (used: String, size: Long) -> String,
     onRestart: (() -> Unit)?,
     wipe: Wipe?,
 ) {
@@ -644,7 +656,7 @@ private fun SizeDialog(
                             if (picked == null)
                                 stringResource(R.string.setting_description_between, 0, max)
                             else
-                                sizeLabel(resources, picked, binary)
+                                sizeLabel(picked, binary)
                         )
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -677,19 +689,20 @@ private fun SizeDialog(
  * [bytes] as a size setting reads: off, unlimited, whole GiB or MiB (GB or MB unless [binary]),
  * or a short size when it isn't of whole units.
  */
-private fun sizeLabel(resources: Resources, bytes: Long, binary: Boolean): String {
+@Composable
+private fun sizeLabel(bytes: Long, binary: Boolean): String {
     val giga = giga(binary)
     val mega = mega(binary)
     return when {
-        bytes <= 0 -> resources.getString(R.string.status_off)
-        bytes == Long.MAX_VALUE -> resources.getString(R.string.status_unlimited)
+        bytes <= 0 -> stringResource(Res.string.status_off)
+        bytes == Long.MAX_VALUE -> stringResource(Res.string.status_unlimited)
         bytes % giga == 0L ->
-            resources.getString(if (binary) R.string.gib else R.string.gb, "${bytes / giga}")
+            stringResource(if (binary) Res.string.gib else Res.string.gb, "${bytes / giga}")
 
         bytes % mega == 0L ->
-            resources.getString(if (binary) R.string.mib else R.string.mb, "${bytes / mega}")
+            stringResource(if (binary) Res.string.mib else Res.string.mb, "${bytes / mega}")
 
-        else -> resources.fileSize(bytes, binary)
+        else -> fileSize(bytes, binary).asString()
     }
 }
 

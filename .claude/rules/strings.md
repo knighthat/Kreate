@@ -67,7 +67,7 @@ How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, pub
 
 `composeApp/src/androidMain/res/values/android.strings.xml` holds Android-resource copies of the
 texts that code reading `R.string` still needs (notifications, Android Auto, the playback service,
-`Context.getString` helpers like `Resources.itemName`, TV's `AppR`), with the quotes escaped and
+`MediaItem` subtitles, TV's `AppR`), with the quotes escaped and
 `%%` for the percent sign. It is generated from the compose resources: change the text in
 `composeResources` and in the copy, and delete the copy once nothing reads `R.string.<key>` of it.
 `notifications.strings.xml` stays an Android resource (notification builders can't suspend).

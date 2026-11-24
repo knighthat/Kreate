@@ -19,7 +19,6 @@
 <!-- Button texts and menu items. -->
 <!-- Copies of texts in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
 <resources>
-    <string name="action_undo">Undo</string>
     <string name="action_search">Search</string>
     <string name="action_clear">Clear</string>
     <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
@@ -30,36 +29,13 @@
     <!-- %1$d is a whole number, the percentage sign follows it -->
     <string name="percent">%1$d%%</string>
     <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="bytes">%1$s B</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
     <string name="kib">%1$s KiB</string>
     <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
     <string name="mib">%1$s MiB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="gib">%1$s GiB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="tib">%1$s TiB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="pib">%1$s PiB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="kb">%1$s kB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="mb">%1$s MB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="gb">%1$s GB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="tb">%1$s TB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="pb">%1$s PB</string>
     <string name="playlist_type_monthly">Monthly</string>
     <string name="app_name" translatable="false">Kreate</string>
     <string name="error_reason_unknown">something went wrong</string>
-    <string name="snackbar_this_song">this song</string>
     <string name="error_download_failed">Couldn\'t download</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate -->
-    <string name="error_server_certificate_untrusted">%1$s\'s certificate isn\'t trusted</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Can't reach" = no network connection to it -->
-    <string name="error_unreachable">Can\'t reach %1$s</string>
     <string name="error_nothing_to_play">Nothing to play</string>
     <!-- %1$s is what the user said to a voice assistant, in quotes (the user's own text). Nothing in the library matched it -->
     <string name="error_voice_search_no_match">Couldn\'t find %1$s</string>
@@ -109,37 +85,7 @@
     <string name="error_playlist_save_changes">Couldn\'t save the changes: %1$s</string>
     <string name="snackbar_changes_saved">Changes saved</string>
     <string name="error_playlist_changed_on_server">The playlist changed on the server, your changes weren\'t saved</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the album in quotes. The source has no such album -->
-    <string name="error_source_not_found_album">%1$s doesn\'t have the album %2$s</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the album's title isn't known; "this album" is the album the user opened -->
-    <string name="error_source_not_found_album_unnamed">%1$s doesn\'t have this album</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the artist in quotes. The source has no such artist -->
-    <string name="error_source_not_found_artist">%1$s doesn\'t have the artist %2$s</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the artist's title isn't known; "this artist" is the artist the user opened -->
-    <string name="error_source_not_found_artist_unnamed">%1$s doesn\'t have this artist</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the playlist in quotes. The source has no such playlist -->
-    <string name="error_source_not_found_playlist">%1$s doesn\'t have the playlist %2$s</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the playlist's title isn't known; "this playlist" is the playlist the user opened -->
-    <string name="error_source_not_found_playlist_unnamed">%1$s doesn\'t have this playlist</string>
-    <string name="snackbar_this_album">this album</string>
-    <string name="snackbar_this_artist">this artist</string>
     <string name="snackbar_this_playlist">this playlist</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the reason the source gave, text that is not translated -->
-    <string name="error_source_refused">%1$s refused: %2$s</string>
-    <!-- %1$d is the status code (a number) the server answered with, e.g. 403. Shown only when the server sent no message of its own -->
-    <string name="error_server_code">error %1$d</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the reason from the network, e.g. a timeout, text that may not be translated -->
-    <string name="error_server_unreachable">Can\'t reach %1$s: %2$s</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. Certificate = the server's security certificate -->
-    <string name="error_server_certificate_changed">%1$s\'s certificate changed, check it in %2$s settings</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. Asks the user to log in to the server, "sign in" is a verb -->
-    <string name="error_server_not_configured">Sign in to %1$s in %2$s settings</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Its answer wasn't a valid OpenSubsonic answer -->
-    <string name="error_server_unexpected">%1$s sent something unexpected</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "This" is the content the user tried to open (a list, an album...) -->
-    <string name="error_server_load">Couldn\'t load this from %1$s</string>
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. The user switched the server off in settings -->
-    <string name="error_server_off">%1$s is turned off, turn it on in %2$s settings</string>
     <plurals name="song">
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
@@ -151,10 +97,6 @@
     <plurals name="second">
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
-    </plurals>
-    <plurals name="hour">
-        <item quantity="one">%1$d hour</item>
-        <item quantity="other">%1$d hours</item>
     </plurals>
     <plurals name="playlist">
         <item quantity="one">%1$d playlist</item>
@@ -180,11 +122,7 @@
     <string name="screen_title_disliked">Disliked</string>
     <string name="screen_title_downloaded">Downloaded</string>
     <string name="screen_title_switch_profile">Switch profile</string>
-    <string name="screen_title_network">Network</string>
     <string name="semantic_settings">Settings</string>
-    <!--<editor-fold defaultstate="collapsed" desc="Statuses">-->
-    <string name="status_off">Off</string>
-    <string name="status_unlimited">Unlimited</string>
     <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
     <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
     <string name="status_unknown_file">Unknown file</string>

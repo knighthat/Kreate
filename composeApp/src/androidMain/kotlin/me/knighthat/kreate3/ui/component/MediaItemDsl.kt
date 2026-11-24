@@ -42,6 +42,7 @@ import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
 import me.knighthat.kreate3.source.local.albumArtUri
 import org.koin.core.context.GlobalContext
 import kotlin.time.Duration
@@ -271,7 +272,7 @@ fun UserPlaylist.toMediaItem(): MediaItem =
                     GlobalContext.get().get<Context>().getString(R.string.playlist_type_monthly)
                 else
                     null,
-                GlobalContext.get().get<Context>().resources.sourceName(origin)
+                GlobalContext.get().get<Context>().sourceNameOf(origin)
             )
         )
         setArtworkUri(thumbnail?.toAndroidUri())
@@ -389,7 +390,7 @@ fun Artist.toLiveMediaItem(
 fun UserPlaylist.toLiveMediaItem(thumbnail: com.eygraber.uri.Uri? = this.thumbnail): MediaItem =
     mediaItem(checkNotNull(remoteId) { "A playlist of an online catalog has a remote id" }) {
         setTitle(name)
-        setSubtitle(GlobalContext.get().get<Context>().resources.sourceName(origin))
+        setSubtitle(GlobalContext.get().get<Context>().sourceNameOf(origin))
         setArtworkUri(thumbnail?.toAndroidUri())
         setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
         setExtras(extras {
@@ -400,3 +401,14 @@ fun UserPlaylist.toLiveMediaItem(thumbnail: com.eygraber.uri.Uri? = this.thumbna
         setIsBrowsable(true)
         setIsPlayable(false)
     }
+
+/**
+ * The name of the source of [origin], from Android resources: a [MediaItem] is built where nothing
+ * can suspend to read a compose resource.
+ */
+private fun Context.sourceNameOf(origin: Origin): String = when (origin) {
+    Origin.LOCAL -> getString(R.string.source_local)
+    Origin.YOUTUBE -> getString(R.string.source_ytm)
+    Origin.OPEN_SUBSONIC ->
+        OpenSubsonicServer.name ?: getString(R.string.source_opensubsonic)
+}

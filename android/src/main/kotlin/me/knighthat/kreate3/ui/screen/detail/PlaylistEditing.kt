@@ -249,12 +249,11 @@ fun rememberPlaylistEditing(
 }
 
 /** "Removed "title" from playlist", with an Undo that runs [undo]. */
-internal fun removedMessage(
+internal suspend fun removedMessage(
     resources: Resources,
     song: MediaItem,
     undo: () -> Unit,
 ): Message = undoMessage(
-    resources,
     resources.getString(
         R.string.snackbar_removed_from_playlist,
         songsLabel(resources, listOf(song))

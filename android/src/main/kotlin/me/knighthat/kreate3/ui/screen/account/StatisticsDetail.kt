@@ -39,6 +39,7 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.minute
 import me.knighthat.kreate3.ui.component.SectionTitle
+import me.knighthat.kreate3.ui.component.UiText
 import org.jetbrains.compose.resources.pluralStringResource
 import kotlin.time.Duration
 
@@ -117,13 +118,17 @@ internal fun previewListeningCharts(): ListeningCharts {
     val hours = listOf(0, 0, 0, 0, 0, 0, 1, 3, 5, 2, 1, 0, 4, 2, 1, 1, 3, 6, 9, 12, 8, 5, 2, 1)
     return ListeningCharts(
         overTime = listOf(3f, 8f, 2f, 0f, 12f, 6f, 9f, 4f, 7f, 10f).mapIndexed { i, value ->
-            ChartBar(value, "Month ${i + 1}", "Month ${i + 1} · ${value.toInt()} minutes")
+            ChartBar(
+                value,
+                "Month ${i + 1}",
+                UiText.Plain("Month ${i + 1} · ${value.toInt()} minutes")
+            )
         },
         byHour = hours.mapIndexed { hour, value ->
-            ChartBar(value.toFloat(), "$hour:00", "$hour:00 · $value minutes")
+            ChartBar(value.toFloat(), "$hour:00", UiText.Plain("$hour:00 · $value minutes"))
         },
         byWeekday = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").mapIndexed { i, day ->
-            ChartBar((i * 7 % 5 + 1).toFloat(), day, "$day · ${i + 1} minutes")
+            ChartBar((i * 7 % 5 + 1).toFloat(), day, UiText.Plain("$day · ${i + 1} minutes"))
         },
     )
 }

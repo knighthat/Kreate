@@ -67,6 +67,7 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.RestartPlayerButton
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.name
@@ -463,7 +464,8 @@ private fun PlayerSettingsContent(
         SettingsItem(
             title = stringResource(R.string.screen_title_voice_search),
             summary = voiceSearchOrigins.takeIf { it.isNotEmpty() }
-                ?.joinToString(", ") { resources.sourceName(it) }
+                ?.map { sourceName(it).asString() }
+                ?.joinToString(", ")
                 ?: stringResource(Res.string.status_off),
             onClick = onOpenVoiceSearch,
         )

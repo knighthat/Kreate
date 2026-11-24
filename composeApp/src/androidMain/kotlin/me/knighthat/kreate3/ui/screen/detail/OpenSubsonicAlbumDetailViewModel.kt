@@ -81,7 +81,7 @@ class OpenSubsonicAlbumDetailViewModel(
     /** What the screen shows of the album until the server answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
-    override val notFound: String get() = context.serverOff()
+    override suspend fun notFound(): String = serverOff()
 
     /** Whether the user may make shares on the server, `false` until that is known. */
     val canShare = provider.canShare(viewModelScope)

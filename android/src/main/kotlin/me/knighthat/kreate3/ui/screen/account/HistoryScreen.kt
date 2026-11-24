@@ -84,6 +84,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SongMenuAction
 import me.knighthat.kreate3.ui.component.SortOrderButton
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -305,7 +306,7 @@ private fun GroupHeader(
         listOf(
             resources.getQuantityString(R.plurals.play, it.plays, it.plays),
             resources.getQuantityString(R.plurals.song, it.songs, it.songs),
-            resources.timeSpent(it.timeSpent),
+            timeSpent(it.timeSpent).asString(),
         ).joinToString(" · ")
     }
     val summaryColor = MaterialTheme.colorScheme.onSurfaceVariant

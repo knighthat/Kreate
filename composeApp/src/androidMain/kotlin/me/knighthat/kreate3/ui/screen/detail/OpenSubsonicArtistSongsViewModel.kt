@@ -45,7 +45,7 @@ class OpenSubsonicArtistSongsViewModel(
     /** The artist's name as their screen had it, `null` when they have none. */
     val name: String? = savedStateHandle[OpenSubsonicArtistSongs.NAME]
 
-    override val notFound: String get() = context.serverOff()
+    override suspend fun notFound(): String = serverOff()
 
     init {
         load()

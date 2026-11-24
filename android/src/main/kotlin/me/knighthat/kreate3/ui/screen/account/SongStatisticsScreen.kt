@@ -41,6 +41,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
@@ -125,7 +126,7 @@ private fun SongNumbers(state: SongStatisticsState) {
             stringResource(R.string.statistics_song_listens) to "${state.listens}",
             stringResource(R.string.statistics_plays) to "${state.plays}",
             stringResource(R.string.statistics_time_listened) to
-                    resources.timeSpent(state.timeSpent),
+                    timeSpent(state.timeSpent).asString(),
             stringResource(R.string.statistics_song_first_discovered) to context.playDate(state.firstPlayed),
             stringResource(R.string.statistics_last_played) to context.playDate(state.lastPlayed),
         )

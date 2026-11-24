@@ -210,9 +210,11 @@ internal fun QueuePage(
                                 val position = positionOf(entry)
                                 entries = entries.filterNot { it.key == entry.key }
                                 controller.remove(position)
-                                notifier.post(undoMessage(resources, removedFromQueue) {
-                                    controller.add(listOf(entry.item), position)
-                                })
+                                notifier.post {
+                                    undoMessage(removedFromQueue) {
+                                        controller.add(listOf(entry.item), position)
+                                    }
+                                }
                             },
                         )
                     },

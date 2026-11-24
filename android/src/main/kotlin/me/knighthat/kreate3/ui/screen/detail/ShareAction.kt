@@ -39,6 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.MessageDuration
@@ -49,9 +51,11 @@ import me.knighthat.kreate3.provider.opensubsonic.Shareable
 import me.knighthat.kreate3.provider.youtube.YouTubeLinks
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.ShareButton
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.localSongId
-import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.component.origin
+import me.knighthat.kreate3.ui.component.sourceName
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 
 /** Opens the system's share sheet with [link], titled [title]. */
@@ -90,13 +94,29 @@ enum class ShareKind(
     ),
 }
 
+/** [withName] filled with [args] and the quoted [name], [without] when the name isn't known. */
+private suspend fun shareText(
+    resources: Resources,
+    name: String?,
+    @StringRes withName: Int,
+    @StringRes without: Int,
+    vararg args: Any,
+): String {
+    val known = name?.takeIf { it.isNotBlank() } ?: return resources.getString(without, *args)
+    return resources.getString(withName, *args, getString(Res.string.quoted, known))
+}
+
 /** What to tell the user when no link could be made for the [kind] item titled [title]. */
-internal fun Throwable.shareFailure(resources: Resources, title: String?, kind: ShareKind): String {
-    val server = resources.openSubsonicName()
+internal suspend fun Throwable.shareFailure(
+    resources: Resources,
+    title: String?,
+    kind: ShareKind,
+): String {
+    val server = sourceName(Origin.OPEN_SUBSONIC).get()
     return when ((this as? ServerException)?.check) {
         // The button only shows to an account that may share, so the server doesn't share this
         is ServerCheck.Rejected ->
-            resources.named(title, kind.unsupported, kind.unsupportedUnnamed, server)
+            shareText(resources, title, kind.unsupported, kind.unsupportedUnnamed, server)
 
         is ServerCheck.Unreachable,
         is ServerCheck.UntrustedCertificate,
@@ -105,8 +125,8 @@ internal fun Throwable.shareFailure(resources: Resources, title: String?, kind: 
             server
         )
 
-        null -> message ?: resources.named(title, kind.cantShare, kind.cantShareUnnamed)
-        else -> resources.named(title, kind.cantShare, kind.cantShareUnnamed)
+        null -> message ?: shareText(resources, title, kind.cantShare, kind.cantShareUnnamed)
+        else -> shareText(resources, title, kind.cantShare, kind.cantShareUnnamed)
     }
 }
 

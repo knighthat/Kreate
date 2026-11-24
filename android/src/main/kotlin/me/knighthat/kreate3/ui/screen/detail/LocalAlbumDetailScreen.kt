@@ -130,13 +130,13 @@ fun LocalAlbumDetailScreen(
             onReorder = viewModel::reorder,
             onResetOrder = {
                 viewModel.resetOrder { reset, undo ->
-                    notifier.post(
+                    notifier.post {
                         when {
                             !reset -> Message(resetFailed)
-                            undo != null -> undoMessage(resources, orderReset, undo)
+                            undo != null -> undoMessage(orderReset, undo)
                             else -> Message(orderReset)
                         }
-                    )
+                    }
                 }
             },
             onMoveSong = { song, after ->

@@ -68,7 +68,7 @@ class OpenSubsonicPlaylistDetailViewModel(
     /** What the screen shows of the playlist until the server answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
-    override val notFound: String get() = context.serverOff()
+    override suspend fun notFound(): String = serverOff()
 
     /** Whether the user may make shares on the server, `false` until that is known. */
     val canShare = provider.canShare(viewModelScope)
@@ -101,13 +101,13 @@ class OpenSubsonicPlaylistDetailViewModel(
                     when (provider.rearrangePlaylist(playlistId) { place(it, changes) }) {
                         true -> SaveResult.Saved
                         false -> SaveResult.Changed
-                        null -> SaveResult.Failed(context.serverOff())
+                        null -> SaveResult.Failed(serverOff())
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: ServerException) {
                     Logger.w(e, TAG) { "Couldn't save the changes of playlist $playlistId" }
-                    SaveResult.Failed(e.reason(context))
+                    SaveResult.Failed(e.reason())
                 }
             },
             applied = { result, songs ->

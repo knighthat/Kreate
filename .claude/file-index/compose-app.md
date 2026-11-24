@@ -163,10 +163,8 @@ Moved there with them: `notification/UndoMessage.kt` (suspend `undoMessage(text,
 `storageUse`), `ui/screen/account/TimeSpent.kt` (`timeSpent` as `UiText`), `SongReactions.kt`
 (`reactToSong` returns a `UiText?`), `ui/screen/detail/SourceToggle.kt` (`failure` returns a
 `UiText`;
-`itemName`, `named`, `serverFailure`, `youTubeFailure`). The `Resources`-based twins for code that
-can't
-suspend are in `androidMain`: `notification/AndroidUndoMessage.kt`,
-`ui/component/AndroidSourceNames.kt`,
-`AndroidStorageSizes.kt`, `ui/screen/account/AndroidTimeSpent.kt`,
-`ui/screen/detail/AndroidItemNames.kt`;
+`itemName`, `named`, `serverFailure`, `youTubeFailure`). No `Resources`-based twins are left: code
+that
+can't suspend reads the few keys it needs from `android.strings.xml` (`MediaItemDsl`'s
+`sourceNameOf`);
 `ui/component/DownloadStageLabels.kt` has `DownloadStage.labelRes`.

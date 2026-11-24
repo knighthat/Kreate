@@ -93,10 +93,12 @@ import androidx.compose.ui.util.lerp
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.repository.RemoteSong
@@ -588,14 +590,14 @@ private fun rememberSongLookup(item: MediaItem): SongLookup {
             scope = scope,
             fetch = { youTube.songDetailsOf(listOf(mediaId)).firstOrNull() },
             onFailure = {
-                notifier.post(
+                notifier.post {
                     Message(
                         resources.getString(
                             R.string.error_song_lookup,
-                            resources.itemName(title, R.string.snackbar_this_song)
+                            itemName(title, Res.string.snackbar_this_song).get()
                         )
                     )
-                )
+                }
             },
         )
     }
@@ -654,6 +656,7 @@ private fun SongMenuActions(
     onPickPlaylist: () -> Unit,
 ) {
     val playback = koinInject<PlaybackController>()
+    val appScope = koinInject<CoroutineScope>()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val navigator = LocalNavigator.current
@@ -680,9 +683,9 @@ private fun SongMenuActions(
                 val items = listOf(item)
                 val start = playback.state.value.index + 1
                 playback.add(items, start)
-                notifier.post(undoMessage(resources, willPlayNext(resources, items)) {
-                    playback.undoAdd(items, start)
-                })
+                notifier.post {
+                    undoMessage(willPlayNext(resources, items)) { playback.undoAdd(items, start) }
+                }
             }
         }
         MenuRow(
@@ -691,7 +694,11 @@ private fun SongMenuActions(
             enabled = playable
         ) {
             close {
-                playback.queue(resources, QueueAction.ENQUEUE, listOf(item))?.let(notifier::post)
+                // The app's scope, the menu is gone before the text is read
+                appScope.launch(Dispatchers.Default) {
+                    playback.queue(resources, QueueAction.ENQUEUE, listOf(item))
+                        ?.let(notifier::post)
+                }
             }
         }
     }
@@ -721,14 +728,14 @@ private fun SongMenuActions(
                 if (route != null) {
                     close { openRoute(route) }
                 } else {
-                    notifier.post(
+                    notifier.post {
                         Message(
                             resources.getString(
                                 R.string.error_song_album_not_found,
-                                resources.itemName(item.songTitle(), R.string.snackbar_this_song)
+                                itemName(item.songTitle(), Res.string.snackbar_this_song).get()
                             )
                         )
-                    )
+                    }
                 }
             }
         }
@@ -751,14 +758,14 @@ private fun SongMenuActions(
                 } else if (found.size > 1) {
                     onPickArtist()
                 } else {
-                    notifier.post(
+                    notifier.post {
                         Message(
                             resources.getString(
                                 R.string.error_artist_not_found,
-                                resources.itemName(item.songTitle(), R.string.snackbar_this_song)
+                                itemName(item.songTitle(), Res.string.snackbar_this_song).get()
                             )
                         )
-                    )
+                    }
                 }
             }
             if (artists.size == 1)

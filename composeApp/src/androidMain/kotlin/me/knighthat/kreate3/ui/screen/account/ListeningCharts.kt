@@ -21,6 +21,7 @@ package me.knighthat.kreate3.ui.screen.account
 import android.content.Context
 import android.text.format.DateUtils
 import me.knighthat.kreate3.database.model.PlaybackHistory
+import me.knighthat.kreate3.ui.component.UiText
 import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.TimeZone
@@ -32,7 +33,7 @@ import kotlin.time.Duration
  * @property label the bar's name on the axis; the chart picks which to show
  * @property detail what the chart says when the bar is tapped
  */
-data class ChartBar(val value: Float, val label: String, val detail: String)
+data class ChartBar(val value: Float, val label: String, val detail: UiText)
 
 /** The time listened in some plays over the days, by hour and by day of the week. */
 data class ListeningCharts(
@@ -148,7 +149,8 @@ private fun Context.byWeekday(plays: List<PlaybackHistory>, zone: TimeZone): Lis
     }
 }
 
-private fun Context.detail(label: String, time: Duration) = "$label · ${resources.timeSpent(time)}"
+private fun detail(label: String, time: Duration): UiText =
+    UiText.Join(listOf(UiText.Plain(label), timeSpent(time)), " · ")
 
 private fun Calendar.startOfDay() {
     set(Calendar.HOUR_OF_DAY, 0)

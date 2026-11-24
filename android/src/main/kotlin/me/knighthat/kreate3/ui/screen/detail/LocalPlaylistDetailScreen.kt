@@ -170,13 +170,13 @@ fun LocalPlaylistDetailScreen(
                         R.string.snackbar_removed_from_playlist,
                         songsLabel(resources, listOf(song))
                     )
-                    notifier.post(
+                    notifier.post {
                         when {
                             !removed -> Message(removeFailed)
-                            undo != null -> undoMessage(resources, removedFrom, undo)
+                            undo != null -> undoMessage(removedFrom, undo)
                             else -> Message(removedFrom)
                         }
-                    )
+                    }
                 }
             },
             exportId = viewModel.playlistId,

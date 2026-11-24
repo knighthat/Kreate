@@ -60,6 +60,9 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.PlaylistRepository
@@ -378,14 +381,14 @@ internal fun CollectionMenuContent(
     var artists by remember { mutableStateOf<List<SongArtist>>(emptyList()) }
     var confirmDelete by remember { mutableStateOf(false) }
     val title = item.mediaMetadata.title?.toString()?.takeIf { it.isNotBlank() }
-    val name = resources.itemName(
+    val name = itemName(
         title,
         when (kind) {
-            CollectionKind.ALBUM -> R.string.snackbar_this_album
-            CollectionKind.ARTIST -> R.string.snackbar_this_artist
-            CollectionKind.PLAYLIST -> R.string.snackbar_this_playlist
+            CollectionKind.ALBUM -> Res.string.snackbar_this_album
+            CollectionKind.ARTIST -> Res.string.snackbar_this_artist
+            CollectionKind.PLAYLIST -> Res.string.snackbar_this_playlist
         }
-    )
+    ).asString()
 
     /** Fetches what [fetch] gives under a spinner on the control [key], then hands it to [then]. */
     fun <T : Any> withFetched(key: Any, fetch: suspend () -> T?, then: (T) -> Unit) {

@@ -102,7 +102,7 @@ fun YouTubePlaylistDetailScreen(
                     viewModel.startEditing(new) { notifier.post(it) }
                 }
             },
-            onRemoved = { song, undo -> notifier.post(removedMessage(resources, song, undo)) },
+            onRemoved = { song, undo -> notifier.post { removedMessage(resources, song, undo) } },
             onAskDelete = viewModel.edit::askDelete,
             onCancelDelete = viewModel.edit::cancelDelete,
             onDelete = {

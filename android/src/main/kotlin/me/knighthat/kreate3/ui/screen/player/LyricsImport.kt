@@ -36,6 +36,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.lyrics.parseLyrics
@@ -45,6 +47,7 @@ import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.MessageDuration
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.playback.songTitle
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import org.koin.compose.koinInject
 import java.io.ByteArrayOutputStream
@@ -228,8 +231,8 @@ internal fun rememberLyricsImport(
     val resources = LocalResources.current
     val launcher = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val songName = resources.itemName(item.songTitle(), R.string.snackbar_this_song)
         scope.launch {
+            val songName = itemName(item.songTitle(), Res.string.snackbar_this_song).get()
             val message = try {
                 importLyricsFile(resolver, uri, item.mediaId, songs)
                 withContext(Dispatchers.Main) {
@@ -268,8 +271,8 @@ internal fun removeImportedLyrics(
     notifier: Notifier,
     scope: CoroutineScope,
 ) {
-    val songName = resources.itemName(item.songTitle(), R.string.snackbar_this_song)
     scope.launch {
+        val songName = itemName(item.songTitle(), Res.string.snackbar_this_song).get()
         val message = try {
             songs.deleteLyrics(item.mediaId, LyricsProvider.FILE)
             withContext(Dispatchers.Main) {

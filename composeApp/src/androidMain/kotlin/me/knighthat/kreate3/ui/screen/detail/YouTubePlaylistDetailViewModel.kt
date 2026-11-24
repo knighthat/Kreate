@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_source_not_found_playlist
+import me.knighthat.kreate3.composeapp.resources.error_source_not_found_playlist_unnamed
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Notifier
@@ -94,12 +96,11 @@ class YouTubePlaylistDetailViewModel(
     /** What the screen shows of the playlist until YouTube answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
-    override val notFound: String
-        get() = context.youTubeNotFound(
+    override suspend fun notFound(): String = youTubeNotFound(
             opened.name,
-            R.string.error_source_not_found_playlist,
-            R.string.error_source_not_found_playlist_unnamed
-        )
+        Res.string.error_source_not_found_playlist,
+        Res.string.error_source_not_found_playlist_unnamed
+    )
 
     /**
      * Whether the playlist is in the library of the signed in account ("Add to library"). Off
@@ -244,7 +245,7 @@ class YouTubePlaylistDetailViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: YouTubeException) {
-                onFailed(e.reason(context))
+                onFailed(e.reason())
             } finally {
                 _preparing.value = false
             }
@@ -270,7 +271,7 @@ class YouTubePlaylistDetailViewModel(
                     throw e
                 } catch (e: YouTubeException) {
                     Logger.w(e, TAG) { "Couldn't save the changes of playlist $playlistId" }
-                    SaveResult.Failed(e.reason(context))
+                    SaveResult.Failed(e.reason())
                 }
             },
             applied = { result, arranged ->

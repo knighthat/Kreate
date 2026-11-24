@@ -64,6 +64,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.SongItem
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewArtists
@@ -312,7 +313,7 @@ private fun SummaryTiles(summary: ListeningSummary, previous: ListeningSummary?)
             modifier = Modifier.height(IntrinsicSize.Min),
         ) {
             SummaryTile(
-                value = resources.timeSpent(summary.timeSpent),
+                value = timeSpent(summary.timeSpent).asString(),
                 caption = stringResource(R.string.statistics_summary_title_time_listened),
                 change = change(
                     summary.timeSpent.inWholeSeconds,

@@ -109,7 +109,7 @@ fun OpenSubsonicPlaylistDetailScreen(
                 }
             },
             onRemoved = { song, undo ->
-                notifier.post(removedMessage(resources, song, undo))
+                notifier.post { removedMessage(resources, song, undo) }
             },
             onAskDelete = viewModel.edit::askDelete,
             onCancelDelete = viewModel.edit::cancelDelete,

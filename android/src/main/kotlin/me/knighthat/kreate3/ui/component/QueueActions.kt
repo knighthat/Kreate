@@ -83,7 +83,7 @@ import org.koin.compose.koinInject
  * @return what to tell the user, with an Undo button for songs added to the queue, `null` when
  * the player shows the result
  */
-fun PlaybackController.queue(
+suspend fun PlaybackController.queue(
     resources: Resources,
     action: QueueAction,
     songs: List<MediaItem>,
@@ -124,7 +124,7 @@ fun PlaybackController.queue(
 
         else -> return null
     }
-    return undoMessage(resources, text) { undoAdd(playable, start) }
+    return undoMessage(text) { undoAdd(playable, start) }
 }
 
 /**
@@ -150,9 +150,11 @@ internal fun PlaybackController.stopUndoable(resources: Resources, notifier: Not
     val position = position()
     stop()
     if (items.isEmpty()) return
-    notifier.post(undoMessage(resources, resources.getString(R.string.snackbar_playback_stopped)) {
-        restore(items, state.index, position, state.isPlaying)
-    })
+    notifier.post {
+        undoMessage(resources.getString(R.string.snackbar_playback_stopped)) {
+            restore(items, state.index, position, state.isPlaying)
+        }
+    }
 }
 
 /**
@@ -167,11 +169,13 @@ internal fun PlaybackController.clearUndoable(resources: Resources, notifier: No
     if (index !in items.indices || items.size == 1) return
     val before = items.subList(0, index).toList()
     val after = items.subList(index + 1, items.size).toList()
-    notifier.post(undoMessage(resources, resources.getString(R.string.snackbar_queue_cleared)) {
-        // In order, the second one counts the first one's songs
-        add(before, 0)
-        add(after, before.size + 1)
-    })
+    notifier.post {
+        undoMessage(resources.getString(R.string.snackbar_queue_cleared)) {
+            // In order, the second one counts the first one's songs
+            add(before, 0)
+            add(after, before.size + 1)
+        }
+    }
 }
 
 /** The song's quoted title when [songs] is one, else how many there are, like "3 songs". */

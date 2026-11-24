@@ -23,10 +23,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import org.junit.After
@@ -49,7 +52,7 @@ class LiveDetailViewModelTest {
         disliked: Flow<Set<String>> = flowOf(emptySet()),
         var fetch: suspend () -> String?,
     ) : LiveDetailViewModel<String>(RuntimeEnvironment.getApplication(), disliked, dispatcher) {
-        override val notFound = "Not here"
+        override suspend fun notFound() = "Not here"
         override suspend fun fetch(): String? = fetch.invoke()
         override fun String.withoutSongs(disliked: Set<String>) =
             split(",").filterNot { it in disliked }.joinToString(",")
@@ -61,8 +64,11 @@ class LiveDetailViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun failureOf(error: Exception): LiveState<String> =
-        Detail { throw error }.apply { load() }.state.value
+    /** The explanation reads the app's texts, which takes a moment off the test's thread. */
+    private fun failureOf(error: Exception): LiveState<String> = runBlocking {
+        val detail = Detail { throw error }.apply { load() }
+        withTimeout(5_000) { detail.state.first { it !is LiveState.Loading } }
+    }
 
     @Test
     fun itIsLoadingUntilTheFetchIsDone() {

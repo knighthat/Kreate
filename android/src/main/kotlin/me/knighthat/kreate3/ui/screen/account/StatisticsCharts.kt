@@ -97,6 +97,7 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.database.model.OriginTime
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.Thumbnail
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.theme.chartColors
@@ -131,6 +132,7 @@ internal fun TimeColumnChart(
     val typography = MaterialTheme.typography
     // The formatters are remembered once, they read the bars shown now
     val shown by rememberUpdatedState(bars)
+    val details by rememberUpdatedState(bars.map { it.detail.asString() })
 
     val chart = rememberCartesianChart(
         rememberColumnCartesianLayer(
@@ -168,7 +170,7 @@ internal fun TimeColumnChart(
             ),
             valueFormatter = remember {
                 DefaultCartesianMarker.ValueFormatter { _, targets ->
-                    targets.firstOrNull()?.let { shown.getOrNull(it.x.roundToInt())?.detail }
+                    targets.firstOrNull()?.let { details.getOrNull(it.x.roundToInt()) }
                         .orEmpty()
                 }
             },
@@ -230,7 +232,7 @@ internal fun ArtistColumns(artists: List<RankedItem>, onOpen: (MediaItem) -> Uni
             ) {
                 artists.forEachIndexed { index, artist ->
                     val name = artist.item.mediaMetadata.title?.toString().orEmpty()
-                    val said = "$name, ${resources.timeSpent(artist.timeSpent)}"
+                    val said = "$name, ${timeSpent(artist.timeSpent).asString()}"
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
@@ -442,7 +444,7 @@ internal fun SourcesPie(origins: List<OriginTime>) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            resources.timeSpent(origin.timeSpent),
+                            timeSpent(origin.timeSpent).asString(),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

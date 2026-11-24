@@ -58,6 +58,7 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.Tooltip
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.fileSize
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.navigation.LocalNavigator
@@ -187,7 +188,7 @@ private fun RemoteBackupsContent(
                     )
                 }
                 items(state.files, key = RemoteFile::name) { file ->
-                    val size = resources.fileSize(file.size, binarySizes)
+                    val size = fileSize(file.size, binarySizes).asString()
                     val step = restoring?.takeIf { it.file == file }?.step
                     val uploaded = file.lastModified
                     val summary = when {

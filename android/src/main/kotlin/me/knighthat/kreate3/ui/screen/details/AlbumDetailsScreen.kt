@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,12 +42,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzAlbum
 import me.knighthat.kreate3.musicbrainz.MusicBrainzLink
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.screen.detail.itemName
@@ -106,10 +107,7 @@ private fun AlbumDetailsContent(
         ) { CircularProgressIndicator() }
 
         AlbumDetailsState.NotFound -> Notice(padding) {
-            val album = LocalResources.current.itemName(
-                title.ifBlank { null },
-                R.string.snackbar_this_album
-            )
+            val album = itemName(title.ifBlank { null }, Res.string.snackbar_this_album).asString()
             Message(
                 stringResource(
                     R.string.screen_album_details_status_not_found,

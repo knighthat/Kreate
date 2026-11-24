@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -71,6 +70,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.lyrics.LyricsFinder
@@ -82,6 +83,7 @@ import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.songTitle
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.theme.forLyrics
@@ -261,7 +263,7 @@ private fun LyricsPageContent(
     onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val song = LocalResources.current.itemName(songTitle, R.string.snackbar_this_song)
+    val song = itemName(songTitle, Res.string.snackbar_this_song).asString()
     when (val shown = state) {
         is LyricsState.Found -> {
             val footer = listOfNotNull(

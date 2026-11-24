@@ -55,6 +55,7 @@ import me.knighthat.kreate3.patreon.PatreonSession
 import me.knighthat.kreate3.patreon.RemoteBackups
 import okio.FileSystem
 import okio.buffer
+import org.jetbrains.compose.resources.getString
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -191,7 +192,7 @@ class RemoteBackupsViewModel(
             } catch (e: IOException) {
                 Logger.w(e, TAG) { "Couldn't restore the backup" }
                 notifier.post(
-                    context.getString(Res.string.status_couldnt_read_backup),
+                    getString(Res.string.status_couldnt_read_backup),
                     AppChannel.BACKUP,
                 )
             } finally {
@@ -217,7 +218,7 @@ class RemoteBackupsViewModel(
                     notifier.post(
                         context.getString(
                             R.string.snackbar_remote_backup_deleted,
-                            context.getString(Res.string.quoted, file.name)
+                            getString(Res.string.quoted, file.name)
                         )
                     )
                 }
@@ -271,7 +272,7 @@ class RemoteBackupsViewModel(
                 notifier.post(
                     context.getString(
                         R.string.snackbar_file_saved,
-                        context.getString(Res.string.quoted, file.name)
+                        getString(Res.string.quoted, file.name)
                     )
                 )
             } catch (e: CancellationException) {

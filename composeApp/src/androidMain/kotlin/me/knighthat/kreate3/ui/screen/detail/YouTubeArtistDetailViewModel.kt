@@ -22,9 +22,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.CoroutineScope
-import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.error_follow_artist
+import me.knighthat.kreate3.composeapp.resources.error_source_not_found_artist
+import me.knighthat.kreate3.composeapp.resources.error_source_not_found_artist_unnamed
 import me.knighthat.kreate3.composeapp.resources.error_unfollow_artist
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.database.model.Artist
@@ -89,12 +90,11 @@ class YouTubeArtistDetailViewModel(
      */
     val picture: Uri? = provider.artwork(opened.picture, HEADER_ARTWORK)
 
-    override val notFound: String
-        get() = context.youTubeNotFound(
+    override suspend fun notFound(): String = youTubeNotFound(
             opened.name,
-            R.string.error_source_not_found_artist,
-            R.string.error_source_not_found_artist_unnamed
-        )
+        Res.string.error_source_not_found_artist,
+        Res.string.error_source_not_found_artist_unnamed
+    )
 
     /** The channel subscribed to, which may not be the artist's id. */
     @Volatile
