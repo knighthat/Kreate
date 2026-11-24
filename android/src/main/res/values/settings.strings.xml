@@ -302,7 +302,6 @@
     <string name="setting_description_direct_play_status_cache_off">The song cache is off, songs from %1$s always stream directly</string>
     <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may change this shared setting -->
     <string name="setting_description_default_profile_only">Shared by every profile, only %1$s can change it</string>
-    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may create or restore a backup -->
 
     <!-- statuses of one setting -->
     <!-- Self-signed certificate = a security certificate the server made itself -->

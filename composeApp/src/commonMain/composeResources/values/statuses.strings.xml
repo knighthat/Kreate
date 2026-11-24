@@ -18,10 +18,13 @@
 
 <!-- Single-word statuses that are not tied to one setting (off, on, ...). -->
 <resources>
+    <!--<editor-fold defaultstate="collapsed" desc="Statuses">-->
     <string name="status_off">Off</string>
     <string name="status_unlimited">Unlimited</string>
     <string name="status_backup_saved">Backup saved</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
     <string name="status_couldnt_read_backup">Couldn't read the backup</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be written -->
     <string name="status_couldnt_save_backup">Couldn't save the backup</string>
     <string name="status_unknown_file">Unknown file</string>
 </resources>

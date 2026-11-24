@@ -86,10 +86,6 @@
     <string name="screen_search_status_no_history">Your searches will show up here</string>
     <!-- %1$s is what the user typed, in quotes (the user's own text). Search suggestions -->
     <string name="screen_search_status_no_suggestions">No suggestions for %1$s</string>
-    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for songs -->
-    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for albums -->
-    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for artists -->
-    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for playlists -->
     <string name="screen_youtube_more_status_nothing_here">Nothing here</string>
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Lyrics = the words of the song -->
     <string name="screen_lyrics_status_missing">No lyrics for %1$s</string>
@@ -128,8 +124,6 @@
     <string name="screen_downloaded_status_no_matches">No downloaded songs match the filters</string>
     <string name="status_downloads_waiting_for_wifi">Waiting for Wi-Fi</string>
     <string name="status_downloads_waiting_for_battery">Waiting, the battery is low</string>
-    <!-- %1$s is the downloaded part of a file and %2$s the whole file, both file sizes, e.g. "1.2 MB of 4 MB" -->
-    <!-- %1$s is a percentage, e.g. 40%. A download that was paused (stopped for a while) when it reached that point -->
     <string name="screen_download_queue_status_nothing">Nothing is being downloaded</string>
     <string name="screen_statistics_status_nothing_this_month">Nothing played this month</string>
     <string name="screen_player_status_timer_on_hold_song_end">On hold, until the song ends</string>

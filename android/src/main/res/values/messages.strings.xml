@@ -18,7 +18,6 @@
 
 <!-- Errors shown to the user and snackbar messages. -->
 <resources>
-    <!-- %1$s is the name of this app, Kreate. The chosen file isn't a backup made by it -->
     <string name="error_player_not_ready">Player not ready</string>
     <string name="error_no_equalizer">No equalizer found</string>
     <string name="error_no_browser">No app can open links</string>
@@ -28,7 +27,6 @@
     <string name="error_playlist_delete">Couldn\'t delete the playlist</string>
     <!-- %1$s is the playlist's quoted name -->
     <string name="error_playlist_delete_not_owner">Only the owner can delete %1$s</string>
-    <!-- %1$s is why the server refused, or couldn't be reached -->
     <string name="error_edit_apply">Couldn\'t save the changes</string>
     <string name="error_edit_load">Couldn\'t load the details to edit</string>
     <string name="error_queue_every_song">Couldn\'t get all songs</string>
@@ -40,14 +38,11 @@
     <string name="error_lyrics_file_empty">No lyrics found in the file</string>
     <string name="error_lyrics_import">Couldn\'t save the lyrics</string>
     <string name="error_remove_imported_lyrics">Couldn\'t remove the imported lyrics</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Can't reach" = no network connection to it -->
-    <!-- %1$s is the name of a music database, MusicBrainz (proper noun). Details = extra information about the song, album or artist -->
     <!-- %1$s is the quoted name of an album, artist or playlist, or "this album" etc. when it has none. Shown when its songs can't be loaded to play or add them -->
     <string name="error_collection_songs">Couldn\'t get the songs of %1$s</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="error_export_playlist">Couldn\'t export %1$s</string>
     <string name="error_loudness_failed">Loudness measurement failed</string>
-    <!-- %1$s is what the user said to a voice assistant, in quotes (the user's own text). Nothing in the library matched it -->
     <string name="error_open_file">Couldn\'t open this file</string>
     <string name="error_open_link">Couldn\'t open this link</string>
     <string name="error_font_wrong_type">Pick a .ttf or .otf file</string>
@@ -87,60 +82,14 @@
     <string name="error_share_unreachable">Can\'t reach %1$s to share</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Search" is a verb (look for songs, albums...) -->
     <string name="error_cant_search">Couldn\'t search %1$s</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the reason the source gave, text that is not translated -->
-    <!-- %1$d is the status code (a number) the server answered with, e.g. 403. Shown only when the server sent no message of its own -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the reason from the network, e.g. a timeout, text that may not be translated -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. Certificate = the server's security certificate -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the album in quotes. The source has no such album -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the album's title isn't known; "this album" is the album the user opened -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the artist in quotes. The source has no such artist -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the artist's title isn't known; "this artist" is the artist the user opened -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it); %2$s is the title of the playlist in quotes. The source has no such playlist -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Used when the playlist's title isn't known; "this playlist" is the playlist the user opened -->
-    <!-- %1$s is an album title in quotes, or "this album" when unknown. "Bookmark" is a verb: save the album to the user's library on the source -->
-    <!-- %1$s is an album title in quotes, or "this album" when unknown. Removes the album saved with a bookmark from the user's library on the source -->
-    <!-- %1$s is an artist name in quotes, or "this artist" when unknown. "Follow" = subscribe to the artist on the source -->
-    <!-- %1$s is an artist name in quotes, or "this artist" when unknown. "Unfollow" = cancel the subscription to the artist on the source -->
-    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. "Like" is a verb: the thumbs-up reaction, not "similar to" -->
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Shown when its album or artist can't be fetched to open their page -->
     <string name="error_song_lookup">Couldn\'t load the details of %1$s</string>
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known -->
     <string name="error_song_album_not_found">Couldn\'t find the album of %1$s</string>
     <!-- %1$s is a song or album title in quotes, or "this song" / "this album" when the title isn't known -->
     <string name="error_artist_not_found">Couldn\'t find the artist of %1$s</string>
-    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Takes back the thumbs-up reaction given to the song -->
-    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. "Dislike" is a verb: the thumbs-down reaction -->
-    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Takes back the thumbs-down reaction given to the song -->
-    <!-- %1$s is the item that was changed, in quotes (e.g. a song title) or "this song"/"this album" when unknown; %2$s is the reason, a lowercase fragment from the error_reason_* strings. "Sync" = send the change to the source. "Change reverted" = the change in the app was undone -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). A lowercase fragment used as the reason in "Couldn't sync ...: <reason>"; "reach" = connect over the network -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). A lowercase fragment used as the reason in "Couldn't sync ...: <reason>"; "refused" = rejected the request -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). A lowercase fragment used as the reason in "Couldn't sync ...: <reason>"; "you" is the user, gender unknown -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). A lowercase fragment used as the reason in "Couldn't sync ...: <reason>". Certificate = the server's security certificate -->
-    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The playlist file gives no id for the song -->
-    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The playlist file names no music source for the songs, or one this app doesn't know -->
-    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs were files on a device and this device's library doesn't have them -->
-    <!-- %1$s is the name of a music source, OpenSubsonic (proper noun, don't decline it). A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs aren't from the server the user is signed in to -->
-    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". A song of another music source already uses the same id in the library -->
-    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The file lists the song twice for the same playlist -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs were looked up again and the source no longer has them -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Lowercase fragment after "3 songs skipped:": tracks of another service's playlist (e.g. Spotify) for which no song with the same title, artist and length was found on that source -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Lowercase fragment after "3 songs skipped:": the source couldn't be reached, or refused, before these tracks were searched for -->
-    <!-- %1$s is the reason, a technical error text that may not be translated. Importing = making playlists out of a file the user picked -->
-    <!-- The picked file isn't a playlist file of this app or its old version: its header row (the column names) is wrong. Shown alone, the wrong columns only go to the app log -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. Asks the user to log in to the server, "sign in" is a verb -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Its answer wasn't a valid OpenSubsonic answer -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "This" is the content the user tried to open (a list, an album...) -->
-    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. The user switched the server off in settings -->
 
-    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known; %2$s is the reason, a short text, e.g. "file doesn't exist" -->
     <string name="snackbar_old_app_downloads_confirm">Tap the back arrow to confirm your selection</string>
-    <!-- %1$s is the reason, a technical error text that may not be translated. Settings = the user's preferences; "defaults" = the original values -->
-    <!-- %1$s is the reason, a technical error text that may not be translated. Settings = the user's preferences; "change undone" = the change was reverted -->
-    <!-- %1$s is the reason, a technical error text that may not be translated. Credentials = saved logins; "sign in" is a verb (imperative) -->
-    <!-- %1$s is the reason, a technical error text that may not be translated. Credentials = saved logins -->
-    <!-- %1$s is the reason, a technical error text that may not be translated. Profiles are separate sets of settings and library; app-wide settings are shared by all profiles -->
-    <!-- %1$s is the reason, a technical error text that may not be translated. Profiles are separate sets of settings and library; app-wide settings are shared by all profiles; "change undone" = the change was reverted -->
     <string name="snackbar_nothing_to_pick_albums">No albums to pick from</string>
     <string name="snackbar_nothing_to_pick_artists">No artists to pick from</string>
     <string name="snackbar_nothing_to_pick_playlists">No playlists to pick from</string>
@@ -151,12 +100,6 @@
     <string name="snackbar_playlist_deleted">Deleted %1$s</string>
     <!-- %1$s is a file name in quotes; the file was written where the user picked -->
     <string name="snackbar_file_saved">Saved %1$s</string>
-    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is a counted plural of playlists, e.g. "2 playlists". The songs of a playlist file went into new playlists -->
-    <!-- %1$s is a counted plural of songs, e.g. "3 songs"; %2$s is the reason, a lowercase fragment from the error_reason_import_* strings. Shown under the import's result, one line per reason -->
-    <!-- The playlist file the user picked lists no songs -->
-    <!-- None of the songs of the playlist file could be imported; the reasons follow on the next lines -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Shown under the import's result: the source refused to look the songs up again, which a song taken down or made private does, so they went in as the file has them -->
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Shown under the import's result: the source couldn't be reached (e.g. the connection dropped) to look the songs up again, so they went in as the file has them -->
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="snackbar_playlist_exported">Exported %1$s</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
@@ -166,10 +109,6 @@
     <string name="snackbar_removed_from_queue">Removed from the queue</string>
     <string name="snackbar_queue_cleared">Queue cleared</string>
     <string name="snackbar_playback_stopped">Playback stopped</string>
-    <!-- %1$s is a counted plural, e.g. "3 songs". The thumbs-down reaction was taken back from those songs -->
-    <!-- %1$s is a counted plural, e.g. "3 songs" whose thumbs-down reaction was taken back; %2$d is a whole number, how many songs failed -->
-    <!-- %1$s is a counted plural, e.g. "3 songs". The thumbs-up reaction was taken back from those songs -->
-    <!-- %1$s is a counted plural, e.g. "3 songs" whose thumbs-up reaction was taken back; %2$d is a whole number, how many songs failed -->
     <!-- %1$s is a song title in quotes, or a counted plural such as "3 songs". "The queue" is the list of songs to be played next -->
     <string name="snackbar_added_to_queue">Added %1$s to the queue</string>
     <!-- %1$s is a song title in quotes, or a counted plural such as "3 songs". "Play next" = right after the current song; "play" is a verb -->
@@ -198,7 +137,6 @@
     <string name="snackbar_playlist_options_not_saved">Created %1$s, but its description and visibility weren\'t saved</string>
     <!-- %1$s is the name of the playlist, in quotes -->
     <string name="error_create_playlist">Couldn\'t create %1$s</string>
-    <!-- %1$s is a counted plural, e.g. "3 songs". Their download starts, the songs come from the old version of this app -->
     <!-- %1$s is Discord -->
     <string name="error_discord_sign_in">Couldn\'t sign in to %1$s</string>
     <!-- %1$s is Discord. The app was closed during the sign in, it has to be started again -->

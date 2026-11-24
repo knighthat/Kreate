@@ -57,8 +57,6 @@
     <string name="status_saving">Saving…</string>
     <string name="status_downloading">Downloading…</string>
     <string name="status_deleting">Deleting…</string>
-    <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
-    <!-- A backup file of the app (profiles, settings and library) couldn't be written -->
     <!-- The sign in page of an online service (e.g. Discord, Patreon) is open in the browser and the app waits for it to finish -->
     <string name="status_waiting_for_sign_in_page">Waiting for the sign in page…</string>
     <!-- Value of a date row (e.g. a membership's renewal date) when no date is coming -->

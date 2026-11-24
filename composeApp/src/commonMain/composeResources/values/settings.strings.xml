@@ -18,5 +18,6 @@
 
 <!-- Settings screens: titles, descriptions, headers and the status of one setting. -->
 <resources>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may create or restore a backup -->
     <string name="setting_description_backup_status_default_profile_only">Only %1$s can back up or restore</string>
 </resources>

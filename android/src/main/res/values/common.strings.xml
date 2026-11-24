@@ -20,27 +20,13 @@
 <resources>
     <string name="lufs_symbol" translatable="false">LUFS</string>
     <string name="percent_sign" translatable="false">%</string>
-    <!-- %1$d is a whole number, the percentage sign follows it -->
     <string name="name">Name</string>
     <string name="description">Description</string>
     <string name="title">Title</string>
     <string name="artists">Artists</string>
-    <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
     <string name="sleep_timer_to_end_of_song">Until the song ends</string>
 
-    <!-- Shown as a lyrics source, next to LRCLIB etc.: lyrics the user imported from a file on the device for one song -->
 
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
     <string name="lufs" translatable="false">%1$s LUFS</string>
     <string name="discord" translatable="false">Discord</string>
     <string name="shazam" translatable="false">Shazam</string>
