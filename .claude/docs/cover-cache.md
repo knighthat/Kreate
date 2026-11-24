@@ -31,6 +31,7 @@ hardware bitmaps". The global loader allows hardware bitmaps, so memory-cached c
 hardware on API 26+, local covers included.
 
 Safe ways to read pixels: `.allowHardware(false)` on the request, or `image.toBitmap()` then
-`bitmap.copy(ARGB_8888, false)` when `config == HARDWARE`. `ui/theme/ThumbnailSeed.kt` uses
+`bitmap.copy(ARGB_8888, false)` when `config == HARDWARE`. `ui/theme/CoverSeed.kt` (`:composeApp`)
+uses
 memory-cache hits only when not hardware, otherwise a 48 px request with `allowHardware(false)` and
 `memoryCachePolicy(READ_ONLY)` (so the tiny copy never replaces the screen's cover in memory).

@@ -103,6 +103,8 @@ kotlin {
             implementation(libs.androidx.webkit)
             implementation(libs.aboutlibraries.core)
             implementation(libs.koin.android)
+            // routeViewModel: a screen's view model with its route's values
+            implementation(libs.koin.androidx.compose)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.kotlinx.coroutines.guava)
         }

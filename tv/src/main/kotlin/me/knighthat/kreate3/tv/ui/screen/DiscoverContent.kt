@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.tv.ui.screen
 
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
+import me.knighthat.kreate3.ui.navigation.Route
 
 /**
  * One thing the discover page shows: an album, an artist, a playlist or a song.
@@ -26,12 +27,14 @@ import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
  * @property cover address of the picture drawn on its card, `null` when there is none
  * @property backdrop address of the same picture at the size that fills the screen behind the page
  * while this has the cursor, `null` to use [cover]
+ * @property route the page it opens, `null` for none
  */
 data class DiscoverItem(
     val id: String,
     val title: String,
     val cover: String? = null,
     val backdrop: String? = null,
+    val route: Route? = null,
 )
 
 /**

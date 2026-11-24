@@ -55,11 +55,24 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
+import me.knighthat.kreate3.source.CoverFiles
+import me.knighthat.kreate3.source.DeviceReactions
+import me.knighthat.kreate3.source.DeviceReactionsImpl
 import me.knighthat.kreate3.source.KmpUriMapper
+import me.knighthat.kreate3.source.PickedCovers
 import me.knighthat.kreate3.source.SourceNetworkClient
 import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
 import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicPlaylistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.YouTubeAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.YouTubeArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.YouTubePlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeAlbumsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeArtistsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomePlaylistsViewModel
@@ -185,6 +198,24 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     viewModelOf(::HomeAlbumsViewModel)
                     viewModelOf(::HomeArtistsViewModel)
                     viewModelOf(::HomePlaylistsViewModel)
+                },
+                // What the album, artist and playlist pages' view models need
+                module {
+                    // Bookmarks and follows while signed out of YouTube, kept in the library
+                    single<DeviceReactions> { DeviceReactionsImpl(get(), get(), get(), get()) }
+                    // A playlist's page only reads them, TV has no picture to pick
+                    single { CoverFiles(androidContext()) }
+                    single { PickedCovers(androidContext(), get(), get()) }
+
+                    viewModelOf(::LocalAlbumDetailViewModel)
+                    viewModelOf(::LocalArtistDetailViewModel)
+                    viewModelOf(::LocalPlaylistDetailViewModel)
+                    viewModelOf(::OpenSubsonicAlbumDetailViewModel)
+                    viewModelOf(::OpenSubsonicArtistDetailViewModel)
+                    viewModelOf(::OpenSubsonicPlaylistDetailViewModel)
+                    viewModelOf(::YouTubeAlbumDetailViewModel)
+                    viewModelOf(::YouTubeArtistDetailViewModel)
+                    viewModelOf(::YouTubePlaylistDetailViewModel)
                 },
             )
         }

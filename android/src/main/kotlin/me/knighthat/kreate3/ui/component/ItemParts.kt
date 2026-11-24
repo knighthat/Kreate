@@ -474,15 +474,6 @@ fun ItemRow(
     }
 }
 
-/**
- * Length as `m:ss`, `null` when it isn't known.
- */
-fun formatDuration(millis: Long?): String? {
-    if (millis == null || millis < 0) return null
-    val seconds = millis / 1000
-    return "%d:%02d".format(seconds / 60, seconds % 60)
-}
-
 //<editor-fold defaultstate="collapsed" desc="Previews">
 @ComponentPreviews
 @Composable

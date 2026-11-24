@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
@@ -74,7 +73,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -92,7 +90,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
-import com.materialkolor.hct.Hct
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.unit_album
@@ -129,6 +126,7 @@ import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.navigation.artistRoute
 import me.knighthat.kreate3.ui.theme.rememberCoverSeed
+import me.knighthat.kreate3.ui.theme.rememberCoverShade
 import org.jetbrains.compose.resources.pluralStringResource
 import kotlin.math.roundToInt
 
@@ -152,9 +150,6 @@ private val LIST_FADE_ABOVE = 24.dp
 
 /** How far under the header's bottom the list's rows are whole, see [LIST_FADE_ABOVE]. */
 private val LIST_FADE_BELOW = 8.dp
-
-/** How dark the header's color is, HCT tone: dark enough for white text on any cover. */
-private const val TINT_TONE = 30.0
 
 /** Text under the name on the tint, a little dimmer than the name. */
 private const val TINTED_SECONDARY_ALPHA = 0.75f
@@ -823,20 +818,6 @@ private fun TintedTopBar(
         ),
         modifier = modifier,
     )
-}
-
-/**
- * The dark shade of [tint] a header is filled with, dark enough for white text on any cover; the
- * theme's primary color while there is no tint. It changes smoothly to the next one.
- */
-@Composable
-internal fun rememberCoverShade(tint: Color): Color {
-    val seed = tint.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.primary
-    val shade by animateColorAsState(
-        remember(seed) { Color(Hct.fromInt(seed.toArgb()).withTone(TINT_TONE).toInt()) },
-        label = "cover shade",
-    )
-    return shade
 }
 
 /**

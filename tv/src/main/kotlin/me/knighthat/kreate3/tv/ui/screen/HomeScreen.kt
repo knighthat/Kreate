@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.tv.ui.screen
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -29,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,18 +50,27 @@ import me.knighthat.kreate3.tv.ui.component.LibraryRail
 import me.knighthat.kreate3.tv.ui.component.LibraryTab
 import me.knighthat.kreate3.tv.ui.component.LocalContentPadding
 import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
+import me.knighthat.kreate3.tv.ui.component.verticalPageSlide
 import org.koin.mp.KoinPlatform
+import me.knighthat.kreate3.ui.navigation.Route as AppRoute
 
 /**
  * The library: its navigation on the start side and, beside it, the page of the selected tab. The
  * discover page runs under the navigation, its picture fills the whole screen.
+ *
+ * @param discover what the discover page shows, kept by the caller while another page is open
+ * @param onOpen opens the page of an album, artist or playlist
  */
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    discover: MutableState<DiscoverState>,
+    onOpen: (AppRoute) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var selected by rememberSaveable { mutableStateOf(LibraryTab.DISCOVER) }
     val isDiscover = selected == LibraryTab.DISCOVER
 
-    var discover by remember { mutableStateOf<DiscoverState>(DiscoverState.Loading) }
+    var discover by discover
     // Asked when the tab is first opened and again after a failure, what loaded stays until the
     // app restarts
     LaunchedEffect(isDiscover) {
@@ -96,44 +107,52 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
     // The discover page's picture runs under the top bar and the rail, edge to edge
     Box(modifier.fillMaxSize()) {
-        if (isDiscover)
-            when (val state = discover) {
-                DiscoverState.Loading -> Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(pagePadding),
-                    Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+        // A later tab's page comes up from the bottom, an earlier one down from the top
+        AnimatedContent(
+            targetState = selected,
+            transitionSpec = { verticalPageSlide(forward = targetState > initialState) },
+            label = "library page",
+            modifier = Modifier.fillMaxSize()
+        ) { tab ->
+            if (tab == LibraryTab.DISCOVER)
+                when (val state = discover) {
+                    DiscoverState.Loading -> Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(pagePadding),
+                        Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
 
-                DiscoverState.Failed -> Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(pagePadding),
-                    Alignment.Center
-                ) {
-                    Text(stringResource(R.string.screen_discover_failed))
-                }
+                    DiscoverState.Failed -> Box(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(pagePadding),
+                        Alignment.Center
+                    ) {
+                        Text(stringResource(R.string.screen_discover_failed))
+                    }
 
-                // Opening an item needs pages TV doesn't have yet
-                is DiscoverState.Ready -> DiscoverScreen(
-                    content = state.content,
-                    onItemClick = {},
-                    onMoreClick = {},
-                    contentPadding = pagePadding,
-                    focusRequester = pageFocus
-                )
-            }
-        else
-            when (selected) {
-                LibraryTab.SONGS -> SongsPage(pagePadding, pageFocus)
-                LibraryTab.ALBUMS -> AlbumsPage(pagePadding, pageFocus)
-                LibraryTab.ARTISTS -> ArtistsPage(pagePadding, pageFocus)
-                LibraryTab.PLAYLISTS -> PlaylistsPage(pagePadding, pageFocus)
-                // Shown above
-                LibraryTab.DISCOVER -> Unit
-            }
+                    // "See more" needs a page TV doesn't have yet
+                    is DiscoverState.Ready -> DiscoverScreen(
+                        content = state.content,
+                        onItemClick = { it.route?.let(onOpen) },
+                        onMoreClick = {},
+                        contentPadding = pagePadding,
+                        focusRequester = pageFocus
+                    )
+                }
+            else
+                when (tab) {
+                    LibraryTab.SONGS -> SongsPage(pagePadding, pageFocus)
+                    LibraryTab.ALBUMS -> AlbumsPage(pagePadding, pageFocus, onOpen)
+                    LibraryTab.ARTISTS -> ArtistsPage(pagePadding, pageFocus, onOpen)
+                    LibraryTab.PLAYLISTS -> PlaylistsPage(pagePadding, pageFocus, onOpen)
+                    // Shown above
+                    LibraryTab.DISCOVER -> Unit
+                }
+        }
 
         LibraryRail(
             selected = selected,
@@ -154,4 +173,5 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
 @Preview(widthDp = 960, heightDp = 540)
 @Composable
-private fun HomeScreenPreview() = HomeScreen()
+private fun HomeScreenPreview() =
+    HomeScreen(remember { mutableStateOf(DiscoverState.Loading) }, {})

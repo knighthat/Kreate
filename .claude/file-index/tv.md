@@ -14,7 +14,9 @@ and a settings panel are built.
   `ProfileUserSync` as `ActiveUser`, `OpenSubsonicLibrary`/`YouTubeLibrary`, and what the home
   view models need: `KeptSongs.None`, a `CollectionSongs` giving no songs (TV plays nothing),
   `PlaylistImporter` with a silent `PlaylistImportNotifier`, `CreatedPlaylists`, the four
-  `Home*ViewModel`s (`viewModelOf`). Not the phone's `providerModule` (device songs, PO tokens).
+  `Home*ViewModel`s (`viewModelOf`); for the detail pages `DeviceReactions`, `CoverFiles`,
+  `PickedCovers` and the nine Local/OpenSubsonic/YouTube album, artist and playlist view models.
+  Not the phone's `providerModule` (device songs, PO tokens).
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
   splash didn't show on the TV, and holding the first frame with it left a transparent window.
@@ -23,22 +25,57 @@ and a settings panel are built.
   the
   stack's one entry. Settings isn't a route: `SettingsModal` is shown over the screen. A screen it
   opens is pushed on top of the tab's, full screen without the top bar (only a tab's screen has
-  it); Back pops it.
-- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`, and `YouTubeSignIn`,
-  `OpenSubsonicSignIn` opened from settings. Not `NavKey`/serializable: the
+  it); Back pops it. Detail pages (`Detail`) are pushed the same way. Entries have the saveable
+  state and view model store decorators. Holds the discover state so it survives a detail page.
+- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`, `YouTubeSignIn`,
+  `OpenSubsonicSignIn` opened from settings, and `Detail(page)` wrapping the phone's route of an
+  album, artist or playlist. Not `NavKey`/serializable: the
   back stack isn't saved.
 - `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (Discover runs
   under the rail); Right from the rail / Down from the top bar go to the page.
 - `ui/screen/LibraryPages.kt` — `SongsPage`, `AlbumsPage`, `ArtistsPage`, `PlaylistsPage` on the
   phone's `Home*ViewModel`s (refresh on each visit like the phone's tabs): `LibraryCard`s in an
   adaptive grid (160 dp min), stored items then live ones, origin `FilterChip`s above while
-  there's a choice. No config sheet (random, play, import, the "… only" filters); a card opens
-  nothing yet.
+  there's a choice. No config sheet (random, play, import, the "… only" filters); an album,
+  artist or playlist card opens its detail page (`detailRoute`), a song card nothing.
 - `ui/component/LibraryCard.kt` — square cover (own picture, a playlist's first song cover, else
-  the tab's icon) with title and dimmed subtitle; outline on focus.
+  the tab's icon) with title and dimmed subtitle; outline on focus. `MediaItem.cardCover`.
+- `ui/screen/DetailPage.kt` — `DetailPage`, the phone's side-by-side page, panes run under the
+  overscan with their contents inside it (`safePadding`). Header pane (40% wide, min 280 dp,
+  never focused; its contents keep only the overscan from its edges, the same on both sides) by
+  `HeaderStyle`: ALBUM = `rememberCoverShade` fill, name + details at the top-start, cover (up to
+  45% of the height, shadow) centered with artists · year under it in white; PLAYLIST = blurred
+  cover (`BlurredField`, 16 px, 48 dp blur) under `surfaceDim` at 55%, cover with name, details
+  and owner (primary) under it, all centered; ARTIST = picture fills the pane, shaded top and
+  bottom, name + subtitle at the bottom-start, left aligned, 24 dp from the pane's sides. Content
+  pane on `surfaceDim`: `QuickActionButton`s (Play all, Shuffle, Play next, Add to queue,
+  and More alone at the row's end without expanding; do nothing yet, cursor starts on the first),
+  then a `LazyColumn` (spinner / failure reason
+  until ready) starting with the description box (3 lines, `surfaceContainer`; opens
+  `DescriptionDialog`, Up/Down scroll it). `DetailStatus`; `LazyListScope` helpers `heading`,
+  `songs` (list or paging; focusable `SongRow`s that do nothing) and `shelf` (row of
+  `LibraryCard`s).
+- `ui/component/PageSlide.kt` — `verticalPageSlide(forward)` (library pages, `HomeScreen`'s
+  `AnimatedContent`) and `horizontalPageSlide(forward)` (top tabs, `KreateApp`'s `NavDisplay`;
+  other pushes fade): 500 ms, `EaseInOutCubic`.
+- `ui/component/QuickActionButton.kt` — dimmed icon; on focus the label grows out and it fills
+  (`onSurface`/`surface`); `expand = false` only fills.
+- `ui/component/FadingEdges.kt` — `Modifier.verticalFadingEdges(state)`: top/bottom fade (48 dp,
+  `DstIn`) while the list can scroll that way, animated in and out; `EdgeClearBringIntoViewSpec`
+  keeps the focused item clear of the fades. Used by the detail list and the description dialog.
+  Also `Modifier.fadeUnderBars(top, start)`: a home page's rows fade out under the top bar (72 dp)
+  and the rail; Discover and the library tabs use it (moved out of `DiscoverScreen.kt`).
+- `ui/screen/DetailScreen.kt` — `DetailScreen(route)`: one page per phone route (Local,
+  OpenSubsonic and YouTube album, artist, playlist) on the phone's view models via
+  `routeViewModel`; `detailRoute(LibraryTab, item)`, `Route.hasTvPage`. Lines: albums artists ·
+  year and `12 songs · 47 minutes`, playlists the count line (YouTube: its subtitle and summary),
+  YouTube artists the audience. Descriptions: OpenSubsonic and YouTube albums and artists. Album:
+  songs (+ YouTube sections); artist: songs, albums row (+ YouTube sections); playlist: songs
+  (YouTube loads more at the end). No YouTube "See more".
 - `ui/screen/DiscoverScreen.kt` — the Discover tab: the focused item's cover as a faded backdrop
   (cross-fades), its title/subtitle as a header, 4-column quick cards, shelves of cover tiles;
-  focus = outline + scale, `onItemClick` opens (not wired). `DiscoverContent.kt` — `DiscoverItem`,
+  focus = outline + scale, `onItemClick` opens the item's detail page (`DiscoverItem.route`;
+  "See more" not wired). `DiscoverContent.kt` — `DiscoverItem`,
   `DiscoverShelf`, `DiscoverContent`, `DiscoverState`. `DiscoverLoader.kt` — YouTube home feed
   (first
   page + one continuation): every row is a shelf, the first page's `background` the backdrop.

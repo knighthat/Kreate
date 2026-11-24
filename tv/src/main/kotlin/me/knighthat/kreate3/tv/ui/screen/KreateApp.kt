@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +39,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultTransitionSpec
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.tv.ui.component.HomeTopBar
@@ -48,7 +52,9 @@ import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
 import me.knighthat.kreate3.tv.ui.component.PageFocus
 import me.knighthat.kreate3.tv.ui.component.SettingsModal
 import me.knighthat.kreate3.tv.ui.component.TopTab
+import me.knighthat.kreate3.tv.ui.component.horizontalPageSlide
 import me.knighthat.kreate3.tv.ui.navigation.Account
+import me.knighthat.kreate3.tv.ui.navigation.Detail
 import me.knighthat.kreate3.tv.ui.navigation.Home
 import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
 import me.knighthat.kreate3.tv.ui.navigation.Route
@@ -75,9 +81,18 @@ fun KreateApp() {
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
 
     val backStack = remember { mutableStateListOf<Route>(Home) }
+    // Which way the next screen slides in: toward the end (1) or the start (-1) for a top tab
+    // replacing another, 0 for anything else, which fades
+    var tabSlide by remember { mutableIntStateOf(0) }
+    fun push(route: Route) {
+        tabSlide = 0
+        backStack.add(route)
+    }
     // Lives here so the search screen keeps it while another screen shows
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    // Lives here so the discover page isn't asked for again after a page it opened closes
+    val discover = remember { mutableStateOf<DiscoverState>(DiscoverState.Loading) }
 
     KreateTheme(
         themeMode = themeMode,
@@ -111,8 +126,34 @@ fun KreateApp() {
                         backStack = backStack,
                         modifier = Modifier.fillMaxSize(),
                         onBack = { if (backStack.size > 1) backStack.removeLast() },
+                        // A top tab slides in from its side, slow, quick, slow; the rest fades
+                        transitionSpec = {
+                            if (tabSlide == 0)
+                                defaultTransitionSpec<Route>()()
+                            else
+                                horizontalPageSlide(forward = tabSlide > 0)
+                        },
+                        // A page keeps what it remembers and its view models while another one
+                        // is on top of it, and drops them once it closes
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
                         entryProvider = entryProvider {
-                            entry<Home> { HomeScreen() }
+                            entry<Home> {
+                                HomeScreen(
+                                    discover = discover,
+                                    onOpen = { push(Detail(it)) }
+                                )
+                            }
+                            entry<Detail> {
+                                DetailScreen(
+                                    route = it.page,
+                                    onOpen = { page -> push(Detail(page)) },
+                                    // Its panes run to the screen's edges
+                                    safePadding = safePadding
+                                )
+                            }
                             entry<Search> {
                                 Box(Modifier.padding(contentPadding)) {
                                     SearchScreen(searchQuery, { searchQuery = it })
@@ -144,6 +185,12 @@ fun KreateApp() {
                         // A tab replaces what is shown: a screen settings opened goes too
                         onTabClick = { tab ->
                             if (backStack.last() != tab.route) {
+                                val shown = TopTab.of(backStack.last())
+                                tabSlide = when {
+                                    shown == null -> 0
+                                    tab > shown -> 1
+                                    else -> -1
+                                }
                                 backStack.clear()
                                 backStack.add(tab.route)
                             }
@@ -161,7 +208,7 @@ fun KreateApp() {
             if (isSettingsOpen) {
                 SettingsModal(
                     onDismiss = { isSettingsOpen = false },
-                    onOpen = { backStack.add(it) }
+                    onOpen = { push(it) }
                 )
             }
         }

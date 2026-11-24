@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.tv.ui.component.LibraryCard
 import me.knighthat.kreate3.tv.ui.component.LibraryTab
+import me.knighthat.kreate3.tv.ui.component.fadeUnderBars
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.home.HomeAlbumsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeArtistsViewModel
@@ -60,6 +61,7 @@ import me.knighthat.kreate3.ui.screen.home.HomeSongsViewModel
 import me.knighthat.kreate3.ui.screen.home.liveKey
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
+import me.knighthat.kreate3.ui.navigation.Route as AppRoute
 
 /** Narrowest a card of a library page gets; as many fit in a row as the width allows. */
 private val CARD_MIN_WIDTH = 160.dp
@@ -96,6 +98,7 @@ fun SongsPage(
 fun AlbumsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeAlbumsViewModel = koinViewModel(),
 ) {
@@ -115,6 +118,7 @@ fun AlbumsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onOpen = onOpen,
         modifier = modifier
     )
 }
@@ -124,6 +128,7 @@ fun AlbumsPage(
 fun ArtistsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeArtistsViewModel = koinViewModel(),
 ) {
@@ -143,6 +148,7 @@ fun ArtistsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onOpen = onOpen,
         modifier = modifier
     )
 }
@@ -152,6 +158,7 @@ fun ArtistsPage(
 fun PlaylistsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomePlaylistsViewModel = koinViewModel(),
 ) {
@@ -171,6 +178,7 @@ fun PlaylistsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onOpen = onOpen,
         modifier = modifier
     )
 }
@@ -179,7 +187,7 @@ fun PlaylistsPage(
  * A library tab's items as square cards, as many to a row as fit: the [stored] ones, then the
  * [live] ones of the sources, like the phone's tabs. The origin chips sit above them while there
  * is a choice ([choices] not empty). [focusRequester] gives the cursor to the first chip or card.
- * Opening an item needs pages TV doesn't have yet.
+ * [onOpen] gets the page of a card picked, a song opens nothing.
  */
 @Composable
 private fun LibraryPage(
@@ -191,6 +199,7 @@ private fun LibraryPage(
     onToggleOrigin: (Origin) -> Unit,
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onOpen: (AppRoute) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -208,6 +217,11 @@ private fun LibraryPage(
         modifier = modifier
             .fillMaxSize()
             .focusRequester(focusRequester)
+            // Rows thin out under the top bar, like Discover's
+            .fadeUnderBars(
+                contentPadding.calculateTopPadding(),
+                contentPadding.calculateStartPadding(layoutDirection)
+            )
             // A target for the requester: it gives the cursor to the first item inside
             .focusGroup()
     ) {
@@ -226,12 +240,21 @@ private fun LibraryPage(
 
         items(count = stored.itemCount, key = stored.itemKey { it.mediaId }) { index ->
             stored[index]?.let {
-                // Opening an item needs pages TV doesn't have yet
-                LibraryCard(it, tab.icon, onClick = {}, modifier = Modifier.animateItem())
+                LibraryCard(
+                    it,
+                    tab.icon,
+                    onClick = { detailRoute(tab, it)?.let(onOpen) },
+                    modifier = Modifier.animateItem()
+                )
             }
         }
         items(live, key = { it.liveKey }) {
-            LibraryCard(it, tab.icon, onClick = {}, modifier = Modifier.animateItem())
+            LibraryCard(
+                it,
+                tab.icon,
+                onClick = { detailRoute(tab, it)?.let(onOpen) },
+                modifier = Modifier.animateItem()
+            )
         }
     }
 }

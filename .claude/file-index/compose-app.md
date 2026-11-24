@@ -116,8 +116,10 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   `KreateApplication`'s Koin module to `AppLanguage.select`). `ServiceSignOut.kt`, `ImageCache.kt`
   (`Context.imageCacheDir()`) and `ui/screen/settings/data/DeviceStorage.kt` (`DeviceStorage`,
   `PartUse`, `StoragePart`, out of `DeviceStorageUsage.kt`) came along. Only
-  `SongRecognitionViewModel`
-  and `RouteViewModel` stay in `:android`.
+  `SongRecognitionViewModel` stays in `:android`.
+- `ui/navigation/RouteViewModel.kt` — `routeExtras` (route args → ViewModel `SavedStateHandle`),
+  `routeViewModel`; phone and TV open the detail pages with it (moved from `:android`).
+- `ui/component/Durations.kt` — `formatDuration` (`m:ss`), out of `:android`'s `ItemParts.kt`.
 
 ui/theme/ (`commonMain`)
 
@@ -134,6 +136,10 @@ ui/theme/ (`commonMain`)
   `Color.onChart()`. `Type.kt` — `appTypography(family)`.
 - `InterFont.kt` — `rememberInterFontFamily()` (bundled variable Inter, one entry per weight of
   `weights`, from `composeResources/font/inter.ttf`), `INTER_NAME`.
+- `CoverSeed.kt` (`androidMain`) — `rememberCoverSeed(models)` (most fitting color of the first
+  cover that loads), `extractSeed` (memory hit if not hardware, else a 48 px software request),
+  `rememberCoverShade(tint)` (HCT tone 30, animated; the album header pane's fill). Out of
+  `:android`'s `ThumbnailSeed.kt` and `AlbumDetail.kt`, the TV detail pages use them too.
 
 preferences/ (`commonMain`, actuals in `androidMain` and `jvmMain`)
 

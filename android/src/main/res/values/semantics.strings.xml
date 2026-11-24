@@ -19,7 +19,6 @@
 <!-- Icon descriptions for accessibility and the entries of overflow menus. -->
 <resources>
     <string name="semantic_most_listened">Most listened to</string>
-    <string name="semantic_add_to_queue">Add to queue</string>
     <string name="semantic_back">Back</string>
     <string name="semantic_bookmark">Bookmark</string>
     <string name="semantic_change_source">Change source</string>
@@ -55,15 +54,12 @@
     <string name="semantic_unlock_to_move_songs">Unlock to move songs</string>
     <string name="semantic_reorder">Reorder</string>
     <string name="semantic_like">Like</string>
-    <string name="semantic_more">More</string>
     <string name="semantic_skip_next">Next</string>
     <string name="semantic_on_this_device">On this device</string>
     <string name="semantic_open_one_at_random">Open one at random</string>
     <string name="semantic_pause">Pause</string>
     <string name="semantic_pause_the_sleep_timer">Pause the sleep timer</string>
     <string name="semantic_play">Play</string>
-    <string name="semantic_play_all">Play all</string>
-    <string name="semantic_play_next">Play next</string>
     <string name="semantic_previous">Previous</string>
     <string name="semantic_profile">Profile</string>
     <string name="semantic_newest_first">Newest first</string>
@@ -91,7 +87,6 @@
     <string name="semantic_set">Set</string>
     <string name="semantic_share">Share</string>
     <string name="semantic_shown">Shown</string>
-    <string name="semantic_shuffle">Shuffle</string>
     <string name="semantic_shuffle_off">Shuffle off</string>
     <string name="semantic_shuffle_on">Shuffle on</string>
     <string name="semantic_sleep_timer">Sleep timer</string>

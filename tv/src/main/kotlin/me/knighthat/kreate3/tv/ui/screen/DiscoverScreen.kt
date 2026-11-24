@@ -56,36 +56,23 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
 import me.knighthat.kreate3.tv.R
+import me.knighthat.kreate3.tv.ui.component.fadeUnderBars
 import me.knighthat.kreate3.composeapp.R as AppR
 
 private val SHELF_TILE_SIZE = 160.dp
-
-/** The gap `KreateApp` leaves between the top bar and the content, see `LocalContentPadding`. */
-private val TOP_GAP = 16.dp
-
-/** The gap before the rows and their titles, and the navigation's end padding, see `HomeScreen`. */
-private val ROW_GAP = 16.dp
-
-/** How far below the content's start the fade at the top reaches. */
-private val FADE_LENGTH = 72.dp
 
 /** Share of the page's height left empty above the first row, for the picture to show. */
 private const val HEADER_HEIGHT = 0.45f
@@ -168,51 +155,6 @@ fun DiscoverScreen(
         }
     }
 }
-
-/**
- * Fades what is drawn into nothing toward the top and start edges, so rows thin out before they
- * reach what floats over the page:
- *
- * - top: gone at the bottom of the top bar, which covers the first [top] of the page, and fully
- *   there [FADE_LENGTH] below [top];
- * - start: gone at the navigation's end edge (the page's content starts [start] in, the
- *   navigation's end padding before it) and fully there a gap past it, where the rows begin.
- *
- * The picture behind isn't touched.
- */
-private fun Modifier.fadeUnderBars(top: Dp, start: Dp): Modifier = this
-    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-    .drawWithContent {
-        drawContent()
-
-        val barBottom = (top - TOP_GAP).toPx()
-        val topHeight = (top + FADE_LENGTH).toPx()
-        drawRect(
-            brush = Brush.verticalGradient(
-                0f to Color.Transparent,
-                barBottom / topHeight to Color.Transparent,
-                1f to Color.Black,
-                startY = 0f,
-                endY = topHeight,
-            ),
-            size = Size(size.width, topHeight),
-            blendMode = BlendMode.DstIn,
-        )
-
-        val railEnd = (start - ROW_GAP).toPx()
-        val startWidth = (start + ROW_GAP).toPx()
-        drawRect(
-            brush = Brush.horizontalGradient(
-                0f to Color.Transparent,
-                railEnd / startWidth to Color.Transparent,
-                1f to Color.Black,
-                startX = 0f,
-                endX = startWidth,
-            ),
-            size = Size(startWidth, size.height),
-            blendMode = BlendMode.DstIn,
-        )
-    }
 
 /**
  * [cover] over the whole page, fading into the window's color toward the start, the bottom and,

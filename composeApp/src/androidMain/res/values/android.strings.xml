@@ -123,6 +123,11 @@
     <string name="screen_title_downloaded">Downloaded</string>
     <string name="screen_title_switch_profile">Switch profile</string>
     <string name="semantic_settings">Settings</string>
+    <string name="semantic_add_to_queue">Add to queue</string>
+    <string name="semantic_more">More</string>
+    <string name="semantic_play_all">Play all</string>
+    <string name="semantic_play_next">Play next</string>
+    <string name="semantic_shuffle">Shuffle</string>
     <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
     <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
     <string name="status_unknown_file">Unknown file</string>

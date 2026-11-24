@@ -37,3 +37,9 @@ data object YouTubeSignIn : Route
 
 /** The address of the OpenSubsonic server and the credentials to sign in. Opened from settings. */
 data object OpenSubsonicSignIn : Route
+
+/**
+ * The page of an album, artist or playlist, [page] being the phone's route for it: the view
+ * models read their values from it. Opened from a library tab or the discover page.
+ */
+data class Detail(val page: me.knighthat.kreate3.ui.navigation.Route) : Route

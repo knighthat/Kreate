@@ -19,4 +19,9 @@
 <!-- Descriptions of icons and other things read out by a screen reader. -->
 <resources>
     <string name="semantic_settings">Settings</string>
+    <string name="semantic_add_to_queue">Add to queue</string>
+    <string name="semantic_more">More</string>
+    <string name="semantic_play_all">Play all</string>
+    <string name="semantic_play_next">Play next</string>
+    <string name="semantic_shuffle">Shuffle</string>
 </resources>

@@ -65,7 +65,7 @@ private val CARD_SHAPE = RoundedCornerShape(8.dp)
  * What Coil loads for the cover of [this]: its own picture, else (a playlist) the cover of its
  * most played song; `null` for none. TV has no songs of the device, so no local covers.
  */
-private val MediaItem.cardCover: Any?
+val MediaItem.cardCover: Any?
     get() {
         val metadata = mediaMetadata
         val uri = metadata.artworkUri?.toKmpUri()
@@ -129,7 +129,7 @@ fun LibraryCard(
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp)
         )

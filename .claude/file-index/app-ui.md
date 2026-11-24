@@ -87,8 +87,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   memory goes first unless under `minCachedSize`, then it is only the placeholder, no shimmer, the
   loaded one cross-fades over it), `LoadingShimmer`,
   `thumbnailModel`, `ItemBadge(s)` (origin/explicit badges; `OriginBadge`, `ExplicitBadge` alone),
-  `formatDuration`,
-  `MediaItem.localSongId`.
+  `MediaItem.localSongId`. `formatDuration` moved to `:composeApp` (`ui/component/Durations.kt`).
 - `MediaItemDsl.kt` — model → `MediaItem` conversions (`toMediaItem`, `toLiveMediaItem`), `EXTRA_*`
   keys, `isExplicit`/`isBookmarked`/`hasBadges`.
 - `QueueActions.kt` — (`QueueAction` enum is in `:preferences` `constant/`), `QueueActionRow`
@@ -190,7 +189,6 @@ ui/navigation/
   open (`Route.screen`: detail routes without the name/picture they were opened with).
 - `PlatformEntries.kt` — screens only one platform has (patreon's Patreon page), declared in that
   platform's `platformModule`; `KreateApp` adds every one Koin has to its entries.
-- `RouteViewModel.kt` — `routeExtras`: route args → ViewModel `SavedStateHandle`.
 - `RouteResults.kt` — pages opened for an answer like an activity result: `rememberRouteResult`
   (key saved, `RouteLauncher.launch(input)`, answer delivered once the opener is back),
   `RouteResults` Koin single holding inputs and answers in memory (`ProxyEditor` uses it).
@@ -208,7 +206,8 @@ ui/navigation/
 ui/theme/ — (`Theme.kt`, `ChartColors.kt` and `Type.kt` moved to `:composeApp`, see
 `compose-app.md`)
 `ThumbnailSeed.kt` (
-`rememberThumbnailSeed`, `rememberCoverSeed(models)`, runtime-only — `.claude/rules/storage.md`),
+`rememberThumbnailSeed`, runtime-only — `.claude/rules/storage.md`; `rememberCoverSeed` and
+`extractSeed` are in `:composeApp`'s `CoverSeed.kt`),
 `CoverTheme.kt` (`CoverTheme(models)`: an album, artist or playlist page seeds its own colors from
 its cover
 while the theme is Thumbnail and the player is empty; `seedContrast` in `Theme.kt`),

@@ -85,7 +85,7 @@ has no such API.
   search for equal file names under both `src` folders after moving files.
 - View models are platform agnostic: they live in `:composeApp` (`androidMain` for now, while they
   use Android types), unless only one platform uses it (then it stays in that app:
-  `SongRecognitionViewModel`, `RouteViewModel`). `ViewModelModule` stays in `:android`. Screens and
+  `SongRecognitionViewModel`). `ViewModelModule` stays in `:android`. Screens and
   components stay per app.
 - The platform modules (`:android`, `:tv`, `:desktop`) hold UI code only: screens, components,
   and the wiring that starts the app. Logic (sources, playback, repositories, view models, helpers)

@@ -28,6 +28,9 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.youtube.CARD_ARTWORK
 import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
+import me.knighthat.kreate3.ui.navigation.YouTubeAlbum
+import me.knighthat.kreate3.ui.navigation.YouTubeArtist
+import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
 
 private const val LOG_TAG = "Discover"
 
@@ -86,29 +89,37 @@ class DiscoverLoader(private val youTube: YouTubeProvider) {
         is YouTubeItem.SongItem -> null
 
         is YouTubeItem.AlbumItem -> album.name?.let {
+            val cover = album.thumbnail.sized(CARD_ARTWORK)
             DiscoverItem(
                 id = "$index:album:${album.id}",
                 title = it,
-                cover = album.thumbnail.sized(CARD_ARTWORK),
+                cover = cover,
                 backdrop = album.thumbnail.sized(HEADER_ARTWORK),
+                route = YouTubeAlbum(album.id, it, cover),
             )
         }
 
         is YouTubeItem.ArtistItem -> artist.name?.let {
+            val cover = artist.thumbnail.sized(CARD_ARTWORK)
             DiscoverItem(
                 id = "$index:artist:${artist.id}",
                 title = it,
-                cover = artist.thumbnail.sized(CARD_ARTWORK),
+                cover = cover,
                 backdrop = artist.thumbnail.sized(HEADER_ARTWORK),
+                route = YouTubeArtist(artist.id, it, cover),
             )
         }
 
-        is YouTubeItem.PlaylistItem -> DiscoverItem(
-            id = "$index:playlist:${playlist.remoteId ?: playlist.id}",
-            title = playlist.name,
-            cover = playlist.thumbnail.sized(CARD_ARTWORK),
-            backdrop = playlist.thumbnail.sized(HEADER_ARTWORK),
-        )
+        is YouTubeItem.PlaylistItem -> {
+            val cover = playlist.thumbnail.sized(CARD_ARTWORK)
+            DiscoverItem(
+                id = "$index:playlist:${playlist.remoteId ?: playlist.id}",
+                title = playlist.name,
+                cover = cover,
+                backdrop = playlist.thumbnail.sized(HEADER_ARTWORK),
+                route = playlist.remoteId?.let { YouTubePlaylist(it, playlist.name, cover) },
+            )
+        }
     }
 
     private fun Uri?.sized(size: Int): String? = youTube.artwork(this, size)?.toString()
