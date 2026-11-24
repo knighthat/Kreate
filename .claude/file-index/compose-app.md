@@ -136,6 +136,14 @@ preferences/ (`commonMain`, actuals in `androidMain` and `jvmMain`)
   `expect`,
   Android (phone and TV) uses the lifecycle-aware collector, JVM plain `collectAsState`.
 
+ui/screen/settings/network/youtube/ (`androidMain`, used by the phone's and TV's sign in screens)
+
+- `SignInProxy.kt` — moved from `:android` (see `app-screens.md`); `Unavailable.reason` is a
+  `StringResource`.
+- `SignInWebView.kt` — `signInWebView(context, proxySignIn, onYouTubeMusic)` (Google's sign in
+  page from cleared cookies, proxy sign in once, cookies on each YouTube Music page),
+  `clearWebData()`, `hasWebView(context)`.
+
 Moved to `commonMain` (same packages, entries above and in `app-*.md` still describe them):
 `AppRestart.kt`, `AppRestarter.kt`, `ServiceSignOut.kt`, `playlist/PlaylistSong.kt`,
 `source/DeviceReactions.kt`, `source/SongDetails.kt`, `source/SongStore.kt`,

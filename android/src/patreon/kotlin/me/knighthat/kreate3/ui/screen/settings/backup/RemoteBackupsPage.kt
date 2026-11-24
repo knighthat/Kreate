@@ -71,6 +71,7 @@ import java.text.DateFormat
 import java.util.Date
 import kotlin.time.Instant
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
+import me.knighthat.kreate3.composeapp.resources.action_sign_in
 
 /** The Remote tab of the Backup page: the backups kept online with the Patreon account. */
 @Composable
@@ -151,7 +152,7 @@ private fun RemoteBackupsContent(
 
         RemoteBackupsState.SignedOut -> Notice(contentPadding) {
             Message(stringResource(R.string.setting_description_configure_patreon_status_signed_out))
-            TextButton(onClick = onSignIn) { Text(stringResource(R.string.action_sign_in)) }
+            TextButton(onClick = onSignIn) { Text(stringResource(Res.string.action_sign_in)) }
         }
 
         RemoteBackupsState.Locked -> Notice(contentPadding) {

@@ -26,4 +26,6 @@
     <string name="constant_download_stage_queued">Queued</string>
     <string name="constant_download_stage_paused">Paused</string>
     <string name="constant_download_stage_failed">Failed</string>
+    <string name="constant_opensubsonic_auth_password">Password</string>
+    <string name="constant_opensubsonic_auth_api_key">API key</string>
 </resources>

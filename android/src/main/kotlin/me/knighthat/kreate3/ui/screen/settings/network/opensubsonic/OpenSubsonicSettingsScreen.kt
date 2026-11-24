@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
+import me.knighthat.kreate3.composeapp.resources.status_signed_in
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
@@ -127,7 +129,7 @@ private fun CheckState.credentialsSummary(server: String): String? = when (this)
     CheckState.Idle -> null
     CheckState.Checking -> stringResource(R.string.status_signing_in)
     is CheckState.Done -> when (val result = result) {
-        is ServerCheck.Success -> stringResource(R.string.status_signed_in)
+        is ServerCheck.Success -> stringResource(Res.string.status_signed_in)
         is ServerCheck.Rejected -> when (result.code) {
             40 -> stringResource(R.string.setting_description_sign_in_status_wrong_credentials)
             44 -> stringResource(R.string.setting_description_sign_in_status_invalid_api_key)
@@ -181,7 +183,7 @@ private fun CheckState.signInSummary(
     !credentialsSet && serverSet ->
         stringResource(R.string.setting_description_sign_in_status_start_syncing)
 
-    !credentialsSet -> stringResource(R.string.status_not_signed_in)
+    !credentialsSet -> stringResource(Res.string.status_not_signed_in)
     this is CheckState.Done && result is ServerCheck.Success -> when (auth) {
         OpenSubsonicAuth.PASSWORD ->
             stringResource(R.string.setting_description_sign_in_status_signed_in_as, username)

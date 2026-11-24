@@ -176,8 +176,6 @@
     <string name="setting_description_proxy_source_off">Off, requests to %1$s go through the proxy on the Network page</string>
     <string name="setting_proxy_title_host">Host</string>
     <string name="setting_proxy_title_port">Port</string>
-    <string name="setting_title_username">Username</string>
-    <string name="setting_title_password">Password</string>
     <string name="setting_description_host_scheme">Leave out the scheme, like http://</string>
     <string name="setting_description_host_only">Only the host name or IP address</string>
     <string name="setting_description_port_range">A port from 1 to 65535</string>
@@ -273,25 +271,18 @@
     <string name="setting_description_sign_in_youtube">Brings your albums, artists and playlists, and makes suggestions yours</string>
     <string name="setting_description_tap_to_change_channel">Tap to change channel</string>
     <string name="setting_description_tap_to_sign_out">Tap to sign out</string>
-    <string name="setting_description_sign_in_proxy_incomplete">Set the host and port of the proxy first</string>
-    <string name="setting_description_sign_in_proxy_unsupported">This device\'s WebView can\'t use a proxy, the sign in page would skip it</string>
-    <string name="setting_description_sign_in_proxy_socks_username">The sign in page can\'t sign in to a SOCKS5 proxy. Sign in through an HTTP proxy, or a SOCKS5 one without a username</string>
 
     <!-- OpenSubsonic -->
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Contacted" = no network requests are sent to it -->
     <string name="setting_description_use_opensubsonic">%1$s isn\'t contacted while this is off</string>
-    <string name="setting_title_server_address">Server address</string>
     <string name="setting_title_trusted_until_now">Trusted until now</string>
     <string name="setting_title_presented_now">Presented now</string>
-    <string name="setting_description_server_url_scheme">Start with https:// or http://</string>
-    <string name="setting_description_server_url_host">Add the host of the server</string>
     <string name="setting_title_allow_self_signed_certificate">Allow self-signed certificate</string>
     <string name="setting_title_issued_to">Issued to</string>
     <string name="setting_title_valid_from">Valid from</string>
     <string name="setting_title_valid_until">Valid until</string>
     <!-- SHA-256 is the name of a hashing algorithm, not translated; a fingerprint is a short code that identifies a security certificate -->
     <string name="setting_title_sha256_fingerprint">SHA-256 fingerprint</string>
-    <string name="setting_title_api_key">API key</string>
     <string name="setting_title_direct_play">Direct play</string>
     <string name="setting_title_replay_gain_reference">ReplayGain reference</string>
     <!-- %1$s is a loudness value, e.g. "-14 LUFS"; %2$s is the name of the user's OpenSubsonic server (proper noun, shown with a possessive 's). ReplayGain = a volume-levelling tag stored in audio files; "the loudness ... bring songs to" = the target level -->

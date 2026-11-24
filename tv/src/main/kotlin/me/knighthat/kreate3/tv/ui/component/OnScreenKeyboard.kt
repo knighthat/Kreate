@@ -57,7 +57,18 @@ import androidx.compose.ui.unit.dp
 /** The keyboards, one at a time. */
 private enum class KeyboardMode { TEXT, NUMBERS, SPECIAL }
 
-private val LETTER_ROWS = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+/**
+ * What the letters keyboard is made for. Only its letter rows differ, the digits and symbols are
+ * the same in every one.
+ */
+enum class KeyboardLayout(internal val letterRows: List<String>) {
+
+    /** Words: the letters only. */
+    TEXT(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")),
+
+    /** Web addresses: `.` and `/` after `m`, the symbols they need most, without a switch. */
+    ADDRESS(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm./"));
+}
 private val NUMBER_ROWS = listOf("12345", "67890")
 
 // Every printable ASCII character that is neither a letter nor a digit
@@ -85,9 +96,14 @@ private const val SPACE = "␣"
  * Requesting focus on [modifier] (with `focusRequester`) lands on its first key.
  *
  * @param onType called with the character a key types
+ * @param layout the letters keyboard's rows, see [KeyboardLayout]
  */
 @Composable
-fun OnScreenKeyboard(onType: (Char) -> Unit, modifier: Modifier = Modifier) {
+fun OnScreenKeyboard(
+    onType: (Char) -> Unit,
+    modifier: Modifier = Modifier,
+    layout: KeyboardLayout = KeyboardLayout.TEXT,
+) {
     var mode by rememberSaveable { mutableStateOf(KeyboardMode.TEXT) }
     var previous by remember { mutableStateOf(KeyboardMode.TEXT) }
     var hasSwitched by remember { mutableStateOf(false) }
@@ -128,7 +144,7 @@ fun OnScreenKeyboard(onType: (Char) -> Unit, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             when (mode) {
-                KeyboardMode.TEXT -> LETTER_ROWS.forEach { letters ->
+                KeyboardMode.TEXT -> layout.letterRows.forEach { letters ->
                     KeyRow {
                         letters.forEach { Key(if (isCaps) it.uppercase() else "$it", { type(it) }) }
                     }
@@ -253,3 +269,7 @@ private fun KeyBox(
 @Preview(widthDp = 600, heightDp = 160)
 @Composable
 private fun OnScreenKeyboardPreview() = OnScreenKeyboard({})
+
+@Preview(widthDp = 600, heightDp = 160)
+@Composable
+private fun AddressKeyboardPreview() = OnScreenKeyboard({}, layout = KeyboardLayout.ADDRESS)

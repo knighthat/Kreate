@@ -25,7 +25,6 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.LogLevel
-import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.PlaylistButton
@@ -119,13 +118,6 @@ val ReleaseType.labelRes: Int
         ReleaseType.ALBUM -> R.string.constant_release_type_album
         ReleaseType.EP -> R.string.constant_release_type_ep
         ReleaseType.SINGLE -> R.string.constant_release_type_single
-    }
-
-@get:StringRes
-val OpenSubsonicAuth.labelRes: Int
-    get() = when (this) {
-        OpenSubsonicAuth.PASSWORD -> R.string.constant_opensubsonic_auth_password
-        OpenSubsonicAuth.API_KEY -> R.string.constant_opensubsonic_auth_api_key
     }
 
 @get:StringRes

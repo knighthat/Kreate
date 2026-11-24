@@ -39,7 +39,6 @@
     <string name="screen_title_backup">Backup</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Screen title; "sign in" is a verb (log in to the account) -->
     <string name="screen_title_sign_in_to_youtube">Sign in to %1$s</string>
-    <string name="screen_title_sign_in">Sign in</string>
     <string name="screen_title_details">Details</string>
     <string name="screen_title_download_queue">Download queue</string>
     <string name="screen_title_about">About</string>

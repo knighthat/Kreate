@@ -35,7 +35,9 @@ import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.screen_title_network
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.status_signed_in
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Profile
@@ -103,13 +105,13 @@ private fun patreonSummary(token: String, profile: String): String {
     return if (name != null)
         stringResource(R.string.setting_description_sign_in_status_signed_in_as, name)
     else
-        stringResource(R.string.status_signed_in)
+        stringResource(Res.string.status_signed_in)
 }
 
 /** Who is signed in, for the row that opens the YouTube page. */
 @Composable
 private fun YouTubeAccountState.summary(): String = when (this) {
-    YouTubeAccountState.SignedOut -> stringResource(R.string.status_not_signed_in)
+    YouTubeAccountState.SignedOut -> stringResource(Res.string.status_not_signed_in)
     YouTubeAccountState.Checking -> stringResource(R.string.status_checking)
     is YouTubeAccountState.SignedIn ->
         stringResource(

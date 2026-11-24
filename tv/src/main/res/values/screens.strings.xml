@@ -24,4 +24,12 @@
     <string name="screen_discover_failed">Couldn\'t load Discover</string>
     <string name="action_backspace">Backspace</string>
     <string name="action_see_more">See more</string>
+    <!-- The TV has no WebView (the system component that shows web pages), so Google's sign in page can't open -->
+    <string name="setting_description_sign_in_no_webview">This TV can\'t show web pages, so the sign in page can\'t open</string>
+    <!-- Switch on the OpenSubsonic sign in screen. Self-signed certificate = a security certificate the server made itself; "trust" = let the app connect despite it -->
+    <string name="setting_title_trust_self_signed_certificate">Trust self-signed certificate</string>
+    <!-- Under the switch while it is off and the server at the address typed answers with a self-signed certificate (a security certificate the server made itself); "enable" = turn the switch on -->
+    <string name="setting_description_trust_self_signed_certificate_status_presented">Server presents self-signed certificate. Enable to allow it</string>
+    <!-- %1$s is the start of the certificate's SHA-256 fingerprint, a code like 3A:F2:09:…, not translated -->
+    <string name="setting_description_trust_self_signed_certificate_status_trusted">Trusted %1$s</string>
 </resources>

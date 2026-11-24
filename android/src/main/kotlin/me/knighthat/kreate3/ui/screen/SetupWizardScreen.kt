@@ -123,10 +123,12 @@ import me.knighthat.kreate3.backup.Backup
 import me.knighthat.kreate3.backup.BackupException
 import me.knighthat.kreate3.backup.LegacyBackup
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_next
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_signed_in
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
@@ -472,7 +474,7 @@ private fun SignIn(
                 youTubeChannelChoice ->
                     stringResource(R.string.setting_description_tap_to_change_channel)
 
-                else -> stringResource(R.string.status_signed_in)
+                else -> stringResource(Res.string.status_signed_in)
             },
             onYouTube,
         )
@@ -498,7 +500,7 @@ private fun CheckState.wizardSummary(): String {
 
         is CheckState.Done -> when (val result = result) {
             is ServerCheck.Success, ServerCheck.Disabled ->
-                stringResource(R.string.status_signed_in)
+                stringResource(Res.string.status_signed_in)
 
             ServerCheck.NotConfigured -> stringResource(R.string.wizard_sign_in_tile_description)
             is ServerCheck.Rejected -> when (result.code) {
@@ -935,7 +937,7 @@ private fun WizardBottomBar(
                     when (page) {
                         PAGE_WELCOME -> stringResource(R.string.wizard_get_started)
                         PAGE_TERMS -> stringResource(R.string.wizard_start_listening)
-                        else -> stringResource(R.string.action_next)
+                        else -> stringResource(Res.string.action_next)
                     }
                 )
             }

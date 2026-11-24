@@ -43,6 +43,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_sign_in
+import me.knighthat.kreate3.composeapp.resources.action_update
+import me.knighthat.kreate3.composeapp.resources.screen_title_sign_in
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_host
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_scheme
+import me.knighthat.kreate3.composeapp.resources.setting_title_api_key
+import me.knighthat.kreate3.composeapp.resources.setting_title_password
+import me.knighthat.kreate3.composeapp.resources.setting_title_server_address
+import me.knighthat.kreate3.composeapp.resources.setting_title_username
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
@@ -54,6 +64,7 @@ import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.screen.settings.CredentialField
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The address and credentials of the OpenSubsonic server, a segment per way to sign in. Nothing is
@@ -180,7 +191,7 @@ internal fun OpenSubsonicSignInContent(
         )
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_sign_in),
+        title = stringResource(Res.string.screen_title_sign_in),
         onBack = onBack,
         modifier = modifier,
         actions = {
@@ -200,7 +211,7 @@ internal fun OpenSubsonicSignInContent(
                 enabled = canSave,
             ) {
                 Text(
-                    stringResource(if (signedIn) R.string.action_update else R.string.action_sign_in)
+                    stringResource(if (signedIn) Res.string.action_update else Res.string.action_sign_in)
                 )
             }
         },
@@ -216,7 +227,7 @@ internal fun OpenSubsonicSignInContent(
                 modifier = Modifier.padding(16.dp),
             ) {
                 CredentialField(
-                    label = stringResource(R.string.setting_title_server_address),
+                    label = stringResource(Res.string.setting_title_server_address),
                     value = shownUrl,
                     onValueChange = { typedUrl = it },
                     hidden = false,
@@ -244,14 +255,14 @@ internal fun OpenSubsonicSignInContent(
                 when (shownMethod) {
                     OpenSubsonicAuth.PASSWORD -> {
                         CredentialField(
-                            label = stringResource(R.string.setting_title_username),
+                            label = stringResource(Res.string.setting_title_username),
                             value = shownUsername,
                             onValueChange = { typedUsername = it },
                             hidden = false,
                             imeAction = ImeAction.Next,
                         )
                         CredentialField(
-                            label = stringResource(R.string.setting_title_password),
+                            label = stringResource(Res.string.setting_title_password),
                             value = shownPassword,
                             onValueChange = { typedPassword = it },
                             hidden = true,
@@ -260,7 +271,7 @@ internal fun OpenSubsonicSignInContent(
                     }
 
                     OpenSubsonicAuth.API_KEY -> CredentialField(
-                        label = stringResource(R.string.setting_title_api_key),
+                        label = stringResource(Res.string.setting_title_api_key),
                         value = shownApiKey,
                         onValueChange = { typedApiKey = it },
                         hidden = true,
@@ -313,8 +324,8 @@ private fun OpenSubsonicSignInSignedOutPreview() = PreviewTheme {
  */
 @Composable
 private fun serverUrlValidator(): (String) -> String? {
-    val scheme = stringResource(R.string.setting_description_server_url_scheme)
-    val host = stringResource(R.string.setting_description_server_url_host)
+    val scheme = stringResource(Res.string.setting_description_server_url_scheme)
+    val host = stringResource(Res.string.setting_description_server_url_host)
     return { url ->
         when {
             url.isEmpty() -> null

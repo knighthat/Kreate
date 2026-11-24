@@ -29,8 +29,6 @@
     <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
     <string name="action_look_up">Look up</string>
     <string name="action_forget">Forget</string>
-    <string name="action_sign_in">Sign in</string>
-    <string name="action_update">Update</string>
     <string name="action_sign_out">Sign out</string>
     <string name="action_pick_backup">Pick backup</string>
     <string name="action_trust_new_certificate">Trust new certificate</string>
@@ -67,7 +65,6 @@
     <string name="action_unlike">Unlike</string>
     <string name="action_grant">Grant</string>
     <string name="action_go_back">Go back</string>
-    <string name="action_next">Next</string>
     <string name="action_stop">Stop</string>
     <string name="action_download">Download</string>
     <string name="action_move_to_downloads">Move to downloads</string>

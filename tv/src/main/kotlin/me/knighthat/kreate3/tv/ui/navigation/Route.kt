@@ -31,3 +31,9 @@ data object Search : Route
 
 /** What the active profile has done and kept. */
 data object Account : Route
+
+/** Google's sign in page, which signs the active profile in to YouTube Music. Opened from settings. */
+data object YouTubeSignIn : Route
+
+/** The address of the OpenSubsonic server and the credentials to sign in. Opened from settings. */
+data object OpenSubsonicSignIn : Route

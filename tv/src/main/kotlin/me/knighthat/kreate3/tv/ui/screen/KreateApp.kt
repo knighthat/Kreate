@@ -50,13 +50,17 @@ import me.knighthat.kreate3.tv.ui.component.SettingsModal
 import me.knighthat.kreate3.tv.ui.component.TopTab
 import me.knighthat.kreate3.tv.ui.navigation.Account
 import me.knighthat.kreate3.tv.ui.navigation.Home
+import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
 import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.Search
+import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
 import me.knighthat.kreate3.ui.theme.KreateTheme
 
 /**
  * Everything KreateTV shows once the preferences are loaded: the theme, the top bar and the
- * screens, starting with [Home]. Settings is not a screen, it slides over the one shown.
+ * screens, starting with [Home]. Settings is not a screen, it slides over the one shown. A screen
+ * settings opens goes on top of the tab's and takes the whole screen, without the top bar; Back
+ * returns to the tab.
  */
 // Safe area of a TV's overscan: 5% of the screen
 private val SAFE_HORIZONTAL = 48.dp
@@ -92,6 +96,11 @@ fun KreateApp() {
                 end = SAFE_HORIZONTAL,
                 bottom = SAFE_VERTICAL
             )
+            val safePadding = PaddingValues(
+                horizontal = SAFE_HORIZONTAL,
+                vertical = SAFE_VERTICAL
+            )
+            val selectedTab = TopTab.of(backStack.last())
 
             Box(Modifier.fillMaxSize()) {
                 CompositionLocalProvider(
@@ -112,30 +121,48 @@ fun KreateApp() {
                             entry<Account> {
                                 Box(Modifier.padding(contentPadding)) { AccountScreen() }
                             }
+                            entry<YouTubeSignIn> {
+                                YouTubeSignInScreen(
+                                    onDone = { backStack.remove(YouTubeSignIn) },
+                                    modifier = Modifier.padding(safePadding)
+                                )
+                            }
+                            entry<OpenSubsonicSignIn> {
+                                OpenSubsonicSignInScreen(
+                                    onDone = { backStack.remove(OpenSubsonicSignIn) },
+                                    modifier = Modifier.padding(safePadding)
+                                )
+                            }
                         }
                     )
                 }
 
-                HomeTopBar(
-                    selected = TopTab.of(backStack.last()),
-                    // A tab replaces the screen: the back stack never holds more than one
-                    onTabClick = { tab ->
-                        if (backStack.last() != tab.route) {
-                            backStack.clear()
-                            backStack.add(tab.route)
-                        }
-                    },
-                    onSettingsClick = { isSettingsOpen = true },
-                    modifier = Modifier
-                        .padding(horizontal = SAFE_HORIZONTAL, vertical = SAFE_VERTICAL)
-                        // Down goes into the screen's content, not to the nearest thing below
-                        .focusProperties { down = pageFocus.target ?: FocusRequester.Default }
-                        .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
-                )
+                // Only a tab's screen has the top bar
+                if (selectedTab != null) {
+                    HomeTopBar(
+                        selected = selectedTab,
+                        // A tab replaces what is shown: a screen settings opened goes too
+                        onTabClick = { tab ->
+                            if (backStack.last() != tab.route) {
+                                backStack.clear()
+                                backStack.add(tab.route)
+                            }
+                        },
+                        onSettingsClick = { isSettingsOpen = true },
+                        modifier = Modifier
+                            .padding(horizontal = SAFE_HORIZONTAL, vertical = SAFE_VERTICAL)
+                            // Down goes into the screen's content, not to the nearest thing below
+                            .focusProperties { down = pageFocus.target ?: FocusRequester.Default }
+                            .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+                    )
+                }
             }
 
             if (isSettingsOpen) {
-                SettingsModal(onDismiss = { isSettingsOpen = false })
+                SettingsModal(
+                    onDismiss = { isSettingsOpen = false },
+                    onOpen = { backStack.add(it) }
+                )
             }
         }
     }

@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_clear
+import me.knighthat.kreate3.composeapp.resources.setting_title_password
+import me.knighthat.kreate3.composeapp.resources.setting_title_username
 import me.knighthat.kreate3.constant.ProxyType
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -242,14 +244,14 @@ private fun ProxyEditorContent(
                 )
             }
             CredentialField(
-                label = stringResource(R.string.setting_title_username),
+                label = stringResource(Res.string.setting_title_username),
                 value = username,
                 onValueChange = { username = it },
                 hidden = false,
                 imeAction = ImeAction.Next,
             )
             CredentialField(
-                label = stringResource(R.string.setting_title_password),
+                label = stringResource(Res.string.setting_title_password),
                 value = password,
                 onValueChange = { password = it },
                 hidden = true,

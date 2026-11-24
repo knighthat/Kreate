@@ -5,8 +5,9 @@ system's mode, a TV is watched in the dark. Top bar, library navigation, search 
 and a settings panel are built.
 
 - `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories`, a `Notifier`
-  without system notifications, `preferencesModule`, `networkModule` and a `YouTubeProvider` (no PO
-  tokens). It is also Coil's `SingletonImageLoader.Factory`: `SourceNetworkClient`, 15% memory
+  without system notifications, `preferencesModule`, `networkModule`, an `OpenSubsonicProvider`
+  (sign in and certificate trust only) and a `YouTubeProvider` (no PO tokens). It is also Coil's
+  `SingletonImageLoader.Factory`: `SourceNetworkClient`, 15% memory
   cache,
   128 MB disk cache in `cacheDir/image_cache`. Nothing else of the phone's module list yet.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
@@ -15,8 +16,11 @@ and a settings panel are built.
 - `ui/screen/KreateApp.kt` — `KreateTheme` (theme mode and contrast from `Preferences`), the top bar
   and a navigation3 `NavDisplay` over a plain back stack that starts at `Home`; a top tab replaces
   the
-  stack's one entry. Settings isn't a route: `SettingsModal` is shown over the screen.
-- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`. Not `NavKey`/serializable: the
+  stack's one entry. Settings isn't a route: `SettingsModal` is shown over the screen. A screen it
+  opens is pushed on top of the tab's, full screen without the top bar (only a tab's screen has
+  it); Back pops it.
+- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`, and `YouTubeSignIn`,
+  `OpenSubsonicSignIn` opened from settings. Not `NavKey`/serializable: the
   back stack isn't saved.
 - `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (a label for now;
   Discover runs under the rail).
@@ -37,7 +41,9 @@ and a settings panel are built.
 - `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, Settings icon at the
   end. The tab with the cursor expands (outlined, with its text), the selected one's icon animates
   to undimmed, the rest are dimmed; no backgrounds.
-- `ui/component/OnScreenKeyboard.kt` — text (one-time caps), number and ASCII special keyboards, the
+- `ui/component/OnScreenKeyboard.kt` — `KeyboardLayout` (`TEXT`, `ADDRESS`: `.` and `/` after `m`
+  in the last letter row) picks the letter rows; text (one-time caps), number and ASCII special
+  keyboards, the
   switching keys and space in a column on the right;
   the key that switches gives the cursor to the key that leads back.
 - `ui/component/ContentPadding.kt` — `LocalContentPadding`: overscan + the floating top bar's
@@ -50,10 +56,28 @@ and a settings panel are built.
   column of
   icons, same dimming and focus outline.
 - `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
-  scrim; Back or a tap outside slides it out.
+  scrim; Back or a tap outside slides it out. Entries (title over Signed in / Not signed in,
+  outline on focus, cursor starts on the first): YouTube Music and the OpenSubsonic server's name;
+  one slides the panel out, then opens its route (`onOpen`).
+- `ui/component/ActionButton.kt` — `RowScope.ActionButton(label, enabled)`: no fill, outline and
+  brighter text on focus, equal widths in a row; disabled = dimmer and skipped.
+- `ui/screen/YouTubeSignInScreen.kt` — Google's sign in page full screen (`signInWebView` of
+  `:composeApp`, YouTube's proxy through `useInWebViews`); signed in → `keepYouTubeSession`,
+  `YOUTUBE_ACCOUNT_ENABLED` on, closes. No channel choice (account's own). Back = page back, then
+  leave. No WebView / proxy unusable → the reason instead.
+- `ui/screen/OpenSubsonicSignInScreen.kt` — address and credentials typed on `OnScreenKeyboard`:
+  display-only boxes (selecting one makes it the typed-into box and focuses the keyboard), auth
+  chips, the address layout while the address box is typed into, Backspace / Clear / Next (while a
+  box of the chosen way is blank: types into the first blank one) or Sign in (Update). Under them
+  Trust self-signed certificate (switch row): a typed `https://` address is pinged 1 s after it
+  stops changing (`stagedOpenSubsonicProvider`, no credentials); a self-signed certificate it
+  presents can be trusted ("Server presents…" / "Trusted <short fingerprint>"); kept on Sign in (on:
+  allow + pin, off: forget + disallow). Sign in keeps them like the phone and turns
+  `OPEN_SUBSONIC_ENABLED` on. No sign out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.
-- `res/` — `home`, `explore`, `account_circle` icons and `tab_home`, `tab_search`, `tab_discover`
+- `res/` — `home`, `explore`, `account_circle` icons and `tab_home`, `tab_search`, `tab_discover`,
+  `setting_description_sign_in_no_webview`, `*_trust_self_signed_certificate*`
   (the other texts, the account
   icons,
   `search` and `settings` are `:composeApp`'s); `Theme.Kreate` (dark window background; `ic_splash`

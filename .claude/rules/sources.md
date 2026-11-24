@@ -16,6 +16,9 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
 - Nothing contacts the OpenSubsonic server while `Preferences.OPEN_SUBSONIC_ENABLED` is off, saved
   credentials or not: check it before every request, stream and cover URL included, and treat off
   as "no source". `OPEN_SUBSONIC_AUTH` picks password or API key; the other is kept, unused.
+  One exception (maintainer, 2026-11-24): the TV sign-in screen, which has no on/off switch (Sign in
+  turns the server on), pings the typed `https://` address without credentials
+  (`stagedOpenSubsonicProvider`) to find a self-signed certificate before anything is saved.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**
   (`IOException`), never return `null` (see `OpenSubsonicCoverFetcher`).

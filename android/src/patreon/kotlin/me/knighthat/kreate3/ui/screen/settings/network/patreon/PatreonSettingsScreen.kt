@@ -53,6 +53,9 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.GregorianCalendar
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.status_signed_in
+import org.jetbrains.compose.resources.stringResource
 
 /** What the user is called on Patreon, `null` when the API didn't say. */
 private val PatreonProfile?.displayName: String?
@@ -148,7 +151,8 @@ private fun PatreonSettingsContent(
 
             is PatreonAccountState.SignedIn -> {
                 SettingsItem(
-                    title = state.profile.displayName ?: stringResource(R.string.status_signed_in),
+                    title = state.profile.displayName
+                        ?: stringResource(Res.string.status_signed_in),
                     summary = stringResource(R.string.setting_description_tap_to_sign_out),
                     onClick = { askSignOut = true },
                 )

@@ -47,8 +47,6 @@
     <string name="constant_sync_mode_off">Off</string>
     <string name="constant_sync_mode_liked">Liked only</string>
     <string name="constant_sync_mode_all">All</string>
-    <string name="constant_opensubsonic_auth_password">Password</string>
-    <string name="constant_opensubsonic_auth_api_key">API key</string>
     <string name="constant_auto_tap_action_open">Show its songs</string>
     <string name="constant_auto_tap_action_play_from_start">Play from the start</string>
     <string name="constant_auto_tap_action_play_randomly">Play in random order</string>

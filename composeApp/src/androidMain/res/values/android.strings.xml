@@ -126,4 +126,6 @@
     <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
     <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
     <string name="status_unknown_file">Unknown file</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="screen_title_sign_in">Sign in</string>
 </resources>

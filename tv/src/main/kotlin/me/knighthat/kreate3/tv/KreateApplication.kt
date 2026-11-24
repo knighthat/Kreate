@@ -38,6 +38,7 @@ import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.provider.HttpClientFactory
+import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.KmpUriMapper
 import me.knighthat.kreate3.source.SourceNetworkClient
@@ -105,8 +106,11 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 },
                 preferencesModule,
                 networkModule(isDebuggable),
-                // Only YouTube's home feed for now; the phone's providerModule needs the database
+                // YouTube's home feed and the OpenSubsonic sign in for now; the phone's
+                // providerModule needs the database
                 module {
+                    // Signs in and trusts certificates, the library isn't here (no database)
+                    single { OpenSubsonicProvider(get<OkHttpClient>(), get<Json>()) }
                     single {
                         YouTubeProvider(
                             get<OkHttpClient>(),

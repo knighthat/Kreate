@@ -27,4 +27,6 @@
     <!-- A backup file of the app (profiles, settings and library) couldn't be written -->
     <string name="status_couldnt_save_backup">Couldn't save the backup</string>
     <string name="status_unknown_file">Unknown file</string>
+    <string name="status_signed_in">Signed in</string>
+    <string name="status_not_signed_in">Not signed in</string>
 </resources>

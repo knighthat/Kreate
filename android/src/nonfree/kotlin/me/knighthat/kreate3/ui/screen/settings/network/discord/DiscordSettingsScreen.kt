@@ -40,7 +40,9 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.status_signed_in
 import me.knighthat.kreate3.discord.DiscordUser
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -67,9 +69,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
 /** Who is signed in to Discord, for the row that opens its page. */
 @Composable
 private fun DiscordAccountState.summary(): String = when (this) {
-    DiscordAccountState.SignedOut -> stringResource(R.string.status_not_signed_in)
+    DiscordAccountState.SignedOut -> stringResource(Res.string.status_not_signed_in)
     DiscordAccountState.SigningIn -> stringResource(R.string.status_waiting_for_sign_in_page)
-    DiscordAccountState.SignedIn -> stringResource(R.string.status_signed_in)
+    DiscordAccountState.SignedIn -> stringResource(Res.string.status_signed_in)
     is DiscordAccountState.Known -> stringResource(
         R.string.setting_description_sign_in_status_signed_in_as,
         user.displayName ?: user.username
@@ -201,7 +203,7 @@ private fun DiscordSettingsContent(
                 title = (state as? DiscordAccountState.Known)?.user?.let {
                     it.displayName ?: it.username
                 }
-                    ?: stringResource(R.string.status_signed_in),
+                    ?: stringResource(Res.string.status_signed_in),
                 summary = stringResource(R.string.setting_description_tap_to_sign_out),
                 onClick = { askSignOut = true },
             )

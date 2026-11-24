@@ -17,14 +17,8 @@
  */
 package me.knighthat.kreate3.ui.screen.settings.network.youtube
 
-import android.annotation.SuppressLint
-import android.webkit.CookieManager
-import android.webkit.HttpAuthHandler
-import android.webkit.WebStorage
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,9 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_proxy_incomplete
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.youTubeProxy
@@ -54,25 +48,9 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SecureScreen
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
-
-/** Google's sign in page, which lands on YouTube Music once the user is signed in. */
-private const val SIGN_IN_URL =
-    "https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true" +
-            "&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue" +
-            "%26next%3Dhttps%253A%252F%252Fmusic.youtube.com%252F"
-
-private const val YOUTUBE_MUSIC = "https://music.youtube.com"
-
-/** Forgets every cookie and page storage of the app's web views. */
-private fun clearWebData() {
-    CookieManager.getInstance().apply {
-        removeAllCookies(null)
-        flush()
-    }
-    WebStorage.getInstance().deleteAllData()
-}
 
 @Composable
 private fun SignInScaffold(
@@ -90,7 +68,7 @@ private fun SignInScaffold(
  * What shows in place of the page: a spinner while it isn't ready, or the [reason] it can't load.
  */
 @Composable
-private fun SignInStatus(@StringRes reason: Int?, innerPadding: PaddingValues) =
+private fun SignInStatus(reason: StringResource?, innerPadding: PaddingValues) =
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -136,7 +114,6 @@ fun YouTubeSignInScreen(
  * @param channelsAfterSignIn the channels of the account just signed in, empty to use its own
  * @param finishSignIn acts as the channel chosen, `null` for the account's own
  */
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
 internal fun YouTubeSignInContent(
     onBack: () -> Unit,
@@ -199,38 +176,9 @@ internal fun YouTubeSignInContent(
             (current as? SignInProxy.Applied)?.proxy?.takeIf { it.username.isNotEmpty() }
         AndroidView(
             factory = { context ->
-                // Signs in to the proxy once, a second ask means it refused
-                var proxyAsked = false
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    webViewClient = object : WebViewClient() {
-                        // YouTube Music finishes loading more than once, it signs in once
-                        override fun onPageFinished(view: WebView, url: String?) {
-                            if (signedIn || url?.toKmpUri()?.host != YOUTUBE_MUSIC.toKmpUri().host) return
-                            val cookies =
-                                CookieManager.getInstance().getCookie(YOUTUBE_MUSIC) ?: return
-                            if (signIn(cookies)) signedIn = true
-                        }
-
-                        override fun onReceivedHttpAuthRequest(
-                            view: WebView,
-                            handler: HttpAuthHandler,
-                            host: String,
-                            realm: String?,
-                        ) {
-                            if (
-                                proxySignIn == null || proxyAsked ||
-                                !host.equals(proxySignIn.host, ignoreCase = true)
-                            ) return super.onReceivedHttpAuthRequest(view, handler, host, realm)
-                            proxyAsked = true
-                            handler.proceed(proxySignIn.username, proxySignIn.password)
-                        }
-                    }
-                    // Starts from a clean slate, without a session of an earlier attempt
-                    CookieManager.getInstance().removeAllCookies { loadUrl(SIGN_IN_URL) }
-                    webView = this
-                }
+                signInWebView(context, proxySignIn) { cookies ->
+                    if (!signedIn && signIn(cookies)) signedIn = true
+                }.also { webView = it }
             },
             modifier = Modifier
                 .fillMaxSize()
@@ -243,6 +191,6 @@ internal fun YouTubeSignInContent(
 @Composable
 private fun YouTubeSignInPreview() = PreviewTheme {
     SignInScaffold(onBack = {}) {
-        SignInStatus(R.string.setting_description_sign_in_proxy_incomplete, it)
+        SignInStatus(Res.string.setting_description_sign_in_proxy_incomplete, it)
     }
 }

@@ -18,20 +18,23 @@
 
 package me.knighthat.kreate3.ui.screen.settings.network.youtube
 
-import androidx.annotation.StringRes
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.suspendCancellableCoroutine
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_proxy_incomplete
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_proxy_socks_username
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_proxy_unsupported
 import me.knighthat.kreate3.constant.ProxyType
 import me.knighthat.kreate3.provider.SourceProxy
+import org.jetbrains.compose.resources.StringResource
 import kotlin.coroutines.resume
 
 /**
  * How the sign in page reaches Google, set by [useInWebViews].
  */
-internal sealed interface SignInProxy {
+sealed interface SignInProxy {
 
     /** Directly, neither YouTube nor the app has a proxy. */
     data object Direct : SignInProxy
@@ -40,7 +43,7 @@ internal sealed interface SignInProxy {
     data class Applied(val proxy: SourceProxy.Ready) : SignInProxy
 
     /** Not at all: the page would skip YouTube's proxy, [reason] tells the user why. */
-    data class Unavailable(@StringRes val reason: Int) : SignInProxy
+    data class Unavailable(val reason: StringResource) : SignInProxy
 }
 
 /**
@@ -48,19 +51,19 @@ internal sealed interface SignInProxy {
  * only WebView that goes online is the sign in page, PO tokens are made without network access.
  * Undo it with [clearWebViewProxy].
  */
-internal suspend fun useInWebViews(proxy: SourceProxy): SignInProxy = when (proxy) {
+suspend fun useInWebViews(proxy: SourceProxy): SignInProxy = when (proxy) {
     SourceProxy.Off -> SignInProxy.Direct
 
     SourceProxy.Incomplete ->
-        SignInProxy.Unavailable(R.string.setting_description_sign_in_proxy_incomplete)
+        SignInProxy.Unavailable(Res.string.setting_description_sign_in_proxy_incomplete)
 
     is SourceProxy.Ready -> when {
         !WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE) ->
-            SignInProxy.Unavailable(R.string.setting_description_sign_in_proxy_unsupported)
+            SignInProxy.Unavailable(Res.string.setting_description_sign_in_proxy_unsupported)
 
         // Chromium has no sign in for SOCKS proxies
         proxy.type == ProxyType.SOCKS && proxy.username.isNotEmpty() ->
-            SignInProxy.Unavailable(R.string.setting_description_sign_in_proxy_socks_username)
+            SignInProxy.Unavailable(Res.string.setting_description_sign_in_proxy_socks_username)
 
         else -> {
             val scheme = if (proxy.type == ProxyType.SOCKS) "socks5" else "http"
@@ -78,7 +81,7 @@ internal suspend fun useInWebViews(proxy: SourceProxy): SignInProxy = when (prox
 }
 
 /** WebViews go online directly again, after [useInWebViews]. */
-internal fun clearWebViewProxy() {
+fun clearWebViewProxy() {
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return
     ProxyController.getInstance().clearProxyOverride(Runnable::run) {}
 }
