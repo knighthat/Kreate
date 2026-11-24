@@ -210,7 +210,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
 
                     // Messages for the user, as system notifications while no screen shows them
                     single { SystemNotifications(androidContext()) } bind SystemMessages::class
-                    single { Notifier(get<SystemMessages>()) }
+                    single { Notifier(get<SystemMessages>(), get()) }
                     // Answers of pages opened for one, see rememberRouteResult
                     single { RouteResults() }
                     // What the picture-in-picture window shows

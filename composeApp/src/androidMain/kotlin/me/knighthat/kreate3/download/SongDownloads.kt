@@ -59,6 +59,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_unknown
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
@@ -72,6 +74,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.utils.IS_ANDROID_9_AND_UP
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 
 /** Where a song of a server or YouTube is kept on the device, see [SongDownloads.songs]. */
@@ -130,7 +133,7 @@ data class UnfinishedDownload(
     val percent: Int? = null,
     val bytes: Long = 0,
     val totalBytes: Long? = null,
-    @param:StringRes val failure: Int? = null,
+    val failure: StringResource? = null,
 )
 
 /**
@@ -218,7 +221,7 @@ class SongDownloads(
     private var mine = emptySet<String>()
 
     /** Why each download failed, by its id, for this run of the app. */
-    private val failures = mutableMapOf<String, Int>()
+    private val failures = mutableMapOf<String, StringResource>()
 
     /** The songs of the downloads, as [DownloadRequest.songItem] gives them, by download id. */
     private val items = mutableMapOf<String, MediaItem>()
@@ -732,11 +735,11 @@ class SongDownloads(
  * `null` when none said more than that it failed.
  */
 @StringRes
-private fun Exception.failureRes(): Int? =
+private fun Exception.failureRes(): StringResource? =
     generateSequence<Throwable>(this) { it.cause }
         .firstNotNullOfOrNull { (it as? DataSourceException)?.reason }
         ?.let(::playbackReasonRes)
-        ?.takeIf { it != R.string.error_unknown }
+        ?.takeIf { it != Res.string.error_unknown }
 
 /** The song as a download keeps it, without its address, which the player adds. */
 @OptIn(UnstableApi::class)

@@ -39,7 +39,7 @@ import java.io.IOException
 @RunWith(RobolectricTestRunner::class)
 class SourceToggleTest {
 
-    private val notifier = Notifier()
+    private lateinit var notifier: Notifier
 
     /** What was sent to the source, in order. */
     private val sent = mutableListOf<Boolean>()
@@ -48,6 +48,7 @@ class SourceToggleTest {
     private val messages = mutableListOf<String>()
 
     private fun TestScope.toggle(send: suspend (Boolean) -> Unit = { sent += it }): SourceToggle {
+        notifier = Notifier(scope = backgroundScope)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             notifier.messages.collect { messages += it.text }
         }

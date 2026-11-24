@@ -132,23 +132,15 @@
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Its answer wasn't a valid OpenSubsonic answer -->
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "This" is the content the user tried to open (a list, an album...) -->
     <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of the Network settings screen. The user switched the server off in settings -->
-    <string name="error_file_unavailable">storage is full or unavailable</string>
-    <string name="error_file_damaged">the file was damaged</string>
 
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known; %2$s is the reason, a short text, e.g. "file doesn't exist" -->
     <string name="snackbar_old_app_downloads_confirm">Tap the back arrow to confirm your selection</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Settings = the user's preferences; "defaults" = the original values -->
-    <string name="snackbar_couldnt_load_settings">Couldn\'t load settings: %1$s, using defaults</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Settings = the user's preferences; "change undone" = the change was reverted -->
-    <string name="snackbar_couldnt_save_settings">Couldn\'t save settings: %1$s, change undone</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Credentials = saved logins; "sign in" is a verb (imperative) -->
-    <string name="snackbar_couldnt_load_credentials">Couldn\'t load credentials: %1$s, sign in again</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Credentials = saved logins -->
-    <string name="snackbar_couldnt_save_credentials">Couldn\'t save credentials: %1$s</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Profiles are separate sets of settings and library; app-wide settings are shared by all profiles -->
-    <string name="snackbar_couldnt_load_global_settings">Couldn\'t load profiles and app-wide settings: %1$s, using the default profile and defaults</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Profiles are separate sets of settings and library; app-wide settings are shared by all profiles; "change undone" = the change was reverted -->
-    <string name="snackbar_couldnt_save_global_settings">Couldn\'t save profiles or app-wide settings: %1$s, change undone</string>
     <string name="snackbar_nothing_to_pick_albums">No albums to pick from</string>
     <string name="snackbar_nothing_to_pick_artists">No artists to pick from</string>
     <string name="snackbar_nothing_to_pick_playlists">No playlists to pick from</string>

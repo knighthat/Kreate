@@ -26,6 +26,8 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.utils.IS_ANDROID_13_AND_UP
 
@@ -85,15 +87,18 @@ internal fun Context.notify(tag: String?, id: Int, notification: Notification) {
 class SystemNotifications(private val context: Context) : SystemMessages {
 
     /** Shows [message] in place of the last one of its channel, nothing when it has none. */
-    override fun post(message: Message) {
+    override suspend fun post(message: Message) {
         val channel = message.channel ?: return
 
-        val notification = context.notificationBuilder(channel)
-            .setContentText(message.text)
-            // A long message wraps once the notification is expanded
-            .setStyle(NotificationCompat.BigTextStyle().bigText(message.text))
-            .setAutoCancel(true)
-            .build()
-        context.notify(channel.notificationId, notification)
+        // Built and shown on the main thread, like the other notifications
+        withContext(Dispatchers.Main) {
+            val notification = context.notificationBuilder(channel)
+                .setContentText(message.text)
+                // A long message wraps once the notification is expanded
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message.text))
+                .setAutoCancel(true)
+                .build()
+            context.notify(channel.notificationId, notification)
+        }
     }
 }

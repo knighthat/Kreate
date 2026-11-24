@@ -51,6 +51,16 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.flow.first
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_file_damaged
+import me.knighthat.kreate3.composeapp.resources.error_file_unavailable
+import me.knighthat.kreate3.composeapp.resources.error_unknown
+import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_load_credentials
+import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_load_global_settings
+import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_load_settings
+import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_save_credentials
+import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_save_global_settings
+import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_save_settings
 import me.knighthat.kreate3.constant.PlaylistButton
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.download.LegacyDownloads
@@ -225,6 +235,7 @@ import me.knighthat.kreate3.ui.theme.fontFamilyOf
 import me.knighthat.kreate3.ui.theme.rememberInstalledFont
 import me.knighthat.kreate3.ui.theme.rememberInterFontFamily
 import me.knighthat.kreate3.ui.theme.rememberThumbnailSeed
+import org.jetbrains.compose.resources.getString
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -1119,38 +1130,37 @@ private fun ShowPreferenceFailures(notifier: Notifier) {
     val state by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     if (!state.isAtLeast(Lifecycle.State.STARTED)) return
 
-    val resources = LocalResources.current
-    LaunchedEffect(notifier, resources) {
+    LaunchedEffect(notifier) {
         // Failures stay queued until a screen shows them, a post before that is dropped
         notifier.awaitScreen()
         Preferences.failures.collect { failure ->
-            val reason = resources.getString(
+            val reason = getString(
                 when (failure.reason) {
-                    PreferenceFailure.Reason.STORAGE -> R.string.error_file_unavailable
-                    PreferenceFailure.Reason.DAMAGED -> R.string.error_file_damaged
-                    PreferenceFailure.Reason.UNKNOWN -> R.string.error_unknown
+                    PreferenceFailure.Reason.STORAGE -> Res.string.error_file_unavailable
+                    PreferenceFailure.Reason.DAMAGED -> Res.string.error_file_damaged
+                    PreferenceFailure.Reason.UNKNOWN -> Res.string.error_unknown
                 }
             )
             val message = when (failure.store) {
                 PreferenceFailure.Store.SETTINGS ->
                     if (failure.saving)
-                        R.string.snackbar_couldnt_save_settings
+                        Res.string.snackbar_couldnt_save_settings
                     else
-                        R.string.snackbar_couldnt_load_settings
+                        Res.string.snackbar_couldnt_load_settings
 
                 PreferenceFailure.Store.SECRETS ->
                     if (failure.saving)
-                        R.string.snackbar_couldnt_save_credentials
+                        Res.string.snackbar_couldnt_save_credentials
                     else
-                        R.string.snackbar_couldnt_load_credentials
+                        Res.string.snackbar_couldnt_load_credentials
 
                 PreferenceFailure.Store.GLOBAL ->
                     if (failure.saving)
-                        R.string.snackbar_couldnt_save_global_settings
+                        Res.string.snackbar_couldnt_save_global_settings
                     else
-                        R.string.snackbar_couldnt_load_global_settings
+                        Res.string.snackbar_couldnt_load_global_settings
             }
-            val text = resources.getString(message, reason)
+            val text = getString(message, reason)
             notifier.post(Message(text, MessageDuration.LONG, dismissable = true))
         }
     }

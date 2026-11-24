@@ -45,7 +45,7 @@ class KreateApplication : Application() {
 
                     // The TV app never runs in the background, so no system notifications: a
                     // message goes to the screen or is dropped
-                    single { Notifier() }
+                    single { Notifier(scope = get()) }
 
                     // Where the preferences keep their files
                     single {

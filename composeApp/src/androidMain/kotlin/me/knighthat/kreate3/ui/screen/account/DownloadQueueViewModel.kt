@@ -154,7 +154,7 @@ open class DownloadQueueViewModel(
 
             // The reasons are written to follow a song's name, lowercase
             DownloadStage.FAILED -> failure?.let {
-                context.getString(it).replaceFirstChar(Char::uppercase)
+                getString(it).replaceFirstChar(Char::uppercase)
             }
                 ?: getString(Res.string.error_download_failed)
         }

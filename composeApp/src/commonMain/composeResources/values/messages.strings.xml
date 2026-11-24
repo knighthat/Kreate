@@ -109,4 +109,12 @@
     <string name="snackbar_database_cleaned_up">Unused data removed</string>
     <string name="snackbar_database_nothing_to_clean_up">Nothing to clean up</string>
     <string name="snackbar_database_not_cleaned_up">Couldn't clean up the database</string>
+    <string name="error_file_unavailable">storage is full or unavailable</string>
+    <string name="error_file_damaged">the file was damaged</string>
+    <string name="snackbar_couldnt_load_settings">Couldn't load settings: %1$s, using defaults</string>
+    <string name="snackbar_couldnt_save_settings">Couldn't save settings: %1$s, change undone</string>
+    <string name="snackbar_couldnt_load_credentials">Couldn't load credentials: %1$s, sign in again</string>
+    <string name="snackbar_couldnt_save_credentials">Couldn't save credentials: %1$s</string>
+    <string name="snackbar_couldnt_load_global_settings">Couldn't load profiles and app-wide settings: %1$s, using the default profile and defaults</string>
+    <string name="snackbar_couldnt_save_global_settings">Couldn't save profiles or app-wide settings: %1$s, change undone</string>
 </resources>

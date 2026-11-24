@@ -18,11 +18,24 @@
 
 package me.knighthat.kreate3.playback
 
-import android.content.Context
-import androidx.annotation.StringRes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_playback_decoding_failed
+import me.knighthat.kreate3.composeapp.resources.error_playback_file_damaged
+import me.knighthat.kreate3.composeapp.resources.error_playback_file_missing
+import me.knighthat.kreate3.composeapp.resources.error_playback_format_unsupported
+import me.knighthat.kreate3.composeapp.resources.error_playback_no_connection
+import me.knighthat.kreate3.composeapp.resources.error_playback_not_playable
+import me.knighthat.kreate3.composeapp.resources.error_playback_permission_denied
+import me.knighthat.kreate3.composeapp.resources.error_playback_server_refused
+import me.knighthat.kreate3.composeapp.resources.error_playback_source_off
+import me.knighthat.kreate3.composeapp.resources.error_unknown
+import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.snackbar_cant_play
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
+import me.knighthat.kreate3.ui.component.UiText
+import org.jetbrains.compose.resources.StringResource
 
 /** The song's source is off or not set up, like an OpenSubsonic server without a sign in. */
 const val ERROR_CODE_SOURCE_OFF = PlaybackException.CUSTOM_ERROR_CODE_BASE + 1
@@ -45,54 +58,51 @@ fun MediaItem?.songTitle(): String? =
  * What to tell the user when [item] failed to play with this error, like
  * `Couldn't play "Song": file doesn't exist`.
  */
-fun PlaybackException.userMessage(context: Context, item: MediaItem?): String =
-    cantPlayMessage(context, item, reasonRes())
+fun PlaybackException.userMessage(item: MediaItem?): UiText = cantPlayMessage(item, reasonRes())
 
 /** What to tell the user when [item] failed to play because of [reason], see [userMessage]. */
-fun cantPlayMessage(context: Context, item: MediaItem?, @StringRes reason: Int): String {
-    val song = item.songTitle()?.let { context.getString(R.string.quoted, it) }
-        ?: context.getString(R.string.snackbar_this_song)
-    return context.getString(R.string.snackbar_cant_play, song, context.getString(reason))
+fun cantPlayMessage(item: MediaItem?, reason: StringResource): UiText {
+    val song = item.songTitle()?.let { UiText.Res(Res.string.quoted, it) }
+        ?: UiText.Res(Res.string.snackbar_this_song)
+    return UiText.Res(Res.string.snackbar_cant_play, song, UiText.Res(reason))
 }
 
 /** Why a song failed to play, in words for the user. */
-@StringRes
-fun PlaybackException.reasonRes(): Int = playbackReasonRes(errorCode)
+fun PlaybackException.reasonRes(): StringResource = playbackReasonRes(errorCode)
 
 /**
  * Why reading a song failed, in words for the user, from a [PlaybackException] error code, like
  * a `DataSourceException`'s reason. Downloads say it too.
  */
-@StringRes
-fun playbackReasonRes(errorCode: Int): Int = when (errorCode) {
-    PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> R.string.error_playback_file_missing
+fun playbackReasonRes(errorCode: Int): StringResource = when (errorCode) {
+    PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> Res.string.error_playback_file_missing
 
-    PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> R.string.error_playback_permission_denied
+    PlaybackException.ERROR_CODE_IO_NO_PERMISSION -> Res.string.error_playback_permission_denied
 
     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> R.string.error_playback_no_connection
+    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> Res.string.error_playback_no_connection
 
     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
-    PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE -> R.string.error_playback_server_refused
+    PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE -> Res.string.error_playback_server_refused
 
     PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
-    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> R.string.error_playback_file_damaged
+    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> Res.string.error_playback_file_damaged
 
     PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
     PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
     PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
-    PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES -> R.string.error_playback_format_unsupported
+    PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES -> Res.string.error_playback_format_unsupported
 
     PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
     PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
     PlaybackException.ERROR_CODE_DECODING_FAILED,
     PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
-    PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> R.string.error_playback_decoding_failed
+    PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED -> Res.string.error_playback_decoding_failed
 
-    ERROR_CODE_SOURCE_OFF -> R.string.error_playback_source_off
+    ERROR_CODE_SOURCE_OFF -> Res.string.error_playback_source_off
 
     ERROR_CODE_NOT_PLAYABLE,
-    ERROR_CODE_UNAVAILABLE -> R.string.error_playback_not_playable
+    ERROR_CODE_UNAVAILABLE -> Res.string.error_playback_not_playable
 
-    else -> R.string.error_unknown
+    else -> Res.string.error_unknown
 }

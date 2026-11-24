@@ -18,11 +18,18 @@
 
 package me.knighthat.kreate3.notification
 
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** How long a [Message] stays on screen. */
 enum class MessageDuration { SHORT, LONG, INDEFINITE }
@@ -47,6 +54,8 @@ data class Message(
     val channel: AppChannel? = null,
 )
 
+private const val TAG = "Notifier"
+
 /**
  * Where any part of the app, a screen or not, tells the user something. The app shows each
  * [Message] at the bottom of whatever screen is open, a new one replaces the one showing.
@@ -54,17 +63,42 @@ data class Message(
  * While no screen shows messages, like when the app is in the background, a message with a
  * [Message.channel] goes to [system] instead, and one without is dropped.
  *
+ * Every post goes through one queue and is delivered by one coroutine on [scope], so messages
+ * arrive in the order they were posted, even when reading a text takes longer for one of them.
+ *
  * @param system `null` where there is nothing but screens, like in previews
+ * @param scope where the messages are delivered, the app's global scope; a scope of its own
+ * where there is nothing but screens, like in previews
  */
-class Notifier(private val system: SystemMessages? = null) {
+class Notifier(
+    private val system: SystemMessages? = null,
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+) {
 
     private val _messages = MutableSharedFlow<Message>(
         extraBufferCapacity = 8,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
+    /** What to deliver, in the order it was posted. */
+    private val queue = Channel<suspend () -> Message>(Channel.UNLIMITED)
+
     /** Every [Message] posted from now on, for a screen to show. */
     val messages: SharedFlow<Message> = _messages.asSharedFlow()
+
+    init {
+        scope.launch {
+            for (next in queue) {
+                try {
+                    deliver(next())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.w(e, TAG) { "Couldn't show a message" }
+                }
+            }
+        }
+    }
 
     /**
      * Suspends until a screen shows messages, see ShowMessages. A message posted before that
@@ -75,20 +109,33 @@ class Notifier(private val system: SystemMessages? = null) {
     }
 
     /** Shows [message]. Safe to call from any thread, it never waits. */
-    fun post(message: Message) {
+    fun post(message: Message) = post { message }
+
+    /**
+     * Shows what [message] makes, for a text that takes a coroutine to read. Safe to call from any
+     * thread, it never waits: [message] runs later, after the messages posted before it.
+     */
+    fun post(message: suspend () -> Message) {
+        queue.trySend(message)
+    }
+
+    /** Shows [text] for a short time, see [Message.channel] for [channel]. */
+    fun post(text: String, channel: AppChannel? = null) = post(Message(text, channel = channel))
+
+    private suspend fun deliver(message: Message) {
         // Screens collect only while the app is on screen, see ShowMessages
         if (_messages.subscriptionCount.value == 0 && message.channel != null)
             system?.post(message)
         else
             _messages.tryEmit(message)
     }
-
-    /** Shows [text] for a short time, see [Message.channel] for [channel]. */
-    fun post(text: String, channel: AppChannel? = null) = post(Message(text, channel = channel))
 }
 
-/** Shows a [Message] with a channel as a system notification, while no screen listens. */
+/**
+ * Shows a [Message] with a channel as a system notification, while no screen listens. It is
+ * called one message at a time, in the order they were posted.
+ */
 fun interface SystemMessages {
 
-    fun post(message: Message)
+    suspend fun post(message: Message)
 }

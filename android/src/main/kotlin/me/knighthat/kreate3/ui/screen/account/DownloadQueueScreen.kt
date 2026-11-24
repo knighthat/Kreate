@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_playback_no_connection
 import me.knighthat.kreate3.composeapp.resources.percent
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
@@ -277,7 +278,7 @@ internal fun previewUnfinished(): List<UnfinishedRow> =
                 UnfinishedDownload(
                     item,
                     DownloadStage.FAILED,
-                    failure = R.string.error_playback_no_connection
+                    failure = Res.string.error_playback_no_connection
                 ),
                 "No connection",
             )

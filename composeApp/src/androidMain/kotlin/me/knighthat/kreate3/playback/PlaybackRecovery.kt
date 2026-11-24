@@ -29,11 +29,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_playback_too_slow
 import me.knighthat.kreate3.notification.AppChannel
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.get
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -88,7 +91,7 @@ class PlaybackRecovery(
         val item = player.currentMediaItem
         Logger.w(error, TAG) { "Couldn't play ${item?.mediaId}" }
         recover(
-            error.userMessage(context, item),
+            error.userMessage(item),
             unavailable = error.errorCode == ERROR_CODE_UNAVAILABLE,
         )
     }
@@ -167,7 +170,7 @@ class PlaybackRecovery(
             stallWatch = null
             // Drops the load, preparing again starts a new one where the song was
             player.stop()
-            recover(cantPlayMessage(context, item, R.string.error_playback_too_slow))
+            recover(cantPlayMessage(item, Res.string.error_playback_too_slow))
         }
     }
 
@@ -177,7 +180,7 @@ class PlaybackRecovery(
      * @param unavailable whether its source says the song is unavailable, it is [check]ed
      * before it is tried again
      */
-    private fun recover(message: String, unavailable: Boolean = false) {
+    private fun recover(message: UiText, unavailable: Boolean = false) {
         val action = Preferences.PLAYBACK_FAILURE_ACTION.value
         val item = player.currentMediaItem
         val songId = item?.mediaId
@@ -199,7 +202,7 @@ class PlaybackRecovery(
      * Asks whether [item], which failed as unavailable, plays after all or was published again,
      * and acts on the answer. A check that fails, like without a network, tries the song again.
      */
-    private fun lookUp(item: MediaItem, message: String) {
+    private fun lookUp(item: MediaItem, message: UiText) {
         val songId = item.mediaId
         Logger.i(tag = TAG) { "$songId is unavailable, checking whether it was published again" }
         checking?.cancel()
@@ -243,7 +246,7 @@ class PlaybackRecovery(
      * next song that is this one again, like the only song of a queue on repeat, isn't skipped
      * to: it would start this song over as if another one played, with its retry again.
      */
-    private fun giveUp(message: String) {
+    private fun giveUp(message: UiText) {
         val action = Preferences.PLAYBACK_FAILURE_ACTION.value
         val songId = player.currentMediaItem?.mediaId
         val next = player.nextMediaItemIndex
@@ -256,7 +259,8 @@ class PlaybackRecovery(
             player.seekToNextMediaItem()
             player.prepare()
         }
-        notifier.post(Message(message, dismissable = true, channel = AppChannel.PLAYBACK))
+        // The text is read in the queue, the player was already moved on above
+        notifier.post { Message(message.get(), dismissable = true, channel = AppChannel.PLAYBACK) }
     }
 
     private companion object {

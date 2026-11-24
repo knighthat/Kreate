@@ -21,7 +21,13 @@ package me.knighthat.kreate3.playback
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
-import me.knighthat.kreate3.composeapp.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_playback_file_missing
+import me.knighthat.kreate3.composeapp.resources.error_playback_format_unsupported
+import me.knighthat.kreate3.composeapp.resources.error_playback_no_connection
+import me.knighthat.kreate3.composeapp.resources.error_playback_not_playable
+import me.knighthat.kreate3.composeapp.resources.error_playback_source_off
+import me.knighthat.kreate3.composeapp.resources.error_unknown
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,35 +61,38 @@ class PlaybackErrorsTest {
     @Test
     fun errorsSayWhyTheSongFailed() {
         assertEquals(
-            R.string.error_playback_file_missing,
-            error(PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND).reasonRes(),
+            Res.string.error_playback_file_missing,
+            playbackReasonRes(error(PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND).errorCode),
         )
         assertEquals(
-            R.string.error_playback_no_connection,
-            error(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED).reasonRes(),
+            Res.string.error_playback_no_connection,
+            playbackReasonRes(error(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED).errorCode),
         )
         assertEquals(
-            R.string.error_playback_format_unsupported,
-            error(PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED).reasonRes(),
+            Res.string.error_playback_format_unsupported,
+            playbackReasonRes(error(PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED).errorCode),
         )
     }
 
     @Test
     fun sourceErrorsSayWhatIsWrongWithTheSource() {
-        assertEquals(R.string.error_playback_source_off, error(ERROR_CODE_SOURCE_OFF).reasonRes())
         assertEquals(
-            R.string.error_playback_not_playable,
-            error(ERROR_CODE_NOT_PLAYABLE).reasonRes()
+            Res.string.error_playback_source_off,
+            playbackReasonRes(error(ERROR_CODE_SOURCE_OFF).errorCode)
         )
         assertEquals(
-            R.string.error_playback_not_playable,
-            error(ERROR_CODE_UNAVAILABLE).reasonRes()
+            Res.string.error_playback_not_playable,
+            playbackReasonRes(error(ERROR_CODE_NOT_PLAYABLE).errorCode)
+        )
+        assertEquals(
+            Res.string.error_playback_not_playable,
+            playbackReasonRes(error(ERROR_CODE_UNAVAILABLE).errorCode)
         )
     }
 
     @Test
     fun songWithoutTitleAndUnknownErrorStillSaySomething() {
         val unknown = error(PlaybackException.ERROR_CODE_UNSPECIFIED)
-        assertEquals(R.string.error_unknown, unknown.reasonRes())
+        assertEquals(Res.string.error_unknown, playbackReasonRes(unknown.errorCode))
     }
 }
