@@ -1,5 +1,8 @@
 # :composeApp
 
+- `ProfileUserSync.kt` (`commonMain`, out of `:android`; its test stays in `android/src/test`) —
+  keeps DB `user` table in step with `ProfileManager` ids; implements `ActiveUser`. Both apps
+  bind it.
 - font/ (`FontFiles.kt` in `androidMain`, `Sfnt.kt` in `commonMain`) — `FontFiles.kt` (Koin single;
   `SavedFont` = the `<id>:<name>` a font preference stores,
   `FontSlot` APP/LYRICS; fonts picked by the user in `noBackupFilesDir/profiles/<id>/fonts/
@@ -59,7 +62,9 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
 - `ui/navigation/Route.kt` — the routes and `Tab`.
 - `download/` but `SongDownloadService.kt` and `DownloadModule.kt` (they stay in `:android`) — the
   download parts of `app.md`. `DownloadNotifier.kt` is what `SongDownloads` tells the user
-  (`DownloadNotifications` implements it); `SongDownloads` takes the service class as
+  (`DownloadNotifications` implements it). `KeptSongs.kt` is where songs are kept, for list
+  filters: `SongDownloads` implements it, `KeptSongs.None` (TV) keeps none. `SongDownloads` takes
+  the service class as
   `serviceClass`.
 - `auto/CoverSources.kt` — `Context.cover(source, size)`, `Uri.coverSource()` and the constants and
   `isServedCover` checks of the cover addresses, taken out of `auto/ArtworkProvider.kt` (stays in

@@ -149,8 +149,6 @@ Root
   (`:crash` process screen: Copy/Export/Close/Restart, no Koin), `NetworkLogger.kt` (Ktor
   `Logging`), `CoilLogger.kt` (Coil `Logger`), `WorkerLogging.kt` (`logged` for workers).
   `.claude/docs/logging.md`.
-- `ProfileUserSync.kt` — keeps DB `user` table in step with `ProfileManager` ids; implements
-  `ActiveUser`.
 - `ProfileSwitcher.kt` — switch/delete profile from `ProfilesActivity` (global scope):
   `PlaybackLifecycle.restartAround` (inside it `LocalMusicScheduler.cancelScans` first, instant +
   periodic), waits for `ActiveUser` + `Preferences.awaitProfile`, then in `finally` `scanNow` +

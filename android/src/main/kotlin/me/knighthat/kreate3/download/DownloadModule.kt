@@ -87,6 +87,6 @@ val downloadModule = module {
             notifier = get(),
             scope = get(),
         )
-    }
+    } bind KeptSongs::class
     single { LegacyDownloads(androidContext(), get(), get(), get(), get(), get()) }
 }

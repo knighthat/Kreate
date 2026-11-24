@@ -20,6 +20,7 @@ package me.knighthat.kreate3.tv
 
 import android.app.Application
 import android.content.pm.ApplicationInfo
+import androidx.media3.common.MediaItem
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -32,21 +33,44 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.ProfileUserSync
+import me.knighthat.kreate3.database.ActiveUser
+import me.knighthat.kreate3.database.DatabasePlatform
+import me.knighthat.kreate3.database.databaseModule
+import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.logging.KermitCoilLogger
 import me.knighthat.kreate3.networkModule
 import me.knighthat.kreate3.notification.Notifier
+import me.knighthat.kreate3.playlist.CreatedPlaylists
+import me.knighthat.kreate3.playlist.ImportStep
+import me.knighthat.kreate3.playlist.PlaylistImportNotifier
+import me.knighthat.kreate3.playlist.PlaylistImporter
+import me.knighthat.kreate3.playlist.PlaylistOutcome
+import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.provider.HttpClientFactory
+import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
+import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.KmpUriMapper
 import me.knighthat.kreate3.source.SourceNetworkClient
+import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
+import me.knighthat.kreate3.source.youtube.BatchSearches
+import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.screen.home.HomeAlbumsViewModel
+import me.knighthat.kreate3.ui.screen.home.HomeArtistsViewModel
+import me.knighthat.kreate3.ui.screen.home.HomePlaylistsViewModel
+import me.knighthat.kreate3.ui.screen.home.HomeSongsViewModel
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 class KreateApplication : Application(), SingletonImageLoader.Factory {
@@ -59,6 +83,9 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
         ImageLoader.Builder(context)
             .logger(KermitCoilLogger(detailed = isDebuggable))
             .components {
+                // Before the network fetcher, server covers look like any address but need the
+                // sign in, and nothing reaches the server while it is off
+                add(OpenSubsonicCoverFetcher.Factory(get<OpenSubsonicProvider>()))
                 // YouTube's pictures go through its client, any other through the app's
                 add(
                     NetworkFetcher.Factory(
@@ -106,10 +133,18 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 },
                 preferencesModule,
                 networkModule(isDebuggable),
-                // YouTube's home feed and the OpenSubsonic sign in for now; the phone's
-                // providerModule needs the database
+                // The library: the database of this app's own data, its user being the active
+                // profile's
                 module {
-                    // Signs in and trusts certificates, the library isn't here (no database)
+                    single { DatabasePlatform(androidContext()) }
+                    single(createdAtStart = true) {
+                        ProfileUserSync(get(), get(), get())
+                    } bind ActiveUser::class
+                },
+                databaseModule,
+                // The phone's providerModule binds the songs of the device and PO tokens, TV has
+                // neither
+                module {
                     single { OpenSubsonicProvider(get<OkHttpClient>(), get<Json>()) }
                     single {
                         YouTubeProvider(
@@ -120,9 +155,58 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                             null
                         )
                     }
+                    // Bring the likes of the sources into the library, like on the phone
+                    single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
+                    single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
+                },
+                // What the library tabs' view models need
+                module {
+                    // TV neither downloads nor caches songs
+                    single<KeptSongs> { KeptSongs.None }
+                    // Plays nothing on TV yet: no songs to give for a play
+                    single<CollectionSongs> { NoCollectionSongs }
+                    single { BatchSearches(get()) }
+                    // TV has no file picker to import with, and no system notifications
+                    single<PlaylistImportNotifier> { SilentPlaylistImports }
+                    single {
+                        PlaylistImporter(
+                            androidContext(),
+                            get(),
+                            get(),
+                            get(),
+                            get(),
+                            get(),
+                            get()
+                        )
+                    }
+                    single { CreatedPlaylists(get(), get()) }
+
+                    viewModelOf(::HomeSongsViewModel)
+                    viewModelOf(::HomeAlbumsViewModel)
+                    viewModelOf(::HomeArtistsViewModel)
+                    viewModelOf(::HomePlaylistsViewModel)
                 },
             )
         }
+    }
+
+    private object NoCollectionSongs : CollectionSongs {
+
+        override suspend fun songsOf(tab: Tab, item: MediaItem): List<MediaItem> = emptyList()
+    }
+
+    private object SilentPlaylistImports : PlaylistImportNotifier {
+
+        override fun progress(
+            importId: Long,
+            names: List<String>,
+            step: ImportStep,
+            searched: SearchCount?,
+        ) = Unit
+
+        override fun cancelProgress(importId: Long) = Unit
+
+        override fun result(key: Long, outcome: PlaylistOutcome) = Unit
     }
 
     private companion object {

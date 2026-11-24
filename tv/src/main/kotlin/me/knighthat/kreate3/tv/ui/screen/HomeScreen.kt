@@ -72,7 +72,8 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     // Where Right from the rail goes, instead of whatever lies to its right (the top bar)
     val pageFocus = remember { FocusRequester() }
     val railFocus = remember { FocusRequester() }
-    val pageHasFocusTarget = isDiscover && discover is DiscoverState.Ready
+    // A library page takes it on its first chip or card; an empty one leaves it where it is
+    val pageHasFocusTarget = !isDiscover || discover is DiscoverState.Ready
     // Down from the top bar goes there too
     val registry = LocalPageFocus.current
     DisposableEffect(pageHasFocusTarget) {
@@ -125,11 +126,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 )
             }
         else
-        // The other pages aren't built yet
-            Box(Modifier
-                .fillMaxSize()
-                .padding(pagePadding), contentAlignment = Alignment.Center) {
-                Text(stringResource(selected.title))
+            when (selected) {
+                LibraryTab.SONGS -> SongsPage(pagePadding, pageFocus)
+                LibraryTab.ALBUMS -> AlbumsPage(pagePadding, pageFocus)
+                LibraryTab.ARTISTS -> ArtistsPage(pagePadding, pageFocus)
+                LibraryTab.PLAYLISTS -> PlaylistsPage(pagePadding, pageFocus)
+                // Shown above
+                LibraryTab.DISCOVER -> Unit
             }
 
         LibraryRail(

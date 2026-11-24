@@ -124,10 +124,11 @@ private data class Typed(
  * self-signed certificate it presents can be trusted with the switch; it says the fingerprint it
  * trusts.
  *
- * Nothing is kept until Sign in, which also makes the chosen way the one used and turns the server
- * on (the TV has no switch for it); the other way's credentials stay, unused. The switch, when
- * flipped, is kept then too: on allows self-signed certificates and pins the one presented, off
- * forgets the pinned one. Back leaves without keeping anything.
+ * The switch applies as it is flipped, like the phone's: on allows self-signed certificates and
+ * pins the one presented, off forgets the pinned one and stops allowing them. Nothing else is kept
+ * until Sign in, which also makes the chosen way the one used and turns the server on (the TV has
+ * no switch for it); the other way's credentials stay, unused. Back leaves without keeping the
+ * address or credentials.
  *
  * @param onDone called once the credentials are kept
  */
@@ -158,7 +159,7 @@ fun OpenSubsonicSignInScreen(onDone: () -> Unit, modifier: Modifier = Modifier) 
             val check = stagedOpenSubsonicProvider(koin.get(), koin.get(), address, auth).ping()
             (check as? ServerCheck.UntrustedCertificate)?.selfSigned
         },
-        onSave = { address, method, user, secret, key, trust ->
+        onSave = { address, method, user, secret, key ->
             Preferences.OPEN_SUBSONIC_URL.update(address)
             Preferences.OPEN_SUBSONIC_AUTH.update(method)
             when (method) {
@@ -169,21 +170,17 @@ fun OpenSubsonicSignInScreen(onDone: () -> Unit, modifier: Modifier = Modifier) 
 
                 OpenSubsonicAuth.API_KEY -> Secrets.OPEN_SUBSONIC_API_KEY.update(key)
             }
-            when (trust) {
-                null -> Unit
-
-                is Trust.Off -> {
-                    provider.forgetCertificate()
-                    Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.update(false)
-                }
-
-                is Trust.On -> {
-                    trust.certificate?.let(provider::trust)
-                    Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.update(true)
-                }
-            }
             Preferences.OPEN_SUBSONIC_ENABLED.update(true)
             onDone()
+        },
+        onTrustChange = { certificate ->
+            if (certificate != null) {
+                provider.trust(certificate)
+                Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.update(true)
+            } else {
+                provider.forgetCertificate()
+                Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.update(false)
+            }
         },
         modifier = modifier
     )
@@ -197,7 +194,9 @@ fun OpenSubsonicSignInScreen(onDone: () -> Unit, modifier: Modifier = Modifier) 
  * is or self-signed ones aren't allowed
  * @param probe the self-signed certificate the server at the address presents, `null` for none
  * @param onSave the address (trimmed, no trailing `/`), the chosen way with the username
- * (trimmed), password and API key (trimmed), and what the switch asks, `null` when untouched
+ * (trimmed), password and API key (trimmed)
+ * @param onTrustChange the certificate to trust when the switch is turned on, `null` when it is
+ * turned off
  */
 @Composable
 private fun OpenSubsonicSignInContent(
@@ -209,7 +208,8 @@ private fun OpenSubsonicSignInContent(
     serverEnabled: Boolean,
     trustedFingerprint: String,
     probe: suspend (String) -> SelfSignedCertificate?,
-    onSave: (String, OpenSubsonicAuth, String, String, String, Trust?) -> Unit,
+    onSave: (String, OpenSubsonicAuth, String, String, String) -> Unit,
+    onTrustChange: (SelfSignedCertificate?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Secrets are empty until their file is read, so an untouched box shows the saved value
@@ -238,17 +238,13 @@ private fun OpenSubsonicSignInContent(
         delay(PROBE_DELAY)
         presented = probe(cleanUrl)
     }
-    // `null` while untouched: on when the certificate presented is the one trusted, or none is
-    // known and one is trusted
-    var trusting by remember { mutableStateOf<Boolean?>(null) }
-    val trustedNow = trustedFingerprint.isNotEmpty() &&
+    // On when the certificate presented is the one trusted, or none is known yet and one is
+    // trusted
+    val isTrustOn = trustedFingerprint.isNotEmpty() &&
             presented.let { it == null || it.fingerprint == trustedFingerprint }
-    val isTrustOn = trusting ?: trustedNow
-    val trustChanged = trusting != null && trusting != trustedNow
 
-    // Same as the phone, plus: a server that is off can be turned on with what is saved, and the
-    // switch flipped is something to keep
-    val changed = !serverEnabled || cleanUrl != url || shownMethod != auth || trustChanged
+    // Same as the phone, plus: a server that is off can be turned on with what is saved
+    val changed = !serverEnabled || cleanUrl != url || shownMethod != auth
     val canSave = cleanUrl.isNotEmpty() && urlError == null && when (shownMethod) {
         OpenSubsonicAuth.PASSWORD ->
             shownUsername.isNotBlank() && shownPassword.isNotEmpty() &&
@@ -402,12 +398,7 @@ private fun OpenSubsonicSignInContent(
                                     shownMethod,
                                     shownUsername.trim(),
                                     shownPassword,
-                                    shownApiKey.trim(),
-                                    when {
-                                        !trustChanged -> null
-                                        isTrustOn -> Trust.On(presented)
-                                        else -> Trust.Off
-                                    }
+                                    shownApiKey.trim()
                                 )
                             }
                         }
@@ -430,7 +421,13 @@ private fun OpenSubsonicSignInContent(
                         },
                         // Nothing to trust until the server presents a certificate
                         enabled = isTrustOn || presented != null,
-                        onCheckedChange = { trusting = it },
+                        // Turning it on needs the certificate presented, see enabled
+                        onCheckedChange = { on ->
+                            if (!on)
+                                onTrustChange(null)
+                            else
+                                presented?.let(onTrustChange)
+                        },
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
@@ -494,16 +491,6 @@ private fun TypedBox(
         if (error != null)
             Text(error, color = colors.error, style = MaterialTheme.typography.bodySmall)
     }
-}
-
-/** What the switch asks Sign in to keep. */
-private sealed interface Trust {
-
-    /** Allow self-signed certificates and trust [certificate], `null` to keep the one trusted. */
-    data class On(val certificate: SelfSignedCertificate?) : Trust
-
-    /** Forget the trusted certificate and stop allowing self-signed ones. */
-    data object Off : Trust
 }
 
 /** The first pairs of a fingerprint, enough to tell two apart at a glance, as on the phone. */
@@ -607,5 +594,6 @@ private fun OpenSubsonicSignInPreview() = OpenSubsonicSignInContent(
     serverEnabled = true,
     trustedFingerprint = "",
     probe = { null },
-    onSave = { _, _, _, _, _, _ -> }
+    onSave = { _, _, _, _, _ -> },
+    onTrustChange = {}
 )

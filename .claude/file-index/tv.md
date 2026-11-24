@@ -9,7 +9,12 @@ and a settings panel are built.
   (sign in and certificate trust only) and a `YouTubeProvider` (no PO tokens). It is also Coil's
   `SingletonImageLoader.Factory`: `SourceNetworkClient`, 15% memory
   cache,
-  128 MB disk cache in `cacheDir/image_cache`. Nothing else of the phone's module list yet.
+  128 MB disk cache in `cacheDir/image_cache`, `OpenSubsonicCoverFetcher` before the network
+  fetcher. The library: `DatabasePlatform` + `databaseModule` (TV's own database),
+  `ProfileUserSync` as `ActiveUser`, `OpenSubsonicLibrary`/`YouTubeLibrary`, and what the home
+  view models need: `KeptSongs.None`, a `CollectionSongs` giving no songs (TV plays nothing),
+  `PlaylistImporter` with a silent `PlaylistImportNotifier`, `CreatedPlaylists`, the four
+  `Home*ViewModel`s (`viewModelOf`). Not the phone's `providerModule` (device songs, PO tokens).
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
   splash didn't show on the TV, and holding the first frame with it left a transparent window.
@@ -22,8 +27,15 @@ and a settings panel are built.
 - `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`, and `YouTubeSignIn`,
   `OpenSubsonicSignIn` opened from settings. Not `NavKey`/serializable: the
   back stack isn't saved.
-- `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (a label for now;
-  Discover runs under the rail).
+- `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (Discover runs
+  under the rail); Right from the rail / Down from the top bar go to the page.
+- `ui/screen/LibraryPages.kt` — `SongsPage`, `AlbumsPage`, `ArtistsPage`, `PlaylistsPage` on the
+  phone's `Home*ViewModel`s (refresh on each visit like the phone's tabs): `LibraryCard`s in an
+  adaptive grid (160 dp min), stored items then live ones, origin `FilterChip`s above while
+  there's a choice. No config sheet (random, play, import, the "… only" filters); a card opens
+  nothing yet.
+- `ui/component/LibraryCard.kt` — square cover (own picture, a playlist's first song cover, else
+  the tab's icon) with title and dimmed subtitle; outline on focus.
 - `ui/screen/DiscoverScreen.kt` — the Discover tab: the focused item's cover as a faded backdrop
   (cross-fades), its title/subtitle as a header, 4-column quick cards, shelves of cover tiles;
   focus = outline + scale, `onItemClick` opens (not wired). `DiscoverContent.kt` — `DiscoverItem`,
@@ -71,8 +83,9 @@ and a settings panel are built.
   box of the chosen way is blank: types into the first blank one) or Sign in (Update). Under them
   Trust self-signed certificate (switch row): a typed `https://` address is pinged 1 s after it
   stops changing (`stagedOpenSubsonicProvider`, no credentials); a self-signed certificate it
-  presents can be trusted ("Server presents…" / "Trusted <short fingerprint>"); kept on Sign in (on:
-  allow + pin, off: forget + disallow). Sign in keeps them like the phone and turns
+  presents can be trusted ("Server presents…" / "Trusted <short fingerprint>"); applies as it is
+  flipped (on: allow + pin, off: forget + disallow), not on Sign in. Sign in keeps them like the
+  phone and turns
   `OPEN_SUBSONIC_ENABLED` on. No sign out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.

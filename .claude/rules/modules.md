@@ -10,7 +10,7 @@ paths:
 Shape: `:model` (Kotlin Multiplatform, common code, no deps) ← `:database`, `:preferences`,
 `:lyrics`, `:provider`,
 `:android`. `:provider` → `:database`, `:preferences`; `:android` → everything. `:lyrics` sees only
-`:model`; `:database` and `:preferences` don't know each other (`ProfileUserSync` in `:android`
+`:model`; `:database` and `:preferences` don't know each other (`ProfileUserSync` in `:composeApp`
 bridges
 them). `:discord` (Discord's Rich Presence) depends on no module; `:android` keeps the tokens and
 hands
@@ -42,7 +42,8 @@ has no such API.
   `BuildConfig.kt` with the two addresses.
 - App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`); `:tv`
   (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has its
-  own `KreateApplication` (starts Koin with `preferencesModule` only so far) and `KreateActivity`
+  own `KreateApplication` (its own Koin list: no `providerModule`, playback or downloads) and
+  `KreateActivity`
   (leanback launcher, system splash held until the preferences load, `KreateTheme`), and the
   `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors as `:android`;
   `:desktop` (JVM app) is empty so far. All three depend on `:composeApp`.
@@ -74,7 +75,7 @@ has no such API.
 - What `:composeApp` needs from an app that it can't contain (notifications, the playback service,
   Android Auto, `KreateApplication`, `AppLanguage`) is an interface in `:composeApp` that `:android`
   implements and binds in Koin: `PlaybackHost`, `SleepTimerNotifier`, `SystemMessages`,
-  `DownloadNotifier`, `PlaylistImportNotifier`, `CollectionSongs`, `AppRestarter`,
+  `DownloadNotifier`, `PlaylistImportNotifier`, `CollectionSongs`, `KeptSongs`, `AppRestarter`,
   `LanguageSelector`. Values like the version or a raw resource id are constructor parameters, not
   `BuildConfig` or `R` of the app. Moving code across modules drops `internal`.
 - A file in `:composeApp` and one in an app must not have the same name in the same package: both

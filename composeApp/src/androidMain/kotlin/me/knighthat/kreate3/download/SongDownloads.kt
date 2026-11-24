@@ -209,7 +209,7 @@ class SongDownloads(
     private val userSongs: UserSongRepository,
     private val notifier: Notifier,
     private val scope: CoroutineScope,
-) {
+) : KeptSongs {
 
     /** The state of each download by its song's key ([key]), as last heard from [manager]. */
     private val downloads = mutableMapOf<String, Int>()
@@ -238,7 +238,7 @@ class SongDownloads(
      * Where each song is kept for the active user, by its key ([key]), a song kept nowhere is
      * missing. A download wins over the cache; one only other users made doesn't show.
      */
-    val songs: StateFlow<Map<String, SongStorage>> = _songs.asStateFlow()
+    override val songs: StateFlow<Map<String, SongStorage>> = _songs.asStateFlow()
 
     /** Whether the downloads wait for the battery, see [Preferences.DOWNLOAD_ON_LOW_BATTERY]. */
     val pausedForBattery: StateFlow<Boolean> =

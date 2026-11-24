@@ -39,6 +39,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.download.SongStorage
 import me.knighthat.kreate3.preferences.Preferences
@@ -63,7 +64,7 @@ data class SongFilters(
     val downloadedOnly: Boolean = false,
 ) {
 
-    /** Whether [song] shows, where [storage] says each song is kept ([SongDownloads.songs]). */
+    /** Whether [song] shows, where [storage] says each song is kept ([KeptSongs.songs]). */
     fun keeps(song: MediaItem, storage: Map<String, SongStorage>): Boolean {
         if (!cachedOnly && !downloadedOnly) return true
         val kept = song.origin?.let { storage[SongDownloads.key(it, song.mediaId)] }
@@ -81,7 +82,7 @@ class HomeSongsViewModel(
     private val songRepository: UserSongRepository,
     private val openSubsonicLibrary: OpenSubsonicLibrary,
     private val youtubeLibrary: YouTubeLibrary,
-    private val songDownloads: SongDownloads,
+    private val keptSongs: KeptSongs,
 ) : ViewModel() {
 
     private val _filters = MutableStateFlow(SongFilters())
@@ -108,7 +109,7 @@ class HomeSongsViewModel(
             .cachedIn(viewModelScope)
             // The cache isn't in the database, its songs are picked from the pages
             .let { pages ->
-                combine(pages, _filters, songDownloads.songs) { page, filters, storage ->
+                combine(pages, _filters, keptSongs.songs) { page, filters, storage ->
                     if (!filters.cachedOnly && !filters.downloadedOnly)
                         page
                     else
@@ -149,7 +150,7 @@ class HomeSongsViewModel(
         // Every song of a large library takes long to turn into items, never on the main thread
         withContext(Dispatchers.Default) {
             val filters = _filters.value
-            val storage = songDownloads.songs.value
+            val storage = keptSongs.songs.value
             songRepository
                 .list(origins = filter.selected.value, withDisliked = filters.withDisliked)
                 .mapNotNull { it.toMediaItem() }
