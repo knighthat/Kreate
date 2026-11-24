@@ -45,7 +45,6 @@ class LyricsFinderTest {
         private val error: Exception? = null,
     ) : LyricsSource {
 
-        override val name: String = provider.name
         var asked = 0
 
         override suspend fun find(query: LyricsQuery): FoundLyrics? {

@@ -32,9 +32,6 @@ interface LyricsSource {
     /** Which provider this source fetches from, each has at most one source. */
     val provider: LyricsProvider
 
-    /** Shown to the user, like "LRCLIB". */
-    val name: String
-
     /**
      * @return `null` when the source has no lyrics for the song, or can't look up songs like it
      * @throws Exception when the source can't be reached or its answer can't be read

@@ -53,7 +53,6 @@ class LyricsPlusSource(
 ) : LyricsSource {
 
     override val provider: LyricsProvider = LyricsProvider.LYRICS_PLUS
-    override val name: String = "LyricsPlus"
 
     /** A mirror that found nothing ends the search only when no other mirror answers. */
     override suspend fun find(query: LyricsQuery): FoundLyrics? = withContext(Dispatchers.Default) {

@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.ui.component
 
+import androidx.compose.runtime.Composable
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.source_better_lyrics
 import me.knighthat.kreate3.composeapp.resources.source_local
@@ -26,10 +27,12 @@ import me.knighthat.kreate3.composeapp.resources.source_lyrics_file
 import me.knighthat.kreate3.composeapp.resources.source_lyrics_plus
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.lyrics.LyricsSource
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** The name of the source an item comes from, as its own strings say it. */
 val Origin.sourceRes: StringResource
@@ -59,3 +62,8 @@ val LyricsProvider.sourceRes: StringResource
         LyricsProvider.YOUTUBE -> Res.string.source_ytm
         LyricsProvider.FILE -> Res.string.source_lyrics_file
     }
+
+/** The name of the source, as its provider is called. */
+val LyricsSource.name: String
+    @Composable
+    get() = stringResource(provider.sourceRes)

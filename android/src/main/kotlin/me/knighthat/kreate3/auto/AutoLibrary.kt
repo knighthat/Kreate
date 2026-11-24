@@ -60,6 +60,7 @@ import me.knighthat.kreate3.ui.component.remoteId
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.getString
 
 private const val TAG = "AutoLibrary"
 
@@ -93,7 +94,7 @@ internal class AutoLibrary(
      * The item of [mediaId] when it is the root or a tab, `null` for the others: they are known
      * only from the list they are in.
      */
-    fun item(mediaId: String): MediaItem? = when (val node = AutoNode.parse(mediaId)) {
+    suspend fun item(mediaId: String): MediaItem? = when (val node = AutoNode.parse(mediaId)) {
         AutoNode.Root -> root()
         is AutoNode.Section -> sectionItem(node.tab)
         else -> null
@@ -109,7 +110,7 @@ internal class AutoLibrary(
     suspend fun children(parentId: String): List<MediaItem>? = withContext(Dispatchers.Default) {
         Preferences.awaitLoaded()
         when (val node = AutoNode.parse(parentId)) {
-            AutoNode.Root -> Tab.entries.map(::sectionItem)
+            AutoNode.Root -> Tab.entries.map { sectionItem(it) }
             is AutoNode.Section -> sectionChildren(node)
             is AutoNode.Collection -> songsOf(node).map { songItem(node, it) }
             else -> null
@@ -285,9 +286,9 @@ internal class AutoLibrary(
     }
 
     @OptIn(UnstableApi::class)
-    private fun sectionItem(tab: Tab): MediaItem = folder(
+    private suspend fun sectionItem(tab: Tab): MediaItem = folder(
         id = AutoNode.Section(tab).id,
-        title = context.getString(tab.androidTitle),
+        title = getString(tab.title),
         type = when (tab) {
             Tab.SONGS -> MediaMetadata.MEDIA_TYPE_FOLDER_MIXED
             Tab.ALBUMS -> MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS
@@ -420,12 +421,3 @@ internal fun songSubtitle(artists: CharSequence?, album: CharSequence?): String?
 /** The songs from [songId] on, empty when it isn't in the list. */
 private fun List<MediaItem>.from(songId: String): List<MediaItem> =
     dropWhile { it.mediaId != songId }
-
-/** The title of a tab for code that reads Android resources. */
-private val Tab.androidTitle: Int
-    get() = when (this) {
-        Tab.SONGS -> R.string.tab_songs
-        Tab.ALBUMS -> R.string.tab_albums
-        Tab.ARTISTS -> R.string.tab_artists
-        Tab.PLAYLISTS -> R.string.tab_playlists
-    }

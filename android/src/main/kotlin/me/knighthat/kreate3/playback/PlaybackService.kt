@@ -42,7 +42,6 @@ import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import co.touchlab.kermit.Logger
 import com.google.common.collect.ImmutableList
-import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableJob
@@ -52,6 +51,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -437,14 +437,14 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
             controller: MediaSession.ControllerInfo,
             customCommand: SessionCommand,
             args: Bundle,
-        ): ListenableFuture<SessionResult> {
-            if (customCommand == PlayNextCommand.COMMAND) return playNext(args)
+        ): ListenableFuture<SessionResult> = scope.future {
+            if (customCommand == PlayNextCommand.COMMAND) return@future playNext(args)
             if (customCommand == SetContinuationCommand.COMMAND) {
                 get<QueueContinuationState>().set(
                     SetContinuationCommand.continuationOf(args),
                     SetContinuationCommand.readyAtOf(args),
                 )
-                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                return@future SessionResult(SessionResult.RESULT_SUCCESS)
             }
 
             val timer = sleepTimer
@@ -455,34 +455,34 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
                     timer.start(SleepTimerCommands.durationOf(args))
 
                 action != null -> timer.change(action)
-                else -> return super.onCustomCommand(session, controller, customCommand, args)
+                else -> return@future super.onCustomCommand(
+                    session,
+                    controller,
+                    customCommand,
+                    args,
+                ).await()
             }
-            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            SessionResult(SessionResult.RESULT_SUCCESS)
         }
 
         /** Adds the songs [args] carries after the current one, see [PlayNextCommand]. */
-        private fun playNext(args: Bundle): ListenableFuture<SessionResult> {
+        private fun playNext(args: Bundle): SessionResult {
             val items = PlayNextCommand.itemsOf(args)?.map {
-                it.queued() ?: return Futures.immediateFuture(
-                    SessionResult(SessionError.ERROR_BAD_VALUE)
-                )
-            } ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                it.queued() ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
+            } ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
             player.playNext(items)
-            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            return SessionResult(SessionResult.RESULT_SUCCESS)
         }
 
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
-        ): ListenableFuture<List<MediaItem>> {
+        ): ListenableFuture<List<MediaItem>> = scope.future {
             Logger.d(tag = TAG) { "${controller.packageName} adds ${mediaItems.size} songs" }
-            val queued = mediaItems.map {
-                it.queued() ?: return Futures.immediateFailedFuture(
-                    IllegalArgumentException("${it.mediaId} has no origin")
-                )
+            mediaItems.map {
+                it.queued() ?: throw IllegalArgumentException("${it.mediaId} has no origin")
             }
-            return Futures.immediateFuture(queued)
         }
 
         override fun onSetMediaItems(
@@ -581,24 +581,24 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<MediaItem>> {
+        ): ListenableFuture<LibraryResult<MediaItem>> = scope.future {
             // Other apps aren't offered recent songs. The system's media controls are, Media3
             // answers them from onPlaybackResumption before this is called.
             if (params?.isRecent == true)
-                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_NOT_SUPPORTED))
+                return@future LibraryResult.ofError(SessionError.ERROR_NOT_SUPPORTED)
 
             grantArtwork(browser.packageName)
-            return Futures.immediateFuture(LibraryResult.ofItem(library.root(), params))
+            LibraryResult.ofItem(library.root(), params)
         }
 
         override fun onGetItem(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             mediaId: String,
-        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(
+        ): ListenableFuture<LibraryResult<MediaItem>> = scope.future {
             library.item(mediaId)?.let { LibraryResult.ofItem(it, null) }
                 ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
-        )
+        }
 
         /**
          * Accepts every node that holds items. The default asks [onGetItem], which knows only
@@ -609,15 +609,15 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
             browser: MediaSession.ControllerInfo,
             parentId: String,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<Void>> {
+        ): ListenableFuture<LibraryResult<Void>> = scope.future {
             val node = AutoNode.parse(parentId)
             if (node == null || node is AutoNode.Song)
-                return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_BAD_VALUE))
+                return@future LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
 
             // Legacy browsers, like Auto, are sent the children by the platform already
             if (browser.controllerVersion != MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION)
                 session.notifyChildrenChanged(browser, parentId, Int.MAX_VALUE, params)
-            return Futures.immediateFuture(LibraryResult.ofVoid())
+            LibraryResult.ofVoid()
         }
 
         override fun onGetChildren(

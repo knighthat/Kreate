@@ -30,6 +30,9 @@ import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.ui.component.sourceRes
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,7 +63,6 @@ class LoadLyricsTest {
         private val error: Exception? = null,
     ) : LyricsSource {
 
-        override val name: String = provider.name
         var asked = 0
         var lastQuery: LyricsQuery? = null
 
@@ -77,6 +79,9 @@ class LoadLyricsTest {
         sync: LyricsSync = LyricsSync.WORD,
         alwaysLive: Boolean = false,
     ) = LyricsSettings(source, sync, alwaysLive)
+
+    /** What the app's texts say for [resource], read like the loader does. */
+    private fun text(resource: StringResource): String = runBlocking { getString(resource) }
 
     /** Lyrics of [source] in the library, [sync] tells them apart from the fetched ones. */
     private fun stored(source: LyricsProvider, sync: LyricsSync = LyricsSync.NONE) =
@@ -106,7 +111,7 @@ class LoadLyricsTest {
         val state = load(LyricsFinder(listOf(chosenSource)), stored = listOf(stored(chosen)))
 
         assertEquals("$chosen stored", (state as LyricsState.Found).text)
-        assertEquals(chosen.name, state.source)
+        assertEquals(text(chosen.sourceRes), state.source)
         assertEquals(0, chosenSource.asked)
         assertTrue(saved.isEmpty())
     }
@@ -119,7 +124,7 @@ class LoadLyricsTest {
         )
 
         assertEquals("$chosen lyrics", (state as LyricsState.Found).text)
-        assertEquals(chosen.name, state.source)
+        assertEquals(text(chosen.sourceRes), state.source)
         assertEquals("Credit", state.credit)
         assertEquals(chosen, saved.single().source)
         assertEquals(LyricsSync.LINE, saved.single().sync)
@@ -167,7 +172,7 @@ class LoadLyricsTest {
             request = LyricsRequest(provider = other),
         )
 
-        assertEquals(LyricsState.Unavailable(other.name), state)
+        assertEquals(LyricsState.Unavailable(text(other.sourceRes)), state)
         assertTrue(saved.isEmpty())
     }
 
@@ -204,7 +209,7 @@ class LoadLyricsTest {
 
         val state = load(LyricsFinder(listOf(otherSource, FakeSource(chosen))))
 
-        assertEquals(LyricsState.Unavailable(chosen.name), state)
+        assertEquals(LyricsState.Unavailable(text(chosen.sourceRes)), state)
         assertEquals(0, otherSource.asked)
     }
 
@@ -213,7 +218,7 @@ class LoadLyricsTest {
         val state =
             load(LyricsFinder(listOf(FakeSource(other), FakeSource(chosen))), settings(old))
 
-        assertEquals(LyricsState.Unavailable(other.name), state)
+        assertEquals(LyricsState.Unavailable(text(other.sourceRes)), state)
     }
 
     @Test
@@ -254,7 +259,6 @@ class LoadLyricsTest {
         val lrc = "[00:01.00]<00:01.00>la <00:01.50>la"
         val source = object : LyricsSource {
             override val provider = chosen
-            override val name = "Chosen"
             override suspend fun find(query: LyricsQuery) =
                 FoundLyrics(lrc, LyricsSync.WORD, provider)
         }

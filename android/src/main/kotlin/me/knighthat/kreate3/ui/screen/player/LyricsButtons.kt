@@ -75,6 +75,7 @@ import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.Tooltip
+import me.knighthat.kreate3.ui.component.name
 import me.knighthat.kreate3.utils.IS_ANDROID_13_AND_UP
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource

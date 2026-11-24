@@ -69,6 +69,7 @@ import me.knighthat.kreate3.ui.component.RestartPlayerButton
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
+import me.knighthat.kreate3.ui.component.name
 import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.player.LYRICS_TEXT_SIZES

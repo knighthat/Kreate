@@ -44,7 +44,6 @@ import okio.IOException
 class BetterLyricsSource(private val client: HttpClient, private val json: Json) : LyricsSource {
 
     override val provider: LyricsProvider = LyricsProvider.BETTER_LYRICS
-    override val name: String = "Better Lyrics"
 
     override suspend fun find(query: LyricsQuery): FoundLyrics? = withContext(Dispatchers.Default) {
         val response = client.get("$BASE_URL/getLyrics") {

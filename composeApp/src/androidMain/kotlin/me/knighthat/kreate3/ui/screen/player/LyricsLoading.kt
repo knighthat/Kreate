@@ -32,7 +32,8 @@ import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.origin
-import me.knighthat.kreate3.ui.component.sourceName
+import me.knighthat.kreate3.ui.component.sourceRes
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "LyricsPage"
@@ -161,20 +162,22 @@ suspend fun loadLyrics(
     val search = request?.takeIf { it.isSearch }
     val picked = request?.provider
     if (search == null && (picked == null || picked == LyricsProvider.FILE)) {
-        stored(LyricsProvider.FILE)?.let { return it.toState(finder, settings) }
+        stored(LyricsProvider.FILE)?.let { return it.toState(settings) }
         // Removed since they were picked
         if (picked == LyricsProvider.FILE) return LyricsState.Missing
     }
 
     val source = finder.source(picked ?: settings.source) ?: finder.sources.first()
     if (search == null && !remote && !settings.alwaysLive)
-        stored(source.provider)?.let { return it.toState(finder, settings) }
+        stored(source.provider)?.let { return it.toState(settings) }
 
     val found: FoundLyrics = try {
-        if (search == null)
-            source.find(query) ?: return LyricsState.Unavailable(source.name)
-        else
+        if (search == null) {
+            val name = getString(source.provider.sourceRes)
+            source.find(query) ?: return LyricsState.Unavailable(name)
+        } else {
             finder.find(search.applyTo(query), settings.sync) ?: return LyricsState.Missing
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -184,15 +187,11 @@ suspend fun loadLyrics(
 
     if (!settings.alwaysLive)
         save(Lyrics(query.songId, found.text, found.sync, found.source, found.credit))
-    return shown(found.text, finder.nameOf(found.source), found.credit, settings)
+    return shown(found.text, getString(found.source.sourceRes), found.credit, settings)
 }
 
-private suspend fun Lyrics.toState(finder: LyricsFinder, settings: LyricsSettings) =
-    shown(lyrics, finder.nameOf(source), credit, settings)
+private suspend fun Lyrics.toState(settings: LyricsSettings) =
+    shown(lyrics, getString(source.sourceRes), credit, settings)
 
 suspend fun shown(text: String, source: String, credit: String?, settings: LyricsSettings) =
     LyricsState.Found(text, parseLyrics(text).coarsenedTo(settings.sync), source, credit)
-
-/** Name of the source of [provider], the provider's own when it has no source anymore. */
-suspend fun LyricsFinder.nameOf(provider: LyricsProvider): String =
-    source(provider)?.name ?: sourceName(provider)

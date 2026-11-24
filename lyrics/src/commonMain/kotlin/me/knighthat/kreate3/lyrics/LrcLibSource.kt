@@ -48,7 +48,6 @@ import kotlin.time.Duration.Companion.seconds
 class LrcLibSource(private val client: HttpClient, private val json: Json) : LyricsSource {
 
     override val provider: LyricsProvider = LyricsProvider.LRCLIB
-    override val name: String = "LRCLIB"
 
     override suspend fun find(query: LyricsQuery): FoundLyrics? = withContext(Dispatchers.Default) {
         val response = client.get("$BASE_URL/api/search") {
