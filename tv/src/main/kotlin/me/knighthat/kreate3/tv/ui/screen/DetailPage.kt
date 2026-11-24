@@ -54,6 +54,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,6 +84,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -840,19 +842,28 @@ fun LazyListScope.shelf(
     if (items.isEmpty()) return
     if (title != null) heading("$key:heading", title)
     item(key = key) {
+        val firstCard = remember { FocusRequester() }
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             // Room for the outline of the focused card
             contentPadding = PaddingValues(4.dp),
-            modifier = Modifier.animateItem()
+            modifier = Modifier
+                .animateItem()
+                // Coming in from above or below, the cursor lands on the first card, not on the
+                // one nearest to where it was; back in the row, it returns to the card it left
+                .focusRestorer(firstCard)
         ) {
-            items(items, key = { (tab, item) -> "${tab.name}:${item.mediaId}" }) { (tab, item) ->
+            itemsIndexed(
+                items,
+                key = { _, (tab, item) -> "${tab.name}:${item.mediaId}" }
+            ) { index, (tab, item) ->
                 LibraryCard(
                     item,
                     tab.icon,
                     onClick = { onOpen(tab, item) },
                     modifier = Modifier
                         .width(SHELF_CARD_WIDTH)
+                        .then(if (index == 0) Modifier.focusRequester(firstCard) else Modifier)
                         .animateItem()
                 )
             }
