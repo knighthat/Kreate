@@ -26,9 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 
 /**
- * Where Down from the top bar goes. The screen shown sets [target] to what takes the cursor while
- * it has something to focus, and clears it otherwise; `null` leaves the move to the system, which
- * picks whatever lies below (the library's navigation, for the home screen).
+ * Where Down from the top bar goes. The screen shown sets [target] to what takes the cursor: its
+ * content while that has something to focus, otherwise another part of it (the home screen's
+ * library navigation); `null` leaves the move to the system, which picks whatever lies below.
  */
 @Stable
 class PageFocus {

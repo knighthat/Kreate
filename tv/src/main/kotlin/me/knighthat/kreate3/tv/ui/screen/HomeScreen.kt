@@ -32,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -83,12 +84,19 @@ fun HomeScreen(
     // Where Right from the rail goes, instead of whatever lies to its right (the top bar)
     val pageFocus = remember { FocusRequester() }
     val railFocus = remember { FocusRequester() }
+    // The library pages without a chip or a card, by tab: each page reports its own, so the one
+    // sliding out doesn't speak for the one coming in
+    val emptyPages = remember { mutableStateMapOf<LibraryTab, Boolean>() }
     // A library page takes it on its first chip or card; an empty one leaves it where it is
-    val pageHasFocusTarget = !isDiscover || discover is DiscoverState.Ready
-    // Down from the top bar goes there too
+    val pageHasFocusTarget =
+        if (isDiscover)
+            discover is DiscoverState.Ready
+        else
+            emptyPages[selected] != true
+    // Down from the top bar goes there too, or to the rail while the page has nothing to focus
     val registry = LocalPageFocus.current
     DisposableEffect(pageHasFocusTarget) {
-        registry.target = if (pageHasFocusTarget) pageFocus else null
+        registry.target = if (pageHasFocusTarget) pageFocus else railFocus
         onDispose { registry.target = null }
     }
     val layoutDirection = LocalLayoutDirection.current
@@ -145,10 +153,16 @@ fun HomeScreen(
                 }
             else
                 when (tab) {
-                    LibraryTab.SONGS -> SongsPage(pagePadding, pageFocus)
-                    LibraryTab.ALBUMS -> AlbumsPage(pagePadding, pageFocus, onOpen)
-                    LibraryTab.ARTISTS -> ArtistsPage(pagePadding, pageFocus, onOpen)
-                    LibraryTab.PLAYLISTS -> PlaylistsPage(pagePadding, pageFocus, onOpen)
+                    LibraryTab.SONGS -> SongsPage(pagePadding, pageFocus, { emptyPages[tab] = it })
+                    LibraryTab.ALBUMS ->
+                        AlbumsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen)
+
+                    LibraryTab.ARTISTS ->
+                        ArtistsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen)
+
+                    LibraryTab.PLAYLISTS ->
+                        PlaylistsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen)
+
                     // Shown above
                     LibraryTab.DISCOVER -> Unit
                 }

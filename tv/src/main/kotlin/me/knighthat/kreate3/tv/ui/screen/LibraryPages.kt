@@ -71,6 +71,7 @@ private val CARD_MIN_WIDTH = 160.dp
 fun SongsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onEmptyChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeSongsViewModel = koinViewModel(),
 ) {
@@ -89,6 +90,7 @@ fun SongsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onEmptyChange = onEmptyChange,
         modifier = modifier
     )
 }
@@ -98,6 +100,7 @@ fun SongsPage(
 fun AlbumsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeAlbumsViewModel = koinViewModel(),
@@ -118,6 +121,7 @@ fun AlbumsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onEmptyChange = onEmptyChange,
         onOpen = onOpen,
         modifier = modifier
     )
@@ -128,6 +132,7 @@ fun AlbumsPage(
 fun ArtistsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeArtistsViewModel = koinViewModel(),
@@ -148,6 +153,7 @@ fun ArtistsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onEmptyChange = onEmptyChange,
         onOpen = onOpen,
         modifier = modifier
     )
@@ -158,6 +164,7 @@ fun ArtistsPage(
 fun PlaylistsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomePlaylistsViewModel = koinViewModel(),
@@ -178,6 +185,7 @@ fun PlaylistsPage(
         onToggleOrigin = viewModel.filter::toggle,
         contentPadding = contentPadding,
         focusRequester = focusRequester,
+        onEmptyChange = onEmptyChange,
         onOpen = onOpen,
         modifier = modifier
     )
@@ -186,7 +194,8 @@ fun PlaylistsPage(
 /**
  * A library tab's items as square cards, as many to a row as fit: the [stored] ones, then the
  * [live] ones of the sources, like the phone's tabs. The origin chips sit above them while there
- * is a choice ([choices] not empty). [focusRequester] gives the cursor to the first chip or card.
+ * is a choice ([choices] not empty). [focusRequester] gives the cursor to the first chip or card;
+ * [onEmptyChange] tells whether there is neither.
  * [onOpen] gets the page of a card picked, a song opens nothing.
  */
 @Composable
@@ -199,10 +208,15 @@ private fun LibraryPage(
     onToggleOrigin: (Origin) -> Unit,
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
+    onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+
+    // Nothing to give the cursor to: no chips and no cards (also while the first page loads)
+    val isEmpty = choices.isEmpty() && stored.itemCount == 0 && live.isEmpty()
+    LaunchedEffect(isEmpty) { onEmptyChange(isEmpty) }
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(CARD_MIN_WIDTH),
@@ -278,6 +292,7 @@ private fun LibraryPagePreview() {
         selected = setOf(Origin.YOUTUBE),
         onToggleOrigin = {},
         contentPadding = PaddingValues(),
-        focusRequester = remember { FocusRequester() }
+        focusRequester = remember { FocusRequester() },
+        onEmptyChange = {}
     )
 }
