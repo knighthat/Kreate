@@ -374,6 +374,21 @@ class YouTubeParserTest {
     }
 
     @Test
+    fun homeGivesItsBackground() {
+        val response = Json.parseToJsonElement(
+            """{"background":{"musicThumbnailRenderer":{"thumbnail":{"thumbnails":[
+                {"url":"https://lh3.googleusercontent.com/x=w1500-h844-l90-rj","width":1500,"height":844}
+            ]}}}}"""
+        )
+        assertEquals(
+            "https://lh3.googleusercontent.com/x=w1500-h844-l90-rj",
+            parser.homePage(response).background
+        )
+        // Rows that come after the first have none
+        assertNull(parser.homePage(fixture("home_cont")).background)
+    }
+
+    @Test
     fun homeGivesRowsAndMoreRows() {
         val home = parser.homePage(fixture("home"))
         assertEquals(

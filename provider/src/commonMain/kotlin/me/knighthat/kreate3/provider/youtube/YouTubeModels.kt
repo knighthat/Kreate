@@ -36,8 +36,14 @@ data class YouTubeBrowse(val browseId: String, val params: String? = null)
  *
  * @property continuation hands out the next part to the method that gave this one, `null` when
  * this is the last part. It is only good for a while, don't keep it.
+ * @property background address of a wide picture (16:9) the page comes with, only the first page of
+ * [YouTubeProvider.home] has one, `null` for any other page
  */
-data class YouTubePage<T>(val items: List<T>, val continuation: String?)
+data class YouTubePage<T>(
+    val items: List<T>,
+    val continuation: String?,
+    val background: String? = null,
+)
 
 /**
  * Anything a list of YouTube Music can hold. A song is a [RemoteSong] that is never starred,

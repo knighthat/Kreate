@@ -20,5 +20,8 @@
 <resources>
     <string name="tab_home">Home</string>
     <string name="tab_search">Search</string>
+    <string name="tab_discover">Discover</string>
+    <string name="screen_discover_failed">Couldn\'t load Discover</string>
     <string name="action_backspace">Backspace</string>
+    <string name="action_see_more">See more</string>
 </resources>

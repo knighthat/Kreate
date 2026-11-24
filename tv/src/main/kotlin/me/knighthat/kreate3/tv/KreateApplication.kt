@@ -19,18 +19,66 @@
 package me.knighthat.kreate3.tv
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.annotation.ExperimentalCoilApi
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
+import coil3.network.NetworkFetcher
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.logging.KermitCoilLogger
+import me.knighthat.kreate3.networkModule
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
+import me.knighthat.kreate3.provider.HttpClientFactory
+import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.source.KmpUriMapper
+import me.knighthat.kreate3.source.SourceNetworkClient
+import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
-class KreateApplication : Application() {
+class KreateApplication : Application(), SingletonImageLoader.Factory {
+
+    private val isDebuggable: Boolean
+        get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    @OptIn(ExperimentalCoilApi::class)
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .logger(KermitCoilLogger(detailed = isDebuggable))
+            .components {
+                // YouTube's pictures go through its client, any other through the app's
+                add(
+                    NetworkFetcher.Factory(
+                        networkClient = {
+                            SourceNetworkClient(get<HttpClient>(), get<YouTubeProvider>())
+                        }
+                    )
+                )
+                // Last of the mappers of addresses: Coil doesn't know this kind
+                add(KmpUriMapper())
+            }
+            .memoryCache {
+                MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build()
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(cacheDir.toOkioPath() / "image_cache")
+                    .maxSizeBytes(DISK_CACHE_BYTES)
+                    .build()
+            }
+            .build()
 
     override fun onCreate() {
         super.onCreate()
@@ -56,7 +104,25 @@ class KreateApplication : Application() {
                     }
                 },
                 preferencesModule,
+                networkModule(isDebuggable),
+                // Only YouTube's home feed for now; the phone's providerModule needs the database
+                module {
+                    single {
+                        YouTubeProvider(
+                            get<OkHttpClient>(),
+                            get<HttpClientFactory>(),
+                            get<Json>(),
+                            // Plays nothing on TV yet, so no PO tokens
+                            null
+                        )
+                    }
+                },
             )
         }
+    }
+
+    private companion object {
+        const val MEMORY_CACHE_PERCENT = 0.15
+        const val DISK_CACHE_BYTES = 128L * 1024 * 1024
     }
 }

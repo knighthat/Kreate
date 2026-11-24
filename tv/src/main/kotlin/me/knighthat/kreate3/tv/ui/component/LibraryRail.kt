@@ -37,12 +37,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import me.knighthat.kreate3.tv.R
 import me.knighthat.kreate3.composeapp.R as AppR
 
 /**
@@ -52,29 +55,48 @@ enum class LibraryTab(
     @param:StringRes val title: Int,
     @param:DrawableRes val icon: Int,
 ) {
+    DISCOVER(R.string.tab_discover, R.drawable.explore),
     SONGS(AppR.string.tab_songs, AppR.drawable.music_note),
     ALBUMS(AppR.string.tab_albums, AppR.drawable.album),
     ARTISTS(AppR.string.tab_artists, AppR.drawable.mic),
     PLAYLISTS(AppR.string.tab_playlists, AppR.drawable.queue_music)
 }
 
+/** The width [LibraryRail] takes with the space it leaves after itself. */
+val LIBRARY_RAIL_WIDTH = 64.dp
+
 /**
  * A column of icons, one for each [LibraryTab]. The [selected] one's icon is undimmed and the
- * others are dimmed; the one with the cursor is outlined.
+ * others are dimmed; the one with the cursor is outlined. [selectedFocusRequester] gives the cursor
+ * to the selected one.
  */
 @Composable
 fun LibraryRail(
     selected: LibraryTab,
     onTabClick: (LibraryTab) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedFocusRequester: FocusRequester? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LibraryTab.entries.forEach { RailButton(it, it == selected, { onTabClick(it) }) }
+        LibraryTab.entries.forEach {
+            val isSelected = it == selected
+            RailButton(
+                tab = it,
+                isSelected = isSelected,
+                onClick = { onTabClick(it) },
+                focusRequester = if (isSelected) selectedFocusRequester else null
+            )
+        }
     }
 }
 
 @Composable
-private fun RailButton(tab: LibraryTab, isSelected: Boolean, onClick: () -> Unit) {
+private fun RailButton(
+    tab: LibraryTab,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    focusRequester: FocusRequester?,
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
@@ -89,6 +111,8 @@ private fun RailButton(tab: LibraryTab, isSelected: Boolean, onClick: () -> Unit
         contentDescription = stringResource(tab.title),
         tint = content,
         modifier = Modifier
+            // Before what takes the focus (clickable)
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .clip(CircleShape)
             .border(2.dp, outline, CircleShape)
             .clickable(

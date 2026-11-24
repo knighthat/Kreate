@@ -5,8 +5,10 @@ system's mode, a TV is watched in the dark. Top bar, library navigation, search 
 and a settings panel are built.
 
 - `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories`, a `Notifier`
-  without system notifications, and
-  `preferencesModule`. Nothing else of the phone's module list yet.
+  without system notifications, `preferencesModule`, `networkModule` and a `YouTubeProvider` (no PO
+  tokens). It is also Coil's `SingletonImageLoader.Factory`: `SourceNetworkClient`, 15% memory
+  cache,
+  128 MB disk cache in `cacheDir/image_cache`. Nothing else of the phone's module list yet.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
   splash didn't show on the TV, and holding the first frame with it left a transparent window.
@@ -16,7 +18,14 @@ and a settings panel are built.
   stack's one entry. Settings isn't a route: `SettingsModal` is shown over the screen.
 - `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`. Not `NavKey`/serializable: the
   back stack isn't saved.
-- `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (a label for now).
+- `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (a label for now;
+  Discover runs under the rail).
+- `ui/screen/DiscoverScreen.kt` — the Discover tab: the focused item's cover as a faded backdrop
+  (cross-fades), its title/subtitle as a header, 4-column quick cards, shelves of cover tiles;
+  focus = outline + scale, `onItemClick` opens (not wired). `DiscoverContent.kt` — `DiscoverItem`,
+  `DiscoverShelf`, `DiscoverContent`, `DiscoverState`. `DiscoverLoader.kt` — YouTube home feed
+  (first
+  page + one continuation): every row is a shelf, the first page's `background` the backdrop.
 - `ui/screen/SearchScreen.kt` — top row, 10% in from each side: a display-only search box over the
   source chips in a wrapping row (the width the keyboard leaves; the phone's sources and
   `SEARCH_ORIGIN`, chips only
@@ -31,13 +40,21 @@ and a settings panel are built.
 - `ui/component/OnScreenKeyboard.kt` — text (one-time caps), number and ASCII special keyboards, the
   switching keys and space in a column on the right;
   the key that switches gives the cursor to the key that leads back.
-- `ui/component/LibraryRail.kt` — `LibraryTab` (Songs, Albums, Artists, Playlists) as a column of
+- `ui/component/ContentPadding.kt` — `LocalContentPadding`: overscan + the floating top bar's
+  height;
+  `KreateApp` provides it, screens apply it (Discover draws behind it).
+- `ui/component/PageFocus.kt` — `PageFocus`/`LocalPageFocus`: what Down from the top bar focuses;
+  the
+  Home screen sets it while Discover has items.
+- `ui/component/LibraryRail.kt` — `LibraryTab` (Discover, Songs, Albums, Artists, Playlists) as a
+  column of
   icons, same dimming and focus outline.
 - `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
   scrim; Back or a tap outside slides it out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.
-- `res/` — `home`, `account_circle` icons and `tab_home`, `tab_search` (the other texts, the account
+- `res/` — `home`, `explore`, `account_circle` icons and `tab_home`, `tab_search`, `tab_discover`
+  (the other texts, the account
   icons,
   `search` and `settings` are `:composeApp`'s); `Theme.Kreate` (dark window background; `ic_splash`
   is `:composeApp`'s),

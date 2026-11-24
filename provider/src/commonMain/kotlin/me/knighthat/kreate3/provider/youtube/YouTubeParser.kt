@@ -395,7 +395,11 @@ internal class YouTubeParser(private val uri: (String) -> Uri?) {
             "contents", "singleColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content",
             "sectionListRenderer",
         )
-        return YouTubePage(shelves(response).mapNotNull(::section), continuationOf(list))
+        return YouTubePage(
+            items = shelves(response).mapNotNull(::section),
+            continuation = continuationOf(list),
+            background = response.path("background").thumbnailUrl(),
+        )
     }
 
     /** The rows of a page made of rows only, like the items related to a song. */
