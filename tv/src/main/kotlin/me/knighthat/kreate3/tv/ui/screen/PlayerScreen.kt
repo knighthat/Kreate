@@ -205,8 +205,8 @@ private enum class PlayerPanel { QUEUE, LYRICS }
  * What plays, full screen over its cover blurred and dimmed: the cover and, beside it, the title,
  * artist and album, together in the middle of the screen.
  *
- * The controls are hidden until a key of the remote is pressed; that first press only shows them
- * (on Play/Pause). They hide again [CONTROLS_TIMEOUT] after the last key while the music plays,
+ * The controls are hidden until a key of the remote is pressed; that first press only shows them,
+ * on the seek bar for Left or Right, on Play/Pause for the others. They hide again [CONTROLS_TIMEOUT] after the last key while the music plays,
  * or with Back. In the middle: previous (back to the song's start, or the song before it when it
  * has only just started), rewind and forward by 10 seconds, play/pause and next; Queue and Lyrics
  * at the end. Up from them gives the cursor to the line of where the song is, Left and Right
@@ -239,6 +239,9 @@ fun PlayerScreen(
 
     val rootFocus = remember { FocusRequester() }
     val playFocus = remember { FocusRequester() }
+    val seekFocus = remember { FocusRequester() }
+    // Left or Right showed the controls: the cursor goes to the seek bar
+    var revealedSideways by remember { mutableStateOf(false) }
     val panelFocus = remember { PlayerPanel.entries.associateWith { FocusRequester() } }
 
     LaunchedEffect(areControlsShown, panel) {
@@ -248,8 +251,11 @@ fun PlayerScreen(
             // The panel gives the cursor to what it shows
             panel != null -> Unit
             areControlsShown -> {
-                (closedPanel?.let(panelFocus::getValue) ?: playFocus).requestFocus()
+                val target = closedPanel?.let(panelFocus::getValue)
+                    ?: if (revealedSideways) seekFocus else playFocus
+                target.requestFocus()
                 closedPanel = null
+                revealedSideways = false
             }
 
             else -> rootFocus.requestFocus()
@@ -306,6 +312,7 @@ fun PlayerScreen(
                 // The first press shows the controls and does nothing else
                 if (areControlsShown || panel != null || it.key !in REVEAL_KEYS)
                     return@onPreviewKeyEvent false
+                revealedSideways = it.key == Key.DirectionLeft || it.key == Key.DirectionRight
                 areControlsShown = true
                 true
             }
@@ -392,6 +399,7 @@ fun PlayerScreen(
                 hasPrevious = hasPrevious,
                 hasNext = hasNext,
                 playFocus = playFocus,
+                seekFocus = seekFocus,
                 panelFocus = panelFocus,
                 onOpen = { panel = it },
                 modifier = Modifier
@@ -509,6 +517,7 @@ private fun Controls(
     hasPrevious: Boolean,
     hasNext: Boolean,
     playFocus: FocusRequester,
+    seekFocus: FocusRequester,
     panelFocus: Map<PlayerPanel, FocusRequester>,
     onOpen: (PlayerPanel) -> Unit,
     modifier: Modifier = Modifier,
@@ -542,7 +551,9 @@ private fun Controls(
                 progress = { duration?.takeIf { it > 0 }?.let { position.toFloat() / it } ?: 0f },
                 onSeek = seekBy,
                 downTo = playFocus,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(seekFocus)
             )
             Text(
                 text = formatDuration(duration).orEmpty(),

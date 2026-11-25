@@ -81,7 +81,8 @@ a settings panel, playback and the player screen are built.
   Previous is grayed out without a song before it (unless 3 s in, when it restarts the song),
   next without one after it (repeat-all counts); grayed buttons are skipped by the cursor (one
   turning off while focused hands it to Play). Controls hidden until a direction or OK key (that
-  press only shows them, on Play/Pause), hidden again 5 s after the last key while playing or by
+  press only shows them, on the seek bar for Left/Right, else on Play/Pause), hidden again 5 s after
+  the last key while playing or by
   Back: time + `SeekBar` (Up from the buttons; thickens with a knob on focus, Left/Right seek
   10 s, Down back to Play), then previous (`previous()`), rewind/forward 10 s, play/pause,
   next in the middle, Queue and Lyrics at the end (`PlayerButton`: white, dimmed, outline on
