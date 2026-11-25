@@ -170,7 +170,7 @@ fun KreateApp() {
                             }
                             entry<Search> {
                                 Box(Modifier.padding(contentPadding)) {
-                                    SearchScreen(searchQuery, { searchQuery = it })
+                                    SearchScreen(searchQuery, { searchQuery = it(searchQuery) })
                                 }
                             }
                             entry<Account> {

@@ -194,6 +194,21 @@ the top of the screen goes out of sight. `SearchScreen` switches the window to
 unspecified, so an unspecified mode is set back as `SOFT_INPUT_ADJUST_PAN` by name. The app-wide
 mode stays pan because the other screens with text fields have no `imePadding()`.
 
+## Key presses faster than a redraw
+
+A key handler that builds the new text from a value read at composition
+(`onQueryChange(query + it)`) sees that value until the next recomposition. Keys that arrive
+before it (fast typing, key repeat, `adb shell input text`) each start from the same old text, and
+only the last one counts: on KreateTV's search, `input text 'Red%sVelvet?x'` left "?" in the box.
+Locals derived from state at composition (`val shown = typed.url ?: url`) go stale the same way.
+
+- Pass the change, not the result: `onQueryChange { it + char }`, applied by whoever holds the
+  state (`searchQuery = it(searchQuery)`), or read the `State` itself inside the handler.
+- An action a key runs with what was typed (Enter → Sign in) waits for the redraw: the key sets a
+  pending flag, and `if (pending) LaunchedEffect(Unit) { pending = false; act() }` runs it with the
+  values of the composition that shows every earlier key (`OpenSubsonicSignInScreen`).
+- Test typing with `adb shell input text`, which sends a whole string faster than a frame.
+
 ## Gradients with many color stops
 
 A `Brush.verticalGradient` with many stops (33 were tried) is drawn from a texture, and its last

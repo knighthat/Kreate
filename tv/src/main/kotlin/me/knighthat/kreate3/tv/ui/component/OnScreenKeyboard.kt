@@ -51,6 +51,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
@@ -208,6 +217,46 @@ fun OnScreenKeyboard(
         }
     }
 }
+
+/**
+ * Types with a hardware keyboard into what [OnScreenKeyboard] types into, wherever the cursor is
+ * inside. It runs before the key with the cursor sees the key press, so Space types a space instead
+ * of pressing that key. Keys that aren't characters (arrows, Back, and Enter without [onEnter]) are
+ * left to move the cursor and press, and shortcuts (Ctrl, Alt, Meta held) type nothing. The
+ * D-pad's center is never Enter, it keeps pressing what has the cursor.
+ *
+ * @param onType called with the character typed, shift and caps lock already applied
+ * @param onBackspace called for Backspace, like the screen's backspace button
+ * @param onEnter called for the keyboard's Enter instead of pressing what has the cursor, `null` to
+ * leave Enter pressing it
+ */
+fun Modifier.hardwareTyping(
+    onType: (Char) -> Unit,
+    onBackspace: () -> Unit,
+    onEnter: (() -> Unit)? = null,
+): Modifier =
+    onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed)
+            return@onPreviewKeyEvent false
+
+        if (event.key == Key.Backspace) {
+            onBackspace()
+            return@onPreviewKeyEvent true
+        }
+        if (onEnter != null && (event.key == Key.Enter || event.key == Key.NumPadEnter)) {
+            onEnter()
+            return@onPreviewKeyEvent true
+        }
+
+        val codePoint = event.utf16CodePoint
+        val char = codePoint.toChar()
+        if (codePoint == 0 || char.isISOControl())
+            false
+        else {
+            onType(char)
+            true
+        }
+    }
 
 @Composable
 private fun ColumnScope.KeyRow(content: @Composable RowScope.() -> Unit) =

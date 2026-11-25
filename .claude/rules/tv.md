@@ -20,7 +20,10 @@ paths:
   on focus.
 - Never the system keyboard: text is typed on `OnScreenKeyboard` into display-only boxes. Pick the
   `KeyboardLayout` for what is typed (`ADDRESS` for web addresses). Google's sign-in page is the
-  only exception, it's a web page.
+  only exception, it's a web page. A hardware keyboard types into the same boxes: the screen's root
+  takes `hardwareTyping` with the same typing and backspace as its on-screen keys. The keyboard's
+  Enter runs the screen's action where it has one (Search; Next or Sign in); the D-pad's center
+  keeps pressing.
 
 ## Navigation
 

@@ -135,7 +135,9 @@ a settings panel, playback and the player screen are built.
   in the last letter row) picks the letter rows; text (one-time caps), number and ASCII special
   keyboards, the
   switching keys and space in a column on the right;
-  the key that switches gives the cursor to the key that leads back.
+  the key that switches gives the cursor to the key that leads back. `Modifier.hardwareTyping`:
+  a hardware keyboard's characters and Backspace on a screen's root (Search, OpenSubsonic sign in),
+  Enter optional (Search runs it; sign in runs Next or Sign in).
 - `ui/component/ContentPadding.kt` — `LocalContentPadding`: overscan + the floating top bar's
   height;
   `KreateApp` provides it, screens apply it (Discover draws behind it).

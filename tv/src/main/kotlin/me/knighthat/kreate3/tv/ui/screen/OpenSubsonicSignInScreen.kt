@@ -84,6 +84,7 @@ import me.knighthat.kreate3.tv.ui.component.ActionButton
 import me.knighthat.kreate3.tv.ui.component.KeyboardLayout
 import me.knighthat.kreate3.tv.ui.component.OnScreenKeyboard
 import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
+import me.knighthat.kreate3.tv.ui.component.hardwareTyping
 import me.knighthat.kreate3.ui.component.labelRes
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.seconds
@@ -267,8 +268,16 @@ private fun OpenSubsonicSignInContent(
         Field.API_KEY -> shownApiKey
     }
 
+    // Reads the state, not the values of the last draw, so keys pressed faster than the screen
+    // redraws all count
     fun edit(change: (String) -> String) {
-        val next = change(valueOf(active))
+        val now = when (active) {
+            Field.URL -> typed.url ?: url
+            Field.USERNAME -> typed.username ?: username
+            Field.PASSWORD -> typed.password ?: password
+            Field.API_KEY -> typed.apiKey ?: apiKey
+        }
+        val next = change(now)
         typed = when (active) {
             Field.URL -> typed.copy(url = next)
             Field.USERNAME -> typed.copy(username = next)
@@ -285,13 +294,38 @@ private fun OpenSubsonicSignInContent(
     // Blank counts as empty, like the check of Sign in
     val firstEmpty = fields.firstOrNull { valueOf(it).isBlank() }
 
+    // The last button: Next while a box is blank, else Sign in (Update) when it can be used
+    fun primaryAction() {
+        if (firstEmpty != null)
+            select(firstEmpty)
+        else if (canSave)
+            onSave(cleanUrl, shownMethod, shownUsername.trim(), shownPassword, shownApiKey.trim())
+    }
+
+    // The keyboard's Enter runs it once the screen shows every key typed before it: keys can come
+    // faster than a redraw, and the values above are the last drawn ones
+    var isEnterPending by remember { mutableStateOf(false) }
+    if (isEnterPending)
+        LaunchedEffect(Unit) {
+            isEnterPending = false
+            primaryAction()
+        }
+
     // Opening the screen is the wish to type, the address first
     LaunchedEffect(Unit) {
         withFrameNanos { }
         runCatching { keyboardFocus.requestFocus() }
     }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .hardwareTyping(
+                onType = { char -> edit { it + char } },
+                onBackspace = { edit { it.dropLast(1) } },
+                onEnter = { isEnterPending = true }
+            )
+    ) {
         val totalWidth = maxWidth
 
         Column(
@@ -383,24 +417,18 @@ private fun OpenSubsonicSignInContent(
                         }
                         ActionButton(stringResource(AppR.string.action_clear)) { edit { "" } }
                         if (firstEmpty != null) {
-                            ActionButton(stringResourceOf(Res.string.action_next)) {
-                                select(firstEmpty)
-                            }
+                            ActionButton(
+                                stringResourceOf(Res.string.action_next),
+                                onClick = ::primaryAction
+                            )
                         } else {
                             ActionButton(
                                 label = stringResourceOf(
                                     if (signedIn) Res.string.action_update else Res.string.action_sign_in
                                 ),
-                                enabled = canSave
-                            ) {
-                                onSave(
-                                    cleanUrl,
-                                    shownMethod,
-                                    shownUsername.trim(),
-                                    shownPassword,
-                                    shownApiKey.trim()
-                                )
-                            }
+                                enabled = canSave,
+                                onClick = ::primaryAction
+                            )
                         }
                     }
 

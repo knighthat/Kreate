@@ -58,6 +58,7 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.tv.R
 import me.knighthat.kreate3.tv.ui.component.ActionButton
 import me.knighthat.kreate3.tv.ui.component.OnScreenKeyboard
+import me.knighthat.kreate3.tv.ui.component.hardwareTyping
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.composeapp.R as AppR
 import org.jetbrains.compose.resources.stringResource as stringResourceOf
@@ -70,11 +71,14 @@ private const val KEYBOARD_HEIGHT_FRACTION = 0.2f
  * search, the on-screen keyboard (the sources take the width left of it) and under it Backspace,
  * Clear and Search. The row is 10% of the width in from each side, the keyboard 40% wide and 20% of the screen's height tall.
  * The search box is display only, and nothing is searched yet.
+ *
+ * @param onQueryChange called with the change to make to the query, applied to the query as it is
+ * then, so keys pressed faster than the screen redraws all count
  */
 @Composable
 fun SearchScreen(
     query: String,
-    onQueryChange: (String) -> Unit,
+    onQueryChange: ((String) -> String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val serverEnabled by Preferences.OPEN_SUBSONIC_ENABLED.collectAsStateWithLifecycle()
@@ -103,10 +107,14 @@ private fun SearchContent(
     origins: List<Origin>,
     origin: Origin,
     onOriginChange: (Origin) -> Unit,
-    onQueryChange: (String) -> Unit,
+    onQueryChange: ((String) -> String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val keyboardFocus = remember { FocusRequester() }
+
+    // What Search and the keyboard's Enter run, nothing is searched yet. Once it reads the query,
+    // Enter has to wait for the redraw like the sign in screen's, or the last keys are missed
+    fun search() {}
 
     // Selecting the search tab is the wish to type
     LaunchedEffect(Unit) {
@@ -114,7 +122,15 @@ private fun SearchContent(
         runCatching { keyboardFocus.requestFocus() }
     }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .hardwareTyping(
+                onType = { char -> onQueryChange { it + char } },
+                onBackspace = { onQueryChange { it.dropLast(1) } },
+                onEnter = ::search
+            )
+    ) {
         val totalWidth = maxWidth
 
         Row(
@@ -151,7 +167,7 @@ private fun SearchContent(
 
             Column(Modifier.width(totalWidth * 0.4f)) {
                 OnScreenKeyboard(
-                    onType = { onQueryChange(query + it) },
+                    onType = { char -> onQueryChange { it + char } },
                     modifier = Modifier
                         .height(LocalConfiguration.current.screenHeightDp.dp * KEYBOARD_HEIGHT_FRACTION)
                         .focusRequester(keyboardFocus)
@@ -163,11 +179,10 @@ private fun SearchContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     ActionButton(stringResource(R.string.action_backspace)) {
-                        onQueryChange(query.dropLast(1))
+                        onQueryChange { it.dropLast(1) }
                     }
-                    ActionButton(stringResource(AppR.string.action_clear)) { onQueryChange("") }
-                    // Nothing is searched yet
-                    ActionButton(stringResource(AppR.string.action_search)) {}
+                    ActionButton(stringResource(AppR.string.action_clear)) { onQueryChange { "" } }
+                    ActionButton(stringResource(AppR.string.action_search), onClick = ::search)
                 }
             }
         }
