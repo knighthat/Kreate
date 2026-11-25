@@ -27,11 +27,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.tv.ui.screen.KreateApp
 import me.knighthat.kreate3.tv.ui.screen.SplashScreen
+import org.koin.android.ext.android.inject
 
 class KreateActivity : ComponentActivity() {
+
+    private val playback: PlaybackController by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // No system splash API: a TV may not draw one, and holding the first frame with it leaves
@@ -53,5 +57,23 @@ class KreateActivity : ComponentActivity() {
                 SplashScreen()
             }
         }
+    }
+
+    // Home or another app: without background playback, the music stops and its queue goes as
+    // the app leaves, nothing is left for a media button to resume. Not onStop, the screen saver
+    // stops the activity too
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        stopUnlessInBackground()
+    }
+
+    override fun onDestroy() {
+        // Back out of the app
+        if (isFinishing) stopUnlessInBackground()
+        super.onDestroy()
+    }
+
+    private fun stopUnlessInBackground() {
+        if (!Preferences.TV_BACKGROUND_PLAYBACK.value) playback.stop()
     }
 }

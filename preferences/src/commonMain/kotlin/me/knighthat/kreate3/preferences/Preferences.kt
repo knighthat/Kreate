@@ -501,6 +501,14 @@ object Preferences : KoinComponent {
     val PLAYBACK_HISTORY_PAUSED by lazy { boolean("playback_history_paused", false) }
 
     /**
+     * KreateTV only: keeps the music playing after leaving the player screen or the app, off by
+     * default. Off, the TV's player screen stops the music and empties the queue as it closes, and
+     * its activity does the same as it goes to the background; on, the TV's top bar shows its mini
+     * player to get back to the player.
+     */
+    val TV_BACKGROUND_PLAYBACK by lazy { boolean("tv_background_playback", false) }
+
+    /**
      * Evens out the loudness of songs with their measured gain, on by default. Off, every song
      * plays as it is. `LoudnessNormalizer` follows it while playing.
      */

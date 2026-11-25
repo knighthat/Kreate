@@ -29,6 +29,9 @@ a settings panel, playback and the player screen are built.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
   splash didn't show on the TV, and holding the first frame with it left a transparent window.
+  Without `TV_BACKGROUND_PLAYBACK` it stops the music and empties the queue on `onUserLeaveHint`
+  (Home, another app;
+  not `onStop`, the screen saver stops it too) and when finishing.
 - `ui/screen/KreateApp.kt` — `KreateTheme` (theme mode and contrast from `Preferences`), the top bar
   and a navigation3 `NavDisplay` over a plain back stack that starts at `Home`; a top tab replaces
   the
@@ -85,7 +88,9 @@ a settings panel, playback and the player screen are built.
   focus; Queue and Lyrics grow their label out on focus, `expand`). Queue/Lyrics split the screen
   (song on the left half, panel on the right) and keep the
   cursor until Back, which returns it to their button. `QueuePanel` (play order, current row
-  undimmed + play icon, cursor starts there, OK jumps, `loadMore` at the end). `LyricsPanel`
+  undimmed + play icon, cursor starts there, OK jumps, `loadMore` at the end). Leaving the screen
+  stops the music and empties the queue unless `TV_BACKGROUND_PLAYBACK`; the screen closes itself
+  (`onEmpty`) once the queue it showed is gone. `LyricsPanel`
   (phone's `loadLyrics`, no source buttons): timed lines follow the song a third down, Up/Down
   mark a line, OK plays from it; plain text scrolls; status texts and "From …".
 - `ui/component/PageSlide.kt` — `verticalPageSlide(forward)` (library pages, `HomeScreen`'s
@@ -120,8 +125,8 @@ a settings panel, playback and the player screen are built.
   The query is kept in `KreateApp`.
 - `ui/screen/AccountScreen.kt` — the phone's account entries (History, Statistics, Liked, Disliked,
   Downloaded, Switch profile) as 16:9 cards in a grid, focus = outline + scale; they do nothing.
-- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, the player's note
-  icon (while something is queued) and Settings at the end. The tab with the cursor expands
+- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, then the
+  `miniPlayer` slot 24 dp apart, Settings at the end. The tab with the cursor expands
   (outlined, with its text), the selected one's icon animates
   to undimmed, the rest are dimmed; no backgrounds.
 - `ui/component/OnScreenKeyboard.kt` — `KeyboardLayout` (`TEXT`, `ADDRESS`: `.` and `/` after `m`
@@ -141,7 +146,12 @@ a settings panel, playback and the player screen are built.
 - `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
   scrim; Back or a tap outside slides it out. Entries (title over Signed in / Not signed in,
   outline on focus, cursor starts on the first): YouTube Music and the OpenSubsonic server's name;
-  one slides the panel out, then opens its route (`onOpen`).
+  one slides the panel out, then opens its route (`onOpen`). Under them `SettingsSwitch`
+  Background playback (`TV_BACKGROUND_PLAYBACK`, summary says on/off behavior), flips in place.
+- `ui/component/MiniPlayer.kt` — the song playing as a top bar button, shown by `KreateApp` while
+  background playback is on and the queue has a song: round cover turning (8 s a turn) while
+  playing, keeping its angle when paused; title over artist; at most 30% of the screen wide;
+  dimmed, outline on focus; opens the player.
 - `ui/component/ActionButton.kt` — `RowScope.ActionButton(label, enabled)`: no fill, outline and
   brighter text on focus, equal widths in a row; disabled = dimmer and skipped.
 - `ui/screen/YouTubeSignInScreen.kt` — Google's sign in page full screen (`signInWebView` of

@@ -29,8 +29,8 @@ paths:
 - Only a tab's screen has the top bar. Screens opened from settings, and the album, artist and
   playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops them.
 - The player (`Player`) is a full-screen route: starting a list (a song row or card, Play all,
-  Shuffle) opens it through `LocalOpenPlayer`, the top bar's note icon reopens it while something
-  is queued.
+  Shuffle) opens it through `LocalOpenPlayer`. With background playback on, the top bar's mini
+  player (after the tabs, set apart) reopens it; off, there is nothing to reopen, the queue is gone.
 - A detail page wraps the phone's route (`Detail(page)`) and reads the phone's view model through
   `routeViewModel`; a route without a TV page (`hasTvPage`) isn't opened. It follows the phone's
   landscape layout per kind (album shade, playlist blurred cover, artist full picture): a header
@@ -45,7 +45,10 @@ paths:
   caching. Don't bind `DownloadNotifier`, `SleepTimerNotifier` or `LocalScanNotifier` there.
   It plays through its own `PlaybackService` (a plain `MediaSessionService`, Media3's own media
   notification only) on the phone's player: `playbackCoreModule` and `SessionListeners` are shared,
-  songs are streamed (`SongCaches.streamingOnly`), and closing the app stops playback.
+  songs are streamed (`SongCaches.streamingOnly`), and closing the app stops playback. Background
+  playback (`TV_BACKGROUND_PLAYBACK`, off by default): off, leaving the player screen or the app
+  (Home, Back out) stops the music and empties the queue, so no media button resumes it; on, both
+  keep playing.
 - Sources have no on/off switches on TV: signing in turns the source on.
 - TV-only texts go in `tv/src/main/res/values/`; texts the phone has too belong in `:composeApp`
   (`strings.md`).

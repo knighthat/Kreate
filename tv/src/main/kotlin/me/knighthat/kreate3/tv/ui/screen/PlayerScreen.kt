@@ -72,6 +72,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -141,6 +142,7 @@ import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.RepeatMode
 import me.knighthat.kreate3.playback.songTitle
+import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.tv.R
@@ -210,13 +212,17 @@ private enum class PlayerPanel { QUEUE, LYRICS }
  * at the end. Up from them gives the cursor to the line of where the song is, Left and Right
  * there seek. Either of those splits the screen: the song on the left half, the queue or the
  * lyrics on the right, which keep the cursor until Back closes them and returns it to their
- * button.
+ * button. Unless background playback is on ([Preferences.TV_BACKGROUND_PLAYBACK]), leaving it
+ * stops the music and empties the queue.
  *
  * @param safePadding the screen's overscan: the background runs under it, the contents keep clear
+ * @param onEmpty closes the screen once the queue it showed is emptied, like leaving the app
+ * stopped it
  */
 @Composable
 fun PlayerScreen(
     safePadding: PaddingValues,
+    onEmpty: () -> Unit,
     modifier: Modifier = Modifier,
     playback: PlaybackController = koinInject(),
     providers: Providers = koinInject(),
@@ -253,6 +259,19 @@ fun PlayerScreen(
         if (!areControlsShown || !state.isPlaying || panel != null) return@LaunchedEffect
         delay(CONTROLS_TIMEOUT)
         areControlsShown = false
+    }
+
+    // Without background playback, the music and its queue go with the screen
+    DisposableEffect(playback) {
+        onDispose { if (!Preferences.TV_BACKGROUND_PLAYBACK.value) playback.stop() }
+    }
+    // Nothing left to show. Not before a song came: the screen opens as the queue is still sent
+    var hadSong by remember { mutableStateOf(false) }
+    LaunchedEffect(item == null) {
+        if (item != null)
+            hadSong = true
+        else if (hadSong)
+            onEmpty()
     }
 
     BackHandler(enabled = panel != null || areControlsShown) {

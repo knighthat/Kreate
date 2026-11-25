@@ -29,6 +29,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,13 +84,13 @@ enum class TopTab(
 }
 
 /**
- * The top bar: the [TopTab]s at the start and, at the end, the player's button then the settings
- * button. A tab with the cursor expands into an outlined button with its text, and the [selected]
- * one's icon is undimmed while the others are dimmed. Settings opens no screen, so it is never
- * selected.
+ * The top bar: the [TopTab]s at the start, then the [miniPlayer] set apart from them, and the
+ * settings button at the end. A tab with the cursor expands into an outlined button with its text,
+ * and the [selected] one's icon is undimmed while the others are dimmed. Settings opens no screen,
+ * so it is never selected.
  *
  * @param selected the tab being shown, `null` while none is
- * @param onPlayerClick opens the player, `null` hides its button (nothing is queued)
+ * @param miniPlayer what plays, `null` for none
  */
 @Composable
 fun HomeTopBar(
@@ -97,7 +98,7 @@ fun HomeTopBar(
     onTabClick: (TopTab) -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onPlayerClick: (() -> Unit)? = null,
+    miniPlayer: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -109,22 +110,16 @@ fun HomeTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TopTab.entries.forEach { TabButton(it, it == selected, { onTabClick(it) }) }
+            if (miniPlayer != null)
+            // Apart from the tabs, it opens no tab
+                Box(Modifier.padding(start = 24.dp)) { miniPlayer() }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (onPlayerClick != null)
-                IconButton(onClick = onPlayerClick) {
-                    Icon(
-                        painter = painterResource(AppR.drawable.music_note),
-                        contentDescription = stringResource(R.string.semantic_now_playing)
-                    )
-                }
-            IconButton(onClick = onSettingsClick) {
-                Icon(
-                    painter = painterResource(AppR.drawable.settings),
-                    contentDescription = stringResource(AppR.string.semantic_settings)
-                )
-            }
+        IconButton(onClick = onSettingsClick) {
+            Icon(
+                painter = painterResource(AppR.drawable.settings),
+                contentDescription = stringResource(AppR.string.semantic_settings)
+            )
         }
     }
 }

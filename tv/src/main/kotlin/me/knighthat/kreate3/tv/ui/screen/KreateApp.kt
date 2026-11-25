@@ -52,6 +52,7 @@ import me.knighthat.kreate3.tv.ui.component.HomeTopBar
 import me.knighthat.kreate3.tv.ui.component.LocalContentPadding
 import me.knighthat.kreate3.tv.ui.component.LocalOpenPlayer
 import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
+import me.knighthat.kreate3.tv.ui.component.MiniPlayer
 import me.knighthat.kreate3.tv.ui.component.PageFocus
 import me.knighthat.kreate3.tv.ui.component.SettingsModal
 import me.knighthat.kreate3.tv.ui.component.TopTab
@@ -98,7 +99,8 @@ fun KreateApp() {
         { if (backStack.last() != Player) push(Player) }
     }
     val playback = koinInject<PlaybackController>()
-    val queue by playback.queue.collectAsStateWithLifecycle()
+    val playing by playback.state.collectAsStateWithLifecycle()
+    val backgroundPlayback by Preferences.TV_BACKGROUND_PLAYBACK.collectAsStateWithLifecycle()
     // Lives here so the search screen keeps it while another screen shows
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -182,7 +184,10 @@ fun KreateApp() {
                             }
                             entry<Player> {
                                 // The background runs to the screen's edges
-                                PlayerScreen(safePadding = safePadding)
+                                PlayerScreen(
+                                    safePadding = safePadding,
+                                    onEmpty = { backStack.remove(Player) }
+                                )
                             }
                             entry<OpenSubsonicSignIn> {
                                 OpenSubsonicSignInScreen(
@@ -212,8 +217,12 @@ fun KreateApp() {
                             }
                         },
                         onSettingsClick = { isSettingsOpen = true },
-                        // Back to the player while something is queued
-                        onPlayerClick = if (queue.isNotEmpty()) openPlayer else null,
+                        // Back to the player while the music goes on outside it
+                        miniPlayer = playing.current
+                            ?.takeIf { backgroundPlayback }
+                            ?.let { song ->
+                                { MiniPlayer(song, playing.isPlaying, openPlayer) }
+                            },
                         modifier = Modifier
                             .padding(horizontal = SAFE_HORIZONTAL, vertical = SAFE_VERTICAL)
                             // Down goes into the screen's content, not to the nearest thing below

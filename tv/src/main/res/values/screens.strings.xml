@@ -32,4 +32,7 @@
     <string name="setting_description_trust_self_signed_certificate_status_presented">Server presents self-signed certificate. Enable to allow it</string>
     <!-- %1$s is the start of the certificate's SHA-256 fingerprint, a code like 3A:F2:09:…, not translated -->
     <string name="setting_description_trust_self_signed_certificate_status_trusted">Trusted %1$s</string>
+    <string name="setting_title_background_playback">Background playback</string>
+    <string name="setting_description_background_playback_on">Music keeps playing after leaving the player or the app</string>
+    <string name="setting_description_background_playback_off">Music stops and the queue is cleared when leaving the player or the app</string>
 </resources>
