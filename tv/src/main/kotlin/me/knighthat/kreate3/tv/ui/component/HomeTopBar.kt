@@ -83,18 +83,21 @@ enum class TopTab(
 }
 
 /**
- * The top bar: the [TopTab]s at the start and the settings button at the end. A tab with the
- * cursor expands into an outlined button with its text, and the [selected] one's icon is undimmed
- * while the others are dimmed. Settings opens no screen, so it is never selected.
+ * The top bar: the [TopTab]s at the start and, at the end, the player's button then the settings
+ * button. A tab with the cursor expands into an outlined button with its text, and the [selected]
+ * one's icon is undimmed while the others are dimmed. Settings opens no screen, so it is never
+ * selected.
  *
  * @param selected the tab being shown, `null` while none is
+ * @param onPlayerClick opens the player, `null` hides its button (nothing is queued)
  */
 @Composable
 fun HomeTopBar(
     selected: TopTab?,
     onTabClick: (TopTab) -> Unit,
     onSettingsClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPlayerClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -108,11 +111,20 @@ fun HomeTopBar(
             TopTab.entries.forEach { TabButton(it, it == selected, { onTabClick(it) }) }
         }
 
-        IconButton(onClick = onSettingsClick) {
-            Icon(
-                painter = painterResource(AppR.drawable.settings),
-                contentDescription = stringResource(AppR.string.semantic_settings)
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onPlayerClick != null)
+                IconButton(onClick = onPlayerClick) {
+                    Icon(
+                        painter = painterResource(AppR.drawable.music_note),
+                        contentDescription = stringResource(R.string.semantic_now_playing)
+                    )
+                }
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    painter = painterResource(AppR.drawable.settings),
+                    contentDescription = stringResource(AppR.string.semantic_settings)
+                )
+            }
         }
     }
 }

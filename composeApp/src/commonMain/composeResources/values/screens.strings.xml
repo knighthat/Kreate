@@ -49,4 +49,12 @@
     <string name="screen_search_results_status_none_playlists">No playlists found for %1$s</string>
     <string name="screen_title_network">Network</string>
     <string name="screen_title_sign_in">Sign in</string>
+    <string name="tab_lyrics">Lyrics</string>
+    <string name="tab_queue">Queue</string>
+    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_missing">No lyrics for %1$s</string>
+    <!-- %1$s is the name of a lyrics provider, e.g. LRCLIB (proper noun); %2$s is a song title in quotes, or "this song" when unknown. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_unavailable">%1$s has no lyrics for %2$s.</string>
+    <!-- %1$s is the name of the lyrics provider that supplied the lyrics (proper noun, don't decline it), shown as a credit -->
+    <string name="screen_lyrics_status_from">From %1$s</string>
 </resources>

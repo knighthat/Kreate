@@ -180,4 +180,5 @@
     <string name="snackbar_couldnt_load_global_settings">Couldn't load profiles and app-wide settings: %1$s, using the default profile and defaults</string>
     <!-- %1$s is the reason, a technical error text that may not be translated. Profiles are separate sets of settings and library; app-wide settings are shared by all profiles; "change undone" = the change was reverted -->
     <string name="snackbar_couldnt_save_global_settings">Couldn't save profiles or app-wide settings: %1$s, change undone</string>
+    <string name="error_lyrics_load">Couldn't load lyrics</string>
 </resources>

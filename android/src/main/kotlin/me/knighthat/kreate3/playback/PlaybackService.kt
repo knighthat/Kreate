@@ -66,17 +66,11 @@ import me.knighthat.kreate3.auto.coverSource
 import me.knighthat.kreate3.auto.grantArtwork
 import me.knighthat.kreate3.auto.smallCoverJpeg
 import me.knighthat.kreate3.auto.withServedArtwork
-import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
-import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.notification.AppChannel
 import me.knighthat.kreate3.notification.DownloadedSongAction
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.notification.notificationBuilder
-import me.knighthat.kreate3.preferences.Preferences
-import me.knighthat.kreate3.provider.youtube.YouTubeProvider
-import me.knighthat.kreate3.source.SongStore
-import me.knighthat.kreate3.source.youtube.queuePart
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.utils.IS_ANDROID_10_AND_UP
 import org.koin.core.component.KoinComponent
@@ -105,10 +99,7 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
     private val playbackLifecycle: PlaybackLifecycle = get()
 
     private var mediaSession: MediaLibrarySession? = null
-    private var normalizer: LoudnessNormalizer? = null
-    private var recovery: PlaybackRecovery? = null
-    private var persistentQueue: PersistentQueue? = null
-    private var queueExtender: QueueExtender? = null
+    private var listeners: SessionListeners? = null
     private var audioEffects: AudioEffectSession? = null
     private var sleepTimer: SleepTimerRunner? = null
     private var presence: PresenceReporter? = null
@@ -123,6 +114,9 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
     /** The player of the session, `null` while there is none. */
     override val player: Player?
         get() = mediaSession?.player
+
+    private val persistentQueue: PersistentQueue?
+        get() = listeners?.persistentQueue
 
     // In the language picked in the app, see AppLanguage
     override fun attachBaseContext(newBase: Context) =
@@ -164,57 +158,10 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
             it.applyTo(player)
             continuationState.set(continuation)
         }
-        normalizer = LoudnessNormalizer(
-            player = player,
-            songs = get(),
-            formats = get(),
-            enabled = Preferences.LOUDNESS_NORMALIZATION.state,
-            targetLufs = Preferences.LOUDNESS_TARGET_LUFS.state,
-            replayGainLufs = Preferences.OPEN_SUBSONIC_REPLAY_GAIN_LUFS.state,
-            scope = scope,
-        )
-        val youTube = get<YouTubeProvider>()
-        val catalog = get<RemoteCatalogRepository>()
-        recovery = PlaybackRecovery(player, get(), this, scope) { item ->
-            youTube.checkUnavailable(item, { it.queued() }, catalog::replaceSong)
-        }
-        PlaybackHistoryRecorder(player, get(), writeScope)
+        // Loudness, failures, history, the saved queue, its next part and the songs played
+        listeners = SessionListeners(player, this, scope, writeScope) { it.queued() }
         // What plays, for Discord
         presence = PresenceReporter(player, get())
-        persistentQueue = PersistentQueue(
-            player = player,
-            queue = get(),
-            scope = scope,
-            writeScope = writeScope,
-            store = get<SongStore>()::storeInCatalog,
-            queued = { it.queued() },
-        )
-        // The next part of a radio or a playlist, as playback gets close to it
-        val songs = get<UserSongRepository>()
-        val radio = get<Radio>()
-        queueExtender = QueueExtender(
-            player = player,
-            scope = scope,
-            state = continuationState,
-            lookahead = { Preferences.QUEUE_FETCH_AHEAD_SONGS.value },
-        ) { continuation ->
-            val part = if (continuation is QueueContinuation.Similar)
-                radio.more(continuation, RADIO_SIZE)
-            else
-                youTube.queuePart(continuation, songs.listDislikedIds())
-            QueuePart(part.items.mapNotNull { it.queued() }, part.next)
-        }
-        PlayedSongRecorder(
-            player = player,
-            library = get(),
-            catalog = get(),
-            formats = get(),
-            youTube = get(),
-            openSubsonic = get(),
-            scope = writeScope,
-            playerScope = scope,
-            onStored = { persistentQueue?.refresh() },
-        )
 
         return MediaLibrarySession.Builder(this, player, SessionCallback(scope, player))
             // Tapping the notification brings the app back with the player open, instead of
@@ -266,21 +213,15 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
         val session = mediaSession ?: return null
         mediaSession = null
 
-        normalizer?.release()
-        normalizer = null
-        recovery?.release()
-        recovery = null
         audioEffects?.release()
         audioEffects = null
         sleepTimer?.release()
         sleepTimer = null
         presence?.release()
         presence = null
-        // Before the player is released, it saves where the song is
-        persistentQueue?.release()
-        persistentQueue = null
-        queueExtender?.release()
-        queueExtender = null
+        // Before the player is released, the saved queue keeps where the song is
+        listeners?.release()
+        listeners = null
         scope?.cancel()
         scope = null
         session.player.release()

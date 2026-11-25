@@ -1,22 +1,31 @@
 # :tv
 
 KreateTV, the Android TV app (`me.knighthat.kreate3.tv`). Dark window and splash whatever the
-system's mode, a TV is watched in the dark. Top bar, library navigation, search box, account cards
-and a settings panel are built.
+system's mode, a TV is watched in the dark. Top bar, library navigation, search box, account cards,
+a settings panel, playback and the player screen are built.
 
 - `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories`, a `Notifier`
   without system notifications, `preferencesModule`, `networkModule`, an `OpenSubsonicProvider`
-  (sign in and certificate trust only) and a `YouTubeProvider` (no PO tokens). It is also Coil's
+  (sign in and certificate trust only), a `YouTubeProvider` (PO tokens from `webPoTokens`) and
+  `Providers` of those two (no device songs). Playback: `playbackCoreModule(PlaybackService)`,
+  `SongCaches.streamingOnly` (nothing kept), `SongStore`, `lyricsModule` +
+  `YouTubeLyricsSource`. It is also Coil's
   `SingletonImageLoader.Factory`: `SourceNetworkClient`, 15% memory
   cache,
   128 MB disk cache in `cacheDir/image_cache`, `OpenSubsonicCoverFetcher` before the network
   fetcher. The library: `DatabasePlatform` + `databaseModule` (TV's own database),
   `ProfileUserSync` as `ActiveUser`, `OpenSubsonicLibrary`/`YouTubeLibrary`, and what the home
-  view models need: `KeptSongs.None`, a `CollectionSongs` giving no songs (TV plays nothing),
+  view models need: `KeptSongs.None`, a `CollectionSongs` giving no songs (only the phone's config
+  sheet asks),
   `PlaylistImporter` with a silent `PlaylistImportNotifier`, `CreatedPlaylists`, the four
   `Home*ViewModel`s (`viewModelOf`); for the detail pages `DeviceReactions`, `CoverFiles`,
   `PickedCovers` and the nine Local/OpenSubsonic/YouTube album, artist and playlist view models.
   Not the phone's `providerModule` (device songs, PO tokens).
+- `playback/PlaybackService.kt` — `MediaSessionService` on the phone's `KreatePlayer` and
+  `SessionListeners` (loudness, recovery, history, saved queue, queue extender, played songs);
+  the app's own controller gets `PlayNextCommand` and `SetContinuationCommand`, items queue with
+  `withSongUri` (no `ArtworkProvider`). No Auto library, voice, sleep timer, downloads or playback
+  resumption; closing the app (task removed) pauses and stops it.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
   splash didn't show on the TV, and holding the first frame with it left a transparent window.
@@ -28,7 +37,8 @@ and a settings panel are built.
   it); Back pops it. Detail pages (`Detail`) are pushed the same way. Entries have the saveable
   state and view model store decorators. Holds the discover state so it survives a detail page.
 - `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`, `YouTubeSignIn`,
-  `OpenSubsonicSignIn` opened from settings, and `Detail(page)` wrapping the phone's route of an
+  `OpenSubsonicSignIn` opened from settings, `Player`, and `Detail(page)` wrapping the phone's route
+  of an
   album, artist or playlist. Not `NavKey`/serializable: the
   back stack isn't saved.
 - `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (Discover runs
@@ -37,7 +47,8 @@ and a settings panel are built.
   phone's `Home*ViewModel`s (refresh on each visit like the phone's tabs): `LibraryCard`s in an
   adaptive grid (160 dp min), stored items then live ones, origin `FilterChip`s above while
   there's a choice. No config sheet (random, play, import, the "… only" filters); an album,
-  artist or playlist card opens its detail page (`detailRoute`), a song card nothing.
+  artist or playlist card opens its detail page (`detailRoute`), a song card plays the library from
+  it (a radio while `HOME_SONGS_TAP_RADIO` is on) and opens the player.
 - `ui/component/LibraryCard.kt` — square cover (own picture, a playlist's first song cover, else
   the tab's icon) with title and dimmed subtitle; outline on focus. `MediaItem.cardCover`.
 - `ui/screen/DetailPage.kt` — `DetailPage`, the phone's side-by-side page, panes run under the
@@ -48,13 +59,35 @@ and a settings panel are built.
   cover (`BlurredField`, 16 px, 48 dp blur) under `surfaceDim` at 55%, cover with name, details
   and owner (primary) under it, all centered; ARTIST = picture fills the pane, shaded top and
   bottom, name + subtitle at the bottom-start, left aligned, 24 dp from the pane's sides. Content
-  pane on `surfaceDim`: `QuickActionButton`s (Play all, Shuffle, Play next, Add to queue,
-  and More alone at the row's end without expanding; do nothing yet, cursor starts on the first),
+  pane on `surfaceDim`: `QuickActionButton`s (Play all, Shuffle, Play next, Add to queue
+  with the page's `songs`, Play/Shuffle open the player; More alone at the row's end without
+  expanding, does nothing; cursor starts on the first),
   then a `LazyColumn` (spinner / failure reason
   until ready) starting with the description box (3 lines, `surfaceContainer`; opens
   `DescriptionDialog`, Up/Down scroll it). `DetailStatus`; `LazyListScope` helpers `heading`,
-  `songs` (list or paging; focusable `SongRow`s that do nothing) and `shelf` (row of
+  `songs` (list or paging; `SongRow`s play `shownSongs` from the row and open the player, through
+  `LocalSongClick`) and `shelf` (row of
   `LibraryCard`s).
+- `ui/component/Playing.kt` — `LocalOpenPlayer` (KreateApp pushes `Player` once), `QueueAction`,
+  `rememberQueueActions(songs)` (the phone's queue actions without messages; Play/Shuffle reset
+  the modes and open the player) and `rememberSongClick(radio, songs)` (the song + the playable
+  ones after it, or a radio; opens the player).
+- `ui/screen/PlayerScreen.kt` — the player route: `BlurredField` of the song's 1440 cover under 60%
+  black, cross-fading between songs; cover + title/artist/album centered, sliding in from the
+  end for a later song in play order (from the start for an earlier one, `horizontalPageSlide`).
+  Previous is grayed out without a song before it (unless 3 s in, when it restarts the song),
+  next without one after it (repeat-all counts); grayed buttons are skipped by the cursor (one
+  turning off while focused hands it to Play). Controls hidden until a direction or OK key (that
+  press only shows them, on Play/Pause), hidden again 5 s after the last key while playing or by
+  Back: time + `SeekBar` (Up from the buttons; thickens with a knob on focus, Left/Right seek
+  10 s, Down back to Play), then previous (`previous()`), rewind/forward 10 s, play/pause,
+  next in the middle, Queue and Lyrics at the end (`PlayerButton`: white, dimmed, outline on
+  focus; Queue and Lyrics grow their label out on focus, `expand`). Queue/Lyrics split the screen
+  (song on the left half, panel on the right) and keep the
+  cursor until Back, which returns it to their button. `QueuePanel` (play order, current row
+  undimmed + play icon, cursor starts there, OK jumps, `loadMore` at the end). `LyricsPanel`
+  (phone's `loadLyrics`, no source buttons): timed lines follow the song a third down, Up/Down
+  mark a line, OK plays from it; plain text scrolls; status texts and "From …".
 - `ui/component/PageSlide.kt` — `verticalPageSlide(forward)` (library pages, `HomeScreen`'s
   `AnimatedContent`) and `horizontalPageSlide(forward)` (top tabs, `KreateApp`'s `NavDisplay`;
   other pushes fade): 500 ms, `EaseInOutCubic`.
@@ -87,8 +120,9 @@ and a settings panel are built.
   The query is kept in `KreateApp`.
 - `ui/screen/AccountScreen.kt` — the phone's account entries (History, Statistics, Liked, Disliked,
   Downloaded, Switch profile) as 16:9 cards in a grid, focus = outline + scale; they do nothing.
-- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, Settings icon at the
-  end. The tab with the cursor expands (outlined, with its text), the selected one's icon animates
+- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, the player's note
+  icon (while something is queued) and Settings at the end. The tab with the cursor expands
+  (outlined, with its text), the selected one's icon animates
   to undimmed, the rest are dimmed; no backgrounds.
 - `ui/component/OnScreenKeyboard.kt` — `KeyboardLayout` (`TEXT`, `ADDRESS`: `.` and `/` after `m`
   in the last letter row) picks the letter rows; text (one-time caps), number and ASCII special
@@ -126,7 +160,10 @@ and a settings panel are built.
   `OPEN_SUBSONIC_ENABLED` on. No sign out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.
-- `res/` — `home`, `explore`, `account_circle` icons and `tab_home`, `tab_search`, `tab_discover`,
+- `res/` — `home`, `explore`, `account_circle`, player icons (`pause`, `skip_previous`,
+  `skip_next`, `fast_rewind`, `fast_forward`, `lyrics`) and `semantic_rewind`,
+  `semantic_fast_forward`, `semantic_now_playing` (`semantics.strings.xml`), `tab_home`,
+  `tab_search`, `tab_discover`,
   `setting_description_sign_in_no_webview`, `*_trust_self_signed_certificate*`
   (the other texts, the account
   icons,

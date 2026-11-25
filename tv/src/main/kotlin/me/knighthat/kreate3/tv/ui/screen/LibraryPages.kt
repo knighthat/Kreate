@@ -50,9 +50,11 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.tv.ui.component.LibraryCard
 import me.knighthat.kreate3.tv.ui.component.LibraryTab
 import me.knighthat.kreate3.tv.ui.component.fadeUnderBars
+import me.knighthat.kreate3.tv.ui.component.rememberSongClick
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.home.HomeAlbumsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeArtistsViewModel
@@ -91,6 +93,8 @@ fun SongsPage(
         contentPadding = contentPadding,
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
+        // Like the phone's tab: the library from the song, or a radio when its setting says so
+        onSongClick = rememberSongClick(Preferences.HOME_SONGS_TAP_RADIO, viewModel::allSongs),
         modifier = modifier
     )
 }
@@ -196,7 +200,7 @@ fun PlaylistsPage(
  * [live] ones of the sources, like the phone's tabs. The origin chips sit above them while there
  * is a choice ([choices] not empty). [focusRequester] gives the cursor to the first chip or card;
  * [onEmptyChange] tells whether there is neither.
- * [onOpen] gets the page of a card picked, a song opens nothing.
+ * [onOpen] gets the page of a card picked, [onSongClick] a song.
  */
 @Composable
 private fun LibraryPage(
@@ -210,8 +214,15 @@ private fun LibraryPage(
     focusRequester: FocusRequester,
     onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit = {},
+    onSongClick: (MediaItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val open: (MediaItem) -> Unit = {
+        if (tab == LibraryTab.SONGS)
+            onSongClick(it)
+        else
+            detailRoute(tab, it)?.let(onOpen)
+    }
     val layoutDirection = LocalLayoutDirection.current
 
     // Nothing to give the cursor to: no chips and no cards (also while the first page loads)
@@ -257,7 +268,7 @@ private fun LibraryPage(
                 LibraryCard(
                     it,
                     tab.icon,
-                    onClick = { detailRoute(tab, it)?.let(onOpen) },
+                    onClick = { open(it) },
                     modifier = Modifier.animateItem()
                 )
             }
@@ -266,7 +277,7 @@ private fun LibraryPage(
             LibraryCard(
                 it,
                 tab.icon,
-                onClick = { detailRoute(tab, it)?.let(onOpen) },
+                onClick = { open(it) },
                 modifier = Modifier.animateItem()
             )
         }

@@ -39,15 +39,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultTransitionSpec
+import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.tv.ui.component.HomeTopBar
 import me.knighthat.kreate3.tv.ui.component.LocalContentPadding
+import me.knighthat.kreate3.tv.ui.component.LocalOpenPlayer
 import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
 import me.knighthat.kreate3.tv.ui.component.PageFocus
 import me.knighthat.kreate3.tv.ui.component.SettingsModal
@@ -57,10 +60,12 @@ import me.knighthat.kreate3.tv.ui.navigation.Account
 import me.knighthat.kreate3.tv.ui.navigation.Detail
 import me.knighthat.kreate3.tv.ui.navigation.Home
 import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
+import me.knighthat.kreate3.tv.ui.navigation.Player
 import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.Search
 import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
 import me.knighthat.kreate3.ui.theme.KreateTheme
+import org.koin.compose.koinInject
 
 /**
  * Everything KreateTV shows once the preferences are loaded: the theme, the top bar and the
@@ -88,6 +93,12 @@ fun KreateApp() {
         tabSlide = 0
         backStack.add(route)
     }
+    // Once, on top of what started the music
+    val openPlayer: () -> Unit = remember(backStack) {
+        { if (backStack.last() != Player) push(Player) }
+    }
+    val playback = koinInject<PlaybackController>()
+    val queue by playback.queue.collectAsStateWithLifecycle()
     // Lives here so the search screen keeps it while another screen shows
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -120,7 +131,8 @@ fun KreateApp() {
             Box(Modifier.fillMaxSize()) {
                 CompositionLocalProvider(
                     LocalContentPadding provides contentPadding,
-                    LocalPageFocus provides pageFocus
+                    LocalPageFocus provides pageFocus,
+                    LocalOpenPlayer provides openPlayer
                 ) {
                     NavDisplay(
                         backStack = backStack,
@@ -168,6 +180,10 @@ fun KreateApp() {
                                     modifier = Modifier.padding(safePadding)
                                 )
                             }
+                            entry<Player> {
+                                // The background runs to the screen's edges
+                                PlayerScreen(safePadding = safePadding)
+                            }
                             entry<OpenSubsonicSignIn> {
                                 OpenSubsonicSignInScreen(
                                     onDone = { backStack.remove(OpenSubsonicSignIn) },
@@ -196,6 +212,8 @@ fun KreateApp() {
                             }
                         },
                         onSettingsClick = { isSettingsOpen = true },
+                        // Back to the player while something is queued
+                        onPlayerClick = if (queue.isNotEmpty()) openPlayer else null,
                         modifier = Modifier
                             .padding(horizontal = SAFE_HORIZONTAL, vertical = SAFE_VERTICAL)
                             // Down goes into the screen's content, not to the nearest thing below

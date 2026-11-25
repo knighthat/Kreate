@@ -13,6 +13,9 @@ paths:
   the surface's own colors, not the primary. Quick action buttons (`QuickActionButton`, over a
   detail page's list) are the exception: a dimmed icon that grows its label like a top tab and
   fills in (`onSurface` behind, `surface` text) while it has the cursor.
+- A button that can't be used is grayed out and the cursor skips it, never a dimmed button that
+  takes the cursor and does nothing. One that turns off while it has the cursor hands it to a
+  neighbour first (the player's previous/next give it to Play), or the cursor is lost.
 - Only the item with the cursor grows (the top tabs' text expands sideways); nothing else enlarges
   on focus.
 - Never the system keyboard: text is typed on `OnScreenKeyboard` into display-only boxes. Pick the
@@ -25,6 +28,9 @@ paths:
   animation and dim off, its own scrim). A screen it opens is pushed once the panel has slid out.
 - Only a tab's screen has the top bar. Screens opened from settings, and the album, artist and
   playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops them.
+- The player (`Player`) is a full-screen route: starting a list (a song row or card, Play all,
+  Shuffle) opens it through `LocalOpenPlayer`, the top bar's note icon reopens it while something
+  is queued.
 - A detail page wraps the phone's route (`Detail(page)`) and reads the phone's view model through
   `routeViewModel`; a route without a TV page (`hasTvPage`) isn't opened. It follows the phone's
   landscape layout per kind (album shade, playlist blurred cover, artist full picture): a header
@@ -37,6 +43,9 @@ paths:
 - The TV app never runs in the background: no system notifications (`Notifier` without
   `SystemMessages`), no sleep timer, no local-media scan or loudness workers, no downloads or song
   caching. Don't bind `DownloadNotifier`, `SleepTimerNotifier` or `LocalScanNotifier` there.
+  It plays through its own `PlaybackService` (a plain `MediaSessionService`, Media3's own media
+  notification only) on the phone's player: `playbackCoreModule` and `SessionListeners` are shared,
+  songs are streamed (`SongCaches.streamingOnly`), and closing the app stops playback.
 - Sources have no on/off switches on TV: signing in turns the source on.
 - TV-only texts go in `tv/src/main/res/values/`; texts the phone has too belong in `:composeApp`
   (`strings.md`).

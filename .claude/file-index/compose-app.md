@@ -44,7 +44,12 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   `PresenceReporter.kt` (they stay in `:android`) — `app-playback.md`. Two interfaces point back to
   the app: `PlaybackHost.kt` (what `PlaybackLifecycle` asks of the service: `player`, `stop()`) and
   `SleepTimerNotifier.kt` (what `SleepTimerRunner` shows). `PlaybackControllerImpl` takes the
-  service class as `serviceClass`.
+  service class as `serviceClass`. `PlaybackCoreModule.kt` — `playbackCoreModule(serviceClass)`,
+  the Koin part both apps share (formats recorder, resolver, cache copies, continuation state,
+  radio, controller, lifecycle, the `KreatePlayer` factory with `SongLoadErrorPolicy`); the app
+  binds `SongCaches` (`SongCaches.streamingOnly` keeps nothing, for TV). `SessionListeners.kt` —
+  what a service runs beside a session's player (normalizer, recovery, history, persistent
+  queue, queue extender, played-song recorder), `release()` before the player.
 - `playlist/` whole — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
   `PlaylistToImport`), `PlaylistImporter.kt`, and `PlaylistImportNotifier.kt` (what an import tells
   the user; `PlaylistImportNotifications` implements it).

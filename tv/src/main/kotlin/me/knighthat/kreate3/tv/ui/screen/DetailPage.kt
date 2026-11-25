@@ -73,6 +73,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -121,9 +122,12 @@ import me.knighthat.kreate3.composeapp.resources.semantic_shuffle
 import me.knighthat.kreate3.tv.ui.component.EdgeClearBringIntoViewSpec
 import me.knighthat.kreate3.tv.ui.component.FADING_EDGE_LENGTH
 import me.knighthat.kreate3.tv.ui.component.LibraryCard
+import me.knighthat.kreate3.tv.ui.component.QueueAction
 import me.knighthat.kreate3.tv.ui.component.QuickActionButton
 import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
 import me.knighthat.kreate3.tv.ui.component.cardCover
+import me.knighthat.kreate3.tv.ui.component.rememberQueueActions
+import me.knighthat.kreate3.tv.ui.component.rememberSongClick
 import me.knighthat.kreate3.tv.ui.component.verticalFadingEdges
 import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.memoryCacheKey
@@ -165,16 +169,24 @@ sealed interface DetailStatus {
 }
 
 /**
- * The quick actions over a detail page's list, the phone's buttons of a wide page's list bar.
- * None does anything yet: TV plays nothing. [MORE] sits apart at the end.
+ * The quick actions over a detail page's list, the phone's buttons of a wide page's list bar,
+ * each doing its [action] with the page's songs. [MORE] sits apart at the end and does nothing
+ * yet.
  */
-private enum class QuickAction(@param:DrawableRes val icon: Int, val label: StringResource) {
-    PLAY(AppR.drawable.play_arrow, Res.string.semantic_play_all),
-    SHUFFLE(AppR.drawable.shuffle, Res.string.semantic_shuffle),
-    PLAY_NEXT(AppR.drawable.queue_play_next, Res.string.semantic_play_next),
-    ENQUEUE(AppR.drawable.playlist_add, Res.string.semantic_add_to_queue),
-    MORE(AppR.drawable.more_vert, Res.string.semantic_more)
+private enum class QuickAction(
+    @param:DrawableRes val icon: Int,
+    val label: StringResource,
+    val action: QueueAction?,
+) {
+    PLAY(AppR.drawable.play_arrow, Res.string.semantic_play_all, QueueAction.PLAY),
+    SHUFFLE(AppR.drawable.shuffle, Res.string.semantic_shuffle, QueueAction.SHUFFLE),
+    PLAY_NEXT(AppR.drawable.queue_play_next, Res.string.semantic_play_next, QueueAction.PLAY_NEXT),
+    ENQUEUE(AppR.drawable.playlist_add, Res.string.semantic_add_to_queue, QueueAction.ENQUEUE),
+    MORE(AppR.drawable.more_vert, Res.string.semantic_more, null)
 }
+
+/** What picking a song row of the page does, see [DetailPage]'s `shownSongs`. */
+private val LocalSongClick = staticCompositionLocalOf<(MediaItem) -> Unit> { {} }
 
 /**
  * How a detail page's header pane looks, after the phone's page on a wide screen.
@@ -224,6 +236,8 @@ private val PANE_TITLE_HEIGHT = 88.dp
  * or the owner
  * @param cover what Coil loads for the picture, `null` for none; [placeholder] shows under it
  * @param description what the source says about the item, `null` when it says nothing
+ * @param songs every song of the item, what the quick actions play or queue
+ * @param shownSongs the songs the page lists: picking one plays them from it, then the player opens
  * @param safePadding the screen's overscan: the panes' backgrounds run under it, their contents
  * keep clear of it
  */
@@ -238,11 +252,15 @@ fun DetailPage(
     description: String?,
     status: DetailStatus,
     safePadding: PaddingValues,
+    songs: suspend () -> List<MediaItem>,
     modifier: Modifier = Modifier,
+    shownSongs: suspend () -> List<MediaItem> = songs,
     content: LazyListScope.() -> Unit,
 ) {
     var isDescriptionOpen by rememberSaveable { mutableStateOf(false) }
     val direction = LocalLayoutDirection.current
+    val onAction = rememberQueueActions(songs)
+    val onSongClick = rememberSongClick(null, shownSongs)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val paneWidth = (maxWidth * HEADER_PANE_FRACTION).coerceAtLeast(HEADER_PANE_MIN_WIDTH)
@@ -273,6 +291,8 @@ fun DetailPage(
             ContentPane(
                 description = description,
                 onOpenDescription = { isDescriptionOpen = true },
+                onAction = onAction,
+                onSongClick = onSongClick,
                 status = status,
                 padding = PaddingValues(
                     start = HEADER_PANE_PADDING,
@@ -571,7 +591,7 @@ private fun BoxScope.ArtistPane(
  * but just as tiny, scaled up.
  */
 @Composable
-private fun BlurredField(cover: Any?, modifier: Modifier = Modifier) {
+fun BlurredField(cover: Any?, modifier: Modifier = Modifier) {
     if (cover == null) return
     val context = LocalContext.current
     val request = remember(cover) {
@@ -597,6 +617,8 @@ private fun BlurredField(cover: Any?, modifier: Modifier = Modifier) {
 private fun ContentPane(
     description: String?,
     onOpenDescription: () -> Unit,
+    onAction: (QueueAction) -> Unit,
+    onSongClick: (MediaItem) -> Unit,
     status: DetailStatus,
     padding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -633,8 +655,7 @@ private fun ContentPane(
                 QuickActionButton(
                     icon = it.icon,
                     label = stringResource(it.label),
-                    // TV plays nothing yet
-                    onClick = {},
+                    onClick = { it.action?.let(onAction) },
                     modifier =
                         if (it == QuickAction.entries.first())
                             Modifier.focusRequester(firstAction)
@@ -660,7 +681,10 @@ private fun ContentPane(
                 // What gets the cursor stays clear of the fades at the edges
                 val bringIntoView = remember(fade) { EdgeClearBringIntoViewSpec(fade) }
 
-                CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoView) {
+                CompositionLocalProvider(
+                    LocalBringIntoViewSpec provides bringIntoView,
+                    LocalSongClick provides onSongClick
+                ) {
                     DetailList(
                         listState,
                         description,
@@ -872,8 +896,8 @@ fun LazyListScope.shelf(
 }
 
 /**
- * A song of a detail page: cover, title, artist and length, outlined while it has the cursor. It
- * takes the cursor only so the list can be moved through: TV plays nothing yet.
+ * A song of a detail page: cover, title, artist and length, outlined while it has the cursor.
+ * Picking it does what [LocalSongClick] says.
  */
 @Composable
 private fun SongRow(item: MediaItem, modifier: Modifier = Modifier) {
@@ -886,6 +910,7 @@ private fun SongRow(item: MediaItem, modifier: Modifier = Modifier) {
     val metadata = item.mediaMetadata
     val cover = remember(item) { item.cardCover }
     val dimmed = MaterialTheme.colorScheme.onSurface.copy(alpha = UNSELECTED_ALPHA)
+    val onClick = LocalSongClick.current
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -894,7 +919,11 @@ private fun SongRow(item: MediaItem, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .clip(shape)
             .border(3.dp, outline, shape)
-            .focusable(interactionSource = interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = { onClick(item) }
+            )
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Box(
@@ -970,7 +999,8 @@ private fun DetailPagePreview() = Surface {
         description = "Recorded over one summer on the coast, Midnight Avenue follows a single " +
                 "evening from the last light on the water to the first train home.",
         status = DetailStatus.Ready,
-        safePadding = PaddingValues(horizontal = 48.dp, vertical = 27.dp)
+        safePadding = PaddingValues(horizontal = 48.dp, vertical = 27.dp),
+        songs = { emptyList() }
     ) {
         songs("songs", songs)
         shelf("albums", "Albums", albums) { _, _ -> }

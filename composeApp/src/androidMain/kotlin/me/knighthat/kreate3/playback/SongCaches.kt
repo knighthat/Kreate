@@ -56,6 +56,15 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
         AppRestart.readOnce(GlobalPreferences.MEDIA3_CACHE_SIZE),
     )
 
+    companion object {
+
+        /**
+         * Caches for an app that keeps no songs, like the TV's: what is streamed isn't kept and
+         * nothing is downloaded, [downloads] stays empty.
+         */
+        fun streamingOnly(context: Context): SongCaches = SongCaches(context, 0)
+    }
+
     /**
      * Whether what is streamed is kept in [cache]. While it is off, songs are streamed every time
      * and what [cache] kept from before is deleted.

@@ -34,6 +34,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 
+/** PO tokens minted in WebViews of [context], see [WebPoTokenProvider]. */
+fun webPoTokens(context: Context): PoTokenProviderFactory =
+    PoTokenProviderFactory { client -> WebPoTokenProvider(context, client) }
+
 /**
  * PO tokens for InnerTubeX, minted by BotGuard in a [PoTokenWebView]: the website's clients, like
  * `WEB_REMIX`, need one to stream. Each visitor id gets its own WebView, kept while it can mint.

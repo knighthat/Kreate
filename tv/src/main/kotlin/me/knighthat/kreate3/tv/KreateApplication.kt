@@ -39,8 +39,12 @@ import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.databaseModule
 import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.logging.KermitCoilLogger
+import me.knighthat.kreate3.lyrics.LyricsSource
+import me.knighthat.kreate3.lyrics.lyricsModule
 import me.knighthat.kreate3.networkModule
 import me.knighthat.kreate3.notification.Notifier
+import me.knighthat.kreate3.playback.SongCaches
+import me.knighthat.kreate3.playback.playbackCoreModule
 import me.knighthat.kreate3.playlist.CreatedPlaylists
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.PlaylistImportNotifier
@@ -50,19 +54,24 @@ import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.provider.HttpClientFactory
+import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.provider.youtube.webPoTokens
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.DeviceReactions
 import me.knighthat.kreate3.source.DeviceReactionsImpl
 import me.knighthat.kreate3.source.KmpUriMapper
 import me.knighthat.kreate3.source.PickedCovers
+import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.SourceNetworkClient
 import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
 import me.knighthat.kreate3.source.youtube.BatchSearches
+import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
+import me.knighthat.kreate3.tv.playback.PlaybackService
 import me.knighthat.kreate3.ui.navigation.Tab
 import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
@@ -164,19 +173,33 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                             get<OkHttpClient>(),
                             get<HttpClientFactory>(),
                             get<Json>(),
-                            // Plays nothing on TV yet, so no PO tokens
-                            null
+                            // The website's clients need them to stream
+                            webPoTokens(androidContext())
                         )
+                    }
+                    // Songs of the device aren't played on TV
+                    single {
+                        Providers(listOf(get<YouTubeProvider>(), get<OpenSubsonicProvider>()))
                     }
                     // Bring the likes of the sources into the library, like on the phone
                     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
                     single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
                 },
+                // Playing: the phone's player and controller, songs streamed and never kept, the
+                // lyrics of every source
+                module {
+                    includes(playbackCoreModule(PlaybackService::class.java))
+                    single { SongCaches.streamingOnly(androidContext()) }
+                    // Stores a song played live in the catalog before the saved queue points at it
+                    single { SongStore(get(), get(), get(), get()) }
+                    single { YouTubeLyricsSource(get()) } bind LyricsSource::class
+                },
+                lyricsModule,
                 // What the library tabs' view models need
                 module {
                     // TV neither downloads nor caches songs
                     single<KeptSongs> { KeptSongs.None }
-                    // Plays nothing on TV yet: no songs to give for a play
+                    // Only the random play of the config sheet asks for them, TV has no sheet
                     single<CollectionSongs> { NoCollectionSongs }
                     single { BatchSearches(get()) }
                     // TV has no file picker to import with, and no system notifications

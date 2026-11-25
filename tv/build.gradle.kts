@@ -132,6 +132,8 @@ dependencies {
     implementation(libs.coil.network.ktor)
     implementation(libs.ktor.client.core)
     implementation(libs.kotlinx.serialization.json)
+    // The playback service answers its session's calls with futures
+    implementation(libs.kotlinx.coroutines.guava)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)

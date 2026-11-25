@@ -24,11 +24,10 @@ import me.knighthat.kreate3.provider.local.LocalProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
-import me.knighthat.kreate3.provider.youtube.PoTokenProviderFactory
-import me.knighthat.kreate3.provider.youtube.WebPoTokenProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeAccountStore
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.provider.youtube.webPoTokens
 import okhttp3.OkHttpClient
 import org.koin.dsl.module
 
@@ -44,7 +43,7 @@ val providerModule = module {
             get<OkHttpClient>(),
             get<HttpClientFactory>(),
             get<Json>(),
-            PoTokenProviderFactory { client -> WebPoTokenProvider(context, client) }
+            webPoTokens(context)
         )
     }
     single { OpenSubsonicProvider(get(), get()) }

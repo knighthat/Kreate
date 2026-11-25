@@ -95,7 +95,7 @@ val AppRoute.hasTvPage: Boolean
 
 /**
  * The page of [route], one of those [hasTvPage] is true for. [onOpen] opens an album, artist or
- * playlist the page shows; songs open nothing, TV plays nothing yet. [safePadding] is the
+ * playlist the page shows; a song plays the list from it. [safePadding] is the
  * screen's overscan, the page draws under it and keeps its contents clear of it.
  */
 @Composable
@@ -203,6 +203,7 @@ private fun LocalAlbumDetail(
         description = null,
         status = DetailStatus.Ready,
         safePadding = safePadding,
+        songs = viewModel::allSongs,
         modifier = modifier
     ) {
         songs("songs", songs)
@@ -232,6 +233,7 @@ private fun LocalArtistDetail(
         description = null,
         status = DetailStatus.Ready,
         safePadding = safePadding,
+        songs = viewModel::allSongs,
         modifier = modifier
     ) {
         songs("songs", songs)
@@ -265,6 +267,7 @@ private fun LocalPlaylistDetail(
         description = null,
         status = DetailStatus.Ready,
         safePadding = safePadding,
+        songs = viewModel::allSongs,
         modifier = modifier
     ) {
         songs("songs", songs)
@@ -292,6 +295,7 @@ private fun OpenSubsonicAlbumDetail(
         description = album?.description,
         status = state.status,
         safePadding = safePadding,
+        songs = { album?.songs.orEmpty() },
         modifier = modifier
     ) {
         songs("songs", album?.songs.orEmpty())
@@ -323,6 +327,9 @@ private fun OpenSubsonicArtistDetail(
         description = (description as? LiveState.Ready)?.value,
         status = state.status,
         safePadding = safePadding,
+        // Every song of the artist, the top ones while the rest can't be had
+        songs = { viewModel.allSongs() ?: songs },
+        shownSongs = { songs },
         modifier = modifier
     ) {
         songs("songs", songs)
@@ -349,6 +356,7 @@ private fun OpenSubsonicPlaylistDetail(
         description = null,
         status = state.status,
         safePadding = safePadding,
+        songs = { playlist?.songs.orEmpty() },
         modifier = modifier
     ) {
         songs("songs", playlist?.songs.orEmpty())
@@ -377,6 +385,7 @@ private fun YouTubeAlbumDetail(
         description = album?.description,
         status = state.status,
         safePadding = safePadding,
+        songs = { album?.songs.orEmpty() },
         modifier = modifier
     ) {
         songs("songs", album?.songs.orEmpty())
@@ -404,6 +413,7 @@ private fun YouTubeArtistDetail(
         description = artist?.description,
         status = state.status,
         safePadding = safePadding,
+        songs = { artist?.topSongs.orEmpty() },
         modifier = modifier
     ) {
         songs("songs", artist?.topSongs.orEmpty())
@@ -433,6 +443,8 @@ private fun YouTubePlaylistDetail(
         description = null,
         status = state.status,
         safePadding = safePadding,
+        // The songs loaded so far
+        songs = { viewModel.songs.value },
         modifier = modifier
     ) {
         songs("songs", songs)

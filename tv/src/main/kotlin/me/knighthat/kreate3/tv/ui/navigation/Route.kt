@@ -43,3 +43,9 @@ data object OpenSubsonicSignIn : Route
  * models read their values from it. Opened from a library tab or the discover page.
  */
 data class Detail(val page: me.knighthat.kreate3.ui.navigation.Route) : Route
+
+/**
+ * What plays: the song, the controls, the queue and the lyrics. Opened when a list starts playing
+ * and from the top bar.
+ */
+data object Player : Route
