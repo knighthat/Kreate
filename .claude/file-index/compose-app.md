@@ -88,7 +88,7 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   playlists view models take a `CollectionSongs` (`source/CollectionSongs.kt`: the songs of a
   collection item); `AutoLibrary` implements it and `PlaybackModule` binds it.
 - `ui/screen/search/` view models — `SearchViewModel` (with `SearchViewModelTest`) and
-  `SearchResultsViewModel`; the screens stay in `:android`.
+  `SearchResultsViewModel`; the screens stay in `:android`, `:tv` has its own on them.
 - `ui/screen/account/` view models — `HistoryViewModel`, `LikedViewModel`, `DislikedViewModel`,
   `StatisticsViewModel`, `GroupStatisticsViewModel`, `SongStatisticsViewModel`,
   `DownloadedViewModel`, `DownloadQueueViewModel`, `LegacyDownloadsViewModel`, with

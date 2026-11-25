@@ -59,6 +59,7 @@ import me.knighthat.kreate3.tv.ui.navigation.Account
 import me.knighthat.kreate3.tv.ui.navigation.Home
 import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.Search
+import me.knighthat.kreate3.tv.ui.navigation.SearchResults
 import me.knighthat.kreate3.composeapp.R as AppR
 
 /** How visible an unselected icon is. */
@@ -78,8 +79,15 @@ enum class TopTab(
 
     companion object {
 
-        /** The tab that opens [route], `null` for a screen none does. */
-        fun of(route: Route): TopTab? = entries.firstOrNull { it.route == route }
+        /**
+         * The tab [route] belongs to: the one that opens it, or Search for its results; `null`
+         * for a screen of none.
+         */
+        fun of(route: Route): TopTab? =
+            if (route is SearchResults)
+                SEARCH
+            else
+                entries.firstOrNull { it.route == route }
     }
 }
 

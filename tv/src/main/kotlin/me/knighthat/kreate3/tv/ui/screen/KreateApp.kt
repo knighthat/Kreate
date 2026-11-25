@@ -64,6 +64,7 @@ import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
 import me.knighthat.kreate3.tv.ui.navigation.Player
 import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.Search
+import me.knighthat.kreate3.tv.ui.navigation.SearchResults
 import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import org.koin.compose.koinInject
@@ -170,8 +171,23 @@ fun KreateApp() {
                             }
                             entry<Search> {
                                 Box(Modifier.padding(contentPadding)) {
-                                    SearchScreen(searchQuery, { searchQuery = it(searchQuery) })
+                                    SearchScreen(
+                                        query = searchQuery,
+                                        onQueryChange = { searchQuery = it(searchQuery) },
+                                        onOpen = { push(Detail(it)) },
+                                        onSearch = { query, origin ->
+                                            push(SearchResults(query, origin))
+                                        }
+                                    )
                                 }
+                            }
+                            entry<SearchResults> {
+                                // Draws under the top bar like the home screen, the rail beside
+                                SearchResultsScreen(
+                                    query = it.query,
+                                    origin = it.origin,
+                                    onOpen = { page -> push(Detail(page)) }
+                                )
                             }
                             entry<Account> {
                                 Box(Modifier.padding(contentPadding)) { AccountScreen() }
@@ -208,7 +224,8 @@ fun KreateApp() {
                             if (backStack.last() != tab.route) {
                                 val shown = TopTab.of(backStack.last())
                                 tabSlide = when {
-                                    shown == null -> 0
+                                    // Search from its results starts over in place
+                                    shown == null || shown == tab -> 0
                                     tab > shown -> 1
                                     else -> -1
                                 }

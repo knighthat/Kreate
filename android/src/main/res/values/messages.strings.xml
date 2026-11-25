@@ -80,8 +80,6 @@
     <string name="error_cant_share_playlist_unnamed">Can\'t share this playlist</string>
     <!-- %1$s is the name of the user's OpenSubsonic server (e.g. Navidrome) or a music source, proper noun. Can't be reached over the network, so no share link could be made -->
     <string name="error_share_unreachable">Can\'t reach %1$s to share</string>
-    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Search" is a verb (look for songs, albums...) -->
-    <string name="error_cant_search">Couldn\'t search %1$s</string>
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Shown when its album or artist can't be fetched to open their page -->
     <string name="error_song_lookup">Couldn\'t load the details of %1$s</string>
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known -->

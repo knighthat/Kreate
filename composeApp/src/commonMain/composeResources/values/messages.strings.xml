@@ -181,4 +181,6 @@
     <!-- %1$s is the reason, a technical error text that may not be translated. Profiles are separate sets of settings and library; app-wide settings are shared by all profiles; "change undone" = the change was reverted -->
     <string name="snackbar_couldnt_save_global_settings">Couldn't save profiles or app-wide settings: %1$s, change undone</string>
     <string name="error_lyrics_load">Couldn't load lyrics</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Search" is a verb (look for songs, albums...) -->
+    <string name="error_cant_search">Couldn't search %1$s</string>
 </resources>

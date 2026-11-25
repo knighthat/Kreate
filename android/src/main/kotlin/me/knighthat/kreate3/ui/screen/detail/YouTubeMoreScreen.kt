@@ -44,6 +44,7 @@ import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_try_again
 import me.knighthat.kreate3.composeapp.resources.error_unreachable
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
@@ -118,7 +119,7 @@ private fun YouTubeMoreContent(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        FilledTonalButton(onClick = items::retry) { Text(stringResource(R.string.action_try_again)) }
+                        FilledTonalButton(onClick = items::retry) { Text(stringResource(Res.string.action_try_again)) }
                     }
 
                     else -> Text(

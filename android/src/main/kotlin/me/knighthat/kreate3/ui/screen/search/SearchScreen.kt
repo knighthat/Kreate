@@ -104,6 +104,11 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_search_status_no_history
+import me.knighthat.kreate3.composeapp.resources.screen_search_status_no_suggestions
+import me.knighthat.kreate3.composeapp.resources.section_header_recent_searches
+import me.knighthat.kreate3.composeapp.resources.section_header_searches
+import me.knighthat.kreate3.composeapp.resources.section_header_suggested_searches
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.model.SearchHistory
 import me.knighthat.kreate3.model.Origin
@@ -592,9 +597,9 @@ private fun SearchContent(
         if (suggestions.isEmpty() && live.queries.isEmpty() && recent.isEmpty()) {
             Text(
                 text = when {
-                    query.isEmpty() -> stringResource(R.string.screen_search_status_no_history)
+                    query.isEmpty() -> stringResource(Res.string.screen_search_status_no_history)
                     else -> stringResource(
-                        R.string.screen_search_status_no_suggestions,
+                        Res.string.screen_search_status_no_suggestions,
                         stringResource(Res.string.quoted, query)
                     )
                 },
@@ -629,7 +634,7 @@ private fun SearchContent(
                 }
                 if (live.queries.isNotEmpty()) {
                     if (suggestions.isNotEmpty())
-                        item(key = "live-title") { SectionTitle(stringResource(R.string.section_header_suggested_searches)) }
+                        item(key = "live-title") { SectionTitle(stringResource(Res.string.section_header_suggested_searches)) }
                     items(live.queries, key = { "live:$it" }) { suggestion ->
                         ListItem(
                             headlineContent = { Text(suggestion) },
@@ -646,9 +651,9 @@ private fun SearchContent(
                         item(key = "recent-title") {
                             SectionTitle(
                                 if (text.isBlank())
-                                    stringResource(R.string.section_header_recent_searches)
+                                    stringResource(Res.string.section_header_recent_searches)
                                 else
-                                    stringResource(R.string.section_header_searches)
+                                    stringResource(Res.string.section_header_searches)
                             )
                         }
                     items(recent, key = { "recent:" + it.query }) { recentSearch ->

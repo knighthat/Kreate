@@ -200,10 +200,11 @@ fun PlaylistsPage(
  * [live] ones of the sources, like the phone's tabs. The origin chips sit above them while there
  * is a choice ([choices] not empty). [focusRequester] gives the cursor to the first chip or card;
  * [onEmptyChange] tells whether there is neither.
- * [onOpen] gets the page of a card picked, [onSongClick] a song.
+ * [onOpen] gets the page of a card picked, [onSongClick] a song. Search results show their
+ * matches on it too, without chips or live items.
  */
 @Composable
-private fun LibraryPage(
+internal fun LibraryPage(
     tab: LibraryTab,
     stored: LazyPagingItems<MediaItem>,
     live: List<MediaItem>,

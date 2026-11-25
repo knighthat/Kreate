@@ -35,12 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_try_again
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
 import me.knighthat.kreate3.ui.component.AlbumItem
 import me.knighthat.kreate3.ui.component.ArtistItem
@@ -48,6 +48,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.RefreshBox
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.navigation.Tab
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A detail screen of an item fetched live: [content] shows once it arrived. Meanwhile there is a
@@ -125,7 +126,7 @@ fun LiveStatus(state: LiveState<*>, onRetry: () -> Unit, modifier: Modifier = Mo
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.action_try_again)) }
+                FilledTonalButton(onClick = onRetry) { Text(stringResource(Res.string.action_try_again)) }
             }
         } else {
             CircularProgressIndicator()

@@ -41,7 +41,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
@@ -51,8 +50,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_try_again
+import me.knighthat.kreate3.composeapp.resources.error_cant_search
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
@@ -229,11 +229,11 @@ private fun SearchResultsContent(
                     refresh is LoadState.Error -> {
                         Notice(
                             stringResource(
-                                R.string.error_cant_search,
+                                Res.string.error_cant_search,
                                 stringResource(origin.sourceRes)
                             )
                         )
-                        Button(onClick = current::retry) { Text(stringResource(R.string.action_try_again)) }
+                        Button(onClick = current::retry) { Text(stringResource(Res.string.action_try_again)) }
                     }
 
                     else -> Notice(

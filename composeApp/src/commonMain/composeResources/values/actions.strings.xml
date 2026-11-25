@@ -24,4 +24,5 @@
     <string name="action_sign_in">Sign in</string>
     <string name="action_update">Update</string>
     <string name="action_next">Next</string>
+    <string name="action_try_again">Try again</string>
 </resources>

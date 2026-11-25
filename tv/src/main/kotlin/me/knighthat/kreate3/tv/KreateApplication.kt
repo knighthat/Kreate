@@ -86,6 +86,8 @@ import me.knighthat.kreate3.ui.screen.home.HomeAlbumsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeArtistsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomePlaylistsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeSongsViewModel
+import me.knighthat.kreate3.ui.screen.search.SearchResultsViewModel
+import me.knighthat.kreate3.ui.screen.search.SearchViewModel
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.android.get
@@ -239,6 +241,10 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     viewModelOf(::YouTubeAlbumDetailViewModel)
                     viewModelOf(::YouTubeArtistDetailViewModel)
                     viewModelOf(::YouTubePlaylistDetailViewModel)
+
+                    // The search screen's suggestions and its results
+                    viewModelOf(::SearchViewModel)
+                    viewModelOf(::SearchResultsViewModel)
                 },
             )
         }

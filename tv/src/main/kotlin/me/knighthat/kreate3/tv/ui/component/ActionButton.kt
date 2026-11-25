@@ -47,7 +47,12 @@ private const val DISABLED_ALPHA = 0.3f
  * the cursor skips it.
  */
 @Composable
-fun RowScope.ActionButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+fun RowScope.ActionButton(
+    label: String,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
@@ -63,7 +68,7 @@ fun RowScope.ActionButton(label: String, enabled: Boolean = true, onClick: () ->
     val shape = RoundedCornerShape(8.dp)
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .weight(1f)
             .fillMaxHeight()
             .clip(shape)

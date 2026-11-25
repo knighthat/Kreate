@@ -19,7 +19,8 @@ a settings panel, playback and the player screen are built.
   sheet asks),
   `PlaylistImporter` with a silent `PlaylistImportNotifier`, `CreatedPlaylists`, the four
   `Home*ViewModel`s (`viewModelOf`); for the detail pages `DeviceReactions`, `CoverFiles`,
-  `PickedCovers` and the nine Local/OpenSubsonic/YouTube album, artist and playlist view models.
+  `PickedCovers` and the nine Local/OpenSubsonic/YouTube album, artist and playlist view models;
+  the phone's `SearchViewModel` and `SearchResultsViewModel`.
   Not the phone's `providerModule` (device songs, PO tokens).
 - `playback/PlaybackService.kt` — `MediaSessionService` on the phone's `KreatePlayer` and
   `SessionListeners` (loudness, recovery, history, saved queue, queue extender, played songs);
@@ -39,7 +40,8 @@ a settings panel, playback and the player screen are built.
   opens is pushed on top of the tab's, full screen without the top bar (only a tab's screen has
   it); Back pops it. Detail pages (`Detail`) are pushed the same way. Entries have the saveable
   state and view model store decorators. Holds the discover state so it survives a detail page.
-- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `Account`, `YouTubeSignIn`,
+- `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `SearchResults(query, origin)` (part of
+  the search tab, the top bar shows over it), `Account`, `YouTubeSignIn`,
   `OpenSubsonicSignIn` opened from settings, `Player`, and `Detail(page)` wrapping the phone's route
   of an
   album, artist or playlist. Not `NavKey`/serializable: the
@@ -47,7 +49,8 @@ a settings panel, playback and the player screen are built.
 - `ui/screen/HomeScreen.kt` — `LibraryRail` at the start, the selected tab's page (Discover runs
   under the rail); Right from the rail / Down from the top bar go to the page.
 - `ui/screen/LibraryPages.kt` — `SongsPage`, `AlbumsPage`, `ArtistsPage`, `PlaylistsPage` on the
-  phone's `Home*ViewModel`s (refresh on each visit like the phone's tabs): `LibraryCard`s in an
+  phone's `Home*ViewModel`s (refresh on each visit like the phone's tabs) through the `internal`
+  `LibraryPage` (search results reuse it): `LibraryCard`s in an
   adaptive grid (160 dp min), stored items then live ones, origin `FilterChip`s above while
   there's a choice. No config sheet (random, play, import, the "… only" filters); an album,
   artist or playlist card opens its detail page (`detailRoute`), a song card plays the library from
@@ -124,10 +127,25 @@ a settings panel, playback and the player screen are built.
   `SEARCH_ORIGIN`, chips only
   with more than one), `OnScreenKeyboard` (40% wide, 20% of the screen's height) and under it
   Backspace, Clear and Search (outline only while focused); selecting the tab focuses the keyboard.
-  The query is kept in `KreateApp`.
+  The query is kept in `KreateApp`, the phone's `SearchViewModel` follows it. Under the top row the
+  screen splits in half: start = whole searches (YouTube's suggested ones, then the earlier ones
+  starting with the text, headings only while both show; picking one types it and searches),
+  end = item suggestions (library: up to 6 matches picked round-robin by kind like the phone's;
+  YouTube/server: their live items) as rows with cover (round for artists), title, subtitle and
+  the kind; a song plays alone or as a radio (`SEARCH_SONGS_TAP_RADIO`), the rest open their
+  detail page. The keyboard's Enter doesn't search (it presses what has the cursor). Search and a
+  picked search record it (`submit`) and push `SearchResults`. `Tab.libraryTab` maps the phone's
+  kinds to `LibraryTab`.
+- `ui/screen/SearchResultsScreen.kt` — the home screen's layout: `LibraryRail` with Songs, Albums,
+  Artists and Playlists (cursor starts there), the kind's results on `LibraryPage` sliding
+  vertically, from the phone's `SearchResultsViewModel` (`routeViewModel` of the phone's
+  `SearchResults`). Empty page: spinner while loading, "Couldn't search …" + Try again (takes
+  the cursor) on failure, the kind's "No … found" line otherwise. Songs play from the one picked
+  over the loaded ones, or a radio (`SEARCH_SONGS_TAP_RADIO`); cards open detail pages.
 - `ui/screen/AccountScreen.kt` — the phone's account entries (History, Statistics, Liked, Disliked,
   Downloaded, Switch profile) as 16:9 cards in a grid, focus = outline + scale; they do nothing.
-- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account) at the start, then the
+- `ui/component/HomeTopBar.kt` — `TopTab` (Home, Search, Account; `of` maps `SearchResults` to
+  Search) at the start, then the
   `miniPlayer` slot 24 dp apart, Settings at the end. The tab with the cursor expands
   (outlined, with its text), the selected one's icon animates
   to undimmed, the rest are dimmed; no backgrounds.
@@ -137,7 +155,7 @@ a settings panel, playback and the player screen are built.
   switching keys and space in a column on the right;
   the key that switches gives the cursor to the key that leads back. `Modifier.hardwareTyping`:
   a hardware keyboard's characters and Backspace on a screen's root (Search, OpenSubsonic sign in),
-  Enter optional (Search runs it; sign in runs Next or Sign in).
+  Enter optional (sign in runs Next or Sign in; Search leaves it pressing).
 - `ui/component/ContentPadding.kt` — `LocalContentPadding`: overscan + the floating top bar's
   height;
   `KreateApp` provides it, screens apply it (Discover draws behind it).
@@ -146,7 +164,7 @@ a settings panel, playback and the player screen are built.
   Home screen sets it while Discover has items.
 - `ui/component/LibraryRail.kt` — `LibraryTab` (Discover, Songs, Albums, Artists, Playlists) as a
   column of
-  icons, same dimming and focus outline.
+  icons (`tabs` picks which, all by default), same dimming and focus outline.
 - `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
   scrim; Back or a tap outside slides it out. Entries (title over Signed in / Not signed in,
   outline on focus, cursor starts on the first): YouTube Music and the OpenSubsonic server's name;
@@ -156,7 +174,8 @@ a settings panel, playback and the player screen are built.
   background playback is on and the queue has a song: round cover turning (8 s a turn) while
   playing, keeping its angle when paused; title over artist; at most 30% of the screen wide;
   dimmed, outline on focus; opens the player.
-- `ui/component/ActionButton.kt` — `RowScope.ActionButton(label, enabled)`: no fill, outline and
+- `ui/component/ActionButton.kt` — `RowScope.ActionButton(label, enabled, modifier)`: no fill,
+  outline and
   brighter text on focus, equal widths in a row; disabled = dimmer and skipped.
 - `ui/screen/YouTubeSignInScreen.kt` — Google's sign in page full screen (`signInWebView` of
   `:composeApp`, YouTube's proxy through `useInWebViews`); signed in → `keepYouTubeSession`,

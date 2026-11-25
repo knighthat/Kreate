@@ -66,7 +66,7 @@ enum class LibraryTab(
 val LIBRARY_RAIL_WIDTH = 64.dp
 
 /**
- * A column of icons, one for each [LibraryTab]. The [selected] one's icon is undimmed and the
+ * A column of icons, one for each of the [tabs]. The [selected] one's icon is undimmed and the
  * others are dimmed; the one with the cursor is outlined. [selectedFocusRequester] gives the cursor
  * to the selected one.
  */
@@ -75,10 +75,11 @@ fun LibraryRail(
     selected: LibraryTab,
     onTabClick: (LibraryTab) -> Unit,
     modifier: Modifier = Modifier,
+    tabs: List<LibraryTab> = LibraryTab.entries,
     selectedFocusRequester: FocusRequester? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LibraryTab.entries.forEach {
+        tabs.forEach {
             val isSelected = it == selected
             RailButton(
                 tab = it,

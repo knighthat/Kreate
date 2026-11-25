@@ -22,14 +22,15 @@ paths:
   `KeyboardLayout` for what is typed (`ADDRESS` for web addresses). Google's sign-in page is the
   only exception, it's a web page. A hardware keyboard types into the same boxes: the screen's root
   takes `hardwareTyping` with the same typing and backspace as its on-screen keys. The keyboard's
-  Enter runs the screen's action where it has one (Search; Next or Sign in); the D-pad's center
-  keeps pressing.
+  Enter runs the screen's action where it has one (Next or Sign in; not Search, where it presses
+  what has the cursor); the D-pad's center keeps pressing.
 
 ## Navigation
 
 - Settings isn't a route: `SettingsModal`, a `Dialog` panel sliding in from the end (window
   animation and dim off, its own scrim). A screen it opens is pushed once the panel has slid out.
-- Only a tab's screen has the top bar. Screens opened from settings, and the album, artist and
+- Only a tab's screen has the top bar; search results (`SearchResults`) count as the search tab's
+  and lay out like Home (rail + pages). Screens opened from settings, and the album, artist and
   playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops them.
 - The player (`Player`) is a full-screen route: starting a list (a song row or card, Play all,
   Shuffle) opens it through `LocalOpenPlayer`. With background playback on, the top bar's mini

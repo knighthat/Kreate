@@ -36,7 +36,6 @@
     <string name="action_accept">Accept</string>
     <string name="action_deny">Deny</string>
     <string name="action_create">Create</string>
-    <string name="action_try_again">Try again</string>
     <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
     <string name="action_check_again">Check again</string>
     <!-- Puts the app's data back from a backup -->

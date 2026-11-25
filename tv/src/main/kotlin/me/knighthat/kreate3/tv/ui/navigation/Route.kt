@@ -26,8 +26,16 @@ sealed interface Route
 /** The library, with its own navigation on the start side. The first screen. */
 data object Home : Route
 
-/** A search box. */
+/** A search box, with suggestions for what is typed. */
 data object Search : Route
+
+/**
+ * What [origin] found for [query], by kind. Opened from [Search], it belongs to the search tab.
+ */
+data class SearchResults(
+    val query: String,
+    val origin: me.knighthat.kreate3.model.Origin,
+) : Route
 
 /** What the active profile has done and kept. */
 data object Account : Route

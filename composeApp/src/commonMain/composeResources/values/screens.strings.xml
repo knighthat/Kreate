@@ -57,4 +57,10 @@
     <string name="screen_lyrics_status_unavailable">%1$s has no lyrics for %2$s.</string>
     <!-- %1$s is the name of the lyrics provider that supplied the lyrics (proper noun, don't decline it), shown as a credit -->
     <string name="screen_lyrics_status_from">From %1$s</string>
+    <string name="section_header_suggested_searches">Suggested searches</string>
+    <string name="section_header_recent_searches">Recent searches</string>
+    <string name="section_header_searches">Searches</string>
+    <string name="screen_search_status_no_history">Your searches will show up here</string>
+    <!-- %1$s is what the user typed, in quotes (the user's own text). Search suggestions -->
+    <string name="screen_search_status_no_suggestions">No suggestions for %1$s</string>
 </resources>
