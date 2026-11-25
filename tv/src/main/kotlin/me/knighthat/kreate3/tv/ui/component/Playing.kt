@@ -55,13 +55,20 @@ private val MediaItem.isPlayable: Boolean
 
 /**
  * Does [action] with the songs of [songs] that can be played, like the phone's: Play and Shuffle
- * start the list with shuffling and repeating off.
+ * start the list with shuffling and repeating off. With nothing queued (the player stopped), Play
+ * next and Add to queue start a new queue with the songs instead, there is nothing to add to.
  *
  * @return whether a new queue started, the player is worth showing then
  */
 private fun PlaybackController.queue(action: QueueAction, songs: List<MediaItem>): Boolean {
     val playable = songs.filter { it.isPlayable }
     if (playable.isEmpty()) return false
+
+    val adds = action == QueueAction.PLAY_NEXT || action == QueueAction.ENQUEUE
+    if (adds && queue.value.isEmpty()) {
+        play(playable)
+        return true
+    }
 
     when (action) {
         QueueAction.PLAY -> {
@@ -81,8 +88,8 @@ private fun PlaybackController.queue(action: QueueAction, songs: List<MediaItem>
 }
 
 /**
- * Runs a [QueueAction] with what [songs] gives at the time; Play and Shuffle open the player once
- * the queue starts.
+ * Runs a [QueueAction] with what [songs] gives at the time; the player opens once a new queue
+ * starts: Play and Shuffle, or Play next and Add to queue with nothing queued.
  */
 @Composable
 fun rememberQueueActions(songs: suspend () -> List<MediaItem>): (QueueAction) -> Unit {

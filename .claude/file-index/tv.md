@@ -73,7 +73,8 @@ a settings panel, playback and the player screen are built.
   `LibraryCard`s).
 - `ui/component/Playing.kt` — `LocalOpenPlayer` (KreateApp pushes `Player` once), `QueueAction`,
   `rememberQueueActions(songs)` (the phone's queue actions without messages; Play/Shuffle reset
-  the modes and open the player) and `rememberSongClick(radio, songs)` (the song + the playable
+  the modes and open the player; Play next/Add to queue with nothing queued start a new queue and
+  open it too) and `rememberSongClick(radio, songs)` (the song + the playable
   ones after it, or a radio; opens the player).
 - `ui/screen/PlayerScreen.kt` — the player route: `BlurredField` of the song's 1440 cover under 60%
   black, cross-fading between songs; cover + title/artist/album centered, sliding in from the
