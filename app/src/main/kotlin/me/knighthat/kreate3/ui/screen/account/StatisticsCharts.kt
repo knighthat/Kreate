@@ -139,7 +139,7 @@ internal fun TimeColumnChart(
                     shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp),
                 )
             ),
-            columnCollectionSpacing = COLUMN_GAP,
+            groupSpacing = COLUMN_GAP,
             rangeProvider = remember { CartesianLayerRangeProvider.fixed(minY = 0.0) },
         ),
         bottomAxis = HorizontalAxis.rememberBottom(
