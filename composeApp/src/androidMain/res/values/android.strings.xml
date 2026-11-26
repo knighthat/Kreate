@@ -1,0 +1,136 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Button texts and menu items. -->
+<!-- Copies of texts in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<resources>
+    <string name="action_search">Search</string>
+    <string name="action_clear">Clear</string>
+    <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
+    <string name="quoted">\"%1$s\"</string>
+    <string name="source_ytm" translatable="false">YouTube Music</string>
+    <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
+    <string name="source_local">On device</string>
+    <!-- %1$d is a whole number, the percentage sign follows it -->
+    <string name="percent">%1$d%%</string>
+    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
+    <string name="kib">%1$s KiB</string>
+    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
+    <string name="mib">%1$s MiB</string>
+    <string name="playlist_type_monthly">Monthly</string>
+    <string name="app_name" translatable="false">Kreate</string>
+    <string name="error_reason_unknown">something went wrong</string>
+    <string name="error_download_failed">Couldn\'t download</string>
+    <string name="error_nothing_to_play">Nothing to play</string>
+    <!-- %1$s is what the user said to a voice assistant, in quotes (the user's own text). Nothing in the library matched it -->
+    <string name="error_voice_search_no_match">Couldn\'t find %1$s</string>
+    <string name="error_download_not_saved">Couldn\'t download, the song couldn\'t be saved</string>
+    <string name="error_downloads_full">Downloads are full, delete some or raise their size in settings</string>
+    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The playlist file gives no id for the song -->
+    <string name="error_reason_import_no_id">no song id</string>
+    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The playlist file names no music source for the songs, or one this app doesn't know -->
+    <string name="error_reason_import_unknown_source">unknown source</string>
+    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs were files on a device and this device's library doesn't have them -->
+    <string name="error_reason_import_not_on_device">not on this device</string>
+    <!-- %1$s is the name of a music source, OpenSubsonic (proper noun, don't decline it). A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs aren't from the server the user is signed in to -->
+    <string name="error_reason_import_not_on_server">not from your %1$s server</string>
+    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". A song of another music source already uses the same id in the library -->
+    <string name="error_reason_import_id_taken">another song has the same id</string>
+    <!-- A lowercase fragment used as the reason in "3 songs skipped: <reason>". The file lists the song twice for the same playlist -->
+    <string name="error_reason_import_duplicate">already in the playlist</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). A lowercase fragment used as the reason in "3 songs skipped: <reason>". The songs were looked up again and the source no longer has them -->
+    <string name="error_reason_import_gone">no longer on %1$s</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Lowercase fragment after "3 songs skipped:": tracks of another service's playlist (e.g. Spotify) for which no song with the same title, artist and length was found on that source -->
+    <string name="error_reason_import_no_match">no match on %1$s</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Lowercase fragment after "3 songs skipped:": the source couldn't be reached, or refused, before these tracks were searched for -->
+    <string name="error_reason_import_not_searched">not searched, %1$s couldn\'t be reached</string>
+    <!-- %1$s is the reason, a technical error text that may not be translated. Importing = making playlists out of a file the user picked -->
+    <string name="error_import_playlists">Couldn\'t import playlists: %1$s</string>
+    <!-- The picked file isn't a playlist file of this app or its old version: its header row (the column names) is wrong. Shown alone, the wrong columns only go to the app log -->
+    <string name="error_import_playlists_bad_columns">Not a playlist file</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is a counted plural of playlists, e.g. "2 playlists". The songs of a playlist file went into new playlists -->
+    <string name="snackbar_playlists_imported">Imported %1$s into %2$s</string>
+    <!-- %1$s is a counted plural of songs, e.g. "3 songs"; %2$s is the reason, a lowercase fragment from the error_reason_import_* strings. Shown under the import's result, one line per reason -->
+    <string name="snackbar_playlist_import_skipped">%1$s skipped: %2$s</string>
+    <!-- The playlist file the user picked lists no songs -->
+    <string name="snackbar_playlist_import_empty">The file has no songs</string>
+    <!-- None of the songs of the playlist file could be imported; the reasons follow on the next lines -->
+    <string name="snackbar_playlist_import_nothing">No songs imported</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Shown under the import's result: the source refused to look the songs up again, which a song taken down or made private does, so they went in as the file has them -->
+    <string name="snackbar_playlist_import_not_looked_up">One or more songs were removed or made private on %1$s, so none were looked up. They were imported as the file has them.</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Shown under the import's result: the source couldn't be reached (e.g. the connection dropped) to look the songs up again, so they went in as the file has them -->
+    <string name="snackbar_playlist_import_not_looked_up_unreachable">Couldn\'t reach %1$s, so no songs were looked up. They were imported as the file has them.</string>
+    <!-- %1$s is a counted plural, e.g. "3 songs". Their download starts, the songs come from the old version of this app -->
+    <string name="snackbar_old_app_downloads_started">Downloading %1$s from the old app</string>
+    <!-- %1$s is the name of this app, Kreate. The chosen file isn't a backup made by it -->
+    <string name="error_backup_not_a_backup">Not a %1$s backup</string>
+    <string name="error_backup_newer_version">Backup is from a newer version, update the app</string>
+    <string name="error_backup_damaged">Backup is damaged</string>
+    <!-- %1$s is why the server refused, or couldn't be reached -->
+    <string name="error_playlist_save_changes">Couldn\'t save the changes: %1$s</string>
+    <string name="snackbar_changes_saved">Changes saved</string>
+    <string name="error_playlist_changed_on_server">The playlist changed on the server, your changes weren\'t saved</string>
+    <string name="snackbar_this_playlist">this playlist</string>
+    <plurals name="song">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="minute">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="second">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="playlist">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="unit_song">
+        <item quantity="one">song</item>
+        <item quantity="other">songs</item>
+    </plurals>
+    <plurals name="unit_album">
+        <item quantity="one">album</item>
+        <item quantity="other">albums</item>
+    </plurals>
+    <!--<editor-fold defaultstate="collapsed" desc="Tabs">-->
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="screen_title_account">Account</string>
+    <string name="screen_title_history">History</string>
+    <string name="screen_title_statistics">Statistics</string>
+    <string name="screen_title_liked">Liked</string>
+    <string name="screen_title_disliked">Disliked</string>
+    <string name="screen_title_downloaded">Downloaded</string>
+    <string name="screen_title_switch_profile">Switch profile</string>
+    <string name="semantic_settings">Settings</string>
+    <string name="semantic_add_to_queue">Add to queue</string>
+    <string name="semantic_more">More</string>
+    <string name="semantic_play_all">Play all</string>
+    <string name="semantic_play_next">Play next</string>
+    <string name="semantic_shuffle">Shuffle</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
+    <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
+    <string name="status_unknown_file">Unknown file</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="screen_title_sign_in">Sign in</string>
+</resources>

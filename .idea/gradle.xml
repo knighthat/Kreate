@@ -9,15 +9,18 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/android" />
             <option value="$PROJECT_DIR$/api" />
-            <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/composeApp" />
             <option value="$PROJECT_DIR$/database" />
+            <option value="$PROJECT_DIR$/desktop" />
             <option value="$PROJECT_DIR$/discord" />
             <option value="$PROJECT_DIR$/lyrics" />
             <option value="$PROJECT_DIR$/model" />
             <option value="$PROJECT_DIR$/preferences" />
             <option value="$PROJECT_DIR$/provider" />
             <option value="$PROJECT_DIR$/shazam" />
+            <option value="$PROJECT_DIR$/tv" />
           </set>
         </option>
       </GradleProjectSettings>

@@ -1,12 +1,13 @@
-# File index: `:app` root, notification, auto, preferences, utils, res
+# File index: `:android` root, notification, auto, preferences, utils, res
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
 Root
 
-- `AppRestart.kt` — `readOnce(preference)` for settings read once by app-wide singletons (network
+- `AppRestart.kt` (in `:composeApp`) — `readOnce(preference)` for settings read once by app-wide
+  singletons (network
   timeouts/retries, song cache + downloads sizes, image caches); `needed` = one of them changed
   since, lights the settings pages' restart-app button.
 - `KreateApplication.kt` — `startKoin` with every module; global `CoroutineScope` single;
@@ -34,16 +35,16 @@ Root
 - `ProfilesActivity.kt` — list/add/switch/delete profiles.
 - `ServiceSignOut.kt` — sign out of a service that must be told first; every Koin one runs before
   a settings reset deletes the profile's secrets (Discord's in nonfree).
-- `NonFreeNet.kt` — two copies, one per platform set: `app/src/nonfree/…` (github, patreon:
+- `NonFreeNet.kt` — two copies, one per platform set: `android/src/nonfree/…` (github, patreon:
   `nonFreeNetModules(isSetup)` = `presenceModule` + `shazamModule` + the `SongRecognizer` binding)
-  and `app/src/foss/…` (`NonFreeNetOff`, created at start: turns `DISCORD_ENABLED` and
+  and `android/src/foss/…` (`NonFreeNetOff`, created at start: turns `DISCORD_ENABLED` and
   `SHAZAM_ENABLED` off in each profile once it's active and loaded, and again whenever they come
   back on, like after a settings reset); `KreateApplication` adds them.
   `BuildConfig.NON_FREE_NET` says
-  which build it is. `app/src/foss/AndroidManifest.xml` removes `DiscordCallbackActivity`,
+  which build it is. `android/src/foss/AndroidManifest.xml` removes `DiscordCallbackActivity`,
   `DiscordSignInActivity` and
   `RECORD_AUDIO`.
-- `PlatformModule.kt` — one per platform in `app/src/<platform>/…` (`platformModule`, what only
+- `PlatformModule.kt` — one per platform in `android/src/<platform>/…` (`platformModule`, what only
   that build has; patreon: `PatreonAuth` on the app's `HttpClient` with `PATREON_REDIRECT`,
   `PatreonSession` (at start), `PatreonAccount` (at start), `PatreonFiles`, `RemoteBackups`,
   `CloudBackups` (at start), `AutoUpdateOff` (at start), `RemoteBackupsViewModel`, the
@@ -54,7 +55,7 @@ Root
   `UpdateState` (Idle, Checking, UpToDate, CheckFailed, Available, Downloading, Installing with the
   system's confirmation, Failed with `UpdateFailure`), `AppRelease`, `AppVersion` (tag/versionName
   parse and order, betas before their release), `parseReleaseNotes` (`### Added`/`Added:` headings
-  into a `Changelog`)); under `app/src/github/`: `GitHubUpdater.kt` (`releases/latest` of
+  into a `Changelog`)); under `android/src/github/`: `GitHubUpdater.kt` (`releases/latest` of
   knighthat/kreate on screen once a day unless `AUTO_UPDATE_MODE` is OFF, `checkNow` from the
   settings; deletes `cacheDir/updates/` before each check, downloads `kreate-<abi>.apk` there,
   checks size + sha256 digest, installs with a `PackageInstaller` session (no prompt on Android 12+
@@ -62,10 +63,10 @@ Root
   `update_ignored_version`; reopens a confirmation left unanswered, fails when its session is
   gone), `GitHubRelease.kt` (answer model, `updateFor(versionName, abi)`, `abiOf(versionCode)`),
   `UpdateInstallReceiver.kt` (session answers → `onInstallStatus`);
-  `app/src/github/AndroidManifest.xml`
+  `android/src/github/AndroidManifest.xml`
   (REQUEST_INSTALL_PACKAGES, UPDATE_PACKAGES_WITHOUT_USER_ACTION, the receiver); `AutoUpdateOff.kt`
   (in `main`, registered by foss and patreon: keeps `AUTO_UPDATE_MODE` at OFF once loaded).
-- patreon/ (under `app/src/patreon/`, patreon build only; `:api` does the requests) —
+- patreon/ (under `android/src/patreon/`, patreon build only; `:api` does the requests) —
   `PatreonSession.kt` (`member`: `PatreonMember(claims, profile)` decoded from the device
   secrets once per change, `null` signed out; `has(feature)` from the token's `features`),
   `CloudBackups.kt` (at start: `start` enqueues `CloudBackupWorker.kt` now, network + battery not
@@ -92,9 +93,10 @@ Root
   waiting), signs out on the refresh's 401; at start, refreshes a token without the `features`
   claim once; `checkMembership` + `checking` refresh on request, failures told),
   `PatreonCallbackActivity.kt` (exported, `kreate3://patreon/done` in
-  `app/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back).
+  `android/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back).
 - presence/ — Discord's Rich Presence on the app's side (`:discord` does the protocol). Only
-  `Doing.kt` and `DiscordCovers.kt` are in `main`; the rest is under `app/src/nonfree/`, left out
+  `Doing.kt` and `DiscordCovers.kt` are in `main`; the rest is under `android/src/nonfree/`, left
+  out
   of foss. `PresenceState` is registered in `KreateApplication` for every build.
   `PresenceModule.kt` (`presenceModule(isSetup)`: a Ktor client without read timeout through the
   network proxy (named `discord`), `DiscordAuth`/`DiscordClient` with `BuildConfig.DISCORD_APP_ID` /
@@ -130,8 +132,8 @@ Root
     limit,
     litterbox `1h`, reused 55 min, a failure waits 10 min).
 - `AppLanguage.kt` — app language, per profile in `Preferences.LANGUAGE` (empty = the device's):
-  `available` from `BuildConfig.LANGUAGES` (English + the `app/src/crowdin/res/values-*` folders
-  with a `*.strings.xml`, listed by `app/build.gradle.kts`), `displayName` in the language itself,
+  `available` from `BuildConfig.LANGUAGES` (English + the `android/src/crowdin/res/values-*` folders
+  with a `*.strings.xml`, listed by `android/build.gradle.kts`), `displayName` in the language itself,
   country/script only when two share a language; `select` (settings), `follow` (started by
   `KreateApplication`: shows each profile's language once it loads, a restored one too) and
   `takeFromSystem` (config change: a pick in the system's settings goes to the active profile). What
@@ -140,23 +142,22 @@ Root
   restarts the app there); that file also holds the last shown tag.
 - `AppIcon.kt` — launcher icon choice (BLACK default, GRADIENT): enables one manifest
   `activity-alias` of `KreateActivity`, state lives in PackageManager, not Preferences.
-- logging/ — `AppLog.kt` (Kermit setup: Logcat + `FileLogWriter`, rolls `kreate.log` over in
+- logging/ — in `:composeApp` (see `compose-app.md`): `AppLog.kt` (Kermit setup: Logcat +
+  `FileLogWriter`, rolls `kreate.log` over in
   `externalCacheDir/logs`, queues until the level is known, `follow` applies the `GlobalPreferences`
   log settings), `LogFiles.kt` (folders, tail, zip), `LogActions.kt` (Copy/Export of the settings),
   `Redaction.kt` (`redact` for every written text, signed storage links too, `isSecretHeader`),
-  `CrashHandler.kt` (uncaught
+  `CrashHandler.kt` (here, uncaught
   handler, crash log in `getExternalFilesDir/crashlogs`, `deleteExpired`), `CrashActivity.kt`
   (`:crash` process screen: Copy/Export/Close/Restart, no Koin), `NetworkLogger.kt` (Ktor
   `Logging`), `CoilLogger.kt` (Coil `Logger`), `WorkerLogging.kt` (`logged` for workers).
   `.claude/docs/logging.md`.
-- `ProfileUserSync.kt` — keeps DB `user` table in step with `ProfileManager` ids; implements
-  `ActiveUser`.
 - `ProfileSwitcher.kt` — switch/delete profile from `ProfilesActivity` (global scope):
   `PlaybackLifecycle.restartAround` (inside it `LocalMusicScheduler.cancelScans` first, instant +
   periodic), waits for `ActiveUser` + `Preferences.awaitProfile`, then in `finally` `scanNow` +
   `schedule` with the new profile's interval.
-- `NetworkModule.kt` — Koin: shared `OkHttpClient` (timeouts/retries from Preferences, HTTP/2 pings
-  every 15 s), Ktor/JSON.
+- `NetworkModule.kt` — moved to `:composeApp`, see `compose-app.md`; `KreateApplication` loads
+  `networkModule(BuildConfig.DEBUG)`.
 - musicbrainz/`MusicBrainz.kt` — MusicBrainz web service client (Koin single in
   `KreateApplication`): recording `search` (phrase, then loose words), `identify` (`best`: top
   scores, length within 5 s, not live, most releases, earliest), `recording` lookup (credits, ISRCs,
@@ -164,11 +165,6 @@ Root
   other case), `artist` lookup (area, life span and places, aliases, genres, ISNIs, url links); one
   request a second across callers, named User-Agent.
 - `ViewModelModule.kt` — Koin: every `viewModel { }` declaration. Add new ViewModels here.
-- font/ — `FontFiles.kt` (Koin single; `SavedFont` = the `<id>:<name>` a font preference stores,
-  `FontSlot` APP/LYRICS; fonts picked by the user in `noBackupFilesDir/profiles/<id>/fonts/
-  <slot>-<id>.font`: `stage` (copy + check), `keep`, `forget`, `backupFiles`/`restore`/
-  `isBackupPath` for the zip), `Sfnt.kt` (reads a font's table directory: is it a font, is it
-  variable).
 - backup/`Backup.kt` — zip export (one at a time, `Mutex`; `cleanUp = true` for the cloud backup:
   `exportCleaned`, removed playlists' pictures left out; `manifest.json`, `kreate.db` via VACUUM
   INTO, preference files;
@@ -267,9 +263,8 @@ notification/
 
 recognition/
 
-- `SongRecognizer.kt` — `SongRecognizer` (start/cancel/`finish(heard)` → `RecognizedSong?`, Koin
-  single) and `RecognizedSong` (title, artist, album, cover, `explicit`, `pageUrl`, `searchQuery`).
-- `ShazamSongRecognizer.kt` (under `app/src/nonfree/`, not in foss) — the bound `SongRecognizer`:
+- `ShazamSongRecognizer.kt` (under `android/src/nonfree/`, not in foss) — the bound
+  `SongRecognizer`:
   records the microphone (`AudioRecord`,
   16 kHz mono 16-bit, 44.1 kHz when 16 kHz isn't offered, 20 s at most) on a thread of its own,
   `finish` hands the raw PCM and the app's locale to `:shazam`'s `Shazam` (the search query is
@@ -355,11 +350,10 @@ auto/ (Android Auto, browsed through `PlaybackService`)
   `com.google.android.gms.car.application` → `res/xml/automotive_app_desc.xml`; `KreateActivity`
   takes `MEDIA_PLAY_FROM_SEARCH` and starts `PlaybackService` with `VOICE_SEARCH_ACTION`.
 
-preferences/`PreferenceDsl.kt` — `Preference<T>`/`Secret` `.collectAsStateWithLifecycle()` for
-Compose.
+preferences/ — (`PreferenceDsl.kt` is in `:composeApp`)
 
-utils/ — `AndroidVersion.kt` (`IS_ANDROID_<n>_AND_UP` version checks lint reads as SDK_INT checks),
-`PermUtil.kt` (audio/notification permission helpers), `ScrollbarModifier.kt` (
+utils/ — (`PermUtil.kt`, the audio/notification permission helpers, is in `:composeApp`)
+`ScrollbarModifier.kt` (
 `Modifier.verticalScrollbar`).
 
 English texts: `res/values/*.strings.xml` by kind (`common` app name, sources, units; `statuses`;
@@ -367,12 +361,13 @@ English texts: `res/values/*.strings.xml` by kind (`common` app name, sources, u
 `semantics` icon descriptions; `wizard`; `dialogs`; `messages` errors and snackbars; `statistics`;
 `notifications`; `constants` enum values), `res/values/plurals.xml`; which prefix goes where:
 `.claude/rules/strings.md`. Texts only the patreon build uses (sign in, cloud and remote backups)
-sit in `app/src/patreon/res/values/`, same file names.
+sit in `android/src/patreon/res/values/`, same file names.
 
 res: `res/resources.properties` (default `en-US`, for the generated locale config),
 `res/raw/terms_of_service.txt`, `res/raw/changelog.json` (empty release notes; each platform
-flavor's own `app/src/<flavor>/res/raw/changelog.json`, written by `bump.sh` from
-`app/changelogs.yml`, replaces it), `res/raw/keep.xml` (keeps AboutLibraries' generated
+flavor's own `android/src/<flavor>/res/raw/changelog.json`, written by `bump.sh` from
+`android/changelogs.yml`, replaces it), `res/raw/keep.xml` (keeps AboutLibraries' generated
 `raw/aboutlibraries` through resource shrinking; overrides for POMs lacking details in
-`app/aboutlibraries/licenses/`), `res/font/inter.ttf`; source SVGs for launcher/splash in
+`android/aboutlibraries/licenses/`), (Inter is in `:composeApp`'s `composeResources/font/`); source
+SVGs for launcher/splash in
 repo-root `assets/`.

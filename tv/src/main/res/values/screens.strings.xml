@@ -1,0 +1,38 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Tab labels only KreateTV has, the texts it shares with the phone are in :composeApp. -->
+<resources>
+    <string name="tab_home">Home</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_discover">Discover</string>
+    <string name="screen_discover_failed">Couldn\'t load Discover</string>
+    <string name="action_backspace">Backspace</string>
+    <string name="action_see_more">See more</string>
+    <!-- The TV has no WebView (the system component that shows web pages), so Google's sign in page can't open -->
+    <string name="setting_description_sign_in_no_webview">This TV can\'t show web pages, so the sign in page can\'t open</string>
+    <!-- Switch on the OpenSubsonic sign in screen. Self-signed certificate = a security certificate the server made itself; "trust" = let the app connect despite it -->
+    <string name="setting_title_trust_self_signed_certificate">Trust self-signed certificate</string>
+    <!-- Under the switch while it is off and the server at the address typed answers with a self-signed certificate (a security certificate the server made itself); "enable" = turn the switch on -->
+    <string name="setting_description_trust_self_signed_certificate_status_presented">Server presents self-signed certificate. Enable to allow it</string>
+    <!-- %1$s is the start of the certificate's SHA-256 fingerprint, a code like 3A:F2:09:…, not translated -->
+    <string name="setting_description_trust_self_signed_certificate_status_trusted">Trusted %1$s</string>
+    <string name="setting_title_background_playback">Background playback</string>
+    <string name="setting_description_background_playback_on">Music keeps playing after leaving the player or the app</string>
+    <string name="setting_description_background_playback_off">Music stops and the queue is cleared when leaving the player or the app</string>
+</resources>

@@ -1,8 +1,12 @@
 # File index: `:lyrics`
 
-Paths are relative to `lyrics/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `lyrics/src/commonMain/kotlin/me/knighthat/kreate3/`; checked against the tree
+on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform, commonMain only. `MiniXml.kt` reads TTML (a small XML reader of elements,
+attributes, text and entities, no SAX).
 
 Depends only on `:model` (api) plus Ktor/serialization/Koin.
 
@@ -22,7 +26,8 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
   failed.
 - Sources: `BetterLyricsSource.kt` (TTML), `LyricsPlusSource.kt` (mirrors, JSON),
   `LrcLibSource.kt` (/api/search, LRC) — see `.claude/rules/lyrics.md`. The YouTube one is
-  `app/.../source/youtube/YouTubeLyricsSource.kt` (needs `:provider`), bound in `KreateApplication`'
+  `android/.../source/youtube/YouTubeLyricsSource.kt` (needs `:provider`), bound in
+  `KreateApplication`'
   s Koin module.
 - `LyricsModule.kt` — Koin `lyricsModule`: each source `bind LyricsSource::class`;
   `LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider })`.

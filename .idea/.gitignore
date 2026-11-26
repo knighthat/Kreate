@@ -5,6 +5,7 @@
 # Android Studio (per-machine or regenerated)
 /caches/
 /libraries/
+/artifacts/
 /dictionaries
 /artifacts/
 /modules.xml

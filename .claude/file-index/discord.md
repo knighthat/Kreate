@@ -1,8 +1,11 @@
 # File index: `:discord`
 
-Paths are relative to `discord/src/main/kotlin/me/knighthat/kreate3/discord/`; checked against the
+Paths are relative to `discord/src/commonMain/kotlin/me/knighthat/kreate3/discord/`; checked against
+the
 tree on 2026-11-13, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform, commonMain only. `SecureRandom.kt`: `secureRandomBytes` for the PKCE secrets.
 
 Depends only on libraries (Ktor core, kotlinx serialization JSON, Kermit, coroutines); knows nothing
 of the app. Protocol notes: `.claude/docs/discord.md`.

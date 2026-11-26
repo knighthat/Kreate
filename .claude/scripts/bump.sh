@@ -22,12 +22,12 @@
 #   bump.sh <major|minor|patch|beta|X.Y.Z|X.Y.Z-beta.N> [--keep-code] [--dry-run]
 #
 # - Writes versionName (and versionCode + 1, unless --keep-code) in gradle/libs.versions.toml.
-# - Stable release: checks the bump against app/changelogs.yml (any adds, removes or changes need
+# - Stable release: checks the bump against android/changelogs.yml (any adds, removes or changes need
 #   at least a minor bump), then writes each platform flavor's notes for the app (About > Version)
-#   to app/src/<flavor>/res/raw/changelog.json and foss's shortened notes to
+#   to android/src/<flavor>/res/raw/changelog.json and foss's shortened notes to
 #   fastlane/metadata/android/en-US/changelogs/<versionCode * 10>.txt (500 bytes at most).
 #   An item starting with "[foss]" or "[github, patreon]" goes only to the flavors it names.
-#   app/changelogs.yml is deleted once they're written: it's never committed.
+#   android/changelogs.yml is deleted once they're written: it's never committed.
 # - Beta release (X.Y.Z-beta.N): no changelog, prints the commit subjects since the last stable tag.
 # - "beta" raises N of the current X.Y.Z-beta.N by one.
 # - Prints the commit message and tag command; committing and tagging stay with the maintainer.
@@ -37,10 +37,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 toml=gradle/libs.versions.toml
-yml=app/changelogs.yml
+yml=android/changelogs.yml
 fastlane_dir=fastlane/metadata/android/en-US/changelogs
 limit=500
-# The platform flavors of app/build.gradle.kts; foss is the one F-Droid (fastlane) builds
+# The platform flavors of android/build.gradle.kts; foss is the one F-Droid (fastlane) builds
 platforms=(github foss patreon)
 
 arg=""
@@ -192,7 +192,7 @@ if $beta; then
 else
   echo "fastlane: $fastlane_dir/$((new_code * 10)).txt ($size bytes, foss items)"
   for p in "${platforms[@]}"; do
-    echo "app notes: app/src/$p/res/raw/changelog.json ($(changelog_json "$p" | jq '[.adds, .removes, .changes, .fixes] | add | length') items)"
+    echo "app notes: android/src/$p/res/raw/changelog.json ($(changelog_json "$p" | jq '[.adds, .removes, .changes, .fixes] | add | length') items)"
   done
 fi
 
@@ -206,8 +206,8 @@ if ! $beta; then
   mkdir -p "$fastlane_dir"
   printf '%s\n' "$fastlane" > "$fastlane_dir/$((new_code * 10)).txt"
   for p in "${platforms[@]}"; do
-    mkdir -p "app/src/$p/res/raw"
-    changelog_json "$p" > "app/src/$p/res/raw/changelog.json"
+    mkdir -p "android/src/$p/res/raw"
+    changelog_json "$p" > "android/src/$p/res/raw/changelog.json"
   done
   # Only an input: the notes it held now live in the files above
   rm -f "$yml"
@@ -218,4 +218,4 @@ echo
 echo "Next:"
 echo "  commit message: bump version to $new"
 echo "  git tag v$new"
-$beta || echo "  new files to add: $fastlane_dir/$((new_code * 10)).txt (and any new app/src/*/res/raw/changelog.json)"
+$beta || echo "  new files to add: $fastlane_dir/$((new_code * 10)).txt (and any new android/src/*/res/raw/changelog.json)"

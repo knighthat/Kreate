@@ -18,7 +18,8 @@
 
 # Discord's Rich Presence
 
-How the app talks to Discord (`:discord`, `presence/` in `:app`), as tried on 2026-11-13 with the
+How the app talks to Discord (`:discord`, `presence/` in `:android`), as tried on 2026-11-13 with
+the
 maintainer's account on the emulator. The approach follows Metrolist (`.ignore.d/Metrolist`,
 `discord/`), which moved from token scraping to OAuth2 in June 2026.
 

@@ -1,6 +1,6 @@
-# File index: `:app` source/
+# File index: `:android` source/
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
@@ -10,6 +10,9 @@ source/ (app-side glue for sources)
   merged in order, de-duplicated.
 - `SongDetails.kt` — `songDetails(origin, songId, youTube, openSubsonic)`: a remote song as its
   source has it now, to store it (`PlayedSongRecorder`, `SongStore`).
+- `KmpUriMapper.kt` (`commonMain`) — Coil mapper that lets the image loader load a uri-kmp `Uri` (to
+  Coil's own
+  address).
 - `CoverFiles.kt` — covers kept as files under `noBackupFilesDir`: `download_covers` (2 sizes,
   `downloaded(address, size)`, `sizedLike`) and `custom(profileId)` =
   `profiles/<id>/custom_thumbnails` (`backupFiles`/`restore` for the zip backup; `newPlaylistCover`/

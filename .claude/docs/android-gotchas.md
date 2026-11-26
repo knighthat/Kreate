@@ -194,6 +194,21 @@ the top of the screen goes out of sight. `SearchScreen` switches the window to
 unspecified, so an unspecified mode is set back as `SOFT_INPUT_ADJUST_PAN` by name. The app-wide
 mode stays pan because the other screens with text fields have no `imePadding()`.
 
+## Key presses faster than a redraw
+
+A key handler that builds the new text from a value read at composition
+(`onQueryChange(query + it)`) sees that value until the next recomposition. Keys that arrive
+before it (fast typing, key repeat, `adb shell input text`) each start from the same old text, and
+only the last one counts: on KreateTV's search, `input text 'Red%sVelvet?x'` left "?" in the box.
+Locals derived from state at composition (`val shown = typed.url ?: url`) go stale the same way.
+
+- Pass the change, not the result: `onQueryChange { it + char }`, applied by whoever holds the
+  state (`searchQuery = it(searchQuery)`), or read the `State` itself inside the handler.
+- An action a key runs with what was typed (Enter → Sign in) waits for the redraw: the key sets a
+  pending flag, and `if (pending) LaunchedEffect(Unit) { pending = false; act() }` runs it with the
+  values of the composition that shows every earlier key (`OpenSubsonicSignInScreen`).
+- Test typing with `adb shell input text`, which sends a whole string faster than a frame.
+
 ## Gradients with many color stops
 
 A `Brush.verticalGradient` with many stops (33 were tried) is drawn from a texture, and its last
@@ -229,15 +244,15 @@ Seen 2026-11-13, cause not confirmed. `PendingImport` (`HomePlaylistsViewModel.k
 recompiled only `PlaylistImporter.kt`, the first use of `PendingImport` crashed with
 `NoSuchFieldError: No field $stable … in class PlaylistImporter$ImportTask`; `$stable` is the
 field the Compose compiler adds for stability. It happened twice; a `--rerun-tasks` compile of
-`:app` before the second time didn't help.
+`:android` before the second time didn't help.
 
 - Made a top-level class (state passed in), an incremental build of the same kind ran fine.
-- A class held by a class of another file, in `:app`, is better top-level than `inner`.
+- A class held by a class of another file, in `:android`, is better top-level than `inner`.
 - Seen that crash anyway: a clean build is the first thing to try, before suspecting the code.
 
 ## Unresolved references after moving files between source folders
 
-Seen 2026-11-15. Moving files from `app/src/main/` to `app/src/nonfree/` (a source dir of
+Seen 2026-11-15. Moving files from `android/src/main/` to `android/src/nonfree/` (a source dir of
 `github` and `patreon` only), the next `compileGithubDebugKotlin` failed with
 "Unresolved reference 'DiscordPresence'" and "Cannot infer type for type parameter 'T'" in a file
 that moved with it, while `compilePatreonDebugKotlin` passed on the same files. Kotlin's

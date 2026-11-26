@@ -1,8 +1,10 @@
 ---
 paths:
-  - "app/src/main/res/values*/**"
-  - "app/src/patreon/res/values/**"
-  - "app/src/main/kotlin/**/ui/component/EnumLabels.kt"
+  - "android/src/main/res/values*/**"
+  - "android/src/patreon/res/values/**"
+  - "android/src/main/kotlin/**/ui/component/EnumLabels.kt"
+  - "composeApp/src/commonMain/composeResources/values/**"
+  - "composeApp/src/androidMain/res/values/**"
 ---
 
 # String resources
@@ -10,8 +12,8 @@ paths:
 What stays a literal: `ui.md`.
 
 Only the English source files (`values/*.xml`) are edited here. Translations come from Crowdin
-(`crowdin.yml`) and are merged into `app/src/crowdin/res/values-*/` (patreon's own texts into
-`app/src/patreon/res/values-*/`) from the `*_l10n` branches; never touch a `values-*/` file there,
+(`crowdin.yml`) and are merged into `android/src/crowdin/res/values-*/` (patreon's own texts into
+`android/src/patreon/res/values-*/`) from the `*_l10n` branches; never touch a `values-*/` file there,
 not even when
 a key is removed, renamed or merged: Crowdin follows the source at
 its next sync.
@@ -21,8 +23,10 @@ its next sync.
 English texts sit in `values/*.strings.xml`, one file per kind of text, picked by the key prefix
 (`plurals.xml` stays one file). Add a string to its file; Crowdin sees a moved string as new, so
 never move keys between files. A text only the patreon build uses goes in the file of the same name
-in `app/src/patreon/res/values/` (Crowdin takes those too, `crowdin.yml`) when it's about Patreon or
-cloud backup; a general one ("Downloading…", "Restore") goes in `app/src/main/res/values/` so every
+in `android/src/patreon/res/values/` (Crowdin takes those too, `crowdin.yml`) when it's about
+Patreon or
+cloud backup; a general one ("Downloading…", "Restore") goes in `android/src/main/res/values/` so
+every
 build can reuse it, as does one that main code uses too.
 
 | File                        | Prefixes                                             |
@@ -39,6 +43,35 @@ build can reuse it, as does one that main code uses too.
 | `statistics.strings.xml`    | `statistics_*`                                       |
 | `notifications.strings.xml` | `notification_*`                                     |
 | `constants.strings.xml`     | `constant_*`                                         |
+
+## Texts of the shared code
+
+The texts the code in `:composeApp` reads (everything of `composeApp`'s `values/*.strings.xml` but
+`notifications.strings.xml`, plus the plurals) are compose resources in
+`composeApp/src/commonMain/composeResources/values/`, in the file of the same name as here (same
+prefixes). Their Crowdin source and translations are not set up yet: `crowdin.yml` only reads
+`android/`, and the `values-*` copies stay in `android/src/crowdin/res/`.
+
+How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, public):
+
+- A composable: `stringResource(Res.string.x)` / `pluralStringResource(Res.plurals.x, n, n)` from
+  `org.jetbrains.compose.resources` (the androidx function of the same name takes an `Int`: a file
+  may import both).
+- A coroutine: `getString(Res.string.x, args)` / `getPluralString`, they are `suspend`.
+- Code that can't do either (a helper, a mapper) returns a `UiText` (`UiText.Res`, `.Plural`,
+  `.Plain`, `.Join`) and the caller reads it with `asString()` (composable) or `get()` (suspend):
+  `itemName`, `named`, `timeSpent`, `fileSize`, `sourceName`, `serverFailure` do. Another `UiText`
+  can be an argument.
+- Compose resources unescape only `\n`, `\t`, `\\` and `\uXXXX` and format only `%1$s` and `%1$d`:
+  write `'` and `"` plain in them (never `\'`), and a literal percent sign as `%` (never `%%`).
+- `Res.string.x` is a `StringResource`, not an `Int`: an API that takes `@StringRes` can't take it.
+
+`composeApp/src/androidMain/res/values/android.strings.xml` holds Android-resource copies of the
+texts that code reading `R.string` still needs (notifications, Android Auto, the playback service,
+`MediaItem` subtitles, TV's `AppR`), with the quotes escaped and
+`%%` for the percent sign. It is generated from the compose resources: change the text in
+`composeResources` and in the copy, and delete the copy once nothing reads `R.string.<key>` of it.
+`notifications.strings.xml` stays an Android resource (notification builders can't suspend).
 
 ## Format
 

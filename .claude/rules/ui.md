@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/src/main/kotlin/**/ui/**"
+  - "android/src/main/kotlin/**/ui/**"
 ---
 
 # UI conventions

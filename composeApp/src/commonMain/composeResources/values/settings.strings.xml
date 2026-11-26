@@ -1,0 +1,32 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Settings screens: titles, descriptions, headers and the status of one setting. -->
+<resources>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may create or restore a backup -->
+    <string name="setting_description_backup_status_default_profile_only">Only %1$s can back up or restore</string>
+    <string name="setting_title_server_address">Server address</string>
+    <string name="setting_title_username">Username</string>
+    <string name="setting_title_password">Password</string>
+    <string name="setting_title_api_key">API key</string>
+    <string name="setting_description_server_url_scheme">Start with https:// or http://</string>
+    <string name="setting_description_server_url_host">Add the host of the server</string>
+    <string name="setting_description_sign_in_proxy_incomplete">Set the host and port of the proxy first</string>
+    <string name="setting_description_sign_in_proxy_unsupported">This device's WebView can't use a proxy, the sign in page would skip it</string>
+    <string name="setting_description_sign_in_proxy_socks_username">The sign in page can't sign in to a SOCKS5 proxy. Sign in through an HTTP proxy, or a SOCKS5 one without a username</string>
+</resources>

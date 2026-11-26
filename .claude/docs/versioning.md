@@ -26,7 +26,7 @@ The highest qualifying change wins; the parts below it reset to 0 (`3.0.4` + a f
 
 ## Changelog
 
-`app/changelogs.yml` (not in git) holds the notes of the release being cut, covering every change
+`android/changelogs.yml` (not in git) holds the notes of the release being cut, covering every change
 since the last stable release (betas between them don't start a new range), English only, never
 translated: lists `adds`, `removes`, `changes`, `fixes`. An item only some platform flavors have
 starts with
@@ -47,7 +47,7 @@ release: read the draft and merge such lines by hand.
 
 The script checks it against the bump from the last stable tag (any adds/removes/changes needs at
 least a minor; a major is never inferred; no check before the first stable tag), writes each
-flavor's notes to `app/src/<flavor>/res/raw/changelog.json` (the app
+flavor's notes to `android/src/<flavor>/res/raw/changelog.json` (the app
 shows them when the version row in About is tapped, titled with the release's version; betas keep
 the last stable's) and the shortened `foss` notes for the stores to
 `fastlane/metadata/android/en-US/changelogs/<versionCode × 10>.txt` (500 bytes at most, labels

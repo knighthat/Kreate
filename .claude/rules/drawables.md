@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/src/main/res/drawable*/**"
+  - "android/src/main/res/drawable*/**"
 ---
 
 # Drawables

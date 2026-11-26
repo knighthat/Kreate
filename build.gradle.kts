@@ -25,6 +25,8 @@ plugins {
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.aboutlibraries.android) apply false
 }
 // Calling a deprecated function fails the build instead of warning. A call that can't avoid one
@@ -34,3 +36,22 @@ subprojects {
         compilerOptions.freeCompilerArgs.add("-Xwarning-level=DEPRECATION:error")
     }
 }
+
+// Groups that are closed source or phone home, none may reach the foss flavor of :android or :tv
+extra["proprietaryGroups"] = listOf(
+    "com.google.android.gms",
+    "com.google.android.play",
+    "com.google.firebase",
+    "com.google.mlkit",
+    "com.google.android.datatransport",
+    "com.android.billingclient",
+    "com.google.android.ump",
+    "com.crashlytics",
+    "io.sentry",
+    "com.facebook",
+    "com.appsflyer",
+    "com.amplitude",
+    "com.mixpanel",
+    "com.bugsnag",
+    "com.microsoft.appcenter",
+)

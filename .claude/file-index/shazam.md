@@ -1,8 +1,12 @@
 # File index: `:shazam`
 
-Paths are relative to `shazam/src/main/kotlin/me/knighthat/kreate3/shazam/`; checked against the
+Paths are relative to `shazam/src/commonMain/kotlin/me/knighthat/kreate3/shazam/`; checked against
+the
 tree on 2026-11-14, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform; `UserAgent.kt` in `androidMain/` and `jvmMain/` is the actual of
+`deviceUserAgent()`. `ShazamLocale` (language, country, time zone) is what `recognize` takes.
 
 Depends only on libraries (Ktor core, kotlinx serialization JSON, Kermit, coroutines, Koin); knows
 nothing of the app, which records the sound. Protocol notes: `.claude/docs/shazam.md`.

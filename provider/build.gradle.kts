@@ -15,51 +15,72 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
-android {
-    namespace = "me.knighthat.kreate3.provider"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
-
-    defaultConfig {
+kotlin {
+    android {
+        namespace = "me.knighthat.kreate3.provider"
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = libs.versions.minSdk.get().toInt()
-        consumerProguardFiles("consumer-rules.pro")
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
+
+        optimization {
+            consumerKeepRules.file("consumer-rules.pro")
+            consumerKeepRules.publish = true
+        }
+
+        // Log calls in tests do nothing instead of throwing
+        withHostTest { isReturnDefaultValues = true }
+    }
+    jvm() {
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
+            implementation(libs.kermit)
+            // Providers hand out the models of the database
+            api(projects.database)
+            // Origin, which every provider tags its items with
+            api(projects.model)
+            // The settings of the providers, see Preferences and Secrets
+            implementation(projects.preferences)
+            api(libs.kotlinx.coroutines.core)
+            implementation(libs.ktor.client.core)
+            implementation(libs.okio)
+            implementation(libs.kotlinx.atomicfu)
+            // What to play from YouTube: clients, PO tokens, deciphering
+            implementation(libs.innertubex)
+            implementation(libs.kotlinx.serialization.json)
+        }
+        // Android and the JVM target each hold the OkHttp network of the sources (proxies, trust of
+        // self-signed servers) and the actuals of Platform.kt: the files are the same on both
+        androidMain.dependencies {
+            // The clients of the sources are made on top of the app's
+            api(libs.okhttp)
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.androidx.core.ktx)
+            // Dispatchers.Main, the WebView of PO tokens lives on it
+            implementation(libs.kotlinx.coroutines.android)
+        }
+        jvmMain.dependencies {
+            api(libs.okhttp)
+            implementation(libs.ktor.client.okhttp)
+        }
+        // Tests run on the JVM through the Android host test, they use JUnit and runBlocking
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.ktor.client.mock)
+        }
     }
-
-    // Log calls in tests do nothing instead of throwing
-    testOptions.unitTests.isReturnDefaultValues = true
-}
-
-dependencies {
-    implementation(platform(libs.koin.bom))
-    implementation(libs.koin.core)
-    implementation(libs.kermit)
-    implementation(libs.androidx.core.ktx)
-    // Providers hand out the models of the database
-    api(project(":database"))
-    // Origin, which every provider tags its items with
-    api(project(":model"))
-    // The settings of the providers, see Preferences and Secrets
-    implementation(project(":preferences"))
-    api(libs.kotlinx.coroutines.core)
-    // Dispatchers.Main, the WebView of PO tokens lives on it
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.okhttp)
-    // What to play from YouTube: clients, PO tokens, deciphering
-    implementation(libs.innertubex)
-    implementation(libs.okhttp)
-    implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.ktor.client.mock)
 }

@@ -1,0 +1,130 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Button texts and menu items. -->
+<resources>
+    <string name="action_close">Close</string>
+    <string name="action_open_website">Open website</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_changes">Save changes</string>
+    <string name="action_discard_changes">Discard changes</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_skip">Skip</string>
+    <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
+    <string name="action_look_up">Look up</string>
+    <string name="action_forget">Forget</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_pick_backup">Pick backup</string>
+    <string name="action_trust_new_certificate">Trust new certificate</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_accept">Accept</string>
+    <string name="action_deny">Deny</string>
+    <string name="action_create">Create</string>
+    <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
+    <string name="action_check_again">Check again</string>
+    <!-- Puts the app's data back from a backup -->
+    <string name="action_restore">Restore</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_show_matches">Show matches</string>
+    <string name="action_view_on">View on %1$s</string>
+    <string name="action_reload">Reload</string>
+    <!-- Button on the lyrics page when no source has lyrics: pick a lyrics file (LRC, TTML, text) on the device -->
+    <string name="action_import_lyrics_file">Import from file</string>
+    <string name="action_account_switch">Switch</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_add">Add</string>
+    <string name="action_less">Less</string>
+    <string name="action_more">More</string>
+    <string name="action_restart">Restart</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_apply_and_restart">Apply &amp; restart</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_choose_image">Choose image</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_recognize_song">Recognize song</string>
+    <string name="menu_remove_imported_lyrics">Remove imported lyrics</string>
+    <string name="action_use_original">Use original</string>
+    <string name="action_undislike">Undislike</string>
+    <string name="action_unlike">Unlike</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_go_back">Go back</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_download">Download</string>
+    <string name="action_move_to_downloads">Move to downloads</string>
+    <string name="action_remove_from_cache">Remove from cache</string>
+    <string name="action_play">Play</string>
+    <string name="action_play_next">Next</string>
+    <string name="action_queue">Queue</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+
+    <string name="menu_shortcut_dislike">Dislike</string>
+    <string name="menu_shortcut_like">Like</string>
+    <string name="menu_shortcut_share">Share</string>
+    <string name="menu_shortcut_download">Download</string>
+    <string name="menu_shortcut_cached">Cached</string>
+    <string name="menu_shortcut_downloading">Downloading</string>
+    <string name="menu_shortcut_downloaded">Downloaded</string>
+    <string name="menu_shortcut_paused">Paused</string>
+    <string name="menu_play_next">Play next</string>
+    <string name="menu_shortcut_play_next">Play next</string>
+    <string name="menu_add_to_queue">Add to queue</string>
+    <string name="menu_shortcut_add_to_queue">Add to queue</string>
+    <string name="menu_add_to_playlist">Add to playlist</string>
+    <string name="menu_start_radio">Start radio</string>
+    <string name="menu_details">Details</string>
+    <string name="menu_shortcut_play">Play</string>
+    <string name="menu_shortcut_follow">Follow</string>
+    <string name="menu_shortcut_bookmark">Bookmark</string>
+    <string name="menu_shortcut_add_to_library">Add to library</string>
+    <string name="menu_statistics">Statistics</string>
+    <string name="menu_go_to_album">Go to album</string>
+    <string name="menu_title_artists">Artists</string>
+    <string name="menu_title_add_to_playlist">Add to playlist</string>
+    <string name="menu_remove_from_playlist">Remove from playlist</string>
+    <string name="menu_delete_from_history">Delete from history</string>
+    <string name="menu_shortcut_play_all">Play all</string>
+    <string name="menu_shuffle">Shuffle</string>
+    <string name="menu_shortcut_shuffle">Shuffle</string>
+    <string name="menu_shortcut_open_random">Open random</string>
+    <string name="menu_shortcut_play_random">Play random</string>
+    <string name="menu_show_disliked">Show disliked</string>
+    <string name="menu_cached_only">Cached only</string>
+    <string name="menu_downloaded_only">Downloaded only</string>
+    <string name="menu_bookmarked_only">Bookmarked only</string>
+    <string name="menu_followed_only">Followed only</string>
+    <string name="menu_monthly_only">Monthly only</string>
+    <string name="menu_delete_all">Delete all</string>
+    <string name="menu_shortcut_undislike_all">Undislike all</string>
+    <string name="menu_shortcut_unlike_all">Unlike all</string>
+    <string name="menu_off">Off</string>
+    <string name="menu_end_of_song">End of song</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_export">Export</string>
+    <string name="action_download_all">Download all</string>
+    <string name="action_select">Select</string>
+    <string name="action_clear_all">Clear all</string>
+    <string name="action_select_all">Select all</string>
+    <!-- Opens a file picker to import from a file on the device. In the Playlists screen's options: makes playlists out of a playlist file, e.g. one exported from this app or its old version. In the lyrics' Change source menu: a lyrics file (LRC, TTML, text) for this song -->
+    <string name="menu_import_from_file">Import from file</string>
+    <string name="action_clean_up">Clean up</string>
+    <string name="action_download_and_install">Download &amp; install</string>
+    <!-- Never offers this version of the app again on its own -->
+    <string name="action_ignore_this_version">Ignore this version</string>
+</resources>

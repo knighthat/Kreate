@@ -21,21 +21,26 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 /*
  * Words the other modules share without knowing each other, like Origin. A type belongs here only
  * when modules that must stay apart both need it, and it is just vocabulary: enums, ids, small
- * data classes. Plain Kotlin on purpose, so nothing of Android, storage or logic can creep in.
+ * data classes. Common code only (no source set of its own for a platform), so nothing of Android,
+ * storage or logic can creep in.
  * Shared behaviour doesn't go here: the module that needs it declares an interface, and the app
  * connects it to the implementation.
  */
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
 kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_21
+    android {
+        namespace = "me.knighthat.kreate3.model"
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
+        minSdk = libs.versions.minSdk.get().toInt()
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
+    }
+    jvm() {
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
     }
 }

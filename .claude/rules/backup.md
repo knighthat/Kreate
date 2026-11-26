@@ -1,6 +1,6 @@
 ---
 paths:
-  - "app/src/main/kotlin/**/backup/**"
+  - "android/src/main/kotlin/**/backup/**"
   - "**/PreferencesBackup.kt"
   - "**/DatabaseBackup.kt"
   - "database/**/legacy/**"
@@ -65,5 +65,5 @@ paths:
   row only when it has a `modified:` title, artists or thumbnail, a `liked_at`, a
   `total_playtime` above 0, or is on `downloaded.json` (every profile with the song keeps it);
   the rest are only in `song`.
-- The bundled SQLite driver has no host library: the `:app` test covers the archive only, the
+- The bundled SQLite driver has no host library: the `:android` test covers the archive only, the
   database build is tested in `:database` with the framework driver.

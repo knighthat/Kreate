@@ -5,7 +5,7 @@
 #   build    one job per platform, in parallel: github (universal and its four ABIs, ABI splits of
 #            one variant) and foss (its universal APK; the ABI APKs it also makes aren't released)
 #   release  the release named after the tag, every APK attached, the body from the github
-#            flavor's notes (app/src/github/res/raw/changelog.json, bump.sh writes it); the
+#            flavor's notes (android/src/github/res/raw/changelog.json, bump.sh writes it); the
 #            fastlane changelog holds foss's notes for F-Droid
 # Every job builds the tagged source, never the tip of a branch. A failed build creates no release.
 #
@@ -92,7 +92,7 @@ jobs:
     strategy:
       # One failed APK stops the others: no release would be made anyway
       fail-fast: true
-      # The platforms of app/build.gradle.kts, capitalized as in the task names, and the APKs each
+      # The platforms of android/build.gradle.kts, capitalized as in the task names, and the APKs each
       # one releases: github every ABI, foss only the universal APK
       matrix:
         include:
@@ -149,13 +149,13 @@ jobs:
 
       - name: Build
         if: ${{ !env.ACT }}
-        run: ./gradlew --console=plain "assemble${{ matrix.platform }}Release"
+        run: ./gradlew --console=plain ":android:assemble${{ matrix.platform }}Release"
 
       - name: Collect APKs
         if: ${{ !env.ACT }}
         run: |
           # Gradle names them kreate-<abi>.apk, foss's kreate-foss-<abi>.apk (<abi> universal or an ABI)
-          out="app/build/outputs/apk/${{ matrix.platform }}/release"
+          out="android/build/outputs/apk/${{ matrix.platform }}/release"
           out="${out,,}"
           mkdir dist
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
@@ -222,7 +222,7 @@ jobs:
           ls -l dist
           test "$(ls dist/*.apk | wc -l)" = 6
           # The github flavor's notes, which bump.sh writes for every stable release
-          FILE=app/src/github/res/raw/changelog.json
+          FILE=android/src/github/res/raw/changelog.json
           if [ ! -f "$FILE" ] || [ "$(jq -r .version "$FILE")" != "${TAG#v}" ]; then
             echo "::error::$FILE has no notes for ${TAG#v}"
             exit 1

@@ -1,14 +1,20 @@
 ---
 paths:
   - "**/src/test/**"
+  - "**/src/androidHostTest/**"
   - "**/src/androidTest/**"
 ---
 
 # Tests
 
-- `:app` tests run only on the `github` variants:
-  `./gradlew :app:testGithubDebugUnitTest`.
-  A root `testDebugUnitTest` silently skips `:app`.
+- The Kotlin Multiplatform modules (`:model`, `:database`, `:preferences`, `:provider`, `:lyrics`,
+  `:shazam`, `:discord`, `:api`) keep their tests in `src/androidHostTest/` (JUnit on the JVM, run
+  by `./gradlew :<module>:testAndroidHostTest`); no module has common tests yet, so the JVM
+  target (`jvmTest`) has nothing to run. `:android` keeps `src/test/`.
+
+- `:android` tests run only on the `github` variants:
+  `./gradlew :android:testGithubDebugUnitTest`.
+  A root `testDebugUnitTest` silently skips `:android`.
 - To force tests to run again, name the real tasks with `--rerun` (e.g.
   `testGithubDebugUnitTest --rerun`). `./gradlew test --rerun` and `cleanTest test` report
   success in under a second without running anything. `--rerun` covers only the task right before
@@ -27,7 +33,8 @@ paths:
 
 - `asSnapshot()` (paging-testing) hangs forever on `PagingData.empty()`, which repositories emit
   with no active user. Test those cases another way.
-- Database tests use `AndroidSQLiteDriver` under Robolectric (`BundledSQLiteDriver` has no host
+- Database tests (`:database:testAndroidHostTest`) use `AndroidSQLiteDriver` under Robolectric
+  (`BundledSQLiteDriver` has no host
   library). The bundled driver is only testable on a device.
 - The `--add-exports=java.base/jdk.internal.access=ALL-UNNAMED` and
   `--add-opens=java.base/java.io=ALL-UNNAMED` jvmArgs in `testOptions` are required for

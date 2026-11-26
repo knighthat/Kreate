@@ -1,6 +1,6 @@
-# File index: `:app` ui/component, ui/navigation, ui/theme
+# File index: `:android` ui/component, ui/navigation, ui/theme
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
@@ -87,8 +87,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   memory goes first unless under `minCachedSize`, then it is only the placeholder, no shimmer, the
   loaded one cross-fades over it), `LoadingShimmer`,
   `thumbnailModel`, `ItemBadge(s)` (origin/explicit badges; `OriginBadge`, `ExplicitBadge` alone),
-  `formatDuration`,
-  `MediaItem.localSongId`.
+  `MediaItem.localSongId`. `formatDuration` moved to `:composeApp` (`ui/component/Durations.kt`).
 - `MediaItemDsl.kt` — model → `MediaItem` conversions (`toMediaItem`, `toLiveMediaItem`), `EXTRA_*`
   keys, `isExplicit`/`isBookmarked`/`hasBadges`.
 - `QueueActions.kt` — (`QueueAction` enum is in `:preferences` `constant/`), `QueueActionRow`
@@ -139,7 +138,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   per `Tab`, labels dropped under `LocalIconOnly`, `itemModifier`/`iconOverlay` per tab for the
   Songs hold, see `recognition/`) placed by `KreateApp`'s `NavigationSuiteScaffold` (type `None`
   off the tabs), and `TabBar` (the same buttons in a bar, the search results tabs).
-- `Messages.kt` — `LocalNotifier`/`LocalMessageHost` (provided in `KreateApp`), `ShowMessages` (
+- `Messages.kt` — moved to `:composeApp` (`commonMain`, `ui/component/`; `MessageSnackbar` is public
+  now), its preview is in `MessagesPreview.kt`. `LocalNotifier`/`LocalMessageHost` (provided in
+  `KreateApp`), `ShowMessages` (
   collects only while STARTED, read from `currentStateFlow` — not repeatOnLifecycle, lint flags it
   since `KreateActivity` calls setContent in onStart; newest replaces current), `MessageHost` (the
   app scaffold shows it except on Search/SearchResults, which put it above their own bottom bar).
@@ -188,7 +189,6 @@ ui/navigation/
   open (`Route.screen`: detail routes without the name/picture they were opened with).
 - `PlatformEntries.kt` — screens only one platform has (patreon's Patreon page), declared in that
   platform's `platformModule`; `KreateApp` adds every one Koin has to its entries.
-- `RouteViewModel.kt` — `routeExtras`: route args → ViewModel `SavedStateHandle`.
 - `RouteResults.kt` — pages opened for an answer like an activity result: `rememberRouteResult`
   (key saved, `RouteLauncher.launch(input)`, answer delivered once the opener is back),
   `RouteResults` Koin single holding inputs and answers in memory (`ProxyEditor` uses it).
@@ -203,13 +203,14 @@ ui/navigation/
   `Resources.fileSize` (every size shown in the app, KiB/MiB or kB/MB by `BINARY_SIZES`),
   `StorageUsage` (this user's and all users' text over one stacked bar); Downloaded and Data.
 
-ui/theme/ — `Theme.kt` (`KreateTheme`, color schemes, contrast), `ChartColors.kt` (fixed chart
-palette per light/dark, `MaterialTheme.chartColors`, `Color.onChart()`), `ThumbnailSeed.kt` (
-`rememberThumbnailSeed`, `rememberCoverSeed(models)`, runtime-only — `.claude/rules/storage.md`),
+ui/theme/ — (`Theme.kt`, `ChartColors.kt` and `Type.kt` moved to `:composeApp`, see
+`compose-app.md`)
+`ThumbnailSeed.kt` (
+`rememberThumbnailSeed`, runtime-only — `.claude/rules/storage.md`; `rememberCoverSeed` and
+`extractSeed` are in `:composeApp`'s `CoverSeed.kt`),
 `CoverTheme.kt` (`CoverTheme(models)`: an album, artist or playlist page seeds its own colors from
 its cover
 while the theme is Thumbnail and the player is empty; `seedContrast` in `Theme.kt`),
-`Type.kt` (Inter, `appTypography(family)`),
 `Fonts.kt` (`rememberInstalledFont(slot)`, `fontFamilyOf(file)` (all weights when the font is
 variable),
 `LocalLyricsFont` + `forLyrics()` applied by the lyrics pages),

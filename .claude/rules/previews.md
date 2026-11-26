@@ -1,7 +1,7 @@
 ---
 paths:
-  - "app/src/main/kotlin/**/ui/component/**"
-  - "app/src/main/kotlin/**/ui/screen/**"
+  - "android/src/main/kotlin/**/ui/component/**"
+  - "android/src/main/kotlin/**/ui/screen/**"
 ---
 
 # Previews

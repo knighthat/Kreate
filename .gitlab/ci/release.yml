@@ -9,7 +9,7 @@
 # same pipeline runs and release only adds the APKs to the release that is already there.
 #
 # The release description of a stable version is the patreon flavor's notes
-# (app/src/patreon/res/raw/changelog.json, bump.sh writes it); a beta's is the tag's annotation
+# (android/src/patreon/res/raw/changelog.json, bump.sh writes it); a beta's is the tag's annotation
 # (empty for a lightweight tag). GitLab has no
 # pre-release flag, so betas get a release like any tag. The APKs are stored in the project's
 # package registry (Deploy > Package registry, package "kreate", version = the tag without "v")
@@ -68,7 +68,7 @@
     GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dkotlin.compiler.execution.strategy=in-process
   # One cache for every tag and cache-warm: it holds the Gradle distribution, the downloaded
   # dependencies and the task outputs of the build cache (org.gradle.caching=true), so a new tag only
-  # recompiles what changed since the last run. Not keyed per ref, a tag never repeats. app/build
+  # recompiles what changed since the last run. Not keyed per ref, a tag never repeats. android/build
   # stays out: the APKs always come from the tagged source.
   cache:
     key: gradle-patreon
@@ -95,10 +95,10 @@
     - mkdir -p .ignore.d/keystores
     - base64 -d "$PRODUCTION_KEYSTORE" > .ignore.d/keystores/production.jks
     # One variant, its ABI splits make the universal APK and one per architecture
-    - ./gradlew --console=plain --build-cache assemblePatreonRelease
+    - ./gradlew --console=plain --build-cache :android:assemblePatreonRelease
     - mkdir dist
-    - cp app/build/outputs/apk/patreon/release/kreate-*.apk dist/
-    - gzip -9c app/build/outputs/mapping/patreonRelease/mapping.txt > dist/mapping.txt.gz
+    - cp android/build/outputs/apk/patreon/release/kreate-*.apk dist/
+    - gzip -9c android/build/outputs/mapping/patreonRelease/mapping.txt > dist/mapping.txt.gz
     - ls -l dist
     - test "$(ls dist/*.apk | wc -l)" = 5
   after_script:
@@ -136,7 +136,7 @@ release:
       if [ "$STATUS" = 200 ]; then
         echo "$CI_COMMIT_TAG already has a release, adding the APKs and the mapping to it"
       else
-        FILE=app/src/patreon/res/raw/changelog.json
+        FILE=android/src/patreon/res/raw/changelog.json
         if [ "$(jq -r .version "$FILE" 2>/dev/null)" = "$VERSION" ]; then
           NOTES=$(jq -r '[["Added", .adds], ["Removed", .removes], ["Changed", .changes], ["Fixed", .fixes]]
             | map(select(.[1] | length > 0) | "### \(.[0])\n" + (.[1] | map("- " + .) | join("\n")))

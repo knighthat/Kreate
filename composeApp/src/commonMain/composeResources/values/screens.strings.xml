@@ -1,0 +1,66 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Screen titles and texts, tab labels and the headings of groups in lists and sheets. -->
+<resources>
+    <!-- %1$s is the downloaded part of a file and %2$s the whole file, both file sizes, e.g. "1.2 MB of 4 MB" -->
+    <string name="status_download_progress">%1$s of %2$s</string>
+    <string name="status_download_next_in_line">Next in line</string>
+    <string name="status_download_in_line_2">2nd in line</string>
+    <string name="status_download_in_line_3">3rd in line</string>
+    <string name="status_download_in_line_4">4th in line</string>
+    <string name="status_download_in_line_5">5th in line</string>
+    <!-- %1$s is a percentage, e.g. 40%. A download that was paused (stopped for a while) when it reached that point -->
+    <string name="status_download_paused_at">Paused at %1$s</string>
+    <!--<editor-fold defaultstate="collapsed" desc="Tabs">-->
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="screen_title_account">Account</string>
+    <string name="screen_title_history">History</string>
+    <string name="screen_title_statistics">Statistics</string>
+    <string name="screen_title_liked">Liked</string>
+    <string name="screen_title_disliked">Disliked</string>
+    <string name="screen_title_downloaded">Downloaded</string>
+    <string name="screen_title_switch_profile">Switch profile</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for songs -->
+    <string name="screen_search_results_status_none_songs">No songs found for %1$s</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for albums -->
+    <string name="screen_search_results_status_none_albums">No albums found for %1$s</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for artists -->
+    <string name="screen_search_results_status_none_artists">No artists found for %1$s</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for playlists -->
+    <string name="screen_search_results_status_none_playlists">No playlists found for %1$s</string>
+    <string name="screen_title_network">Network</string>
+    <string name="screen_title_sign_in">Sign in</string>
+    <string name="tab_lyrics">Lyrics</string>
+    <string name="tab_queue">Queue</string>
+    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_missing">No lyrics for %1$s</string>
+    <!-- %1$s is the name of a lyrics provider, e.g. LRCLIB (proper noun); %2$s is a song title in quotes, or "this song" when unknown. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_unavailable">%1$s has no lyrics for %2$s.</string>
+    <!-- %1$s is the name of the lyrics provider that supplied the lyrics (proper noun, don't decline it), shown as a credit -->
+    <string name="screen_lyrics_status_from">From %1$s</string>
+    <string name="section_header_suggested_searches">Suggested searches</string>
+    <string name="section_header_recent_searches">Recent searches</string>
+    <string name="section_header_searches">Searches</string>
+    <string name="screen_search_status_no_history">Your searches will show up here</string>
+    <!-- %1$s is what the user typed, in quotes (the user's own text). Search suggestions -->
+    <string name="screen_search_status_no_suggestions">No suggestions for %1$s</string>
+</resources>

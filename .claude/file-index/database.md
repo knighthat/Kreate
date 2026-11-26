@@ -1,8 +1,14 @@
 # File index: `:database`
 
-Paths are relative to `database/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `database/src/commonMain/kotlin/me/knighthat/kreate3/`; checked against the
+tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform (`androidMain`, `jvmMain`, commonMain): `DatabasePlatform.kt` (the file and how
+Room builds it; `DatabasePlatform(context)` in `androidMain/`, `DatabasePlatform(file)` in
+`jvmMain/`), `Normalizing.kt` (`normalizeComposed`, expect/actual), `AppDatabase.kt` has the
+`AppDatabaseConstructor` Room fills in per target.
 
 Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<version>.json`
 (`.claude/scripts/schema.sh` reads it; rules in `.claude/rules/database.md`).
@@ -17,6 +23,8 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   restarts queries on user change.
 - `Transaction.kt` — write-transaction helper (no `withTransaction` with SQLite driver).
   `Converters.kt` — Instant/Duration/list/Uri.
+  `FileUris.kt` — okio `Path` ↔ `file:` `Uri` (`toFileUri`, `toFilePathOrNull`) and `FileSystem`
+  shorthands (`isFile`, `isDirectory`, `sizeOf`).
 - entity/ — shared tables `Song`, `Album`, `Artist`, `SongFormat` (gain), `Lyrics`, `SongArtistMap`,
   `SongPlaylistMap` (`position` = playlist order, gaps left by removals); per-user `User`,
   `UserSong` (`album_position` = the user's album order over `song.album_position`, set for every

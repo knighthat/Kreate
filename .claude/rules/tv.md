@@ -1,0 +1,58 @@
+---
+paths:
+  - "tv/**"
+---
+
+# KreateTV (`:tv`)
+
+## Look
+
+- No filled backgrounds and no primary color to show selection. Unselected icons and text are
+  dimmed (`onSurface` at `UNSELECTED_ALPHA`), selected ones are plain `onSurface`, and the item with
+  the cursor gets an outline. Buttons only get an outline on focus (`ActionButton`). Switches use
+  the surface's own colors, not the primary. Quick action buttons (`QuickActionButton`, over a
+  detail page's list) are the exception: a dimmed icon that grows its label like a top tab and
+  fills in (`onSurface` behind, `surface` text) while it has the cursor.
+- A button that can't be used is grayed out and the cursor skips it, never a dimmed button that
+  takes the cursor and does nothing. One that turns off while it has the cursor hands it to a
+  neighbour first (the player's previous/next give it to Play), or the cursor is lost.
+- Only the item with the cursor grows (the top tabs' text expands sideways); nothing else enlarges
+  on focus.
+- Never the system keyboard: text is typed on `OnScreenKeyboard` into display-only boxes. Pick the
+  `KeyboardLayout` for what is typed (`ADDRESS` for web addresses). Google's sign-in page is the
+  only exception, it's a web page. A hardware keyboard types into the same boxes: the screen's root
+  takes `hardwareTyping` with the same typing and backspace as its on-screen keys. The keyboard's
+  Enter runs the screen's action where it has one (Next or Sign in; not Search, where it presses
+  what has the cursor); the D-pad's center keeps pressing.
+
+## Navigation
+
+- Settings isn't a route: `SettingsModal`, a `Dialog` panel sliding in from the end (window
+  animation and dim off, its own scrim). A screen it opens is pushed once the panel has slid out.
+- Only a tab's screen has the top bar; search results (`SearchResults`) count as the search tab's
+  and lay out like Home (rail + pages). Screens opened from settings, and the album, artist and
+  playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops them.
+- The player (`Player`) is a full-screen route: starting a list (a song row or card, Play all,
+  Shuffle) opens it through `LocalOpenPlayer`. With background playback on, the top bar's mini
+  player (after the tabs, set apart) reopens it; off, there is nothing to reopen, the queue is gone.
+- A detail page wraps the phone's route (`Detail(page)`) and reads the phone's view model through
+  `routeViewModel`; a route without a TV page (`hasTvPage`) isn't opened. It follows the phone's
+  landscape layout per kind (album shade, playlist blurred cover, artist full picture): a header
+  pane at the start that never takes the cursor, and the content beside it on `surfaceDim`: quick
+  actions on top, the description box (opens a scrolling dialog), then the list. Unlike the phone,
+  the description sits in the content, not the header pane.
+
+## Scope
+
+- The TV app never runs in the background: no system notifications (`Notifier` without
+  `SystemMessages`), no sleep timer, no local-media scan or loudness workers, no downloads or song
+  caching. Don't bind `DownloadNotifier`, `SleepTimerNotifier` or `LocalScanNotifier` there.
+  It plays through its own `PlaybackService` (a plain `MediaSessionService`, Media3's own media
+  notification only) on the phone's player: `playbackCoreModule` and `SessionListeners` are shared,
+  songs are streamed (`SongCaches.streamingOnly`), and closing the app stops playback. Background
+  playback (`TV_BACKGROUND_PLAYBACK`, off by default): off, leaving the player screen or the app
+  (Home, Back out) stops the music and empties the queue, so no media button resumes it; on, both
+  keep playing.
+- Sources have no on/off switches on TV: signing in turns the source on.
+- TV-only texts go in `tv/src/main/res/values/`; texts the phone has too belong in `:composeApp`
+  (`strings.md`).

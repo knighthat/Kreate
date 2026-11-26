@@ -1,0 +1,32 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Single-word statuses that are not tied to one setting (off, on, ...). -->
+<resources>
+    <!--<editor-fold defaultstate="collapsed" desc="Statuses">-->
+    <string name="status_off">Off</string>
+    <string name="status_unlimited">Unlimited</string>
+    <string name="status_backup_saved">Backup saved</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
+    <string name="status_couldnt_read_backup">Couldn't read the backup</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be written -->
+    <string name="status_couldnt_save_backup">Couldn't save the backup</string>
+    <string name="status_unknown_file">Unknown file</string>
+    <string name="status_signed_in">Signed in</string>
+    <string name="status_not_signed_in">Not signed in</string>
+</resources>

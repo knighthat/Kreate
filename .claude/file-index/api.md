@@ -1,8 +1,13 @@
 # File index: `:api`
 
-Paths are relative to `api/src/main/kotlin/me/knighthat/kreate3/api/`; checked against the tree on
+Paths are relative to `api/src/commonMain/kotlin/me/knighthat/kreate3/api/`; checked against the
+tree on
 2026-11-17, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform, commonMain only. `build.gradle.kts` generates `BuildConfig.kt` (`API_URL`,
+`FILES_URL`) into `build/generated/apiConfig`. `SecureRandom.kt`: `secureRandomBytes` for the PKCE
+secrets.
 
 Requests to the project's own API (`api.knighthat.me`, files on `kreate.knighthat.me`). Depends only
 on libraries (Ktor core,

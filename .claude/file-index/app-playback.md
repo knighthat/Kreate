@@ -1,6 +1,6 @@
-# File index: `:app` playback/
+# File index: `:android` playback/
 
-Paths are relative to `app/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
+Paths are relative to `android/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
 
@@ -87,7 +87,8 @@ playback/
   setting → new copy → offline best), pins it for seeks, `readEnded` drops lower copies once the
   read one is whole.
 - `SongDataSource.kt` — `songDataSourceFactory`: local → direct, remote → downloads (read-only) →
-  cache → ResolvingDataSource → `StreamDataSource` (app/OpenSubsonic OkHttp, 403 → `refused`, server
+  cache → ResolvingDataSource → `StreamDataSource` (android/OpenSubsonic OkHttp, 403 → `refused`,
+  server
   Content-Type → `answered`; an http (s) stream unread for `REOPEN_AFTER_MS` 30 s is reopened at
   its read position before the next read); router sets the `CacheCopies` copy as DataSpec key +
   customData,
@@ -165,10 +166,12 @@ playback/
 - `PlayerBuild.kt` — the settings a player is made with (`keepPlayed`), `now()` / `changes`.
 - `CarriedQueue.kt` — a player's queue, shuffled order, song + position, repeat, prepared and
   playWhenReady, applied to the next player in `createSession` before `PersistentQueue` restores.
-- `PlaybackModule.kt` — Koin for player/controller and `AutoLibrary`; `SongLoadErrorPolicy`
-  (no Media3 load retries for `ERROR_CODE_UNAVAILABLE`, so it reaches `PlaybackRecovery`);
-  `ProgressiveMediaSource` (128 KiB check interval),
-  `SongLoadControl` (back buffer from the `PlayerBuild` parameter of the player factory).
+- `PlaybackModule.kt` — includes `:composeApp`'s `playbackCoreModule` (player factory,
+  controller, resolver, `SongLoadErrorPolicy`: no Media3 load retries for
+  `ERROR_CODE_UNAVAILABLE`; `ProgressiveMediaSource` 128 KiB check interval; `SongLoadControl`
+  back buffer from the `PlayerBuild` parameter) and binds `SongCaches`, `OpenedFiles`,
+  `AutoLibrary` and `VoiceSearch`. `PlaybackService` runs `SessionListeners` (`:composeApp`) for
+  the normalizer, recovery, history, persistent queue, extender and played songs.
 - `SongLoadControl.kt` — `DefaultLoadControl` buffering by time: min = max = 60 s ceiling, the
   buffer handed to the parent scaled to `PLAYBACK_BUFFER_AHEAD_SECONDS` (read each call; kept within
   `MIN_AHEAD_SECONDS`..`MAX_AHEAD_SECONDS` = 30..300, the old whole-song `0` loads 300);

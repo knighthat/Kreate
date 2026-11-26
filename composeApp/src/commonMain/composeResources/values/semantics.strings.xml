@@ -1,0 +1,31 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Descriptions of icons and other things read out by a screen reader. -->
+<resources>
+    <string name="semantic_settings">Settings</string>
+    <string name="semantic_add_to_queue">Add to queue</string>
+    <string name="semantic_more">More</string>
+    <string name="semantic_play_all">Play all</string>
+    <string name="semantic_play_next">Play next</string>
+    <string name="semantic_shuffle">Shuffle</string>
+    <string name="semantic_play">Play</string>
+    <string name="semantic_pause">Pause</string>
+    <string name="semantic_previous">Previous</string>
+    <string name="semantic_skip_next">Next</string>
+</resources>

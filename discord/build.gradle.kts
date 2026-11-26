@@ -16,38 +16,44 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 // Discord's Rich Presence for a signed in user: OAuth2 with PKCE, the gateway and its presence.
 // Knows nothing of the app, which hands it texts, picture addresses and a place for the tokens
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
-android {
-    namespace = "me.knighthat.kreate3.discord"
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
-
-    defaultConfig {
+kotlin {
+    android {
+        namespace = "me.knighthat.kreate3.discord"
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = libs.versions.minSdk.get().toInt()
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
+
+        // Log calls in tests do nothing instead of throwing
+        withHostTest { isReturnDefaultValues = true }
+    }
+    jvm() {
+        compilerOptions.jvmTarget = JvmTarget.JVM_21
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kermit)
+            api(libs.kotlinx.coroutines.core)
+            // The app hands its client over, the gateway is a WebSocket of it
+            api(libs.ktor.client.core)
+            implementation(libs.okio)
+            implementation(libs.kotlinx.serialization.json)
+        }
+        // Tests run on the JVM through the Android host test, they use JUnit and runBlocking
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.ktor.client.mock)
+        }
     }
-
-    // Log calls in tests do nothing instead of throwing
-    testOptions.unitTests.isReturnDefaultValues = true
-}
-
-dependencies {
-    implementation(libs.kermit)
-    api(libs.kotlinx.coroutines.core)
-    // The app hands its client over, the gateway is a WebSocket of it
-    api(libs.ktor.client.core)
-    implementation(libs.kotlinx.serialization.json)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.ktor.client.mock)
 }

@@ -1,0 +1,31 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Display names of enum values. -->
+<resources>
+    <string name="constant_stream_quality_low">Low</string>
+    <string name="constant_stream_quality_medium">Medium</string>
+    <string name="constant_stream_quality_high">High</string>
+    <string name="constant_stream_quality_original">Original</string>
+    <string name="constant_download_stage_downloading">Downloading</string>
+    <string name="constant_download_stage_queued">Queued</string>
+    <string name="constant_download_stage_paused">Paused</string>
+    <string name="constant_download_stage_failed">Failed</string>
+    <string name="constant_opensubsonic_auth_password">Password</string>
+    <string name="constant_opensubsonic_auth_api_key">API key</string>
+</resources>

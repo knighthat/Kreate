@@ -1,9 +1,14 @@
 # File index: `:preferences`
 
-Paths are relative to `preferences/src/main/kotlin/me/knighthat/kreate3/`; checked against the tree
+Paths are relative to `preferences/src/commonMain/kotlin/me/knighthat/kreate3/`; checked against the
+tree
 on
 2026-10-20, verify a path still exists before relying on it. Map of the parts:
 `.claude/file-index.md`.
+
+Kotlin Multiplatform, commonMain only. `PreferencesModule.kt` also holds `AppDirectories` (files and
+no-backup folder, the app binds one), `Concurrent.kt` (`ConcurrentMap`/`ConcurrentSet` over an
+atomicfu lock).
 
 - `preferences/Preferences.kt` — every setting (`object Preferences`), keys on disk never renamed;
   `reset()` takes the profile's settings back to defaults, keeping only the ToS checksum
@@ -21,7 +26,8 @@ on
   (`secret(name, device = true)`: `PATREON_TOKEN`, `PATREON_REFRESH`, `PATREON_PROFILE`) are in
   `noBackupFilesDir/device_secrets.preferences_pb`, the same for every profile, kept through resets
   and profile deletion.
-- `app/res/xml/backup_rules.xml` (API ≤30) + `data_extraction_rules.xml` (API 31+) — backup/transfer
+- `android/res/xml/backup_rules.xml` (API ≤30) + `data_extraction_rules.xml` (API 31+) —
+  backup/transfer
   exclusions (`.claude/rules/storage.md`).
 - `preferences/PreferencesBackup.kt` — preference files for a backup (global + profiles/<id>
   /preferences), path check, `restore`, schema versions.; `stagedOpenSubsonic` reads the
@@ -33,6 +39,7 @@ on
   `PreferenceFailure.kt` (load/save failure + reason, `FailureReports` owned by `ProfileManager`,
   `retrying` for every store; `Preferences.failures`, shown by `KreateApp`),
   `PreferenceStorage.kt` +
+  `FileSystems.kt` (`FileSystem.isFile`),
   `DataStorePreferenceStorage.kt` (per-profile DataStore), `PreferencesDataStore.kt`, `Codec.kt`,
   `SchemaMigration.kt` (GLOBAL/PROFILE/SECRET steps), `PreferencesModule.kt`.
 - constant/ — `ThemeMode`, `ContrastLevel`, `OpenSubsonicAuth`, `StreamQuality` (
