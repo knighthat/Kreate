@@ -19,7 +19,7 @@
 <!-- App name, source names, units and other single words shared across the app. -->
 <resources>
     <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
-    <string name="quoted">"%1$s"</string>
+    <string name="quoted">\u0022%1$s\u0022</string>
     <string name="source_ytm" translatable="false">YouTube Music</string>
     <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
     <string name="source_local">On device</string>
