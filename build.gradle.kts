@@ -37,7 +37,7 @@ subprojects {
     }
 }
 
-// Groups that are closed source or phone home, none may reach the foss flavor of :android or :tv
+// Groups that are closed source or phone home, none may reach the foss flavor of :android or :tv (always foss)
 extra["proprietaryGroups"] = listOf(
     "com.google.android.gms",
     "com.google.android.play",
