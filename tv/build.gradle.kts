@@ -16,7 +16,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import com.android.build.api.variant.FilterConfiguration
 import com.android.build.api.variant.impl.VariantOutputImpl
+
+// Same split and version codes as :android: catalog versionCode × 10 + the architecture's digit,
+// universal (every architecture, no filter) being 0 so an APK made for the device always wins over it
+val abis = listOf(
+    "armv7" to "armeabi-v7a",
+    "arm64" to "arm64-v8a",
+    "x86" to "x86",
+    "x86_64" to "x86_64",
+)
+val baseVersionCode = libs.versions.versionCode.get().toInt() * 10
 
 // KreateTV: the Android TV app, its own listing (F-Droid and IzzyOnDroid list one app per
 // applicationId). The phone app is :app and keeps me.knighthat.kreate3
@@ -35,7 +46,8 @@ android {
         applicationId = "me.knighthat.kreate3.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = libs.versions.versionCode.get().toInt()
+        // The universal APK's, the others add their digit (onVariants)
+        versionCode = baseVersionCode
         versionName = libs.versions.versionName.get()
         // No flavors: KreateTV is always the foss build
         versionNameSuffix = "+foss"
@@ -68,6 +80,19 @@ android {
                 "proguard-rules.pro",
                 "proguard-dontobfuscate.pro"
             )
+        }
+    }
+
+    // One APK per architecture plus the universal one, cut from a single variant, release builds
+    // only (a build running a *Release task), so a debug build stays one universal APK
+    splits {
+        //noinspection WrongGradleMethod
+        abi {
+            isEnable = gradle.startParameter.taskNames.any { "Release" in it }
+            reset()
+            //noinspection ChromeOsAbiSupport
+            include(*abis.map { it.second }.toTypedArray())
+            isUniversalApk = true
         }
     }
 
@@ -128,7 +153,16 @@ androidComponents {
             }
         tasks.matching { it.name == "pre${variant.name.replaceFirstChar { c -> c.uppercase() }}Build" }
             .configureEach { dependsOn(verify) }
-        // The public API has no way to rename an APK yet
-        variant.outputs.forEach { (it as VariantOutputImpl).outputFileName.set("kreate-androidtv.apk") }
+        variant.outputs.forEach { output ->
+            val filter = output.filters
+                .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val index = abis.indexOfFirst { it.second == filter }
+            val abi = if (index < 0) "universal" else abis[index].first
+            if (index >= 0)
+                output.versionCode.set(baseVersionCode + index + 1)
+            // The public API has no way to rename an APK yet
+            (output as VariantOutputImpl).outputFileName.set("kreate-androidtv-$abi.apk")
+        }
     }
 }

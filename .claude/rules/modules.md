@@ -46,8 +46,9 @@ has no such API.
   (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has its
   own `KreateApplication` (its own Koin list: no `providerModule`, playback or downloads) and
   `KreateActivity`
-  (leanback launcher, system splash held until the preferences load, `KreateTheme`), and the
-  `github` and `foss` platform flavors (no `patreon`) and the same ABI flavors as `:android`;
+  (leanback launcher, system splash held until the preferences load, `KreateTheme`), no flavors
+  (always foss: `verify<Variant>Dependencies` checks every variant, versionName ends `+foss`) and
+  the same ABI splits as `:android` (`tv/build/outputs/apk/<type>/kreate-androidtv-<abi>.apk`);
   `:desktop` (JVM app) is empty so far. All three depend on `:composeApp`.
 - `:composeApp` (KMP library, targets `android` and `jvm()`; `androidResources` on, `R` is
   `me.knighthat.kreate3.composeapp.R`, and `android.nonTransitiveRClass=false` lets `:android`
