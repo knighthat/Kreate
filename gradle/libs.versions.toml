@@ -30,7 +30,7 @@ coil = "3.6.3"
 okhttp = "5.5.1"
 ktor = "3.6.1"
 # A JitPack tag, bumped by hand
-innertubex = "v0.11.7"
+innertubex = "0.13.1"
 media3 = "1.11.1"
 navigation3 = "1.2.1"
 robolectric = "4.18"
