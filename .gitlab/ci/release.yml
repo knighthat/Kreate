@@ -28,6 +28,15 @@
 # the cache keeps both, so only the first build pays for them. On a runner of your own, add its
 # tag to build and keep or drop the cache as you like.
 #
+# cache-warm runs the same build once a week so a tag finds a recent cache: GitLab drops a cache
+# nobody used for a while, and the downloaded dependencies and build cache entries follow the
+# default branch. It starts from a pipeline schedule with the variable CACHE_WARM set to true
+# (Build > Pipeline schedules, a weekly schedule of its own next to crowdin.yml's and renovate.yml's,
+# on kreate3), or from Build > Pipelines > New pipeline with the same variable. It keeps no APKs and
+# starts no release. It needs the protected variables below, so its branch must be protected like
+# the tags; that also puts it on the tags' side of GitLab's protected/unprotected cache split. Each
+# run costs about one build of the free plan's compute minutes.
+#
 # CI/CD variables (Settings > CI/CD > Variables), all masked or File type and protected, with the
 # release tags (v*) protected too so that only they can read them:
 #   PRODUCTION_KEYSTORE                type File, the production.jks keystore
@@ -47,11 +56,9 @@
 #     --form "value=$(base64 -w0 .ignore.d/keystores/production.jks)"
 # In the UI, add a File variable and paste the output of `base64 -w0 production.jks`.
 
-build:
+.patreon-build:
   image: eclipse-temurin:21-jdk
   timeout: 1h
-  rules:
-    - if: $CI_COMMIT_TAG =~ /^v/
   variables:
     # The Gradle build reads PRODUCTION_KEY_PASSWORD, this pipeline keeps one per platform
     PRODUCTION_KEY_PASSWORD: $PRODUCTION_PATREON_KEY_PASSWORD
@@ -61,10 +68,10 @@ build:
     ANDROID_HOME: $CI_PROJECT_DIR/.android-sdk
     # The shared runner has 8 GB: 4 GB for Gradle (gradle.properties), the rest for Kotlin and R8
     GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dkotlin.compiler.execution.strategy=in-process
-  # One cache for every tag: it holds the Gradle distribution, the downloaded dependencies and the
-  # task outputs of the build cache (org.gradle.caching=true), so a new tag only recompiles what
-  # changed since the last one. Not keyed per ref, a tag never repeats. app/build stays out: the
-  # APKs always come from the tagged source.
+  # One cache for every tag and cache-warm: it holds the Gradle distribution, the downloaded
+  # dependencies and the task outputs of the build cache (org.gradle.caching=true), so a new tag only
+  # recompiles what changed since the last run. Not keyed per ref, a tag never repeats. app/build
+  # stays out: the APKs always come from the tagged source.
   cache:
     key: gradle-patreon
     paths:
@@ -85,7 +92,7 @@ build:
   script:
     - |
       for v in PRODUCTION_KEYSTORE PRODUCTION_STORE_PASSWORD PRODUCTION_PATREON_KEY_PASSWORD KREATE_API_URL KREATE_FILES_URL; do
-        if [ -z "$(printenv "$v")" ]; then echo "$v is not set (is the tag protected?)"; exit 1; fi
+        if [ -z "$(printenv "$v")" ]; then echo "$v is not set (is the tag or branch protected?)"; exit 1; fi
       done
     - mkdir -p .ignore.d/keystores
     - base64 -d "$PRODUCTION_KEYSTORE" > .ignore.d/keystores/production.jks
@@ -113,10 +120,22 @@ build:
     - test "$(ls dist/*.apk | wc -l)" = 5
   after_script:
     - rm -f .ignore.d/keystores/production.jks
+
+build:
+  extends: .patreon-build
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
   artifacts:
     paths:
       - dist/
     expire_in: 1 week
+
+# The same build as a tag's, only to refresh the cache (see the header); its APKs are thrown away
+cache-warm:
+  extends: .patreon-build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CACHE_WARM == "true"
+    - if: $CI_PIPELINE_SOURCE == "web" && $CACHE_WARM == "true"
 
 release:
   image: alpine:3
