@@ -223,11 +223,17 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
         mediaSession ?: if (playbackLifecycle.isStopped) null else createSession()
 
-    /** Closing the app stops the music: the TV app doesn't play in the background. */
+    /**
+     * Closing the app ends the player whatever background playback says: the music stops, the
+     * queue is emptied and the session released.
+     */
     override fun onTaskRemoved(rootIntent: Intent?) {
         Logger.i(tag = TAG) { "The app was closed" }
-        mediaSession?.player?.pause()
-        stopSelf()
+        mediaSession?.player?.run {
+            stop()
+            clearMediaItems()
+        }
+        stop()
     }
 
     override fun onDestroy() {

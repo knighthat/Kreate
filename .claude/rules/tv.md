@@ -49,10 +49,12 @@ paths:
   caching. Don't bind `DownloadNotifier`, `SleepTimerNotifier` or `LocalScanNotifier` there.
   It plays through its own `PlaybackService` (a plain `MediaSessionService`, Media3's own media
   notification only) on the phone's player: `playbackCoreModule` and `SessionListeners` are shared,
-  songs are streamed (`SongCaches.streamingOnly`), and closing the app stops playback. Background
+  songs are streamed (`SongCaches.streamingOnly`). Closing the app (Back out, removing its task)
+  always stops the music, empties the queue and releases the player, whatever the setting.
+  Background
   playback (`TV_BACKGROUND_PLAYBACK`, off by default): off, leaving the player screen or the app
-  (Home, Back out) stops the music and empties the queue, so no media button resumes it; on, both
-  keep playing.
+  with Home stops the music and empties the queue, so no media button resumes it; on, both keep
+  playing.
 - Sources have no on/off switches on TV: signing in turns the source on.
 - TV-only texts go in `tv/src/main/res/values/`; texts the phone has too belong in `:composeApp`
   (`strings.md`).

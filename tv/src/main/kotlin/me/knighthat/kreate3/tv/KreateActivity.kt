@@ -68,8 +68,9 @@ class KreateActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        // Back out of the app
-        if (isFinishing) stopUnlessInBackground()
+        // Back out of the app closes it: the music stops and its queue goes, background playback
+        // or not
+        if (isFinishing) playback.stop()
         super.onDestroy()
     }
 
