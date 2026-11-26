@@ -40,8 +40,15 @@ internal data class GitHubAsset(
     val digest: String? = null,
 )
 
-/** The APK GitHub releases attach for each ABI flavor, like `kreate-arm64.apk`. */
+/** The APK GitHub releases attach for each architecture, like `kreate-arm64.apk`. */
 internal fun apkName(abi: String): String = "kreate-$abi.apk"
+
+/**
+ * The architecture in the name of the APK whose version code is [versionCode], told by its last
+ * digit: the index in [names] (`BuildConfig.ABIS`, universal first). `null` for a digit no APK has.
+ */
+internal fun abiOf(versionCode: Long, names: List<String>): String? =
+    names.getOrNull((versionCode % 10).toInt())
 
 /**
  * [release] as an update of [installed] (a `versionName`) for the [abi] build, `null` when it

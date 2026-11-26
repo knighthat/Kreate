@@ -354,7 +354,7 @@ fun KreateApp(
                 notifier.post(
                     resources.getString(
                         R.string.status_not_available_in,
-                        BuildConfig.FLAVOR_platform.uppercase()
+                        BuildConfig.FLAVOR.uppercase()
                     )
                 )
             },

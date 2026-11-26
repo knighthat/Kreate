@@ -17,10 +17,8 @@
 # source only, no APKs.
 #
 # Patreon builds are obfuscated, so their stack traces need R8's mapping to be read back
-# (`retrace mapping.txt trace.txt`, from the SDK's cmdline-tools). Every APK is built from the same
-# code, so the five mappings should be the same file and the release gets one, mapping.txt.gz.
-# Should they ever differ, it gets one per APK instead (kreate-<abi>-mapping.txt.gz) so none is
-# ever paired with the wrong APK.
+# (`retrace mapping.txt trace.txt`, from the SDK's cmdline-tools). The five APKs are ABI splits of
+# one variant, shrunk by a single R8 run, so the release gets its one mapping, mapping.txt.gz.
 #
 # The jobs run on GitLab's shared Linux runners (Docker, 2 vCPU, 8 GB, a fresh VM every job; the
 # free plan has 400 compute minutes a month). build starts from a plain JDK 21 image and fetches the
@@ -96,26 +94,11 @@
       done
     - mkdir -p .ignore.d/keystores
     - base64 -d "$PRODUCTION_KEYSTORE" > .ignore.d/keystores/production.jks
-    - ./gradlew --console=plain --build-cache assemblePatreonUniversalRelease assemblePatreonArmv7Release assemblePatreonArm64Release assemblePatreonX86Release assemblePatreonX86_64Release
+    # One variant, its ABI splits make the universal APK and one per architecture
+    - ./gradlew --console=plain --build-cache assemblePatreonRelease
     - mkdir dist
-    - |
-      for apk in app/build/outputs/apk/patreon*/release/kreate-*.apk; do
-        cp "$apk" "dist/$(basename "$apk")"
-      done
-    - |
-      MAPPINGS=$(ls app/build/outputs/mapping/patreon*Release/mapping.txt)
-      test "$(echo "$MAPPINGS" | wc -l)" = 5
-      FIRST=$(echo "$MAPPINGS" | head -n 1)
-      if echo "$MAPPINGS" | xargs -n 1 cmp -s "$FIRST"; then
-        gzip -9c "$FIRST" > dist/mapping.txt.gz
-      else
-        echo "The mappings differ between APKs, keeping one per APK"
-        for m in $MAPPINGS; do
-          variant=$(basename "$(dirname "$m")")
-          abi=$(echo "${variant#patreon}" | sed 's/Release$//' | tr '[:upper:]' '[:lower:]')
-          gzip -9c "$m" > "dist/kreate-$abi-mapping.txt.gz"
-        done
-      fi
+    - cp app/build/outputs/apk/patreon/release/kreate-*.apk dist/
+    - gzip -9c app/build/outputs/mapping/patreonRelease/mapping.txt > dist/mapping.txt.gz
     - ls -l dist
     - test "$(ls dist/*.apk | wc -l)" = 5
   after_script:

@@ -91,7 +91,7 @@ fun UpdateSettings(updater: AppUpdater, appWide: Boolean, defaultProfileName: St
 fun UpdatesNotAvailable() {
     val unavailable = stringResource(
         R.string.status_not_available_in,
-        BuildConfig.FLAVOR_platform.uppercase()
+        BuildConfig.FLAVOR.uppercase()
     )
 
     SettingsSection(stringResource(R.string.setting_header_updates))

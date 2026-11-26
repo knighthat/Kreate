@@ -22,6 +22,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Process
+import androidx.core.content.pm.PackageInfoCompat
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -106,9 +107,15 @@ internal object CrashHandler {
 
     private fun report(context: Context, thread: Thread, throwable: Throwable, time: Date): String {
         val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.ROOT)
+        // The installed APK's: every APK of a release shares BuildConfig's, the universal one's
+        val versionCode = runCatching {
+            PackageInfoCompat.getLongVersionCode(
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            )
+        }.getOrDefault(BuildConfig.VERSION_CODE.toLong())
         val text = buildString {
             appendLine("Time: ${format.format(time)}")
-            appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), ${BuildConfig.BUILD_TYPE}")
+            appendLine("App: ${BuildConfig.VERSION_NAME} ($versionCode), ${BuildConfig.BUILD_TYPE}")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("ABIs: ${Build.SUPPORTED_ABIS.joinToString()}")

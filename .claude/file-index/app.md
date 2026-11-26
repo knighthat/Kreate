@@ -60,7 +60,7 @@ Root
   checks size + sha256 digest, installs with a `PackageInstaller` session (no prompt on Android 12+
   once it installed itself); `noBackupFilesDir/update_check_last` (epoch ms of the last answer) and
   `update_ignored_version`; reopens a confirmation left unanswered, fails when its session is
-  gone), `GitHubRelease.kt` (answer model, `updateFor(versionName, abi)`),
+  gone), `GitHubRelease.kt` (answer model, `updateFor(versionName, abi)`, `abiOf(versionCode)`),
   `UpdateInstallReceiver.kt` (session answers → `onInstallStatus`);
   `app/src/github/AndroidManifest.xml`
   (REQUEST_INSTALL_PACKAGES, UPDATE_PACKAGES_WITHOUT_USER_ACTION, the receiver); `AutoUpdateOff.kt`

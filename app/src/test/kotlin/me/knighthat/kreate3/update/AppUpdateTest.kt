@@ -95,6 +95,16 @@ class AppUpdateTest {
     }
 
     @Test
+    fun versionCodeDigitNamesTheApk() {
+        val names = listOf("universal", "armv7", "arm64", "x86", "x86_64")
+
+        assertEquals("universal", abiOf(30, names))
+        assertEquals("arm64", abiOf(32, names))
+        assertEquals("x86_64", abiOf(34, names))
+        assertNull(abiOf(35, names))
+    }
+
+    @Test
     fun workflowNotesAreRead() {
         val notes = parseReleaseNotes(
             "3.1.0",

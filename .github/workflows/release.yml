@@ -2,7 +2,8 @@
 # (vX.Y.Z-alpha.N, vX.Y.Z-beta.N, any suffix) start nothing and a manual run refuses them:
 #   tag      picks the tag: the pushed one, or on a manual run the given one or else the latest
 #            stable tag
-#   build    one job per APK, in parallel: foss universal + github universal and its four ABIs
+#   build    one job per platform, in parallel: github (universal and its four ABIs, ABI splits of
+#            one variant) and foss (its universal APK; the ABI APKs it also makes aren't released)
 #   release  the release named after the tag, every APK attached, the body from the github
 #            flavor's notes (app/src/github/res/raw/changelog.json, bump.sh writes it); the
 #            fastlane changelog holds foss's notes for F-Droid
@@ -91,22 +92,21 @@ jobs:
     strategy:
       # One failed APK stops the others: no release would be made anyway
       fail-fast: true
-      # The two flavor dimensions of app/build.gradle.kts, capitalized as in the task names. github
-      # builds every ABI, foss only the universal APK
+      # The platforms of app/build.gradle.kts, capitalized as in the task names, and the APKs each
+      # one releases: github every ABI, foss only the universal APK
       matrix:
-        platform: [ Github ]
-        abi: [ Universal, Armv7, Arm64, X86, X86_64 ]
         include:
-          # Matches no github job, so it is a job of its own
+          - platform: Github
+            apks: kreate-universal.apk kreate-armv7.apk kreate-arm64.apk kreate-x86.apk kreate-x86_64.apk
           - platform: Foss
-            abi: Universal
-    name: build (${{ matrix.platform }} | ${{ matrix.abi }})
+            apks: kreate-foss-universal.apk
+    name: build (${{ matrix.platform }})
     env:
       PRODUCTION_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
       PRODUCTION_KEY_PASSWORD: ${{ secrets.PROD_KEY_PASSWORD }}
     steps:
-      # Under nektos/act nothing is built: every step up to the upload is skipped and a phony APK of the
-      # same name stands in, so the release job still finds all six
+      # Under nektos/act nothing is built: every step up to the upload is skipped and phony APKs of the
+      # same names stand in, so the release job still finds all six
       - uses: actions/checkout@v5
         if: ${{ !env.ACT }}
         with:
@@ -149,39 +149,39 @@ jobs:
 
       - name: Build
         if: ${{ !env.ACT }}
-        run: ./gradlew --console=plain "assemble${{ matrix.platform }}${{ matrix.abi }}Release"
+        run: ./gradlew --console=plain "assemble${{ matrix.platform }}Release"
 
-      - name: Collect APK
+      - name: Collect APKs
         if: ${{ !env.ACT }}
         run: |
-          shopt -s nullglob
-          apks=(app/build/outputs/apk/*/release/*.apk)
-          if [ "${#apks[@]}" != 1 ]; then echo "::error::Expected one APK, found: ${apks[*]}"; exit 1; fi
-          # Gradle names them: kreate-<abi>.apk, foss's kreate-foss.apk
-          name=$(basename "${apks[0]}")
+          # Gradle names them kreate-<abi>.apk, foss's kreate-foss-<abi>.apk (<abi> universal or an ABI)
+          out="app/build/outputs/apk/${{ matrix.platform }}/release"
+          out="${out,,}"
           mkdir dist
-          cp "${apks[0]}" "dist/$name"
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
-          "$apksigner" verify --print-certs "dist/$name" | grep 'certificate SHA-256'
+          for name in ${{ matrix.apks }}; do
+            if [ ! -f "$out/$name" ]; then echo "::error::No $name in $out: $(ls "$out")"; exit 1; fi
+            cp "$out/$name" "dist/$name"
+            "$apksigner" verify --print-certs "dist/$name" | grep 'certificate SHA-256'
+          done
 
       - name: Remove keystore
         if: ${{ always() && !env.ACT }}
         run: rm -f .ignore.d/keystores/production.jks
 
-      # Named like the real one: kreate-<abi>.apk, foss as kreate-foss.apk
-      - name: Phony APK (act)
+      # Named like the real ones
+      - name: Phony APKs (act)
         if: ${{ env.ACT }}
         run: |
-          abi=$(echo "${{ matrix.abi }}" | tr '[:upper:]' '[:lower:]')
-          name="kreate-$abi.apk"
-          if [ "${{ matrix.platform }}" = Foss ]; then name="kreate-foss.apk"; fi
           mkdir dist
-          echo "Phony APK from act, ${{ matrix.platform }} ${{ matrix.abi }}, ${{ needs.tag.outputs.tag }}" > "dist/$name"
+          for name in ${{ matrix.apks }}; do
+            echo "Phony APK from act, ${{ matrix.platform }} $name, ${{ needs.tag.outputs.tag }}" > "dist/$name"
+          done
 
       - uses: actions/upload-artifact@v5
         with:
-          name: apk-${{ matrix.platform }}-${{ matrix.abi }}
-          # The one APK of this job
+          name: apk-${{ matrix.platform }}
+          # The APKs this platform releases
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 3

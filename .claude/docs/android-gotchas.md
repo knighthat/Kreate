@@ -238,9 +238,9 @@ field the Compose compiler adds for stability. It happened twice; a `--rerun-tas
 ## Unresolved references after moving files between source folders
 
 Seen 2026-11-15. Moving files from `app/src/main/` to `app/src/nonfree/` (a source dir of
-`github` and `patreon` only), the next `compileGithubUniversalDebugKotlin` failed with
+`github` and `patreon` only), the next `compileGithubDebugKotlin` failed with
 "Unresolved reference 'DiscordPresence'" and "Cannot infer type for type parameter 'T'" in a file
-that moved with it, while `compilePatreonUniversalDebugKotlin` passed on the same files. Kotlin's
+that moved with it, while `compilePatreonDebugKotlin` passed on the same files. Kotlin's
 incremental compile still had the old paths; `build.sh <task> --rerun` built it.
 
 - When a task fails right after files moved but another variant compiling the same files passes,

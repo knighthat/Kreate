@@ -16,9 +16,24 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+@file:Suppress("UnstableApiUsage")
+
 import com.android.build.api.variant.DeviceTestBuilder
+import com.android.build.api.variant.FilterConfiguration
 import com.android.build.api.variant.HostTestBuilder
 import com.android.build.api.variant.impl.VariantOutputImpl
+
+// The APKs of each CPU architecture a release build makes, by the name in the APK's file name, and
+// the digit their version code ends with: catalog versionCode × 10 + digit. Stores like F-Droid
+// need a different version code per APK; universal (every architecture, no filter) is 0 so an APK
+// made for the device always wins over it
+val abis = listOf(
+    "armv7" to "armeabi-v7a",
+    "arm64" to "arm64-v8a",
+    "x86" to "x86",
+    "x86_64" to "x86_64",
+)
+val baseVersionCode = libs.versions.versionCode.get().toInt() * 10
 
 plugins {
     alias(libs.plugins.android.application)
@@ -35,7 +50,8 @@ android {
         applicationId = android.namespace
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.compileSdk.get().toInt()
-        versionCode = libs.versions.versionCode.get().toInt()
+        // The universal APK's, the others add their digit (onVariants)
+        versionCode = baseVersionCode
         versionName = libs.versions.versionName.get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -70,6 +86,14 @@ android {
         buildConfigField("String", "DISCORD_REDIRECT_URI", "\"kreate3://discord/callback\"")
         // Where Discord's "Get Kreate" button leads, the Patreon build has its own
         buildConfigField("String", "HOMEPAGE_URL", "\"https://github.com/knighthat/Kreate\"")
+        // The APK names' architectures by the digit the installed version code ends with, the
+        // updater picks the matching APK with it
+        buildConfigField(
+            "String",
+            "ABIS",
+            //noinspection WrongGradleMethod
+            "\"${(listOf("universal") + abis.map { it.first }).joinToString(",")}\""
+        )
     }
 
     // Credentials come from the environment, never from files in the repo
@@ -100,7 +124,7 @@ android {
         }
     }
 
-    flavorDimensions += listOf("platform", "abi")
+    flavorDimensions += "platform"
     productFlavors {
         create("github") {
             dimension = "platform"
@@ -124,29 +148,20 @@ android {
             buildConfigField("String", "HOMEPAGE_URL", "\"https://patreon.com/knighthat\"")
             buildConfigField("boolean", "NON_FREE_NET", "true")
         }
+    }
 
-        // Each one ships the native libraries of a single CPU architecture. Stores like F-Droid
-        // need a different version code per APK, so the last digit tells the architecture,
-        // universal being 0 so an APK made for the device always wins over it
-        val baseVersionCode = libs.versions.versionCode.get().toInt() * 10
-        listOf(
-            "armv7" to "armeabi-v7a",
-            "arm64" to "arm64-v8a",
-            "x86" to "x86",
-            "x86_64" to "x86_64",
-        ).forEachIndexed { index, (name, abi) ->
-            create(name) {
-                dimension = "abi"
-                //noinspection ChromeOsAbiSupport
-                ndk.abiFilters += abi
-                versionCode = baseVersionCode + index + 1
-            }
-        }
-        // Ships every architecture
-        create("universal") {
-            dimension = "abi"
-            isDefault = true
-            versionCode = baseVersionCode
+    // One APK per architecture plus the universal one, cut from a single variant: the code is
+    // compiled and shrunk by R8 once and only packaged per APK. Every platform, release builds only
+    // (a build running a *Release task), so a debug build stays one universal APK. Applies to all
+    // variants, a flavor or build type can't turn it off for itself
+    splits {
+        //noinspection WrongGradleMethod
+        abi {
+            isEnable = gradle.startParameter.taskNames.any { "Release" in it }
+            reset()
+            //noinspection ChromeOsAbiSupport
+            include(*abis.map { it.second }.toTypedArray())
+            isUniversalApk = true
         }
     }
 
@@ -224,7 +239,7 @@ val proprietaryGroups = listOf(
 androidComponents {
     // Flavors only change packaging, so tests run on one of them
     beforeVariants { variant ->
-        if (variant.productFlavors.toMap() != mapOf("abi" to "universal", "platform" to "github")) {
+        if (variant.productFlavors.toMap() != mapOf("platform" to "github")) {
             variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
             variant.deviceTests[DeviceTestBuilder.ANDROID_TEST_TYPE]?.enable = false
         }
@@ -248,16 +263,20 @@ androidComponents {
             tasks.matching { it.name == "pre${variant.name.replaceFirstChar { c -> c.uppercase() }}Build" }
                 .configureEach { dependsOn(verify) }
         }
-        val flavors = variant.productFlavors.toMap()
-        val abi = flavors.getValue("abi")
-        // foss is released as its universal APK alone, under its own name
-        val apkName = when {
-            flavors["platform"] != "foss" -> "kreate-$abi.apk"
-            abi == "universal" -> "kreate-foss.apk"
-            else -> "kreate-foss-$abi.apk"
+        val foss = variant.productFlavors.toMap()["platform"] == "foss"
+        variant.outputs.forEach { output ->
+            val filter = output.filters
+                .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val index = abis.indexOfFirst { it.second == filter }
+            val abi = if (index < 0) "universal" else abis[index].first
+            if (index >= 0)
+                output.versionCode.set(baseVersionCode + index + 1)
+            // foss's carry its name, so they never pass for another platform's
+            val apkName = if (foss) "kreate-foss-$abi.apk" else "kreate-$abi.apk"
+            // The public API has no way to rename an APK yet
+            (output as VariantOutputImpl).outputFileName.set(apkName)
         }
-        // The public API has no way to rename an APK yet
-        variant.outputs.forEach { (it as VariantOutputImpl).outputFileName.set(apkName) }
     }
 }
 

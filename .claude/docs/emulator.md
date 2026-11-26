@@ -18,7 +18,7 @@ save which account or channel a device is signed in as.
   state. The launcher's own start: `cmd package resolve-activity --brief -c
   android.intent.category.LAUNCHER me.knighthat.kreate3` names the component.
 - Install your own build before judging a device result:
-  `ANDROID_SERIAL=emulator-5554 ./gradlew :app:installGithubUniversalDebug`. Without
+  `ANDROID_SERIAL=emulator-5554 ./gradlew :app:installGithubDebug`. Without
   `ANDROID_SERIAL` Gradle installs on every attached device, a real phone included. Target the
   emulator first; with no emulator attached, ask the maintainer before installing anywhere. The log
   says how many devices got it ("Installed on 1 device").
@@ -98,11 +98,11 @@ save which account or channel a device is signed in as.
 ## In-app instrumented tests
 
 They run inside the app's process, so Koin, Preferences and Secrets are live:
-`./gradlew :app:assembleGithubUniversalDebug :app:assembleGithubUniversalDebugAndroidTest`,
+`./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest`,
 `adb install -r` both APKs, then
 `adb shell am instrument -w -e class <fqcn> me.knighthat.kreate3.test/androidx.test.runner.AndroidJUnitRunner`,
 afterwards `adb uninstall me.knighthat.kreate3.test` (test APK only). **Never**
-`connectedGithubUniversalDebugAndroidTest`: it uninstalls the app and wipes its data. Log results
+`connectedGithubDebugAndroidTest`: it uninstalls the app and wipes its data. Log results
 with a `LIVE` tag and read `adb logcat -d -s LIVE:I`. Read secrets inside the test, never copy them
 off the device. A player failure can be triggered with `PlaybackController.play` on a `file://`
 URI that doesn't exist.
@@ -113,7 +113,7 @@ paths with hardware bitmaps off.
 
 ## Release builds
 
-- The release APK (`app/build/outputs/apk/githubUniversal/release/kreate-universal.apk`) is
+- The release APK (`app/build/outputs/apk/github/release/kreate-universal.apk`) is
   unsigned without the production key env vars. Sign it with the debug key to install over a debug
   build: `zipalign -f 4`, then
   `apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android`,

@@ -66,7 +66,7 @@ import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
 
 /** Only this build signs in to Patreon (src/patreon). */
-private val IS_PATREON = BuildConfig.FLAVOR_platform == "patreon"
+private val IS_PATREON = BuildConfig.FLAVOR == "patreon"
 
 /**
  * The Patreon row's summary: who is signed in on this device, from the device secrets the Patreon
@@ -80,7 +80,7 @@ private fun patreonSummary(token: String, profile: String): String {
     if (!IS_PATREON)
         return stringResource(
             R.string.status_not_available_in,
-            BuildConfig.FLAVOR_platform.uppercase()
+            BuildConfig.FLAVOR.uppercase()
         )
     if (token.isEmpty())
         return stringResource(R.string.setting_description_configure_patreon_status_signed_out)
@@ -359,7 +359,7 @@ private fun NetworkSettingsContent(
             } else {
                 stringResource(
                     R.string.status_not_available_in,
-                    BuildConfig.FLAVOR_platform.uppercase()
+                    BuildConfig.FLAVOR.uppercase()
                 )
             },
             enabled = BuildConfig.NON_FREE_NET,

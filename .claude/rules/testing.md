@@ -6,11 +6,11 @@ paths:
 
 # Tests
 
-- `:app` tests run only on the `githubUniversal` variant:
-  `./gradlew :app:testGithubUniversalDebugUnitTest`.
+- `:app` tests run only on the `github` variants:
+  `./gradlew :app:testGithubDebugUnitTest`.
   A root `testDebugUnitTest` silently skips `:app`.
 - To force tests to run again, name the real tasks with `--rerun` (e.g.
-  `testGithubUniversalDebugUnitTest --rerun`). `./gradlew test --rerun` and `cleanTest test` report
+  `testGithubDebugUnitTest --rerun`). `./gradlew test --rerun` and `cleanTest test` report
   success in under a second without running anything. `--rerun` covers only the task right before
   it: with several, put it after each test task (`taskA --rerun taskB --rerun`), or the others stay
   UP-TO-DATE while the build reports OK.
@@ -18,7 +18,7 @@ paths:
   name with empty credentials is fine. Say what stays untested instead. Older tests with fake
   credentials (`OpenSubsonicProviderTest`, `PreferencesBackupTest`) predate this; leave them unless
   asked.
-- Never run `connectedGithubUniversalDebugAndroidTest` against a device with real data: it
+- Never run `connectedGithubDebugAndroidTest` against a device with real data: it
   uninstalls the app and wipes its sign-ins. Use `am instrument` (`.claude/docs/emulator.md`).
 - A fresh git worktree has no `local.properties`: copy it from the main checkout or Gradle fails
   with "SDK location not found".

@@ -25,6 +25,7 @@ import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.IntentCompat
+import androidx.core.content.pm.PackageInfoCompat
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -279,9 +280,16 @@ class GitHubUpdater internal constructor(
             }
         }
 
-        val release = latest.updateFor(BuildConfig.VERSION_NAME, BuildConfig.FLAVOR_abi)
+        // Every APK of a release shares one BuildConfig, only the installed version code tells
+        // which architecture's APK this is
+        val versionCode = PackageInfoCompat.getLongVersionCode(
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        )
+        val abi = abiOf(versionCode, BuildConfig.ABIS.split(','))
+        val release = abi?.let { latest.updateFor(BuildConfig.VERSION_NAME, it) }
         Logger.i(tag = TAG) {
-            "Latest release ${latest.tagName}, installed ${BuildConfig.VERSION_NAME}: " +
+            "Latest release ${latest.tagName}, installed ${BuildConfig.VERSION_NAME} " +
+                    "($versionCode, ${abi ?: "unknown APK"}): " +
                     if (release != null) "newer" else "nothing to install"
         }
         if (release == null)

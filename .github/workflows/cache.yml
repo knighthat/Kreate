@@ -54,4 +54,4 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Build
-        run: ./gradlew --console=plain assembleGithubUniversalRelease assembleFossUniversalRelease
+        run: ./gradlew --console=plain assembleGithubRelease assembleFossRelease
