@@ -9,9 +9,15 @@
   ],
   "packageRules": [
     {
-      "description": "CI builds on JDK 21 like the project (Java 21): setup-java of the GitHub workflows and the GitLab build image",
+      "description": "CI builds on JDK 21 like the project (Java 21): the GitHub workflows' setup-java (dep name java, datasource java-version)",
+      "matchDatasources": [
+        "java-version"
+      ],
+      "allowedVersions": "<22"
+    },
+    {
+      "description": "CI builds on JDK 21 like the project (Java 21): the GitLab build image",
       "matchDepNames": [
-        "java-jdk",
         "eclipse-temurin"
       ],
       "allowedVersions": "<22"
