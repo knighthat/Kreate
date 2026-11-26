@@ -178,7 +178,7 @@ jobs:
             echo "Phony APK from act, ${{ matrix.platform }} $name, ${{ needs.tag.outputs.tag }}" > "dist/$name"
           done
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: apk-${{ matrix.platform }}
           # The APKs this platform releases
@@ -211,7 +211,7 @@ jobs:
         if: ${{ env.ACT }}
         run: git checkout --force --detach "refs/tags/${{ needs.tag.outputs.tag }}"
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         with:
           pattern: apk-*
           path: dist
