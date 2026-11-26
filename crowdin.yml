@@ -1,12 +1,18 @@
 #
 # Crowdin CLI configuration (run from .gitlab/ci/crowdin.yml).
 #
-# Only the English texts (android/src/main/res/values/, and android/src/patreon/res/values/ for the patreon
-# build's own) are written in this repo. Translations are
-# downloaded into android/src/crowdin/res/values-<code>/ before each release, a resource dir of every
-# build; the app counts every folder it finds there as a supported language (see
-# android/build.gradle.kts). The patreon build's own texts download next to their source, into
-# android/src/patreon/res/values-<code>/.
+# Only the English texts are written in this repo: the phone's (android/src/main/res/values/, and
+# android/src/patreon/res/values/ for the patreon build's own), the texts phone and TV share
+# (composeApp/src/commonMain/composeResources/values/, plus the Android-resource ones in
+# composeApp/src/androidMain/res/values/) and TV's own (tv/src/main/res/values/). Translations are
+# downloaded next to each before each release:
+# - the phone's into android/src/crowdin/res/values-<code>/, a resource dir of every build; the
+#   app counts every folder it finds there as a supported language (see android/build.gradle.kts).
+#   The patreon build's own texts download next to their source, into
+#   android/src/patreon/res/values-<code>/.
+# - the shared and TV texts into values-<code>/ beside their values/.
+# Compose resources don't unescape \' or \", Crowdin's Android export writes them: the download job
+# turns them back into plain quotes in composeResources/values-*/.
 #
 # Credentials come from the environment, never from this file:
 #   CROWDIN_PROJECT_ID, CROWDIN_PERSONAL_TOKEN
@@ -30,6 +36,22 @@ files:
     skip_untranslated_strings: true
   - source: /android/src/main/res/values/plurals.xml
     translation: /android/src/crowdin/res/values-%android_code%/plurals.xml
+    skip_untranslated_strings: true
+  # Texts phone and TV share, compose resources (quotes unescaped, a plain % for the percent sign)
+  - source: /composeApp/src/commonMain/composeResources/values/*.strings.xml
+    translation: /composeApp/src/commonMain/composeResources/values-%android_code%/%original_file_name%
+    skip_untranslated_strings: true
+  - source: /composeApp/src/commonMain/composeResources/values/plurals.xml
+    translation: /composeApp/src/commonMain/composeResources/values-%android_code%/plurals.xml
+    skip_untranslated_strings: true
+  # The shared texts Android code reads as R.string: notifications, and android.strings.xml's copies
+  # of compose resources
+  - source: /composeApp/src/androidMain/res/values/*.strings.xml
+    translation: /composeApp/src/androidMain/res/values-%android_code%/%original_file_name%
+    skip_untranslated_strings: true
+  # TV's own texts
+  - source: /tv/src/main/res/values/*.strings.xml
+    translation: /tv/src/main/res/values-%android_code%/%original_file_name%
     skip_untranslated_strings: true
   # Store listing (F-Droid reads fastlane/metadata/android/<locale>/), a missing file falls back to
   # en-US. The title stays "Kreate" everywhere, like app_name

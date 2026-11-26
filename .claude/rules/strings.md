@@ -49,8 +49,8 @@ build can reuse it, as does one that main code uses too.
 The texts the code in `:composeApp` reads (everything of `composeApp`'s `values/*.strings.xml` but
 `notifications.strings.xml`, plus the plurals) are compose resources in
 `composeApp/src/commonMain/composeResources/values/`, in the file of the same name as here (same
-prefixes). Their Crowdin source and translations are not set up yet: `crowdin.yml` only reads
-`android/`, and the `values-*` copies stay in `android/src/crowdin/res/`.
+prefixes). `crowdin.yml` lists them as Crowdin sources, and their translations download into
+`composeResources/values-*/` (the download job unescapes Crowdin's `\'` and `\"` there).
 
 How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, public):
 

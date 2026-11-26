@@ -1,8 +1,8 @@
 # Keeps the repository and Crowdin in sync, both directions run from here (Crowdin's own GitLab
 # integration is off).
 #
-# upload:   only from the kreate3 branch (never from *_l10n or any other branch): a push that changes the English texts (android/src/main/res/values/, android/src/patreon/res/values/ and the en-US text files
-#           in fastlane/metadata/android/en-US/) sends the sources listed in crowdin.yml to Crowdin.
+# upload:   only from the kreate3 branch (never from *_l10n or any other branch): a push that changes the English texts (the values/ folders crowdin.yml lists and the en-US text
+#           files in fastlane/metadata/android/en-US/) sends the sources listed in crowdin.yml to Crowdin.
 # download: pulls the translations of the branch the pipeline starts from (BRANCH) into BRANCH_l10n,
 #           without a merge request: one commit on top of BRANCH. BRANCH_l10n is Crowdin's alone: every
 #           run force-pushes it, replacing what it held. The translation files are deleted before the
@@ -39,6 +39,9 @@ upload:
       changes:
         - android/src/main/res/values/*
         - android/src/patreon/res/values/*
+        - composeApp/src/commonMain/composeResources/values/*
+        - composeApp/src/androidMain/res/values/*
+        - tv/src/main/res/values/*
         - fastlane/metadata/android/en-US/*.txt
     - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == "kreate3" && $CROWDIN_ACTION == "upload"
   script:
@@ -63,10 +66,14 @@ download:
     # (values/, en-US/) and the other resources stay
     - find android/src/crowdin/res -path 'android/src/crowdin/res/values-*/*' \( -name '*.strings.xml' -o -name plurals.xml \) -delete
     - find android/src/patreon/res -path 'android/src/patreon/res/values-*/*' -name '*.strings.xml' -delete
+    - find composeApp/src/commonMain/composeResources -path 'composeApp/src/commonMain/composeResources/values-*/*' \( -name '*.strings.xml' -o -name plurals.xml \) -delete
+    - find composeApp/src/androidMain/res tv/src/main/res -path '*/res/values-*/*' -name '*.strings.xml' -delete
     - find fastlane/metadata/android -mindepth 2 -maxdepth 2 ! -path '*/en-US/*' \( -name full_description.txt -o -name short_description.txt \) -delete
     # A file that isn't fully translated comes down too, with its translated texts only, whatever
     # the project settings say: without it Crowdin left those files out and the step above deleted them
     - crowdin download --no-progress --no-skip-untranslated-files -b "$BRANCH"
+    # Compose resources read \' and \" literally: plain quotes there
+    - find composeApp/src/commonMain/composeResources -path '*/values-*/*.xml' -exec sed -i -e "s/\\\\'/'/g" -e 's/\\"/"/g' {} +
     - git add -A
     # When Crowdin's export matches what BRANCH holds, the branch is simply BRANCH again
     - git diff --cached --quiet || git commit -m "update translation $(date -u +%Y/%m/%d)"
