@@ -22,7 +22,9 @@ plugins {
 
 android {
     namespace = "me.knighthat.kreate3.lyrics"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()

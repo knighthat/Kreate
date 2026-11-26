@@ -33,6 +33,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -47,9 +48,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -184,10 +185,10 @@ private fun KreateThemePreview() {
                     CircularProgressIndicator(modifier = Modifier.padding(4.dp))
                 }
 
-                var slider by remember { mutableFloatStateOf(0.4f) }
-                Slider(value = slider, onValueChange = { slider = it })
+                val slider = rememberSliderState(0.4f)
+                Slider(state = slider, onValueChange = { slider.value = it })
                 LinearProgressIndicator(
-                    progress = { slider },
+                    progress = { slider.value },
                     modifier = Modifier.fillMaxWidth()
                 )
 

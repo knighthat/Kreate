@@ -125,7 +125,7 @@ private fun AccountContent(
 @Composable
 private fun AccountEntry(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) =
     ListItem(
-        headlineContent = { Text(stringResource(title)) },
+        content = { Text(stringResource(title)) },
         // The title already says what it opens
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

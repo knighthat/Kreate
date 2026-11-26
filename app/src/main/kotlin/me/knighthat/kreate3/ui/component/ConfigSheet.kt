@@ -41,10 +41,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -78,7 +79,7 @@ fun ConfigSheet(
     lastEntries: (@Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)? = null,
 ) {
     // A sheet taller than half the screen opens on its top half, the rest is a drag up
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val scope = rememberCoroutineScope()
 
     fun close(then: () -> Unit) {
@@ -146,7 +147,7 @@ fun ConfigEntry(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) = ListItem(
-    headlineContent = { Text(label) },
+    content = { Text(label) },
     supportingContent = summary?.let { { Text(it) } },
     leadingContent = {
         if (loading)
@@ -173,7 +174,7 @@ fun ConfigToggle(
     enabled: Boolean = true,
     onToggle: () -> Unit,
 ) = ListItem(
-    headlineContent = { Text(label) },
+    content = { Text(label) },
     leadingContent = { Icon(painterResource(icon), contentDescription = null) },
     // The row takes the tap, the switch only shows it
     trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },

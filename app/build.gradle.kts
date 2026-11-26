@@ -44,12 +44,14 @@ plugins {
 
 android {
     namespace = "me.knighthat.kreate3"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = android.namespace
         minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.compileSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
         // The universal APK's, the others add their digit (onVariants)
         versionCode = baseVersionCode
         versionName = libs.versions.versionName.get()
@@ -318,7 +320,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.paging.compose)
-    implementation(libs.androidx.material3)
     implementation(libs.reorderable)
 
     // Navigation

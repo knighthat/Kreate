@@ -464,7 +464,7 @@ private fun StorageSetting(
     // The bar spans the whole row, under the button too
     Column(Modifier.clickable(enabled = note == null) { editing = true }) {
         ListItem(
-            headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            content = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = {
                 SettingsSummary(note?.let { "$description\n$it" } ?: description)
             },

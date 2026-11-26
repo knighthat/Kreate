@@ -51,9 +51,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -291,7 +292,7 @@ internal val LocalOverlayScope = staticCompositionLocalOf<CoroutineScope> {
 @Composable
 private fun SongMenu(request: SongMenuRequest, onClosed: () -> Unit) {
     // A menu taller than half the screen opens on its top half, the rest is a drag up
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val placement = remember(sheetState) { SheetPlacement(sheetState) }
     val scope = rememberCoroutineScope()
 
@@ -325,7 +326,7 @@ private fun SongMenu(request: SongMenuRequest, onClosed: () -> Unit) {
         Column(
             Modifier
                 .onGloballyPositioned(placement::update)
-                .windowInsetsPadding(BottomSheetDefaults.windowInsets)
+                .windowInsetsPadding(BottomSheetDefaults.modalWindowInsets)
                 .verticalScroll(rememberScrollState())
         ) {
             if (withPreview) {
@@ -944,7 +945,7 @@ internal fun MenuRow(
     loading: Boolean = false,
     onClick: () -> Unit,
 ) = ListItem(
-    headlineContent = { Text(label) },
+    content = { Text(label) },
     leadingContent = {
         // A spinner takes the icon's place while the row fetches what it opens
         if (loading) {

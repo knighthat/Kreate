@@ -131,7 +131,7 @@ private fun VoiceSearchSettingsContent(
                 Surface(shadowElevation = elevation) {
                     ListItem(
                         modifier = if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA),
-                        headlineContent = { Text(stringResource(origin.sourceRes)) },
+                        content = { Text(stringResource(origin.sourceRes)) },
                         leadingContent = {
                             Icon(
                                 painterResource(R.drawable.drag_handle),

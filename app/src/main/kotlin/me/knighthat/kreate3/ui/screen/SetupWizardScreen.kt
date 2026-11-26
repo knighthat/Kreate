@@ -73,8 +73,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -131,9 +131,9 @@ import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.StagedOpenSubsonic
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.HttpClientFactory
-import me.knighthat.kreate3.provider.opensubsonic.stagedOpenSubsonicProvider
-import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.CheckState
+import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
+import me.knighthat.kreate3.provider.opensubsonic.stagedOpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -253,7 +253,7 @@ private fun ListEntrySubtitle(text: String) =
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
-        color = ListItemDefaults.colors().supportingTextColor.copy(alpha = .7f)
+        color = ListItemDefaults.colors().supportingContentColor.copy(alpha = .7f)
     )
 
 @Composable
@@ -264,7 +264,7 @@ private fun Welcome() {
         supportingText: String
     ) {
         ListItem(
-            headlineContent = { ListEntryTitle(headline) },
+            content = { ListEntryTitle(headline) },
             supportingContent = {
                 if (supportingText.isNotBlank())
                     ListEntrySubtitle(supportingText)
@@ -328,7 +328,7 @@ private fun PermissionItem(
         }
 
     ListItem(
-        headlineContent = { ListEntryTitle(title) },
+        content = { ListEntryTitle(title) },
         supportingContent = { ListEntrySubtitle(subtitle) },
         trailingContent = {
             val borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)

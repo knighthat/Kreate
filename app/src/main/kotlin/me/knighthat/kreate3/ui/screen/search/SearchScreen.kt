@@ -628,7 +628,7 @@ private fun SearchContent(
                         item(key = "live-title") { SectionTitle(stringResource(R.string.section_header_suggested_searches)) }
                     items(live.queries, key = { "live:$it" }) { suggestion ->
                         ListItem(
-                            headlineContent = { Text(suggestion) },
+                            content = { Text(suggestion) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable {
                                 onTextChange(suggestion)
@@ -649,7 +649,7 @@ private fun SearchContent(
                         }
                     items(recent, key = { "recent:" + it.query }) { recentSearch ->
                         ListItem(
-                            headlineContent = { Text(recentSearch.query) },
+                            content = { Text(recentSearch.query) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable {
                                 onTextChange(recentSearch.query)

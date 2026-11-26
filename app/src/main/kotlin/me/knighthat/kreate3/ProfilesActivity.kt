@@ -122,7 +122,7 @@ class ProfilesActivity : ComponentActivity() {
                     .background(if (isActive) MaterialTheme.colorScheme.primary else Color.Transparent),
             )
             ListItem(
-                headlineContent = { Text(user.name) },
+                content = { Text(user.name) },
                 supportingContent = subtitle?.let { { Text(it) } },
                 trailingContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {

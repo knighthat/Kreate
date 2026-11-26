@@ -34,11 +34,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -61,8 +63,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -166,7 +166,7 @@ fun SettingsItem(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
-        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        content = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = summary?.let { { SettingsSummary(it) } },
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -356,7 +356,7 @@ fun MainSwitch(
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         ListItem(
-            headlineContent = {
+            content = {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -385,7 +385,7 @@ fun <T> RadioSetting(
     Column(modifier.selectableGroup()) {
         options.forEach { option ->
             ListItem(
-                headlineContent = { Text(label(option)) },
+                content = { Text(label(option)) },
                 leadingContent = { RadioButton(selected = option == value, onClick = null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.selectable(
@@ -433,7 +433,7 @@ fun <T> ChoiceSetting(
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     options.forEach { option ->
                         ListItem(
-                            headlineContent = { Text(label(option)) },
+                            content = { Text(label(option)) },
                             leadingContent = {
                                 RadioButton(selected = option == value, onClick = null)
                             },
@@ -721,7 +721,7 @@ private fun SliderRow(
     modifier: Modifier,
     slider: @Composable () -> Unit,
 ) = ListItem(
-    headlineContent = {
+    content = {
         Text(
             text = title,
             maxLines = 1,
@@ -779,25 +779,35 @@ fun TextSetting(
             onDismissRequest = { open = false },
             title = { Text(title) },
             text = {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    singleLine = true,
-                    isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
-                    placeholder = placeholder?.let {
-                        {
-                            Text(
-                                it,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                    visualTransformation =
-                        if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
-                )
+                val placeholderText = placeholder?.let {
+                    @Composable {
+                        Text(
+                            it,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (hidden) {
+                    OutlinedSecureTextField(
+                        state = rememberSyncedTextFieldState(text) { text = it },
+                        isError = error != null,
+                        supportingText = error?.let { { Text(it) } },
+                        placeholder = placeholderText,
+                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                        textObfuscationMode = TextObfuscationMode.Hidden,
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        singleLine = true,
+                        isError = error != null,
+                        supportingText = error?.let { { Text(it) } },
+                        placeholder = placeholderText,
+                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    )
+                }
             },
             confirmButton = {
                 TextButton(

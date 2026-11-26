@@ -160,7 +160,7 @@ private fun SearchField(query: String, onSearch: (String) -> Unit) {
 @Composable
 private fun LibraryItem(library: LibraryRow, onClick: () -> Unit) =
     ListItem(
-        headlineContent = { Text(library.name) },
+        content = { Text(library.name) },
         supportingContent = {
             Column {
                 library.author?.let { Text(it) }

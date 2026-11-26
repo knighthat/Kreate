@@ -47,6 +47,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -528,6 +529,10 @@ private fun BallSlider(
         label = "ball",
     )
 
+    // Follows value, the caller keeps it; a drag moves the ball at once
+    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    SideEffect { state.value = value }
+
     // The icons beside the track, the unit under it all
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -535,10 +540,11 @@ private fun BallSlider(
     ) {
         leadingIcon?.invoke()
         Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = steps,
+            state = state,
+            onValueChange = {
+                state.value = it
+                onValueChange(it)
+            },
             enabled = enabled,
             onValueChangeFinished = onValueChangeFinished,
             interactionSource = interactionSource,
@@ -601,7 +607,7 @@ private fun ThinTrack(state: SliderState, fillFrom: Float?) {
             .fillMaxWidth()
             .height(MIDDLE_MARK_HEIGHT)
     ) {
-        val range = state.valueRange
+        val range = state.trackRange
         val span = range.endInclusive - range.start
         val fraction = if (span == 0f) 0f else ((state.value - range.start) / span).coerceIn(0f, 1f)
         // The slider lays the track out from the thumb's middle at the start to it at the end

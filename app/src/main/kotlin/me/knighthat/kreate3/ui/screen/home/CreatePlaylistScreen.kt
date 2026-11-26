@@ -336,7 +336,7 @@ internal fun PrivacyChoices(
     )
     PlaylistPrivacy.entries.forEach {
         ListItem(
-            headlineContent = { Text(stringResource(it.labelRes)) },
+            content = { Text(stringResource(it.labelRes)) },
             leadingContent = { RadioButton(selected = it == selected, onClick = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier.clickable(enabled = enabled) { onSelect(it) },
@@ -352,7 +352,7 @@ internal fun SwitchRow(
     enabled: Boolean,
     onChange: (Boolean) -> Unit,
 ) = ListItem(
-    headlineContent = { Text(title) },
+    content = { Text(title) },
     supportingContent = { Text(description) },
     trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),

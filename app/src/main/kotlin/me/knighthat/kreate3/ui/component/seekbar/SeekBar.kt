@@ -31,9 +31,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -87,11 +89,18 @@ fun SeekBar(item: MediaItem, isPlaying: Boolean, controller: PlaybackController)
 
     val total = duration ?: item.mediaMetadata.durationMs
     val shown = dragged?.let { fraction -> total?.let { (fraction * it).toLong() } } ?: position
+    // The slider shows the song's place as a fraction, the drag's while one is going
+    val fraction = dragged ?: total?.let { (position.toFloat() / it).coerceIn(0f, 1f) } ?: 0f
+    val sliderState = remember { SliderState() }
+    SideEffect { sliderState.value = fraction }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
-            value = dragged ?: total?.let { (position.toFloat() / it).coerceIn(0f, 1f) } ?: 0f,
-            onValueChange = { dragged = it },
+            state = sliderState,
+            onValueChange = {
+                dragged = it
+                sliderState.value = it
+            },
             onValueChangeFinished = {
                 val fraction = dragged
                 if (fraction != null && total != null) {

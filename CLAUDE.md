@@ -17,7 +17,8 @@ Android app (Kotlin, Jetpack Compose, Material 3), built with the Gradle wrapper
 
 ## Notes
 
-- Package/namespace is `me.knighthat.kreate3`; minSdk 24, compileSdk/targetSdk 37, Java 21
+- Package/namespace is `me.knighthat.kreate3`; minSdk 24, compileSdk 37.1
+  (`release(37) { minorApiLevel = 1 }`), targetSdk 37, Java 21
   source/target.
 - Release builds are minified and resource-shrunk by R8; obfuscation is off
   (`proguard-dontobfuscate.pro`) in every flavor but `patreon`.
