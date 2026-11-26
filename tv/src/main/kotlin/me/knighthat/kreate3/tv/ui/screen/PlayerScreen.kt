@@ -126,6 +126,7 @@ import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_from
 import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_missing
 import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_unavailable
+import me.knighthat.kreate3.composeapp.resources.second
 import me.knighthat.kreate3.composeapp.resources.semantic_pause
 import me.knighthat.kreate3.composeapp.resources.semantic_play
 import me.knighthat.kreate3.composeapp.resources.semantic_previous
@@ -158,6 +159,7 @@ import me.knighthat.kreate3.ui.screen.player.loadLyrics
 import me.knighthat.kreate3.ui.screen.player.lyricsQuery
 import me.knighthat.kreate3.ui.screen.player.shown
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.seconds
@@ -536,6 +538,8 @@ private fun Controls(
         playback.seekTo((playback.position() + step).coerceIn(0, end))
     }
     val dimmed = Color.White.copy(alpha = UNSELECTED_ALPHA + 0.2f)
+    val seekStepSeconds = (SEEK_STEP_MS / 1_000).toInt()
+    val seekStepLabel = pluralStringResource(Res.plurals.second, seekStepSeconds, seekStepSeconds)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(
@@ -578,7 +582,7 @@ private fun Controls(
                 )
                 PlayerButton(
                     R.drawable.fast_rewind,
-                    androidx.compose.ui.res.stringResource(R.string.semantic_rewind),
+                    androidx.compose.ui.res.stringResource(R.string.semantic_rewind, seekStepLabel),
                     { seekBy(-SEEK_STEP_MS) }
                 )
                 PlayerButton(
@@ -592,7 +596,10 @@ private fun Controls(
                 )
                 PlayerButton(
                     R.drawable.fast_forward,
-                    androidx.compose.ui.res.stringResource(R.string.semantic_fast_forward),
+                    androidx.compose.ui.res.stringResource(
+                        R.string.semantic_fast_forward,
+                        seekStepLabel
+                    ),
                     { seekBy(SEEK_STEP_MS) }
                 )
                 PlayerButton(

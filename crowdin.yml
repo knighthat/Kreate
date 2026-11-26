@@ -44,10 +44,13 @@ files:
   - source: /composeApp/src/commonMain/composeResources/values/plurals.xml
     translation: /composeApp/src/commonMain/composeResources/values-%android_code%/plurals.xml
     skip_untranslated_strings: true
-  # The shared texts Android code reads as R.string: notifications, and android.strings.xml's copies
-  # of compose resources
+  # The shared texts Android code reads as R.string: notifications, and the copies of compose
+  # resources
   - source: /composeApp/src/androidMain/res/values/*.strings.xml
     translation: /composeApp/src/androidMain/res/values-%android_code%/%original_file_name%
+    skip_untranslated_strings: true
+  - source: /composeApp/src/androidMain/res/values/plurals.xml
+    translation: /composeApp/src/androidMain/res/values-%android_code%/plurals.xml
     skip_untranslated_strings: true
   # TV's own texts
   - source: /tv/src/main/res/values/*.strings.xml

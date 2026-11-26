@@ -195,9 +195,10 @@ a settings panel, playback and the player screen are built.
   `window_background`; takes its colors from resources, the theme isn't there yet.
 - `res/` — `home`, `explore`, `account_circle`, player icons (`pause`, `skip_previous`,
   `skip_next`, `fast_rewind`, `fast_forward`, `lyrics`) and `semantic_rewind`,
-  `semantic_fast_forward`, `semantic_now_playing` (`semantics.strings.xml`), `tab_home`,
-  `tab_search`, `tab_discover`,
-  `setting_description_sign_in_no_webview`, `*_trust_self_signed_certificate*`
+  `semantic_fast_forward`, `semantic_now_playing` (`semantics.strings.xml`), `tab_*` and
+  `screen_discover_failed` (`screens.strings.xml`), `action_backspace`, `action_see_more`
+  (`actions.strings.xml`), `setting_description_sign_in_no_webview`,
+  `*_trust_self_signed_certificate*`, `*_background_playback*` (`settings.strings.xml`)
   (the other texts, the account
   icons,
   `search` and `settings` are `:composeApp`'s); `Theme.Kreate` (dark window background; `ic_splash`

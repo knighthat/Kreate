@@ -176,9 +176,9 @@ Also in `commonMain`: `LanguageSelector.kt` (takes a BCP 47 tag, not a `Locale`)
 
 Texts (`commonMain/composeResources/values/`, see `strings.md`): the shared code's strings and
 plurals,
-read as `Res.string.x`; `androidMain/res/values/android.strings.xml` holds Android-resource copies
-of the
-ones `R.string` readers still need. New in `commonMain` for them: `ui/component/UiText.kt` (`UiText`
+read as `Res.string.x`; `androidMain/res/values/` holds Android-resource copies of the ones
+`R.string` readers still need, in the files of the same names (`*.strings.xml`, `plurals.xml`). New
+in `commonMain` for them: `ui/component/UiText.kt` (`UiText`
 `Res`/`Plural`/`Plain`/`Join`, `asString()` in a composition, `get()` in a coroutine),
 `ui/component/DecimalText.kt` (`decimalText`, `expect`, actuals in `androidMain` and `jvmMain`).
 Moved there with them: `notification/UndoMessage.kt` (suspend `undoMessage(text, undo)`),
@@ -189,6 +189,6 @@ Moved there with them: `notification/UndoMessage.kt` (suspend `undoMessage(text,
 `UiText`;
 `itemName`, `named`, `serverFailure`, `youTubeFailure`). No `Resources`-based twins are left: code
 that
-can't suspend reads the few keys it needs from `android.strings.xml` (`MediaItemDsl`'s
+can't suspend reads the few keys it needs from those copies (`MediaItemDsl`'s
 `sourceNameOf`);
 `ui/component/DownloadStageLabels.kt` has `DownloadStage.labelRes`.

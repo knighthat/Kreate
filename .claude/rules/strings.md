@@ -66,10 +66,11 @@ How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, pub
   write `'` and `"` plain in them (never `\'`), and a literal percent sign as `%` (never `%%`).
 - `Res.string.x` is a `StringResource`, not an `Int`: an API that takes `@StringRes` can't take it.
 
-`composeApp/src/androidMain/res/values/android.strings.xml` holds Android-resource copies of the
-texts that code reading `R.string` still needs (notifications, Android Auto, the playback service,
-`MediaItem` subtitles, TV's `AppR`), with the quotes escaped and
-`%%` for the percent sign. It is generated from the compose resources: change the text in
+`composeApp/src/androidMain/res/values/` holds Android-resource copies of the texts that code
+reading `R.string` still needs (notifications, Android Auto, the playback service, `MediaItem`
+subtitles, TV's `AppR`), each in the file of the same name as its compose resource, with the
+quotes escaped and `%%` for the percent sign. It is generated from the compose resources: change the
+text in
 `composeResources` and in the copy, and delete the copy once nothing reads `R.string.<key>` of it.
 `notifications.strings.xml` stays an Android resource (notification builders can't suspend).
 

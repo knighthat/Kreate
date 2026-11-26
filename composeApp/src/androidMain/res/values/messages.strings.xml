@@ -16,24 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Button texts and menu items. -->
-<!-- Copies of texts in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<!-- Copies of the errors and snackbar messages in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
 <resources>
-    <string name="action_search">Search</string>
-    <string name="action_clear">Clear</string>
-    <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
-    <string name="quoted">\"%1$s\"</string>
-    <string name="source_ytm" translatable="false">YouTube Music</string>
-    <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
-    <string name="source_local">On device</string>
-    <!-- %1$d is a whole number, the percentage sign follows it -->
-    <string name="percent">%1$d%%</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="kib">%1$s KiB</string>
-    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
-    <string name="mib">%1$s MiB</string>
-    <string name="playlist_type_monthly">Monthly</string>
-    <string name="app_name" translatable="false">Kreate</string>
     <string name="error_reason_unknown">something went wrong</string>
     <string name="error_download_failed">Couldn\'t download</string>
     <string name="error_nothing_to_play">Nothing to play</string>
@@ -86,51 +70,4 @@
     <string name="snackbar_changes_saved">Changes saved</string>
     <string name="error_playlist_changed_on_server">The playlist changed on the server, your changes weren\'t saved</string>
     <string name="snackbar_this_playlist">this playlist</string>
-    <plurals name="song">
-        <item quantity="one">%1$d song</item>
-        <item quantity="other">%1$d songs</item>
-    </plurals>
-    <plurals name="minute">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
-    <plurals name="second">
-        <item quantity="one">%1$d second</item>
-        <item quantity="other">%1$d seconds</item>
-    </plurals>
-    <plurals name="playlist">
-        <item quantity="one">%1$d playlist</item>
-        <item quantity="other">%1$d playlists</item>
-    </plurals>
-    <plurals name="unit_song">
-        <item quantity="one">song</item>
-        <item quantity="other">songs</item>
-    </plurals>
-    <plurals name="unit_album">
-        <item quantity="one">album</item>
-        <item quantity="other">albums</item>
-    </plurals>
-    <!--<editor-fold defaultstate="collapsed" desc="Tabs">-->
-    <string name="tab_songs">Songs</string>
-    <string name="tab_albums">Albums</string>
-    <string name="tab_artists">Artists</string>
-    <string name="tab_playlists">Playlists</string>
-    <string name="screen_title_account">Account</string>
-    <string name="screen_title_history">History</string>
-    <string name="screen_title_statistics">Statistics</string>
-    <string name="screen_title_liked">Liked</string>
-    <string name="screen_title_disliked">Disliked</string>
-    <string name="screen_title_downloaded">Downloaded</string>
-    <string name="screen_title_switch_profile">Switch profile</string>
-    <string name="semantic_settings">Settings</string>
-    <string name="semantic_add_to_queue">Add to queue</string>
-    <string name="semantic_more">More</string>
-    <string name="semantic_play_all">Play all</string>
-    <string name="semantic_play_next">Play next</string>
-    <string name="semantic_shuffle">Shuffle</string>
-    <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
-    <string name="status_couldnt_read_backup">Couldn\'t read the backup</string>
-    <string name="status_unknown_file">Unknown file</string>
-    <string name="action_sign_in">Sign in</string>
-    <string name="screen_title_sign_in">Sign in</string>
 </resources>

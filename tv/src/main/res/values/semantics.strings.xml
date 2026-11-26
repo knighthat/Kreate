@@ -18,7 +18,9 @@
 
 <!-- Descriptions of icons only KreateTV has, read out by a screen reader. -->
 <resources>
-    <string name="semantic_rewind">Rewind 10 seconds</string>
-    <string name="semantic_fast_forward">Forward 10 seconds</string>
+    <!-- %1$s is a counted time, e.g. "10 seconds", from the plural second -->
+    <string name="semantic_rewind">Rewind %1$s</string>
+    <!-- %1$s is a counted time, e.g. "10 seconds", from the plural second -->
+    <string name="semantic_fast_forward">Forward %1$s</string>
     <string name="semantic_now_playing">Now playing</string>
 </resources>
