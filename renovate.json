@@ -3,8 +3,18 @@
   "extends": [
     "config:recommended"
   ],
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 20,
   "ignorePaths": [
     ".ignore.d/**"
+  ],
+  "packageRules": [
+    {
+      "description": "CI builds on JDK 21 like the project (Java 21): setup-java of the GitHub workflows and the GitLab build image",
+      "matchDepNames": [
+        "java-jdk",
+        "eclipse-temurin"
+      ],
+      "allowedVersions": "<22"
+    }
   ]
 }

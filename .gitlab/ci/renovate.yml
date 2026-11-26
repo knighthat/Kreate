@@ -10,6 +10,12 @@
 # Needs the CI/CD variable RENOVATE_TOKEN (masked; a project or personal access token with the api
 # and write_repository scopes). GITHUB_COM_TOKEN (masked; a GitHub token without scopes) is
 # optional, it lifts GitHub's rate limit when looking up releases of dependencies hosted there.
+#
+# A Gradle update runs the repository's ./gradlew wrapper (allowed by
+# RENOVATE_ALLOWED_UNSAFE_EXECUTIONS, a bot setting renovate.json can't give) so the wrapper's
+# distributionSha256Sum and scripts follow the new version; without it Renovate changes only
+# distributionUrl and the old checksum fails every build. That runs the project's Gradle
+# configuration inside this job, which holds RENOVATE_TOKEN.
 
 renovate:
   image:
@@ -21,6 +27,7 @@ renovate:
     RENOVATE_REPOSITORIES: $CI_PROJECT_PATH
     RENOVATE_ONBOARDING: "false"
     RENOVATE_REQUIRE_CONFIG: required
+    RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: '["gradleWrapper"]'
     LOG_LEVEL: info
   # optional: the scheduled and manual runs have no release job to wait for
   needs:
