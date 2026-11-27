@@ -54,8 +54,11 @@ internal class UserArtistRepositoryImpl(
         origins: Set<Origin>,
         followedOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Flow<PagingData<UserArtistView>> =
-        paged(order, filter = filter(origins, excluded, followedOnly))
+        paged(order, filter = filter(origins, excluded, followedOnly, query)) {
+            it.bindSearch(query)
+        }
 
     override suspend fun list(
         order: SortOrder<UserArtistSort>,
@@ -82,15 +85,19 @@ internal class UserArtistRepositoryImpl(
         origins: Set<Origin>,
         followedOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Int {
         val userId = scope.awaitId()
         return userArtistDao.count(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_artist_view WHERE user_id = ?
-                    ${filter(origins, excluded, followedOnly)}
+                    ${filter(origins, excluded, followedOnly, query)}
                 """.trimIndent(),
-                onBindStatement = { it.bindText(1, userId) },
+                onBindStatement = {
+                    it.bindText(1, userId)
+                    it.bindSearch(query)
+                },
             )
         )
     }
@@ -99,16 +106,20 @@ internal class UserArtistRepositoryImpl(
         origins: Set<Origin>,
         followedOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): UserArtistView? {
         val userId = scope.awaitId()
         return userArtistDao.first(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_artist_view WHERE user_id = ?
-                    ${filter(origins, excluded, followedOnly)}
+                    ${filter(origins, excluded, followedOnly, query)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
-                onBindStatement = { it.bindText(1, userId) },
+                onBindStatement = {
+                    it.bindText(1, userId)
+                    it.bindSearch(query)
+                },
             )
         )?.toModel()
     }
@@ -242,7 +253,14 @@ internal class UserArtistRepositoryImpl(
         // A follow is a time, -1 is a dislike
         const val FOLLOWED = "AND follow_since >= 0"
 
-        fun filter(origins: Set<Origin>, excluded: Set<Origin>, followedOnly: Boolean) =
-            originFilter(origins, excluded) + if (followedOnly) " $FOLLOWED" else ""
+        /** @param query adds [SEARCH] unless blank, see [bindSearch] */
+        fun filter(
+            origins: Set<Origin>,
+            excluded: Set<Origin>,
+            followedOnly: Boolean,
+            query: String = "",
+        ) = originFilter(origins, excluded) +
+                (if (followedOnly) " $FOLLOWED" else "") +
+                if (query.isBlank()) "" else " $SEARCH"
     }
 }

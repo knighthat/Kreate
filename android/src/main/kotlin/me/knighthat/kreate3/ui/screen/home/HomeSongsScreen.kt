@@ -20,6 +20,7 @@ package me.knighthat.kreate3.ui.screen.home
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -55,6 +56,7 @@ import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
@@ -86,6 +88,7 @@ fun HomeSongsScreen(
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val recognitionEnabled by Preferences.SHAZAM_ENABLED.state.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the songs liked on YouTube are brought up to date
@@ -98,6 +101,8 @@ fun HomeSongsScreen(
         filters = filters,
         onToggleOrigin = viewModel.filter::toggle,
         onFilter = viewModel::filter,
+        query = query,
+        onQueryChange = viewModel.search::type,
         onAction = rememberQueueActions(viewModel::allSongs),
         onSongClick = rememberSongTap(
             Preferences.HOME_SONGS_TAP_RADIO,
@@ -123,6 +128,8 @@ private fun HomeSongsContent(
     filters: SongFilters,
     onToggleOrigin: (Origin) -> Unit,
     onFilter: ((SongFilters) -> SongFilters) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onAction: (QueueAction) -> Unit,
     onSongClick: (MediaItem) -> Unit,
     onSearch: () -> Unit,
@@ -137,7 +144,8 @@ private fun HomeSongsContent(
 ) {
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    ScrollToTopOnFilter(listState, songs, origins to filters)
+    // Spaces around the words don't change the list
+    ScrollToTopOnFilter(listState, songs, Triple(origins, filters, query.trim()))
 
     ProvideDownloadProgress(downloadButtons) {
         HomeScaffold(
@@ -163,6 +171,14 @@ private fun HomeSongsContent(
                     downloadButtons,
                     { downloadButtons = it },
                     onDismiss,
+                )
+            },
+            search = {
+                FilterField(
+                    text = query,
+                    onTextChange = onQueryChange,
+                    hint = stringResource(R.string.screen_songs_hint_search),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             },
         ) { padding ->
@@ -327,6 +343,8 @@ private fun HomeSongsPreview() = PreviewTheme {
         filters = SongFilters(),
         onToggleOrigin = {},
         onFilter = {},
+        query = "",
+        onQueryChange = {},
         onAction = {},
         onSongClick = {},
         onSearch = {},

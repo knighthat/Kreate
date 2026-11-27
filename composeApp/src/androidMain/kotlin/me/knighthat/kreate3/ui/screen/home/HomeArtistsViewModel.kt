@@ -39,7 +39,9 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.liveArtists
 import me.knighthat.kreate3.ui.component.isFollowed
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.SearchText
 
 /**
  * The artists in the active user's library, then the ones followed on the external sources. Pages are kept while the screen lives.
@@ -69,12 +71,19 @@ class HomeArtistsViewModel(
      */
     val followedOnly: StateFlow<Boolean> = _followedOnly.asStateFlow()
 
-    val artists = combine(filter.choice, _followedOnly, ::Pair)
-        .flatMapLatest { (picked, only) ->
+    /**
+     * What the search bar holds: the tab shows only the artists whose name contain it, every
+     * one while blank.
+     */
+    val search = SearchText()
+
+    val artists = combine(filter.choice, _followedOnly, search.query, ::Triple)
+        .flatMapLatest { (picked, only, query) ->
             artistRepository.all(
                 origins = picked.shown,
                 followedOnly = only,
                 excluded = picked.excluded,
+                query = query,
             )
         }
         .map { page -> page.map { it.toMediaItem() } }
@@ -82,8 +91,8 @@ class HomeArtistsViewModel(
 
     /** The artists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
-        combine(filter.live, _followedOnly) { list, only ->
-            if (only) list.filter { it.isFollowed } else list
+        combine(filter.live, _followedOnly, search.query) { list, only, query ->
+            list.filter { (!only || it.isFollowed) && it.matches(query) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /** Whether the user's pull to refresh is waiting for the items of the external sources. */
@@ -105,8 +114,12 @@ class HomeArtistsViewModel(
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
         val only = _followedOnly.value
-        return pickRandom(artistRepository.count(picked.shown, only, picked.excluded), live.value) {
-            artistRepository.random(picked.shown, only, picked.excluded)?.toMediaItem()
+        val query = search.current
+        return pickRandom(
+            artistRepository.count(picked.shown, only, picked.excluded, query),
+            live.value
+        ) {
+            artistRepository.random(picked.shown, only, picked.excluded, query)?.toMediaItem()
         }
     }
 }

@@ -55,6 +55,7 @@ import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -91,6 +92,7 @@ fun DownloadedScreen(
     val songs by viewModel.songs.collectAsStateWithLifecycle()
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val selected by viewModel.origins.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
     val showDisliked by viewModel.showDisliked.collectAsStateWithLifecycle()
     val hidesDisliked by viewModel.hidesDisliked.collectAsStateWithLifecycle()
@@ -114,6 +116,8 @@ fun DownloadedScreen(
         onBack = onBack,
         onOpenQueue = onOpenQueue,
         onToggleOrigin = viewModel::toggleOrigin,
+        query = query,
+        onQueryChange = viewModel.search::type,
         onToggleOrder = viewModel::toggleOrder,
         onToggleDisliked = viewModel::toggleDisliked,
         onPlay = { onPlay(it.item) },
@@ -139,6 +143,8 @@ private fun DownloadedContent(
     onBack: () -> Unit,
     onOpenQueue: () -> Unit,
     onToggleOrigin: (Origin) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onToggleOrder: () -> Unit,
     onToggleDisliked: () -> Unit,
     onPlay: (DownloadedRow) -> Unit,
@@ -149,15 +155,15 @@ private fun DownloadedContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     // Delete all and the empty text speak of what's shown while some songs are hidden
-    val filtered = !selected.isEmpty || hidesDisliked
+    val filtered = !selected.isEmpty || hidesDisliked || query.isNotBlank()
     val listState = rememberLazyListState()
 
     // Another order or filter starts at the top, coming back to the page keeps the place
-    val query = "$newestFirst $selected $showDisliked"
+    val shownFilter = "$newestFirst $selected $showDisliked ${query.trim()}"
     var shownQuery by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(query) {
-        if (shownQuery != null && shownQuery != query) listState.scrollToItem(0)
-        shownQuery = query
+    LaunchedEffect(shownFilter) {
+        if (shownQuery != null && shownQuery != shownFilter) listState.scrollToItem(0)
+        shownQuery = shownFilter
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var configuring by rememberSaveable { mutableStateOf(false) }
@@ -213,6 +219,19 @@ private fun DownloadedContent(
                     UnfinishedItem(it, unfinishedActions, showBadges = true)
                 }
             }
+
+            // Where the source chips used to be, above the songs; nothing to search without any
+            if (songs != null && (songs.isNotEmpty() || filtered))
+                item(key = "search") {
+                    FilterField(
+                        text = query,
+                        onTextChange = onQueryChange,
+                        hint = stringResource(R.string.screen_downloaded_hint_search),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
 
             if (songs?.isEmpty() == true)
                 item(key = "empty") {
@@ -388,6 +407,8 @@ private fun DownloadedSample(storage: StorageUse) {
         onBack = {},
         onOpenQueue = {},
         onToggleOrigin = {},
+        query = "",
+        onQueryChange = {},
         onToggleOrder = {},
         onToggleDisliked = {},
         onPlay = {},

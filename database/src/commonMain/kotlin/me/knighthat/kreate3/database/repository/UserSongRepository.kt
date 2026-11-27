@@ -48,12 +48,15 @@ interface UserSongRepository {
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
      * @param withDisliked keeps the songs the user disliked
+     * @param query only the songs whose title, artists or album contain it, as [search] matches;
+     * every song when blank
      */
     fun all(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
         withDisliked: Boolean = false,
+        query: String = "",
     ): Flow<PagingData<UserSongView>>
 
     /**
@@ -62,12 +65,14 @@ interface UserSongRepository {
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
      * @param withDisliked keeps the songs the user disliked
+     * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     suspend fun list(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
         withDisliked: Boolean = false,
+        query: String = "",
     ): List<UserSongView>
 
     /**
@@ -75,11 +80,13 @@ interface UserSongRepository {
      *
      * @param origins only the songs from these, every liked song when empty
      * @param excluded never the songs from these, even when in [origins]
+     * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     fun liked(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.LIKED_AT, SortDirection.DESCENDING),
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): Flow<PagingData<UserSongView>>
 
     /** The origins the liked songs are from. It follows changes in the database. */
@@ -87,11 +94,12 @@ interface UserSongRepository {
 
     /**
      * Every liked song of [origins] right now, all at once, every origin when empty, none of
-     * [excluded].
+     * [excluded], only the ones matching [query] unless it's blank (see [liked]).
      */
     suspend fun listLiked(
         origins: Set<Origin>,
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): List<UserSongView>
 
     /**
@@ -128,11 +136,13 @@ interface UserSongRepository {
      * unless [order] says otherwise.
      *
      * @param reversed the playlist's order from its end, for no [order]
+     * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     fun ofPlaylist(
         playlistId: Long,
         order: SortOrder<UserSongSort>? = null,
         reversed: Boolean = false,
+        query: String = "",
     ): Flow<PagingData<UserSongView>>
 
     /** Every song of [ofPlaylist] right now, all at once, in the same order. */
@@ -140,6 +150,7 @@ interface UserSongRepository {
         playlistId: Long,
         order: SortOrder<UserSongSort>? = null,
         reversed: Boolean = false,
+        query: String = "",
     ): List<UserSongView>
 
     /**
@@ -163,11 +174,13 @@ interface UserSongRepository {
      *
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
+     * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     fun disliked(
         origins: Set<Origin>,
         newestFirst: Boolean,
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): Flow<PagingData<DislikedSong>>
 
     /** The origins the disliked songs are from. It follows changes in the database. */
@@ -177,6 +190,7 @@ interface UserSongRepository {
     suspend fun listDisliked(
         origins: Set<Origin>,
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): List<UserSongView>
 
     /**

@@ -58,8 +58,10 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.livePlaylists
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.screen.SearchText
 
 /**
  * The playlists of the active user, then their playlists on the external sources. Pages are kept while the screen lives.
@@ -109,12 +111,19 @@ class HomePlaylistsViewModel(
     private val monthly = combine(_monthlyOnly, offersMonthly) { only, offered -> only && offered }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    val playlists = combine(filter.choice, monthly, ::Pair)
-        .flatMapLatest { (picked, only) ->
+    /**
+     * What the search bar holds: the tab shows only the playlists whose name contains it, every
+     * one while blank. The playlists still being imported show whatever it holds.
+     */
+    val search = SearchText()
+
+    val playlists = combine(filter.choice, monthly, search.query, ::Triple)
+        .flatMapLatest { (picked, only, query) ->
             playlistRepository.all(
                 origins = picked.shown,
                 monthlyOnly = only,
                 excluded = picked.excluded,
+                query = query,
             )
         }
         .map { page -> page.map { it.toMediaItem() } }
@@ -123,8 +132,9 @@ class HomePlaylistsViewModel(
     /** The playlists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
         // None of them is monthly
-        combine(filter.live, monthly) { list, only -> if (only) emptyList() else list }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
+        combine(filter.live, monthly, search.query) { list, only, query ->
+            if (only) emptyList() else list.filter { it.matches(query) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /**
      * The playlists of files being imported that aren't made yet, shown above the others whatever
@@ -137,8 +147,16 @@ class HomePlaylistsViewModel(
      * others while the filter shows YouTube's playlists.
      */
     val created: StateFlow<List<CreatedPlaylist>> =
-        combine(createdPlaylists.waiting, filter.choice, monthly) { list, picked, only ->
-            if (only || !picked.keeps(Origin.YOUTUBE)) emptyList() else list
+        combine(
+            createdPlaylists.waiting,
+            filter.choice,
+            monthly,
+            search.query,
+        ) { list, picked, only, query ->
+            if (only || !picked.keeps(Origin.YOUTUBE))
+                emptyList()
+            else
+                list.filter { query.isEmpty() || it.name.contains(query, ignoreCase = true) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
@@ -177,9 +195,10 @@ class HomePlaylistsViewModel(
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
         val only = monthly.value
-        val stored = playlistRepository.count(picked.shown, only, picked.excluded)
+        val query = search.current
+        val stored = playlistRepository.count(picked.shown, only, picked.excluded, query)
         return pickRandom(stored, live.value) {
-            playlistRepository.random(picked.shown, only, picked.excluded)?.toMediaItem()
+            playlistRepository.random(picked.shown, only, picked.excluded, query)?.toMediaItem()
         }
     }
 

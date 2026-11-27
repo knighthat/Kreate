@@ -388,6 +388,82 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun allAndListTakeAQuery() = runBlocking {
+        addSong("red", origin = Origin.LOCAL)
+        addSong("redder", origin = Origin.YOUTUBE)
+        addSong("blue", origin = Origin.LOCAL)
+        listOf("red", "redder", "blue").forEach { librarySong(it) }
+
+        assertEquals(listOf("red", "redder"), songs.all(query = " red ").asList().map { it.songId })
+        assertEquals(listOf("red", "redder"), songs.list(query = "red").map { it.songId })
+        assertEquals(
+            listOf("red"),
+            songs.list(excluded = setOf(Origin.YOUTUBE), query = "red").map { it.songId },
+        )
+        // A blank query keeps every song
+        assertEquals(listOf("blue", "red", "redder"), songs.list(query = "  ").map { it.songId })
+    }
+
+    @Test
+    fun likedAndDislikedSongsTakeAQuery() = runBlocking {
+        listOf("red", "redder", "blue", "reddish", "bluish").forEach { addSong(it) }
+        librarySong("red", liked)
+        librarySong("redder", liked)
+        librarySong("blue", liked)
+        librarySong("reddish", DISLIKED)
+        librarySong("bluish", DISLIKED)
+
+        assertEquals(
+            setOf("red", "redder"),
+            songs.liked(query = "red").asList().map { it.songId }.toSet(),
+        )
+        assertEquals(
+            setOf("red", "redder"),
+            songs.listLiked(emptySet(), query = "red").map { it.songId }.toSet(),
+        )
+        assertEquals(
+            listOf("reddish"),
+            songs.disliked(emptySet(), newestFirst = true, query = "red").asList()
+                .map { it.song.songId },
+        )
+        assertEquals(
+            listOf("bluish"),
+            songs.listDisliked(emptySet(), query = "blu").map { it.songId },
+        )
+    }
+
+    @Test
+    fun playlistSongsTakeAQuery() = runBlocking {
+        listOf("red", "blue", "redder").forEach {
+            addSong(it)
+            librarySong(it)
+        }
+        val playlistId = database.userPlaylistDao().upsert(
+            UserPlaylistEntity(
+                userId = USER,
+                origin = Origin.LOCAL,
+                name = "Mix",
+                createdAt = EPOCH,
+                updatedAt = EPOCH
+            )
+        )
+        database.userPlaylistDao().addSong(SongPlaylistMapEntity("redder", playlistId, 1))
+        database.userPlaylistDao().addSong(SongPlaylistMapEntity("blue", playlistId, 2))
+        database.userPlaylistDao().addSong(SongPlaylistMapEntity("red", playlistId, 3))
+
+        // The playlist's order stays, its pattern comes after the playlist's id
+        assertEquals(
+            listOf("redder", "red"),
+            songs.ofPlaylist(playlistId, query = "red").asList().map { it.songId },
+        )
+        assertEquals(
+            listOf("red", "redder"),
+            songs.listOfPlaylist(playlistId, reversed = true, query = "red").map { it.songId },
+        )
+        assertEquals(3, songs.listOfPlaylist(playlistId, query = " ").size)
+    }
+
+    @Test
     fun anUnavailableSongIsHidden() = runBlocking {
         addSong("here")
         addSong("gone", unavailableSince = EPOCH)
@@ -933,6 +1009,25 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertEquals(1, albums.count(excluded = tube))
         assertEquals("localArtist", artists.random(excluded = tube)?.artistId)
         assertNull(albums.random(excluded = Origin.entries.toSet()))
+    }
+
+    @Test
+    fun albumsAndArtistsTakeAQuery() = runBlocking {
+        listOf("Red album", "Blue album").forEach {
+            addAlbum(it)
+            albums.save(UserAlbum(it))
+        }
+        listOf("Red band", "Blue band").forEach {
+            addArtist(it)
+            artists.save(UserArtist(it))
+        }
+
+        assertEquals(listOf("Red album"), albums.all(query = "red").asList().map { it.albumId })
+        assertEquals(1, albums.count(query = "blue"))
+        assertEquals("Blue album", albums.random(query = "blue")?.albumId)
+        assertEquals(listOf("Red band"), artists.all(query = "red").asList().map { it.artistId })
+        assertEquals(2, artists.count(query = "band"))
+        assertNull(artists.random(query = "green"))
     }
     //</editor-fold>
 

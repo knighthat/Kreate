@@ -42,8 +42,10 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.liveAlbums
 import me.knighthat.kreate3.ui.component.isBookmarked
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.screen.SearchText
 
 /**
  * The albums in the active user's library, then the ones saved on the external sources. Pages are kept while the screen lives.
@@ -74,12 +76,19 @@ class HomeAlbumsViewModel(
      */
     val bookmarkedOnly: StateFlow<Boolean> = _bookmarkedOnly.asStateFlow()
 
-    val albums = combine(filter.choice, _bookmarkedOnly, ::Pair)
-        .flatMapLatest { (picked, only) ->
+    /**
+     * What the search bar holds: the tab shows only the albums whose title or artists contain it, every
+     * one while blank.
+     */
+    val search = SearchText()
+
+    val albums = combine(filter.choice, _bookmarkedOnly, search.query, ::Triple)
+        .flatMapLatest { (picked, only, query) ->
             albumRepository.all(
                 origins = picked.shown,
                 bookmarkedOnly = only,
                 excluded = picked.excluded,
+                query = query,
             )
         }
         .map { page -> page.map { it.toMediaItem() } }
@@ -87,8 +96,8 @@ class HomeAlbumsViewModel(
 
     /** The albums of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
-        combine(filter.live, _bookmarkedOnly) { list, only ->
-            if (only) list.filter { it.isBookmarked } else list
+        combine(filter.live, _bookmarkedOnly, search.query) { list, only, query ->
+            list.filter { (!only || it.isBookmarked) && it.matches(query) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /** Whether the user's pull to refresh is waiting for the items of the external sources. */
@@ -110,8 +119,12 @@ class HomeAlbumsViewModel(
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
         val only = _bookmarkedOnly.value
-        return pickRandom(albumRepository.count(picked.shown, only, picked.excluded), live.value) {
-            albumRepository.random(picked.shown, only, picked.excluded)?.toMediaItem()
+        val query = search.current
+        return pickRandom(
+            albumRepository.count(picked.shown, only, picked.excluded, query),
+            live.value
+        ) {
+            albumRepository.random(picked.shown, only, picked.excluded, query)?.toMediaItem()
         }
     }
 

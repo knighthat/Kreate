@@ -19,6 +19,8 @@ package me.knighthat.kreate3.ui.screen.detail
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
@@ -37,10 +40,12 @@ import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.QueueActionRow
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SearchBarToggle
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
@@ -58,14 +63,21 @@ fun OpenSubsonicArtistSongsScreen(
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: OpenSubsonicArtistSongsViewModel = koinViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.shown.collectAsStateWithLifecycle()
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
+    // What the list shows, the search's songs while it has one
     val songs: suspend () -> List<MediaItem> =
-        { (viewModel.state.value as? LiveState.Ready)?.value.orEmpty() }
+        { (viewModel.shown.value as? LiveState.Ready)?.value.orEmpty() }
 
     viewModel.RefreshOnPull {
         OpenSubsonicArtistSongsContent(
             name = viewModel.name,
             state = state,
+            searching = searching,
+            onToggleSearching = viewModel::toggleSearching,
+            query = query,
+            onQueryChange = viewModel.search::type,
             onRetry = viewModel::load,
             onBack = onBack,
             onAction = rememberQueueActions(songs),
@@ -76,10 +88,18 @@ fun OpenSubsonicArtistSongsScreen(
     }
 }
 
+/**
+ * @param searching whether the search bar shows under the queue's buttons, turned on from the
+ * sheet; [query] is what it holds, [state] has the songs it finds
+ */
 @Composable
 private fun OpenSubsonicArtistSongsContent(
     name: String?,
     state: LiveState<List<MediaItem>>,
+    searching: Boolean,
+    onToggleSearching: () -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
     onAction: (QueueAction) -> Unit,
@@ -108,6 +128,17 @@ private fun OpenSubsonicArtistSongsContent(
             ) {
                 if (songs.isNotEmpty())
                     item(key = "queue-actions") { QueueActionRow(onAction) }
+                if (searching)
+                    item(key = "search") {
+                        FilterField(
+                            text = query,
+                            onTextChange = onQueryChange,
+                            hint = stringResource(R.string.screen_songs_by_hint_search),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
                 items(songs, key = { it.mediaId }) { song ->
                     SongItem(
                         song,
@@ -126,6 +157,7 @@ private fun OpenSubsonicArtistSongsContent(
             onDismiss = { sheetOpen = false },
             actions = null,
             options = {
+                SearchBarToggle(searching, onToggle = onToggleSearching)
                 DownloadButtonsToggle(downloadButtons, enabled = downloadButtons || hasSongs) {
                     downloadButtons = !downloadButtons
                 }
@@ -139,6 +171,10 @@ private fun OpenSubsonicArtistSongsPreview() = PreviewTheme {
     OpenSubsonicArtistSongsContent(
         name = "Neon Coast",
         state = LiveState.Ready(previewSongs(Origin.OPEN_SUBSONIC)),
+        searching = true,
+        onToggleSearching = {},
+        query = "",
+        onQueryChange = {},
         onRetry = {},
         onBack = {},
         onAction = {},

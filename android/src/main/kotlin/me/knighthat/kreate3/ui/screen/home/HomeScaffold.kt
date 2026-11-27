@@ -143,13 +143,16 @@ private class ToolbarScroll : NestedScrollConnection {
 }
 
 /**
- * One row under the title: [actions] then a button opening the tab's options, at the end.
+ * One row under the title: [search] taking the room left, then [actions] and a button opening the
+ * tab's options, at the end.
  *
+ * @param search the tab's search bar, `null` for none
  * @param onConfigure opens the options, `null` for a tab without them
  */
 @Composable
 private fun HomeToolbar(
     scroll: ToolbarScroll,
+    search: (@Composable () -> Unit)?,
     actions: @Composable RowScope.() -> Unit,
     onConfigure: (() -> Unit)?,
 ) {
@@ -171,6 +174,13 @@ private fun HomeToolbar(
             .background(MaterialTheme.colorScheme.surfaceDim)
             .padding(end = 4.dp),
     ) {
+        search?.let {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .padding(start = 16.dp, end = 8.dp)
+            ) { it() }
+        }
         actions()
         onConfigure?.let { ConfigButton(it) }
     }
@@ -178,11 +188,13 @@ private fun HomeToolbar(
 
 /**
  * The frame of a home tab: a large top bar named [title] that collapses when the scrollable
- * [content] is scrolled, over a row with a button opening [sheet] that hides while the list
- * scrolls down. The tab's source chips are in its [sheet].
+ * [content] is scrolled, over a row with a [search] bar and a button opening [sheet] that hides
+ * while the list scrolls down. The tab's source chips are in its [sheet].
  *
  * @param sheet the tab's options, a [me.knighthat.kreate3.ui.component.ConfigSheet] that calls
  * `onDismiss` once closed; `null` for no button
+ * @param search a search bar narrowing [content] ([me.knighthat.kreate3.ui.component.FilterField]),
+ * filling the toolbar before [actions]; `null` for none
  * @param actions buttons the toolbar shows before the sheet's button, for actions used too often
  * to sit in the sheet
  * @param refreshing whether a pull to refresh is waiting for fresh data, see [onRefresh]
@@ -202,6 +214,7 @@ fun HomeScaffold(
     refreshing: Boolean = false,
     onRefresh: () -> Unit = {},
     sheet: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    search: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -217,6 +230,7 @@ fun HomeScaffold(
                 HomeTopBar(title, scrollBehavior, onSearch, onProfile, onSettings)
                 HomeToolbar(
                     toolbarScroll,
+                    search,
                     actions,
                     sheet?.let { { configuring = true } },
                 )

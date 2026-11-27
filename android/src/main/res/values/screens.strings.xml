@@ -91,6 +91,24 @@
     <string name="screen_lyrics_status_unavailable">%1$s has no lyrics for %2$s.</string>
     <!-- %1$s is the name of the lyrics provider that supplied the lyrics (proper noun, don't decline it), shown as a credit -->
     <string name="screen_lyrics_status_from">From %1$s</string>
+    <!-- Placeholder of the search bar on the Songs tab of the home screen; what the user types narrows the songs of their library shown there -->
+    <string name="screen_songs_hint_search">Search songs</string>
+    <!-- Placeholder of the search bar on the Albums tab of the home screen; what the user types narrows the albums of their library shown there -->
+    <string name="screen_albums_hint_search">Search albums</string>
+    <!-- Placeholder of the search bar on the Artists tab of the home screen; what the user types narrows the artists of their library shown there -->
+    <string name="screen_artists_hint_search">Search artists</string>
+    <!-- Placeholder of the search bar on the Playlists tab of the home screen; what the user types narrows the playlists shown there by name -->
+    <string name="screen_playlists_hint_search">Search playlists</string>
+    <!-- Placeholder of the search bar on the page of songs the user liked; what the user types narrows the songs shown there -->
+    <string name="screen_liked_hint_search">Search liked songs</string>
+    <!-- Placeholder of the search bar on the page of songs the user disliked; what the user types narrows the songs shown there -->
+    <string name="screen_disliked_hint_search">Search disliked songs</string>
+    <!-- Placeholder of the search bar on the page of downloaded songs; what the user types narrows the songs shown there -->
+    <string name="screen_downloaded_hint_search">Search downloads</string>
+    <!-- Placeholder of the search bar on a playlist's page, shown once turned on from its menu; what the user types narrows the playlist's songs shown there -->
+    <string name="screen_playlist_hint_search">Search this playlist</string>
+    <!-- Placeholder of the search bar on the page listing every song of an artist (titled "Songs by …"), shown once turned on from its menu; what the user types narrows the songs shown there -->
+    <string name="screen_songs_by_hint_search">Search songs</string>
     <string name="screen_open_source_licenses_hint_search">Search libraries</string>
     <!-- %1$s is what the user typed in the search field, in quotes (the user's own text). "Library" is a software library, not a place with books -->
     <string name="screen_open_source_licenses_status_no_match">No library matches %1$s</string>

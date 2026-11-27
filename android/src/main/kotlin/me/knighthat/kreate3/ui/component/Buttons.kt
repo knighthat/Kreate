@@ -67,7 +67,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.semantic_settings
@@ -125,6 +127,8 @@ internal fun TooltipScope.ThemedTooltip(content: @Composable () -> Unit) = Plain
 /**
  * An icon button whose only content is [icon], described to screen readers and in its [Tooltip]
  * as [description].
+ *
+ * @param iconSize how big the icon is drawn, the usual 24dp while unspecified
  */
 @Composable
 private fun IconAction(
@@ -133,9 +137,14 @@ private fun IconAction(
     onClick: () -> Unit,
     modifier: Modifier,
     enabled: Boolean = true,
+    iconSize: Dp = Dp.Unspecified,
 ) = Tooltip(description) {
     IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
-        Icon(painterResource(icon), contentDescription = description)
+        Icon(
+            painterResource(icon),
+            contentDescription = description,
+            modifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier,
+        )
     }
 }
 
@@ -242,6 +251,20 @@ fun SeeMoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
 @Composable
 fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
     IconAction(R.drawable.search, stringResource(R.string.semantic_search), onClick, modifier)
+
+/**
+ * Empties a search bar, see [FilterField]: its icon is drawn [iconSize], to match the bar's search
+ * icon.
+ */
+@Composable
+fun ClearSearchButton(onClick: () -> Unit, iconSize: Dp, modifier: Modifier = Modifier) =
+    IconAction(
+        R.drawable.backspace,
+        stringResource(R.string.semantic_clear_the_search),
+        onClick,
+        modifier,
+        iconSize = iconSize,
+    )
 
 @Composable
 fun ProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier) =

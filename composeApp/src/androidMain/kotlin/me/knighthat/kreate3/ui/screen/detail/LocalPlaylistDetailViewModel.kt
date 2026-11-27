@@ -49,6 +49,7 @@ import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.navigation.LocalPlaylist
+import me.knighthat.kreate3.ui.screen.SearchText
 
 private const val TAG = "LocalPlaylistDetail"
 
@@ -93,8 +94,24 @@ class LocalPlaylistDetailViewModel(
         reversed && mode == CoverEditMode.NONE
     }.stateIn(viewModelScope, SharingStarted.Eagerly, Preferences.PLAYLIST_REVERSED.value)
 
-    val songs = reversed
-        .flatMapLatest { songRepository.ofPlaylist(playlistId, reversed = it) }
+    private val _searching = MutableStateFlow(false)
+
+    /**
+     * Whether the page shows its search bar, off at first and never stored: turned on from the
+     * menu, see [toggleSearching]. Off while [editMode] reorders the songs.
+     */
+    val searching = _searching.asStateFlow()
+
+    /**
+     * What the search bar holds: [songs] are only the ones whose title, artists or album contain
+     * it, every song while blank. Emptied when the bar hides.
+     */
+    val search = SearchText()
+
+    val songs = combine(reversed, search.query, ::Pair)
+        .flatMapLatest { (reversed, query) ->
+            songRepository.ofPlaylist(playlistId, reversed = reversed, query = query)
+        }
         .toMediaItems()
         .cachedIn(viewModelScope)
 
@@ -113,9 +130,19 @@ class LocalPlaylistDetailViewModel(
     private val moves = Mutex()
 
     /** Every song of [songs] right now, in its order, for the quick actions. */
-    suspend fun allSongs(): List<MediaItem> = listed(reversed.value)
+    suspend fun allSongs(): List<MediaItem> = listed(reversed.value, search.current)
 
-    /** What the header says about the songs right now, whichever way [songs] run. */
+    /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
+    fun toggleSearching() {
+        val on = !_searching.value
+        _searching.value = on
+        if (!on) search.clear()
+    }
+
+    /**
+     * What the header says about the songs right now, whichever way [songs] run, every song of the
+     * playlist whatever the search.
+     */
     suspend fun overview(providers: Providers): PlaylistOverview {
         val songs = listed(reversed = false)
         return withContext(Dispatchers.Default) {
@@ -128,15 +155,19 @@ class LocalPlaylistDetailViewModel(
     }
 
     // Every song of a large library takes long to turn into items, never on the main thread
-    private suspend fun listed(reversed: Boolean): List<MediaItem> =
+    private suspend fun listed(reversed: Boolean, query: String = ""): List<MediaItem> =
         withContext(Dispatchers.Default) {
-            songRepository.listOfPlaylist(playlistId, reversed = reversed)
+            songRepository.listOfPlaylist(playlistId, reversed = reversed, query = query)
                 .mapNotNull { it.toMediaItem() }
         }
 
-    /** Switches [editMode] to [mode], loading [arranged] for [CoverEditMode.REORDER]. */
+    /**
+     * Switches [editMode] to [mode], loading [arranged] for [CoverEditMode.REORDER], which moves
+     * the whole playlist: the search bar hides then.
+     */
     fun edit(mode: CoverEditMode) {
         if (mode == _editMode.value) return
+        if (mode == CoverEditMode.REORDER && _searching.value) toggleSearching()
         _editMode.value = mode
         arranging?.cancel()
         _arranged.value = null

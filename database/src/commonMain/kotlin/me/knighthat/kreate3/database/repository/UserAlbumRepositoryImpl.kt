@@ -54,8 +54,11 @@ internal class UserAlbumRepositoryImpl(
         origins: Set<Origin>,
         bookmarkedOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Flow<PagingData<UserAlbumView>> =
-        paged(order, filter = filter(origins, excluded, bookmarkedOnly))
+        paged(order, filter = filter(origins, excluded, bookmarkedOnly, query)) {
+            it.bindSearch(query)
+        }
 
     override suspend fun list(
         order: SortOrder<UserAlbumSort>,
@@ -82,15 +85,19 @@ internal class UserAlbumRepositoryImpl(
         origins: Set<Origin>,
         bookmarkedOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Int {
         val userId = scope.awaitId()
         return userAlbumDao.count(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_album_view WHERE user_id = ?
-                    ${filter(origins, excluded, bookmarkedOnly)}
+                    ${filter(origins, excluded, bookmarkedOnly, query)}
                 """.trimIndent(),
-                onBindStatement = { it.bindText(1, userId) },
+                onBindStatement = {
+                    it.bindText(1, userId)
+                    it.bindSearch(query)
+                },
             )
         )
     }
@@ -99,16 +106,20 @@ internal class UserAlbumRepositoryImpl(
         origins: Set<Origin>,
         bookmarkedOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): UserAlbumView? {
         val userId = scope.awaitId()
         return userAlbumDao.first(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_album_view WHERE user_id = ?
-                    ${filter(origins, excluded, bookmarkedOnly)}
+                    ${filter(origins, excluded, bookmarkedOnly, query)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
-                onBindStatement = { it.bindText(1, userId) },
+                onBindStatement = {
+                    it.bindText(1, userId)
+                    it.bindSearch(query)
+                },
             )
         )?.toModel()
     }
@@ -253,7 +264,14 @@ internal class UserAlbumRepositoryImpl(
         // A bookmark is a time, -1 is a dislike
         const val BOOKMARKED = "AND bookmarked_at >= 0"
 
-        fun filter(origins: Set<Origin>, excluded: Set<Origin>, bookmarkedOnly: Boolean) =
-            originFilter(origins, excluded) + if (bookmarkedOnly) " $BOOKMARKED" else ""
+        /** @param query adds [SEARCH] unless blank, see [bindSearch] */
+        fun filter(
+            origins: Set<Origin>,
+            excluded: Set<Origin>,
+            bookmarkedOnly: Boolean,
+            query: String = "",
+        ) = originFilter(origins, excluded) +
+                (if (bookmarkedOnly) " $BOOKMARKED" else "") +
+                if (query.isBlank()) "" else " $SEARCH"
     }
 }

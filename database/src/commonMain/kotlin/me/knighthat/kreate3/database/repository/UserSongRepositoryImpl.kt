@@ -60,31 +60,51 @@ internal class UserSongRepositoryImpl(
         origins: Set<Origin>,
         excluded: Set<Origin>,
         withDisliked: Boolean,
+        query: String,
     ): Flow<PagingData<UserSongView>> =
         paged(
             order.toOrderBy(),
-            filter = originFilter(origins, excluded),
+            filter = librarySearch(origins, excluded, query),
             includeDisliked = withDisliked,
-        )
+        ) { it.bindSearch(query) }
 
     override suspend fun list(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         withDisliked: Boolean,
+        query: String,
     ) = listed(
         order.toOrderBy(),
-        filter = originFilter(origins, excluded),
+        filter = librarySearch(origins, excluded, query),
         includeDisliked = withDisliked,
-    )
+    ) { it.bindSearch(query) }
+
+    /** The origins' condition, then [withSearch]'s. */
+    private fun librarySearch(origins: Set<Origin>, excluded: Set<Origin>, query: String) =
+        withSearch(originFilter(origins, excluded), query)
+
+    /**
+     * [filter], then [searchClause] at [index] unless [query] is blank, bound by [bindSearch].
+     */
+    private fun withSearch(filter: String, query: String, index: Int = 2) =
+        if (query.isBlank())
+            filter
+        else
+            "$filter ${searchClause(index)}"
+
 
     // A like is a time, a dislike is negative
     override fun liked(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
         excluded: Set<Origin>,
+        query: String,
     ): Flow<PagingData<UserSongView>> =
-        paged(order.toOrderBy(), filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}")
+        paged(
+            order.toOrderBy(),
+            filter = withSearch("AND liked_at >= 0 ${originFilter(origins, excluded)}", query),
+        ) { it.bindSearch(query) }
 
     override fun likedOrigins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId ->
@@ -92,10 +112,14 @@ internal class UserSongRepositoryImpl(
         }.distinctUntilChanged()
 
     override fun search(query: String, order: SortOrder<UserSongSort>) =
-        paged(order.toOrderBy(), filter = SEARCH) { it.bindText(2, containsPattern(query)) }
+        paged(order.toOrderBy(), filter = searchClause(2)) {
+            it.bindText(2, containsPattern(query))
+        }
 
     override suspend fun listSearch(query: String, order: SortOrder<UserSongSort>) =
-        listed(order.toOrderBy(), filter = SEARCH) { it.bindText(2, containsPattern(query)) }
+        listed(order.toOrderBy(), filter = searchClause(2)) {
+            it.bindText(2, containsPattern(query))
+        }
 
     override fun ofAlbum(albumId: String, order: SortOrder<UserSongSort>) =
         paged(order.toOrderBy(), filter = OF_ALBUM) { it.bindText(2, albumId) }
@@ -110,19 +134,32 @@ internal class UserSongRepositoryImpl(
         listed(order.toOrderBy(), filter = OF_ARTIST) { it.bindText(2, artistId) }
 
     // The playlist's songs and their order are in song_playlist_map, the view doesn't read it
-    override fun ofPlaylist(playlistId: Long, order: SortOrder<UserSongSort>?, reversed: Boolean) =
-        paged(
-            order?.toOrderBy() ?: playlistOrder(reversed),
-            filter = OF_PLAYLIST,
-            tables = arrayOf("user_song_view", "song_playlist_map"),
-        ) { it.bindLong(2, playlistId) }
+    // ?2 is the playlist, the search's pattern comes after it
+    override fun ofPlaylist(
+        playlistId: Long,
+        order: SortOrder<UserSongSort>?,
+        reversed: Boolean,
+        query: String,
+    ) = paged(
+        order?.toOrderBy() ?: playlistOrder(reversed),
+        filter = withSearch(OF_PLAYLIST, query, index = 3),
+        tables = arrayOf("user_song_view", "song_playlist_map"),
+    ) {
+        it.bindLong(2, playlistId)
+        it.bindSearch(query, index = 3)
+    }
 
     override suspend fun listOfPlaylist(
         playlistId: Long,
         order: SortOrder<UserSongSort>?,
         reversed: Boolean,
-    ) = listed(order?.toOrderBy() ?: playlistOrder(reversed), filter = OF_PLAYLIST) {
+        query: String,
+    ) = listed(
+        order?.toOrderBy() ?: playlistOrder(reversed),
+        filter = withSearch(OF_PLAYLIST, query, index = 3),
+    ) {
         it.bindLong(2, playlistId)
+        it.bindSearch(query, index = 3)
     }
 
     override fun origins(): Flow<Set<Origin>> =
@@ -140,16 +177,20 @@ internal class UserSongRepositoryImpl(
         origins: Set<Origin>,
         newestFirst: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Flow<PagingData<DislikedSong>> =
         scope.observe(PagingData.empty()) { userId ->
             database.pagedFlow(DislikedSongRow::toModel, "user_song_view") {
                 userSongDao.pagedDisliked(
                     RoomRawQuery(
                         sql = """
-                            $DISLIKED ${originFilter(origins, excluded)}
+                            $DISLIKED ${librarySearch(origins, excluded, query)}
                             ORDER BY disliked_at ${if (newestFirst) "DESC" else "ASC"}, song_id
                         """.trimIndent(),
-                        onBindStatement = { it.bindText(1, userId) },
+                        onBindStatement = {
+                            it.bindText(1, userId)
+                            it.bindSearch(query)
+                        },
                     )
                 )
             }
@@ -163,18 +204,23 @@ internal class UserSongRepositoryImpl(
     override suspend fun listLiked(
         origins: Set<Origin>,
         excluded: Set<Origin>,
+        query: String,
     ): List<UserSongView> =
-        listed(orderBy = "", filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}")
+        listed(
+            orderBy = "",
+            filter = withSearch("AND liked_at >= 0 ${originFilter(origins, excluded)}", query),
+        ) { it.bindSearch(query) }
 
     override suspend fun listDisliked(
         origins: Set<Origin>,
         excluded: Set<Origin>,
+        query: String,
     ): List<UserSongView> =
         listed(
             orderBy = "",
-            filter = "AND liked_at < 0 ${originFilter(origins, excluded)}",
+            filter = withSearch("AND liked_at < 0 ${originFilter(origins, excluded)}", query),
             includeDisliked = true,
-        )
+        ) { it.bindSearch(query) }
 
     /**
      * The user's songs that [filter] keeps, disliked ones are always left out.
@@ -444,9 +490,10 @@ internal class UserSongRepositoryImpl(
         """
 
         // ?2 is the pattern of what is searched
-        const val SEARCH = """
-            AND (name LIKE ?2 ESCAPE '\' OR artists LIKE ?2 ESCAPE '\'
-            OR album_name LIKE ?2 ESCAPE '\')
+        /** Keeps the songs whose title, artists or album match the pattern at `?[index]`. */
+        fun searchClause(index: Int) = """
+            AND (name LIKE ?$index ESCAPE '\' OR artists LIKE ?$index ESCAPE '\'
+            OR album_name LIKE ?$index ESCAPE '\')
         """
 
         const val OF_ALBUM = "AND album_id = ?"

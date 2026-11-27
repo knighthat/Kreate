@@ -59,6 +59,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
@@ -97,18 +98,32 @@ class DislikedViewModel(
     /** The origins shown and left out. */
     val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
 
+    /**
+     * What the search bar holds: the page shows only the songs whose title, artists or album
+     * contain it, every disliked song while blank.
+     */
+    val search = SearchText()
+
     /** The origins to offer a chip for, of disliked songs, see [OriginChoice.choices]. */
     val choices: StateFlow<List<Origin>> =
         combine(songRepository.dislikedOrigins(), _origins) { stored, picked ->
             picked.choices(stored)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** The disliked songs of the origins shown, in the order picked, a page at a time. */
+    /**
+     * The disliked songs of the origins shown that match the search, in the order picked, a page
+     * at a time.
+     */
     val songs: Flow<PagingData<DislikedRow>> =
-        combine(_origins, _newestFirst, ::Pair)
-            .flatMapLatest { (picked, newestFirst) ->
+        combine(_origins, _newestFirst, search.query, ::Triple)
+            .flatMapLatest { (picked, newestFirst, text) ->
                 val query = ++queries
-                songRepository.disliked(picked.shown, newestFirst, picked.excluded).map { page ->
+                songRepository.disliked(
+                    picked.shown,
+                    newestFirst,
+                    picked.excluded,
+                    text,
+                ).map { page ->
                     val now = System.currentTimeMillis()
                     page.flatMap { listOfNotNull(it.toRow(query, now)) }
                 }
@@ -129,8 +144,9 @@ class DislikedViewModel(
      */
     fun undislikeAll(onDone: (Message) -> Unit) {
         val picked = _origins.value
+        val query = search.current
         scope.launch {
-            val songs = songRepository.listDisliked(picked.shown, picked.excluded)
+            val songs = songRepository.listDisliked(picked.shown, picked.excluded, query)
             // Only a dislike goes, a like made meanwhile stays
             val failures = songs.map { song ->
                 react(

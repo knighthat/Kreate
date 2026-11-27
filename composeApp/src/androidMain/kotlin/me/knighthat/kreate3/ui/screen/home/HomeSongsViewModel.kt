@@ -48,6 +48,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
+import me.knighthat.kreate3.ui.screen.SearchText
 
 /**
  * What the Songs tab shows on top of its origins, all off at first. They live with the view
@@ -74,7 +75,8 @@ data class SongFilters(
 }
 
 /**
- * The songs in the active user's library, of the origins the filter shows. Pages are kept while
+ * The songs in the active user's library, of the origins the filter shows, matching the search
+ * bar's [search]. Pages are kept while
  * the screen lives.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -96,6 +98,12 @@ class HomeSongsViewModel(
 
     val filters: StateFlow<SongFilters> = _filters.asStateFlow()
 
+    /**
+     * What the search bar holds: the tab shows only the songs whose title, artists or album
+     * contain it, every song while blank.
+     */
+    val search = SearchText()
+
     private val _pulling = MutableStateFlow(false)
 
     /** Whether the user's pull to refresh is waiting for the libraries, see [pull]. */
@@ -105,13 +113,15 @@ class HomeSongsViewModel(
         combine(
             filter.choice,
             _filters.map { it.withDisliked }.distinctUntilChanged(),
-            ::Pair,
+            search.query,
+            ::Triple,
         )
-            .flatMapLatest { (picked, withDisliked) ->
+            .flatMapLatest { (picked, withDisliked, query) ->
                 songRepository.all(
                     origins = picked.shown,
                     excluded = picked.excluded,
                     withDisliked = withDisliked,
+                    query = query,
                 )
             }
             .toMediaItems()
@@ -165,6 +175,7 @@ class HomeSongsViewModel(
                     origins = filter.choice.value.shown,
                     excluded = filter.choice.value.excluded,
                     withDisliked = filters.withDisliked,
+                    query = search.current,
                 )
                 .mapNotNull { it.toMediaItem() }
                 .filter { filters.keeps(it, storage) }

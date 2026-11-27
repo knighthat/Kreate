@@ -21,6 +21,7 @@ package me.knighthat.kreate3.ui.screen.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -46,6 +47,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.AlbumItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -75,6 +77,7 @@ fun HomeAlbumsScreen(
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val bookmarkedOnly by viewModel.bookmarkedOnly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
@@ -91,6 +94,8 @@ fun HomeAlbumsScreen(
         origins = origins,
         bookmarkedOnly = bookmarkedOnly,
         onToggleOrigin = viewModel.filter::toggle,
+        query = query,
+        onQueryChange = viewModel.search::type,
         onToggleBookmarkedOnly = viewModel::toggleBookmarkedOnly,
         onOpen = onOpen,
         onRandom = {
@@ -124,6 +129,8 @@ private fun HomeAlbumsContent(
     origins: OriginChoice,
     bookmarkedOnly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onToggleBookmarkedOnly: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
@@ -145,6 +152,14 @@ private fun HomeAlbumsContent(
         onSettings = onSettings,
         refreshing = refreshing,
         onRefresh = onRefresh,
+        search = {
+            FilterField(
+                text = query,
+                onTextChange = onQueryChange,
+                hint = stringResource(R.string.screen_albums_hint_search),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
         sheet = { onDismiss ->
             val any = albums.itemCount > 0 || live.isNotEmpty()
             ConfigSheet(
@@ -202,6 +217,8 @@ private fun HomeAlbumsPreview() = PreviewTheme {
         origins = OriginChoice(),
         bookmarkedOnly = false,
         onToggleOrigin = {},
+        query = "",
+        onQueryChange = {},
         onToggleBookmarkedOnly = {},
         onOpen = {},
         onRandom = {},

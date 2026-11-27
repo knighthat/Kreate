@@ -86,4 +86,8 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   with its album/artists (`ImportedCredits`, rows inserted only when missing) and a bare
   `user_song` row, `storedSongs(origin)` for matching). Helpers: `Mappers.kt`
   (entity↔model),
-  `OriginFilter.kt` (SQL WHERE by origins, and excluded origins), `SearchPattern.kt` (escaped LIKE).
+  `OriginFilter.kt` (SQL WHERE by origins, and excluded origins), `SearchPattern.kt` (escaped LIKE,
+  `bindSearch`: binds the pattern only for a non-blank query). The library lists take a `query`
+  (title/artists/album for songs, title/artists for albums, name for artists and playlists):
+  `UserSongRepository.all/list/liked/listLiked/disliked/listDisliked/ofPlaylist/listOfPlaylist`
+  (`searchClause(index)`, `?3` after a playlist's id), albums/artists/playlists `all/count/random`.

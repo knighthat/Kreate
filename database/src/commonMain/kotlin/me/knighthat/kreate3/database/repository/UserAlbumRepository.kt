@@ -42,12 +42,14 @@ interface UserAlbumRepository {
      * @param origins only the albums from these, every album when empty
      * @param excluded never the albums from these, even when in [origins]
      * @param bookmarkedOnly only the albums the user bookmarked
+     * @param query only the albums whose title or artists contain it, every one when blank
      */
     fun all(
         order: SortOrder<UserAlbumSort> = SortOrder(UserAlbumSort.NAME),
         origins: Set<Origin> = emptySet(),
         bookmarkedOnly: Boolean = false,
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): Flow<PagingData<UserAlbumView>>
 
     /**
@@ -68,11 +70,13 @@ interface UserAlbumRepository {
      * @param origins only the albums from these, every album when empty
      * @param excluded never the albums from these, even when in [origins]
      * @param bookmarkedOnly only the albums the user bookmarked
+     * @param query only the albums whose title or artists contain it, every one when blank
      */
     suspend fun count(
         origins: Set<Origin> = emptySet(),
         bookmarkedOnly: Boolean = false,
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): Int
 
     /**
@@ -86,11 +90,13 @@ interface UserAlbumRepository {
      * @param origins only the albums from these, every album when empty
      * @param excluded never the albums from these, even when in [origins]
      * @param bookmarkedOnly only the albums the user bookmarked
+     * @param query only the albums whose title or artists contain it, every one when blank
      */
     suspend fun random(
         origins: Set<Origin> = emptySet(),
         bookmarkedOnly: Boolean = false,
         excluded: Set<Origin> = emptySet(),
+        query: String = "",
     ): UserAlbumView?
 
     /**

@@ -20,6 +20,8 @@ package me.knighthat.kreate3.ui.screen.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
@@ -40,6 +42,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.paging.LoadState
@@ -61,6 +64,7 @@ import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverEditOverlay
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
@@ -97,6 +101,8 @@ fun LocalPlaylistDetailScreen(
     val mode by viewModel.editMode.collectAsStateWithLifecycle()
     val arranged by viewModel.arranged.collectAsStateWithLifecycle()
     val reversed by viewModel.reversed.collectAsStateWithLifecycle()
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val moveFailed = stringResource(R.string.error_move_song)
@@ -113,9 +119,14 @@ fun LocalPlaylistDetailScreen(
     }
     val cover = playlist?.thumbnail
     val loaded = songs.itemSnapshotList.items
-    // The header stays the same whichever way the songs run: the pages start at the wrong end
-    val songCovers = remember(loaded, providers, reversed, overview) {
-        if (reversed) overview?.covers.orEmpty() else loaded.songCovers(providers)
+    // The header stays the same whichever way the songs run and whatever the search: the pages
+    // start at the wrong end or hold only the songs found
+    val searched = query.isNotBlank()
+    val songCovers = remember(loaded, providers, reversed, searched, overview) {
+        if (reversed || searched)
+            overview?.covers.orEmpty()
+        else
+            loaded.songCovers(providers)
     }
     val coverModels = remember(cover, songCovers) {
         listOfNotNull(thumbnailModel(cover, null)).ifEmpty { songCovers.take(1) }
@@ -137,6 +148,10 @@ fun LocalPlaylistDetailScreen(
             arranged = arranged,
             reversed = reversed,
             onToggleOrder = { Preferences.PLAYLIST_REVERSED.update { !it } },
+            searching = searching,
+            onToggleSearching = viewModel::toggleSearching,
+            query = query,
+            onQueryChange = viewModel.search::type,
             onBack = onBack,
             onEdit = onEdit,
             canRemove = playlist?.isMonthly == false,
@@ -193,6 +208,8 @@ fun LocalPlaylistDetailScreen(
  * [LocalPlaylistDetailViewModel.arranged]
  * @param reversed whether [songs] run from the playlist's end
  * @param onToggleOrder turns them around
+ * @param searching whether the search bar shows under the header's buttons, turned on from the
+ * menu; [query] is what it holds, [songs] are the ones it finds
  * @param onMoveSong moves a song to right after another one, to the start after `null`
  * @param onRemoveSong takes a song out
  * @param onEdit opens the screen to change the playlist's name, picture and pin
@@ -212,6 +229,10 @@ private fun LocalPlaylistDetailContent(
     arranged: List<MediaItem>?,
     reversed: Boolean,
     onToggleOrder: () -> Unit,
+    searching: Boolean,
+    onToggleSearching: () -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     canRemove: Boolean,
@@ -285,9 +306,22 @@ private fun LocalPlaylistDetailContent(
                     downloadButtons = downloadButtons,
                     canShowDownloads = count > 0,
                     onDownloadButtonsChange = { downloadButtons = it },
+                    searching = searching,
+                    onToggleSearching = onToggleSearching,
                 )
             },
         ) {
+            if (searching)
+                item(key = "search") {
+                    FilterField(
+                        text = query,
+                        onTextChange = onQueryChange,
+                        hint = stringResource(R.string.screen_playlist_hint_search),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
             val moving = entries
             if (moving != null) {
                 items(moving, key = { it.mediaId }) { song ->
@@ -418,6 +452,10 @@ private fun LocalPlaylistDetailPreview() = PreviewTheme {
         arranged = null,
         reversed = false,
         onToggleOrder = {},
+        searching = true,
+        onToggleSearching = {},
+        query = "",
+        onQueryChange = {},
         onBack = {},
         onEdit = {},
         canRemove = true,

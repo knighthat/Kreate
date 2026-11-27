@@ -160,6 +160,24 @@ val MediaItem.isFollowed: Boolean
     get() = isRatedUp(MediaMetadata.MEDIA_TYPE_ARTIST)
 
 /**
+ * Whether the item is what a search bar holding [query] keeps, as the library's searches match:
+ * a song's title, artists or album, an album's title or artists, an artist's or a playlist's name
+ * containing it, case ignored. Every item for a blank [query].
+ */
+fun MediaItem.matches(query: String): Boolean {
+    val text = query.trim()
+    if (text.isEmpty()) return true
+    val fields = when (mediaMetadata.mediaType) {
+        MediaMetadata.MEDIA_TYPE_MUSIC ->
+            listOf(mediaMetadata.title, mediaMetadata.artist, mediaMetadata.albumTitle)
+
+        MediaMetadata.MEDIA_TYPE_ALBUM -> listOf(mediaMetadata.title, mediaMetadata.artist)
+        else -> listOf(mediaMetadata.title)
+    }
+    return fields.any { it?.contains(text, ignoreCase = true) == true }
+}
+
+/**
  * Whether the item is a file on this device, see [toMediaItem].
  */
 val MediaItem.isLocal: Boolean

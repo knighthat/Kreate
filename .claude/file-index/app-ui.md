@@ -9,7 +9,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
 
 - `Buttons.kt` —
   Back/Search/Profile/Settings/More/Share/PlayAll/Shuffle/PlayNext/AddToQueue/Random/CreatePlaylist/
-  PlayPause/SeeMore/Config/SortOrder (newest/oldest first)
+  PlayPause/SeeMore/ClearSearch/Config/SortOrder (newest/oldest first)
   /PlaylistOrder/UndislikeAll/DeleteAllDownloads
   buttons, `QueueActionButton` (the one of PlayAll/Shuffle/PlayNext/AddToQueue a `QueueAction`
   names, album/artist page bars), `FilterIconButton` (a filter as its icon alone, origin chips while
@@ -160,6 +160,12 @@ ui/component/ (shared composables; each file that draws something ends with its 
   since `KreateActivity` calls setContent in onStart; newest replaces current), `MessageHost` (the
   app scaffold shows it except on Search/SearchResults, which put it above their own bottom bar).
   Screens no longer have their own SnackbarHostState.
+- `FilterField.kt` — `FilterField` (slim 32dp pill search bar narrowing the screen's own list as
+  the user types: search icon, hint, `ClearSearchButton` (backspace icon) while it holds text; the
+  keyboard's Search only closes the keyboard; owns its `TextFieldState`, `text` only starts it,
+  changes go out through `onTextChange`),
+  home toolbars' `search` slot; `SearchBarToggle` (the sheets' switch for a bar hidden at first:
+  playlist pages of the app, "Songs by").
 - `IconOnly.kt` — `LocalIconOnly` (provided in `KreateApp` from `Preferences.ICON_ONLY`, false in
   previews): bottom bar drops its text, sheets' source chips become `FilterIconButton`s (primary
   on / error excluded / 38% onSurface off), `QueuePlayButton` becomes a FilledIconButton;

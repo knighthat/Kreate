@@ -109,6 +109,8 @@
     <string name="menu_downloaded_only">Downloaded only</string>
     <!-- A switch in a playlist's menu: puts a download button over each song's cover -->
     <string name="menu_download">Download</string>
+    <!-- Switch in a page's menu that shows a search bar on the page, to narrow the songs it lists -->
+    <string name="menu_search_bar">Search bar</string>
     <string name="menu_bookmarked_only">Bookmarked only</string>
     <string name="menu_followed_only">Followed only</string>
     <string name="menu_monthly_only">Monthly only</string>

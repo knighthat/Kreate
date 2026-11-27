@@ -80,6 +80,7 @@ import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.CreatePlaylistButton
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.ImportingPlaylistItem
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
@@ -121,6 +122,7 @@ fun HomePlaylistsScreen(
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val offersMonthly by viewModel.offersMonthly.collectAsStateWithLifecycle()
     val monthlyOnly by viewModel.monthlyOnly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
@@ -165,6 +167,8 @@ fun HomePlaylistsScreen(
         monthlyOnly = monthlyOnly,
         offersMonthly = offersMonthly,
         onToggleOrigin = viewModel.filter::toggle,
+        query = query,
+        onQueryChange = viewModel.search::type,
         onToggleMonthlyOnly = viewModel::toggleMonthlyOnly,
         onOpen = onOpen,
         onRandom = {
@@ -335,6 +339,8 @@ private fun HomePlaylistsContent(
     monthlyOnly: Boolean,
     offersMonthly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onToggleMonthlyOnly: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
@@ -358,6 +364,14 @@ private fun HomePlaylistsContent(
         onSettings = onSettings,
         refreshing = refreshing,
         onRefresh = onRefresh,
+        search = {
+            FilterField(
+                text = query,
+                onTextChange = onQueryChange,
+                hint = stringResource(R.string.screen_playlists_hint_search),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
         sheet = { onDismiss ->
             val any = playlists.itemCount > 0 || live.isNotEmpty()
             ConfigSheet(
@@ -452,6 +466,8 @@ private fun HomePlaylistsPreview() = PreviewTheme {
         monthlyOnly = false,
         offersMonthly = true,
         onToggleOrigin = {},
+        query = "",
+        onQueryChange = {},
         onToggleMonthlyOnly = {},
         onOpen = {},
         onRandom = {},

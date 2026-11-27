@@ -21,6 +21,7 @@ package me.knighthat.kreate3.ui.screen.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -45,6 +46,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.ArtistItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -73,6 +75,7 @@ fun HomeArtistsScreen(
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val followedOnly by viewModel.followedOnly.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_artists)
@@ -88,6 +91,8 @@ fun HomeArtistsScreen(
         origins = origins,
         followedOnly = followedOnly,
         onToggleOrigin = viewModel.filter::toggle,
+        query = query,
+        onQueryChange = viewModel.search::type,
         onToggleFollowedOnly = viewModel::toggleFollowedOnly,
         onOpen = onOpen,
         onRandom = {
@@ -120,6 +125,8 @@ private fun HomeArtistsContent(
     origins: OriginChoice,
     followedOnly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onToggleFollowedOnly: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
@@ -140,6 +147,14 @@ private fun HomeArtistsContent(
         onSettings = onSettings,
         refreshing = refreshing,
         onRefresh = onRefresh,
+        search = {
+            FilterField(
+                text = query,
+                onTextChange = onQueryChange,
+                hint = stringResource(R.string.screen_artists_hint_search),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
         sheet = { onDismiss ->
             ConfigSheet(
                 onDismiss = onDismiss,
@@ -191,6 +206,8 @@ private fun HomeArtistsPreview() = PreviewTheme {
         origins = OriginChoice(),
         followedOnly = false,
         onToggleOrigin = {},
+        query = "",
+        onQueryChange = {},
         onToggleFollowedOnly = {},
         onOpen = {},
         onRandom = {},

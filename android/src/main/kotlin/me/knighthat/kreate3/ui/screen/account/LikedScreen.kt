@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,6 +60,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -90,6 +92,7 @@ fun LikedScreen(
 ) {
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val selected by viewModel.origins.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
     val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
     val affected by viewModel.affectedOrigins.collectAsStateWithLifecycle()
 
@@ -106,6 +109,8 @@ fun LikedScreen(
         newestFirst = newestFirst,
         onBack = onBack,
         onToggleOrigin = viewModel::toggleOrigin,
+        query = query,
+        onQueryChange = viewModel.search::type,
         onToggleOrder = viewModel::toggleOrder,
         onPlay = { row ->
             scope.launch {
@@ -129,23 +134,26 @@ private fun LikedContent(
     newestFirst: Boolean,
     onBack: () -> Unit,
     onToggleOrigin: (Origin) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
     onToggleOrder: () -> Unit,
     onPlay: (LikedRow) -> Unit,
     onUnlikeAll: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val filtered = !selected.isEmpty
+    // A search is a filter too: the empty text and the dialog speak of what's shown
+    val filtered = !selected.isEmpty || query.isNotBlank()
     val empty = songs.loadState.refresh is LoadState.NotLoading && songs.itemCount == 0
     val listState = rememberLazyListState()
 
     // Another order or filter starts at the top, coming back to the page keeps the place
-    val query = if (songs.itemCount > 0) songs.peek(0)?.query else null
+    val listQuery = if (songs.itemCount > 0) songs.peek(0)?.query else null
     var shownQuery by rememberSaveable { mutableStateOf<Int?>(null) }
-    LaunchedEffect(query) {
-        if (query == null || query == shownQuery) return@LaunchedEffect
+    LaunchedEffect(listQuery) {
+        if (listQuery == null || listQuery == shownQuery) return@LaunchedEffect
         if (shownQuery != null) listState.scrollToItem(0)
-        shownQuery = query
+        shownQuery = listQuery
     }
     var confirmUnlike by rememberSaveable { mutableStateOf(false) }
     var configuring by rememberSaveable { mutableStateOf(false) }
@@ -172,6 +180,17 @@ private fun LikedContent(
         },
     ) { padding ->
         Column(Modifier.padding(top = padding.calculateTopPadding())) {
+            // Nothing to search on a page with no songs at all
+            if (!empty || filtered)
+                FilterField(
+                    text = query,
+                    onTextChange = onQueryChange,
+                    hint = stringResource(R.string.screen_liked_hint_search),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
@@ -286,6 +305,8 @@ private fun LikedSample() {
         newestFirst = true,
         onBack = {},
         onToggleOrigin = {},
+        query = "",
+        onQueryChange = {},
         onToggleOrder = {},
         onPlay = {},
         onUnlikeAll = {},

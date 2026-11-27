@@ -57,6 +57,7 @@ internal class PlaylistRepositoryImpl(
         origins: Set<Origin>,
         monthlyOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Flow<PagingData<UserPlaylist>> =
         scope.observe(PagingData.empty()) { userId ->
             database.pagedFlow(
@@ -70,10 +71,13 @@ internal class PlaylistRepositoryImpl(
                     RoomRawQuery(
                         sql = """
                             SELECT *, $COVERS FROM user_playlist
-                            WHERE user_id = ? ${filter(origins, excluded, monthlyOnly)}
+                            WHERE user_id = ? ${filter(origins, excluded, monthlyOnly, query)}
                             ${order.toOrderBy("playlist_id", first = "is_pinned DESC")}
                         """.trimIndent(),
-                        onBindStatement = { it.bindText(1, userId) },
+                        onBindStatement = {
+                            it.bindText(1, userId)
+                            it.bindSearch(query)
+                        },
                     )
                 )
             }
@@ -103,15 +107,19 @@ internal class PlaylistRepositoryImpl(
         origins: Set<Origin>,
         monthlyOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): Int {
         val userId = scope.awaitId()
         return playlistDao.count(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_playlist WHERE user_id = ?
-                    ${filter(origins, excluded, monthlyOnly)}
+                    ${filter(origins, excluded, monthlyOnly, query)}
                 """.trimIndent(),
-                onBindStatement = { it.bindText(1, userId) },
+                onBindStatement = {
+                    it.bindText(1, userId)
+                    it.bindSearch(query)
+                },
             )
         )
     }
@@ -120,16 +128,20 @@ internal class PlaylistRepositoryImpl(
         origins: Set<Origin>,
         monthlyOnly: Boolean,
         excluded: Set<Origin>,
+        query: String,
     ): UserPlaylist? {
         val userId = scope.awaitId()
         return playlistDao.first(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_playlist WHERE user_id = ?
-                    ${filter(origins, excluded, monthlyOnly)}
+                    ${filter(origins, excluded, monthlyOnly, query)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
-                onBindStatement = { it.bindText(1, userId) },
+                onBindStatement = {
+                    it.bindText(1, userId)
+                    it.bindSearch(query)
+                },
             )
         )?.toModel()
     }
@@ -254,8 +266,15 @@ internal class PlaylistRepositoryImpl(
 
     private companion object {
 
-        fun filter(origins: Set<Origin>, excluded: Set<Origin>, monthlyOnly: Boolean) =
-            originFilter(origins, excluded) + if (monthlyOnly) " AND is_monthly = 1" else ""
+        /** @param query keeps the playlists whose name contains it unless blank, see [bindSearch] */
+        fun filter(
+            origins: Set<Origin>,
+            excluded: Set<Origin>,
+            monthlyOnly: Boolean,
+            query: String = "",
+        ) = originFilter(origins, excluded) +
+                (if (monthlyOnly) " AND is_monthly = 1" else "") +
+                if (query.isBlank()) "" else " AND name LIKE ?2 ESCAPE '\\'"
 
         /**
          * The `covers` column of [UserPlaylistRow] for each row of `user_playlist`: the songs the

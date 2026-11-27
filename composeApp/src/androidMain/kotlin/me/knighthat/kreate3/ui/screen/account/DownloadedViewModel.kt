@@ -46,9 +46,11 @@ import me.knighthat.kreate3.ui.component.StorageUse
 import me.knighthat.kreate3.ui.component.fileSize
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.labelRes
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.storageUse
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.getString
 
@@ -94,6 +96,12 @@ class DownloadedViewModel(
     /** The origins shown and left out. */
     val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
 
+    /**
+     * What the search bar holds: the page shows only the songs whose title, artists or album
+     * contain it, every download while blank.
+     */
+    val search = SearchText()
+
     /** Whether the songs the user disliked show, which every other list hides. */
     val showDisliked: StateFlow<Boolean> = _showDisliked.asStateFlow()
 
@@ -109,11 +117,24 @@ class DownloadedViewModel(
             picked.choices(rows.orEmpty().mapNotNull { it.item.origin }.toSet())
         }.stateIn(viewModelScope, WHILE_SHOWN, emptyList())
 
-    /** The whole downloads of the origins shown, and disliked ones if shown, `null` until known. */
+    /**
+     * The whole downloads of the origins shown that match the search, and disliked ones if shown,
+     * `null` until known.
+     */
     val songs: StateFlow<List<DownloadedRow>?> =
-        combine(downloaded, _origins, _showDisliked) { rows, picked, showDisliked ->
-            rows?.filter { picked.keeps(it.item.origin) && (showDisliked || !it.disliked) }
-        }.stateIn(viewModelScope, WHILE_SHOWN, null)
+        combine(
+            downloaded,
+            _origins,
+            _showDisliked,
+            search.query,
+        ) { rows, picked, showDisliked, query ->
+            rows?.filter {
+                picked.keeps(it.item.origin) &&
+                        (showDisliked || !it.disliked) &&
+                        it.item.matches(query)
+            }
+        }.flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, WHILE_SHOWN, null)
 
     /**
      * The room downloads take out of [GlobalPreferences.MEDIA3_DOWNLOAD_SIZE], the active user's and

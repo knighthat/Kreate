@@ -52,8 +52,10 @@ ui/screen/
   running downloads and the next in line (else the first one), its See more opens the rest; the
   bar's `ConfigButton` opens
   `DownloadedSheet` (`ConfigSheet`): Play all, Shuffle, Play next, Add to queue, source chips
-  (`originFilters`), a Delete all row at the end
-  (confirm, only what's shown), then Show disliked (`UserSongRepository.downloaded` includes
+  (`originFilters`), a Delete all row at the end (confirm, only what's shown), then Show disliked; a
+  `FilterField` item above the songs (where
+  the chips were, in memory by `MediaItem.matches`, Play all and Delete all take only what it
+  finds) (`UserSongRepository.downloaded` includes
   disliked songs, hidden by default, marked with a thumb when shown); the newest/oldest button stays
   in the bar; tap plays the list from the song;
   nothing kept). `DownloadQueueScreen.kt` + `DownloadQueueViewModel.kt`
@@ -65,13 +67,16 @@ ui/screen/
   extends this one; flows stop 5 s after the screen, `WHILE_SHOWN`).
   `LikedScreen.kt` + `LikedViewModel.kt` (paged `UserSongRepository.liked` by `liked_at`, trailing
   time, newest/oldest button, tap plays the song alone; the bar's
-  `ConfigButton` opens a sheet with Unlike all and source chips (`originFilters`): confirm dialog
+  `ConfigButton` opens a sheet with Unlike all and source chips (`originFilters`); a `FilterField`
+  under the bar (where the chips were, hidden while nothing is liked) narrows the list, Unlike all
+  and the empty text (`LikedViewModel.search`); confirm dialog
   with a line per YouTube/OpenSubsonic
   among the songs affected, one song at a time via `reactToSong`, one `unlikedMessage` with Undo).
   `SongReactions.kt` (`reactToSong`, shared with Disliked). `relativeTime` and
   `removedReactionMessage` live in `DislikedViewModel.kt`.
   `DislikedScreen.kt` + `DislikedViewModel.kt` (paged
-  `UserSongRepository.disliked`, each row's `trailing` says how long ago it was disliked; the bar's
+  `UserSongRepository.disliked`, each row's `trailing` says how long ago it was disliked; a
+  `FilterField` under the bar like Liked's (`search`, also for Undislike all); the bar's
   `ConfigButton` opens a `ConfigSheet` with source chips (only sources with dislikes) and
   Undislike all (confirm dialog, only what's shown while filtered, one song at a time, then one
   message from
@@ -117,14 +122,20 @@ ui/screen/
   without choices: the home tabs, Liked, Disliked, Downloaded),
   `DateRangeFilter` with `RangePreset` chips and an inline `DateRangePicker` up to today).
 - home/ — `HomeScaffold.kt` (collapsing title/toolbar, `contentPadding` added to its bars'; the
-  toolbar's `ConfigButton` opens the tab's `sheet`, `actions` sit before it; no chips, every
-  tab's are in its sheet),
+  toolbar's `ConfigButton` opens the tab's `sheet`, `actions` sit before it, a `search` bar
+  (`FilterField`) fills the room left of them; no chips, every tab's are in its sheet),
   `Home{Songs,Albums,Artists,Playlists}Screen/ViewModel.kt` (each tab's `ConfigSheet`: Songs play
   all/shuffle/play next/add to queue + a Recognize song entry (`onRecognize`, the dialog from
   `KreateApp`; `null` hides it in foss; grayed with "Disabled in settings" while `SHAZAM_ENABLED` is
-  off), source chips above the entries in every tab's sheet (`originFilters`, only with 2+ sources:
+  off), a `FilterField` in every tab's toolbar (`search`: a `SearchText` in each view model, passed
+  as `query` to the repository's `all`/`count`/`random` and matched against the live items with
+  `MediaItem.matches`; Playlists also filters the placeholders of just-made YouTube playlists, not
+  the ones being imported), source chips above the entries in every tab's sheet (`originFilters`,
+  only with 2+ sources:
   off → shown → excluded → off, `HOME_*_EXCLUDED_ORIGINS`, Auto's tabs follow them; Songs: a filter
-  change jumps the list to the top, `ScrollToTopOnFilter`); toggles show
+  change jumps the list to the top, `ScrollToTopOnFilter`); Songs' search bar narrows the list
+  and its quick actions to title/artists/album matches (`HomeSongsViewModel.query`,
+  `UserSongRepository.all/list(query)`, kept while the tab is in the back stack); toggles show
   disliked,
   cached only, downloaded only (`SongFilters`,
   cache/download from `SongDownloads.songs`), Download (`DownloadCoverOverlay`, page state); Albums
@@ -184,7 +195,11 @@ ui/screen/
   see-through, then the blurred cover under a scrim with name + count · length once the name scrolls
   under; pages wrapped in `CoverTheme` (picture, else first song cover); the app's playlist counts
   every song again when its paging refreshes (`totals`). `PlaylistMenu`: Play next / Add to queue /
-  Share buttons, move / remove switches (remove not for monthly playlists), Download
+  Share buttons, move / remove switches (remove not for monthly playlists), Search bar toggle
+  (`searching`, the app's playlists only: `LocalPlaylistDetailViewModel.searching`/`search`, a
+  `FilterField` item under the header's buttons, off at first and never stored, emptied when hidden,
+  hidden and grayed while reordering; the header keeps the whole playlist's count and covers),
+  Download
   toggle (`DownloadCoverOverlay` over the covers, page state; off while a mode edits, a mode turns
   it off), Export playlist (the
   app's
@@ -273,8 +288,11 @@ ui/screen/
   `description` load after it as their own `LiveState`s with placeholders meanwhile, a failure
   leaves the section out; the YouTube artist page shows placeholders until its one answer);
   `YouTubeMoreScreen/ViewModel.kt` (grid behind "See more");
-  `OpenSubsonicArtistSongsScreen/ViewModel.kt` ("Songs by", its bar's `ConfigButton` sheet has only
-  the Download toggle; every song of a server artist, behind "See more" of
+  `OpenSubsonicArtistSongsScreen/ViewModel.kt` ("Songs by", its bar's `ConfigButton` sheet has
+  the Search bar and Download toggles; the search bar (`searching`, off at first, never stored) is
+  an item under the queue's buttons, `shown` filters the fetched songs in memory
+  (`MediaItem.matches`) for the list and its actions; every song of a server artist, behind "See
+  more" of
   the artist screen's 10 top songs: `getTopSongs` filled from `search3`; Play/Shuffle there start
   a random top song at once and the rest follow, `rememberQuickQueueActions` +
   `PlaybackController.follow`).

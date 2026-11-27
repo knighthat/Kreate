@@ -118,6 +118,7 @@ import me.knighthat.kreate3.ui.component.OriginBadge
 import me.knighthat.kreate3.ui.component.PlaylistOrderButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SearchBarToggle
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.TooltipSide
@@ -837,6 +838,8 @@ private fun FramedTopBar(
  * ([DownloadCoverOverlay]), `null` for no row. The switch is off while [mode] edits the songs or
  * there are none ([canShowDownloads]), and turning a mode on turns the buttons off: one thing
  * over the covers at a time
+ * @param searching whether the page shows its search bar ([SearchBarToggle]), `null` for no
+ * switch. Off and grayed out while [mode] reorders the songs, which moves the whole playlist
  * @param busy for a playlist of a server, whose edits are sent when the user turns the mode off:
  * whether the page waits for the server. The row that was tapped is a spinner then and the other
  * rows are off. The sheet stays until the mode changed, tapping a row can take a while there;
@@ -863,6 +866,8 @@ fun PlaylistMenu(
     downloadButtons: Boolean? = null,
     canShowDownloads: Boolean = true,
     onDownloadButtonsChange: (Boolean) -> Unit = {},
+    searching: Boolean? = null,
+    onToggleSearching: () -> Unit = {},
 ) {
     val linkShare = rememberLinkShare(name, ShareKind.PLAYLIST) {
         share?.invoke() ?: Result.failure(IllegalStateException("Nothing to share"))
@@ -904,15 +909,24 @@ fun PlaylistMenu(
                     // A link of the server can take a moment, the sheet stays until it is there
                 ) { linkShare.share { close {} } }
         },
-        options = downloadButtons?.let { shown ->
+        options = if (downloadButtons == null && searching == null) {
+            null
+        } else {
             {
-                DownloadButtonsToggle(
-                    checked = shown,
-                    // Stays on to be turned off when the last song goes
-                    enabled = shown ||
-                            (canShowDownloads && busy != true &&
-                                    (mode == null || mode == CoverEditMode.NONE)),
-                ) { onDownloadButtonsChange(!shown) }
+                searching?.let {
+                    SearchBarToggle(it, enabled = mode != CoverEditMode.REORDER) {
+                        onToggleSearching()
+                    }
+                }
+                downloadButtons?.let { shown ->
+                    DownloadButtonsToggle(
+                        checked = shown,
+                        // Stays on to be turned off when the last song goes
+                        enabled = shown ||
+                                (canShowDownloads && busy != true &&
+                                        (mode == null || mode == CoverEditMode.NONE)),
+                    ) { onDownloadButtonsChange(!shown) }
+                }
             }
         },
         entries = if (!hasEntries) null else { close ->

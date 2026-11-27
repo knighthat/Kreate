@@ -64,7 +64,10 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   class stays in `:android`.
 - `ui/component/Messages.kt` (`commonMain`) — snackbar messages: `LocalNotifier`,
   `LocalMessageHost`, `MessageHost`, `MessageSnackbar`, `ShowMessages` (details in `app-ui.md`).
-- `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`) and
+- `ui/screen/SearchText.kt` (`commonMain`) — what a screen's search bar holds, in its view model:
+  `text` for the bar, `query` (trimmed, distinct) for the list, `current`, `type`, `clear`.
+- `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`, `matches`: the
+  in-memory search of live items, case ignored) and
   `SourceNames.kt`
   (`Origin.sourceRes`, `Resources.sourceName`, `Resources.openSubsonicName`).
 - `ui/navigation/Route.kt` — the routes and `Tab`.

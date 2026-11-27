@@ -18,6 +18,8 @@
 
 package me.knighthat.kreate3.database.repository
 
+import androidx.sqlite.SQLiteStatement
+
 /**
  * The `LIKE` pattern that matches text containing [query], used with `ESCAPE '\'`.
  * `%` and `_` in the query are taken literally.
@@ -31,3 +33,11 @@ internal fun containsPattern(query: String): String =
  */
 internal fun prefixPattern(query: String): String =
     containsPattern(query).removePrefix("%")
+
+/**
+ * Binds [containsPattern] of [query] at [index], for a search condition the query adds only while
+ * [query] isn't blank; nothing for a blank one.
+ */
+internal fun SQLiteStatement.bindSearch(query: String, index: Int = 2) {
+    if (query.isNotBlank()) bindText(index, containsPattern(query))
+}

@@ -247,6 +247,22 @@ internal class PlaylistRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun playlistsTakeAQuery() = runBlocking {
+        othersPlaylist()
+        repository.save(playlist("Road trip"))
+        repository.save(playlist("Trip hop"))
+        repository.save(playlist("Gym"))
+
+        assertEquals(
+            listOf("Road trip", "Trip hop"),
+            repository.all(query = "trip").asList().map { it.name },
+        )
+        assertEquals(2, repository.count(query = " trip "))
+        assertEquals("Gym", repository.random(query = "gym")?.name)
+        assertEquals(3, repository.count(query = "  "))
+    }
+
+    @Test
     fun theMonthlyPlaylistsCanShowAlone() = runBlocking {
         repository.save(playlist("Mine"))
         repository.save(playlist("2026-10").copy(isMonthly = true))
