@@ -285,7 +285,8 @@ download/
   bytes; polls the main-thread `currentDownloads` every second while one runs or waits),
   `pause`/`retry` (the notification's actions from the app); failure reasons kept per download for
   the app's run from the `DataSourceException` reason (`playbackReasonRes`),
-  `DownloadPlan` (cached vs
+  `progress()` (fraction of each downloading or paused download by key, every second while one of
+  the user's runs), `DownloadPlan` (cached vs
   set quality, `movesCache`), `SongDownloads` (Koin single): `songs` map by song address (badges,
   menu), `plan`/`download(item)`/`item(id)`/`delete`/`deleteAll` (every user's, Media3 remove-all)/
   `removeCached`, listens to the

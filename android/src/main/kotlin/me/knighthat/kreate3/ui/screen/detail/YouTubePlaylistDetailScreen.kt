@@ -47,8 +47,10 @@ import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.playlistPictureKey
@@ -202,6 +204,7 @@ private fun YouTubePlaylistDetailContent(
     val playlist = (state as? LiveState.Ready)?.value
     val listState = rememberLazyListState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    var downloadButtons by rememberSaveable { mutableStateOf(false) }
     val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding)
     // Changes not sent are not lost without asking; while a request waits, back waits
     PlaylistEditBackHandler(edit) { confirmLeave = true }
@@ -211,69 +214,79 @@ private fun YouTubePlaylistDetailContent(
     val providers = koinInject<Providers>()
     val songCovers = remember(songs, providers) { songs.songCovers(providers) }
 
-    PlaylistDetailScaffold(
-        name = playlist?.name ?: opened.name.orEmpty(),
-        models = models,
-        songCovers = songCovers,
-        owner = playlist?.subtitle,
-        // Its songs come part after part, YouTube says how many and how long
-        summary = listOfNotNull(playlist?.summary),
-        origin = Origin.YOUTUBE,
-        onBack = { if (edit.dirty) confirmLeave = true else onBack() },
-        onAction = onAction.takeIf { songs.isNotEmpty() },
-        share = share,
-        // A private playlist opens for its owner only, nobody else could follow the link
-        link = link.takeUnless { playlist?.isPrivate == true },
-        isPrivate = playlist?.isPrivate == true,
-        pictureKey = pictureKey,
-        modifier = modifier,
-        contentPadding = contentPadding,
-        listState = listState,
-        menu = { onDismiss ->
-            PlaylistMenu(
-                name = playlist?.name,
-                onDismiss = onDismiss,
-                onAction = onAction.takeIf { songs.isNotEmpty() },
-                share = share,
-                isSaved = isSaved,
-                onToggleSaved = onToggleSaved,
-                mode = edit.mode,
-                // Stays on while the last song is taken out, so it can be turned off
-                canEdit = playlist?.editable == true &&
-                        (edit.mode != CoverEditMode.NONE || songs.isNotEmpty()),
-                onModeChange = actions.onModeChange,
-                onEdit = onEdit.takeIf { playlist?.editable == true },
-                onDelete = actions.onAskDelete,
-                canDelete = playlist?.editable == true,
-                busy = edit.busy,
-            )
-        },
-    ) {
-        if (playlist == null) {
-            item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
-            return@PlaylistDetailScaffold
-        }
-        if (editing.active) {
-            with(editing) { rows(onSongClick) }
-            if (edit.arranging?.isEmpty() == true) item(key = "empty") { EmptyPlaylist() }
-            return@PlaylistDetailScaffold
-        }
-        itemsIndexed(songs, key = { _, it -> it.mediaId }) { index, song ->
-            if (index >= songs.size - PREFETCH_DISTANCE) LaunchedEffect(songs.size) { onLoadMore() }
-            SongItem(song, onClick = { onSongClick(song) })
-        }
-        if (songs.isEmpty() && !hasMore)
-            item(key = "empty") { EmptyPlaylist() }
-        if (hasMore)
-            item(key = "more") {
-                LaunchedEffect(songs.size) { onLoadMore() }
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                ) { CircularProgressIndicator() }
+    ProvideDownloadProgress(downloadButtons) {
+        PlaylistDetailScaffold(
+            name = playlist?.name ?: opened.name.orEmpty(),
+            models = models,
+            songCovers = songCovers,
+            owner = playlist?.subtitle,
+            // Its songs come part after part, YouTube says how many and how long
+            summary = listOfNotNull(playlist?.summary),
+            origin = Origin.YOUTUBE,
+            onBack = { if (edit.dirty) confirmLeave = true else onBack() },
+            onAction = onAction.takeIf { songs.isNotEmpty() },
+            share = share,
+            // A private playlist opens for its owner only, nobody else could follow the link
+            link = link.takeUnless { playlist?.isPrivate == true },
+            isPrivate = playlist?.isPrivate == true,
+            pictureKey = pictureKey,
+            modifier = modifier,
+            contentPadding = contentPadding,
+            listState = listState,
+            menu = { onDismiss ->
+                PlaylistMenu(
+                    name = playlist?.name,
+                    onDismiss = onDismiss,
+                    onAction = onAction.takeIf { songs.isNotEmpty() },
+                    share = share,
+                    isSaved = isSaved,
+                    onToggleSaved = onToggleSaved,
+                    mode = edit.mode,
+                    // Stays on while the last song is taken out, so it can be turned off
+                    canEdit = playlist?.editable == true &&
+                            (edit.mode != CoverEditMode.NONE || songs.isNotEmpty()),
+                    onModeChange = actions.onModeChange,
+                    onEdit = onEdit.takeIf { playlist?.editable == true },
+                    onDelete = actions.onAskDelete,
+                    canDelete = playlist?.editable == true,
+                    busy = edit.busy,
+                    downloadButtons = downloadButtons,
+                    canShowDownloads = songs.isNotEmpty(),
+                    onDownloadButtonsChange = { downloadButtons = it },
+                )
+            },
+        ) {
+            if (playlist == null) {
+                item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
+                return@PlaylistDetailScaffold
             }
+            if (editing.active) {
+                with(editing) { rows(onSongClick) }
+                if (edit.arranging?.isEmpty() == true) item(key = "empty") { EmptyPlaylist() }
+                return@PlaylistDetailScaffold
+            }
+            itemsIndexed(songs, key = { _, it -> it.mediaId }) { index, song ->
+                if (index >= songs.size - PREFETCH_DISTANCE)
+                    LaunchedEffect(songs.size) { onLoadMore() }
+                SongItem(
+                    song,
+                    onClick = { onSongClick(song) },
+                    thumbnailOverlay = { DownloadCoverOverlay(song, shown = downloadButtons) },
+                )
+            }
+            if (songs.isEmpty() && !hasMore)
+                item(key = "empty") { EmptyPlaylist() }
+            if (hasMore)
+                item(key = "more") {
+                    LaunchedEffect(songs.size) { onLoadMore() }
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                    ) { CircularProgressIndicator() }
+                }
+        }
     }
 
     if (edit.confirmingDelete)

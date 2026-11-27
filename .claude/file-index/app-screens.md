@@ -120,7 +120,8 @@ ui/screen/
   `KreateApp`; `null` hides it in foss; grayed with "Disabled in settings" while `SHAZAM_ENABLED` is
   off) + show disliked,
   cached only, downloaded only (`SongFilters`,
-  cache/download from `SongDownloads.songs`); Albums open random, play random (songs via
+  cache/download from `SongDownloads.songs`), Download (`DownloadCoverOverlay`, page state); Albums
+  open random, play random (songs via
   `AutoLibrary.songsOf`) + bookmarked only; Artists open random + followed only (live items by their
   `isBookmarked`/`isFollowed`); Playlists open random, play random (new playlist is a
   `CreatePlaylistButton` in the toolbar,
@@ -157,7 +158,8 @@ ui/screen/
   Play / Bookmark / Share buttons, Shuffle /
   Play
   next / Add to
-  queue / Go to artist / Statistics rows, Reorder (long press: reset) for device albums.
+  queue / Go to artist / Statistics rows, Reorder (long press: reset) for device albums, a Download
+  toggle (`DownloadCoverOverlay` in the track numbers' place; not for device albums).
   `albumArtistRoute`: the credited artist the album names, else the first song's first. Used by the
   three album screens; tracks numbered by position.),
   `PlaylistDetail.kt` (`PlaylistDetailScaffold`: the playlist's picture (moving in from its row,
@@ -173,7 +175,9 @@ ui/screen/
   see-through, then the blurred cover under a scrim with name + count · length once the name scrolls
   under; pages wrapped in `CoverTheme` (picture, else first song cover); the app's playlist counts
   every song again when its paging refreshes (`totals`). `PlaylistMenu`: Play next / Add to queue /
-  Share buttons, move / remove switches (remove not for monthly playlists), Export playlist (the
+  Share buttons, move / remove switches (remove not for monthly playlists), Download
+  toggle (`DownloadCoverOverlay` over the covers, page state; off while a mode edits, a mode turns
+  it off), Export playlist (the
   app's
   playlists only, `exportId`, spinner while its songs load) and Delete playlist (asks first, monthly
   ones too) as rows for the app's playlists. `EmptyPlaylist`. Used by
@@ -220,7 +224,8 @@ ui/screen/
   to the bar's; lists take its padding as content
   padding), `DetailHeader.kt` (`DetailHeader`, unused since the redesigns; `DetailDescription`;
   `AlbumTrack` (track number in
-  the cover's place), `DiscHeader`, `Resources.albumSummary`, `Resources.songCount`,
+  the cover's place, a download button there while `downloadButtons`), `DiscHeader`,
+  `Resources.albumSummary`, `Resources.songCount`,
   `Resources.totalLength`,
   `ArtistLine`; `DetailDescription`
   takes colors), `LiveDetail.kt` (
@@ -259,7 +264,8 @@ ui/screen/
   `description` load after it as their own `LiveState`s with placeholders meanwhile, a failure
   leaves the section out; the YouTube artist page shows placeholders until its one answer);
   `YouTubeMoreScreen/ViewModel.kt` (grid behind "See more");
-  `OpenSubsonicArtistSongsScreen/ViewModel.kt` (every song of a server artist, behind "See more" of
+  `OpenSubsonicArtistSongsScreen/ViewModel.kt` ("Songs by", its bar's `ConfigButton` sheet has only
+  the Download toggle; every song of a server artist, behind "See more" of
   the artist screen's 10 top songs: `getTopSongs` filled from `search3`; Play/Shuffle there start
   a random top song at once and the rest follow, `rememberQuickQueueActions` +
   `PlaybackController.follow`).
@@ -290,7 +296,9 @@ ui/screen/
   `FullPlayer` scrolls the list to the playing song's row when the order switches; entries keyed
   `mediaId#n`, `CoverEditMode` (`CoverEdit.kt`) turns covers into
   drag handles (sh.calvin.reorderable, local order, `move` on drop) or X buttons (`remove`);
-  `QueueButtons` locate/lock/trash/clear (clear asks first: `PlaybackController.clear` keeps the
+  `QueueButtons` locate/lock/trash/clear + ⋮ (`MoreSheetButton`: a `ConfigSheet` with the Download
+  toggle; `DownloadCoverOverlay` over the covers, `queueDownloads` in `PlayerSheet`, off with a mode
+  on or off the page) (clear asks first: `PlaybackController.clear` keeps the
   song playing, or with "Remove currently playing song" checked `stop`, which closes the player);
   while shuffled the lock is `ModeButton(dimmed = true)` and a
   tap posts "Turn shuffle off to move songs", `FullPlayer` leaves REORDER when shuffle turns on).

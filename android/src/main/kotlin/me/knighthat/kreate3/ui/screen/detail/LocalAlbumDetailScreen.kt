@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -57,6 +58,7 @@ import me.knighthat.kreate3.source.local.albumArtUri
 import me.knighthat.kreate3.ui.component.DragHandle
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -212,85 +214,100 @@ private fun LocalAlbumDetailContent(
     }
     val lifted = MaterialTheme.colorScheme.surfaceContainerHighest
     var confirmReset by remember { mutableStateOf(false) }
+    var downloadButtons by rememberSaveable { mutableStateOf(false) }
     val models = remember(cover) { listOfNotNull(thumbnailModel(cover, null)) }
 
-    AlbumDetailScaffold(
-        name = (name ?: opened.name).orEmpty(),
-        albumId = albumId,
-        models = models,
-        standIn = opened.picture,
-        artists = artists,
-        year = year,
-        summary = summary,
-        origin = origin,
-        isExplicit = isExplicit,
-        description = null,
-        onBack = onBack,
-        onOpenArtist = onOpenArtist,
-        modifier = modifier,
-        contentPadding = contentPadding,
-        listState = listState,
-        action = action,
-        onAction = onAction.takeIf { songs.itemCount > 0 },
-        menu = { onDismiss ->
-            AlbumMenu(
-                name = name,
-                onDismiss = onDismiss,
-                onAction = onAction.takeIf { songs.itemCount > 0 },
-                isBookmarked = isBookmarked,
-                onToggleBookmark = onToggleBookmark,
-                share = share,
-                onOpenArtist = onOpenArtist,
-                onOpenStatistics = onOpenStatistics,
-                onEdit = onEdit,
-                // A remote album keeps the order of its server
-                isReordering = isReordering.takeIf { origin == Origin.LOCAL },
-                canReorder = songs.itemCount > 1,
-                onReorder = { onReorder(!isReordering) },
-                onResetOrder = { confirmReset = true },
-            )
-        },
-    ) {
-        val moving = entries
-        if (moving != null) {
-            items(moving, key = { it.mediaId }) { song ->
-                ReorderableItem(reorder, key = song.mediaId) { isDragging ->
-                    // Still no covers, a handle takes the place of one
-                    SongItem(
-                        item = song,
-                        onClick = { onSongClick(song) },
-                        showThumbnail = false,
-                        showAlbum = false,
-                        showBadges = false,
-                        thumbnailOverlay = {
-                            DragHandle(
-                                handle = Modifier.draggableHandle(
-                                    onDragStarted = {
-                                        dragFrom = latestEntries.orEmpty()
-                                            .indexOfFirst { it.mediaId == song.mediaId }
-                                        haptics.performHapticFeedback(
-                                            HapticFeedbackType.GestureThresholdActivate
-                                        )
-                                    },
-                                    onDragStopped = {
-                                        val now = latestEntries.orEmpty()
-                                        val to =
-                                            now.indexOfFirst { it.mediaId == song.mediaId }
-                                        if (dragFrom >= 0 && to >= 0 && to != dragFrom)
-                                            onMoveSong(song, now.getOrNull(to - 1))
-                                        dragFrom = -1
-                                    },
-                                ),
-                            )
-                        },
-                        // Opaque, the songs it passes over don't show through it
-                        modifier = if (isDragging) Modifier.background(lifted) else Modifier,
-                    )
+    ProvideDownloadProgress(downloadButtons) {
+        AlbumDetailScaffold(
+            name = (name ?: opened.name).orEmpty(),
+            albumId = albumId,
+            models = models,
+            standIn = opened.picture,
+            artists = artists,
+            year = year,
+            summary = summary,
+            origin = origin,
+            isExplicit = isExplicit,
+            description = null,
+            onBack = onBack,
+            onOpenArtist = onOpenArtist,
+            modifier = modifier,
+            contentPadding = contentPadding,
+            listState = listState,
+            action = action,
+            onAction = onAction.takeIf { songs.itemCount > 0 },
+            menu = { onDismiss ->
+                AlbumMenu(
+                    name = name,
+                    onDismiss = onDismiss,
+                    onAction = onAction.takeIf { songs.itemCount > 0 },
+                    isBookmarked = isBookmarked,
+                    onToggleBookmark = onToggleBookmark,
+                    share = share,
+                    onOpenArtist = onOpenArtist,
+                    onOpenStatistics = onOpenStatistics,
+                    onEdit = onEdit,
+                    // A remote album keeps the order of its server
+                    isReordering = isReordering.takeIf { origin == Origin.LOCAL },
+                    canReorder = songs.itemCount > 1,
+                    onReorder = { onReorder(!isReordering) },
+                    onResetOrder = { confirmReset = true },
+                    // The device's songs are on it already
+                    downloadButtons = downloadButtons
+                        .takeIf { origin != null && origin != Origin.LOCAL },
+                    canShowDownloads = songs.itemCount > 0,
+                    onDownloadButtonsChange = { downloadButtons = it },
+                )
+            },
+        ) {
+            val moving = entries
+            if (moving != null) {
+                items(moving, key = { it.mediaId }) { song ->
+                    ReorderableItem(reorder, key = song.mediaId) { isDragging ->
+                        // Still no covers, a handle takes the place of one
+                        SongItem(
+                            item = song,
+                            onClick = { onSongClick(song) },
+                            showThumbnail = false,
+                            showAlbum = false,
+                            showBadges = false,
+                            thumbnailOverlay = {
+                                DragHandle(
+                                    handle = Modifier.draggableHandle(
+                                        onDragStarted = {
+                                            dragFrom = latestEntries.orEmpty()
+                                                .indexOfFirst { it.mediaId == song.mediaId }
+                                            haptics.performHapticFeedback(
+                                                HapticFeedbackType.GestureThresholdActivate
+                                            )
+                                        },
+                                        onDragStopped = {
+                                            val now = latestEntries.orEmpty()
+                                            val to =
+                                                now.indexOfFirst { it.mediaId == song.mediaId }
+                                            if (dragFrom >= 0 && to >= 0 && to != dragFrom)
+                                                onMoveSong(song, now.getOrNull(to - 1))
+                                            dragFrom = -1
+                                        },
+                                    ),
+                                )
+                            },
+                            // Opaque, the songs it passes over don't show through it
+                            modifier = if (isDragging) Modifier.background(lifted) else Modifier,
+                        )
+                    }
                 }
-            }
-        } else {
-            items(count = songs.itemCount, key = songs.itemKey { it.mediaId }) { index ->
-                songs[index]?.let { AlbumTrack(it, index + 1, onClick = { onSongClick(it) }) }
+            } else {
+                items(count = songs.itemCount, key = songs.itemKey { it.mediaId }) { index ->
+                    songs[index]?.let {
+                        AlbumTrack(
+                            it,
+                            index + 1,
+                            onClick = { onSongClick(it) },
+                            downloadButtons = downloadButtons,
+                        )
+                    }
+                }
             }
         }
     }

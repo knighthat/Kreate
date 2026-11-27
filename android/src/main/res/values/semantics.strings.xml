@@ -71,6 +71,10 @@
     <string name="semantic_undislike_all">Undislike all</string>
     <string name="semantic_delete_all_downloads">Delete all downloads</string>
     <string name="semantic_cancel_download">Cancel the download</string>
+    <!-- Over a song's cover in a list: downloads the song -->
+    <string name="semantic_download">Download</string>
+    <string name="semantic_resume_download">Resume the download</string>
+    <string name="semantic_delete_download">Delete the download</string>
     <string name="semantic_remove_from_the_playlist">Remove from the playlist</string>
     <string name="semantic_remove_from_the_queue">Remove from the queue</string>
     <string name="semantic_remove_like">Remove like</string>

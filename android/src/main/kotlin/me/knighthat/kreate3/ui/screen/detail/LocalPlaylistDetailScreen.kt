@@ -60,8 +60,10 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverEditOverlay
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SongMenuAction
@@ -245,85 +247,93 @@ private fun LocalPlaylistDetailContent(
     val models = remember(thumbnail) { listOfNotNull(thumbnailModel(thumbnail, null)) }
     val count = songs.itemCount
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var downloadButtons by rememberSaveable { mutableStateOf(false) }
 
-    PlaylistDetailScaffold(
-        name = name.orEmpty(),
-        models = models,
-        songCovers = songCovers,
-        owner = null,
-        summary = summary,
-        origin = origin,
-        onBack = onBack,
-        onAction = onAction.takeIf { count > 0 },
-        share = null,
-        canShare = false,
-        modifier = modifier,
-        contentPadding = contentPadding,
-        listState = listState,
-        reversed = reversed,
-        onToggleOrder = onToggleOrder.takeIf { count > 0 && mode == CoverEditMode.NONE },
-        pictureKey = pictureKey,
-        menu = { onDismiss ->
-            PlaylistMenu(
-                name = name,
-                onDismiss = onDismiss,
-                onAction = onAction.takeIf { count > 0 },
-                share = null,
-                canShare = false,
-                mode = mode,
-                // Stays on while the last song is taken out, so it can be turned off
-                canEdit = mode != CoverEditMode.NONE || count > 0,
-                canRemove = canRemove,
-                onEdit = onEdit,
-                onDelete = { confirmDelete = true },
-                onModeChange = onModeChange,
-                exportId = exportId,
-            )
-        },
-    ) {
-        val moving = entries
-        if (moving != null) {
-            items(moving, key = { it.mediaId }) { song ->
-                ReorderableItem(reorder, key = song.mediaId) { isDragging ->
-                    PlaylistSong(
-                        item = song,
-                        mode = mode,
-                        handle = Modifier.draggableHandle(
-                            onDragStarted = {
-                                dragFrom = latestEntries.orEmpty()
-                                    .indexOfFirst { it.mediaId == song.mediaId }
-                                haptics.performHapticFeedback(
-                                    HapticFeedbackType.GestureThresholdActivate
-                                )
-                            },
-                            onDragStopped = {
-                                val now = latestEntries.orEmpty()
-                                val to = now.indexOfFirst { it.mediaId == song.mediaId }
-                                if (dragFrom >= 0 && to >= 0 && to != dragFrom)
-                                    onMoveSong(song, now.getOrNull(to - 1))
-                                dragFrom = -1
-                            },
-                        ),
-                        onClick = { onSongClick(song) },
-                        onRemove = { onRemoveSong(song) },
-                        canRemove = canRemove,
-                        // Opaque, the songs it passes over don't show through it
-                        modifier = if (isDragging) Modifier.background(lifted) else Modifier,
-                    )
+    ProvideDownloadProgress(downloadButtons) {
+        PlaylistDetailScaffold(
+            name = name.orEmpty(),
+            models = models,
+            songCovers = songCovers,
+            owner = null,
+            summary = summary,
+            origin = origin,
+            onBack = onBack,
+            onAction = onAction.takeIf { count > 0 },
+            share = null,
+            canShare = false,
+            modifier = modifier,
+            contentPadding = contentPadding,
+            listState = listState,
+            reversed = reversed,
+            onToggleOrder = onToggleOrder.takeIf { count > 0 && mode == CoverEditMode.NONE },
+            pictureKey = pictureKey,
+            menu = { onDismiss ->
+                PlaylistMenu(
+                    name = name,
+                    onDismiss = onDismiss,
+                    onAction = onAction.takeIf { count > 0 },
+                    share = null,
+                    canShare = false,
+                    mode = mode,
+                    // Stays on while the last song is taken out, so it can be turned off
+                    canEdit = mode != CoverEditMode.NONE || count > 0,
+                    canRemove = canRemove,
+                    onEdit = onEdit,
+                    onDelete = { confirmDelete = true },
+                    onModeChange = onModeChange,
+                    exportId = exportId,
+                    downloadButtons = downloadButtons,
+                    canShowDownloads = count > 0,
+                    onDownloadButtonsChange = { downloadButtons = it },
+                )
+            },
+        ) {
+            val moving = entries
+            if (moving != null) {
+                items(moving, key = { it.mediaId }) { song ->
+                    ReorderableItem(reorder, key = song.mediaId) { isDragging ->
+                        PlaylistSong(
+                            item = song,
+                            mode = mode,
+                            handle = Modifier.draggableHandle(
+                                onDragStarted = {
+                                    dragFrom = latestEntries.orEmpty()
+                                        .indexOfFirst { it.mediaId == song.mediaId }
+                                    haptics.performHapticFeedback(
+                                        HapticFeedbackType.GestureThresholdActivate
+                                    )
+                                },
+                                onDragStopped = {
+                                    val now = latestEntries.orEmpty()
+                                    val to = now.indexOfFirst { it.mediaId == song.mediaId }
+                                    if (dragFrom >= 0 && to >= 0 && to != dragFrom)
+                                        onMoveSong(song, now.getOrNull(to - 1))
+                                    dragFrom = -1
+                                },
+                            ),
+                            onClick = { onSongClick(song) },
+                            onRemove = { onRemoveSong(song) },
+                            canRemove = canRemove,
+                            downloadButtons = downloadButtons,
+                            // Opaque, the songs it passes over don't show through it
+                            modifier = if (isDragging) Modifier.background(lifted) else Modifier,
+                        )
+                    }
                 }
-            }
-        } else {
-            items(count = songs.itemCount, key = songs.itemKey { it.mediaId }) { index ->
-                songs[index]?.let { song ->
-                    PlaylistSong(
-                        item = song,
-                        // Handles come with the whole playlist, a page can't be reordered
-                        mode = if (mode == CoverEditMode.REORDER) CoverEditMode.NONE else mode,
-                        handle = Modifier,
-                        onClick = { onSongClick(song) },
-                        onRemove = { onRemoveSong(song) },
-                        canRemove = canRemove,
-                    )
+            } else {
+                items(count = songs.itemCount, key = songs.itemKey { it.mediaId }) { index ->
+                    songs[index]?.let { song ->
+                        PlaylistSong(
+                            item = song,
+                            // Handles come with the whole playlist, a page can't be reordered
+                            mode = if (mode == CoverEditMode.REORDER) CoverEditMode.NONE else mode,
+                            handle = Modifier,
+                            onClick = { onSongClick(song) },
+                            onRemove = { onRemoveSong(song) },
+                            canRemove = canRemove,
+                            downloadButtons = downloadButtons,
+                        )
+                    }
                 }
             }
         }
@@ -356,7 +366,8 @@ private fun LocalPlaylistDetailContent(
 }
 
 /**
- * A song of the playlist, its cover as [mode] says, see [CoverEditOverlay].
+ * A song of the playlist, its cover as [mode] says, see [CoverEditOverlay], or a download button
+ * while [downloadButtons] ([DownloadCoverOverlay]).
  *
  * @param onRemove takes it out, from its menu or its cover
  * @param canRemove whether it can be taken out, else neither of them offers it
@@ -369,6 +380,7 @@ private fun PlaylistSong(
     onClick: () -> Unit,
     onRemove: () -> Unit,
     canRemove: Boolean,
+    downloadButtons: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val removeLabel = stringResource(R.string.menu_remove_from_playlist)
@@ -386,6 +398,7 @@ private fun PlaylistSong(
                 removeDescription = stringResource(R.string.semantic_remove_from_the_playlist),
                 onRemove = onRemove,
             )
+            DownloadCoverOverlay(item, shown = downloadButtons)
         },
         menuActions = if (canRemove) listOf(remove) else emptyList(),
     )

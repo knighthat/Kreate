@@ -35,8 +35,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   software's name from `OpenSubsonicServer`, else `source_opensubsonic`); `Resources` variant for
   messages, composable one (reads `Preferences`) for screens to pass to their content.
 - `ConfigSheet.kt` — `ConfigSheet` (a screen's options: a row of `LabeledIconButton` actions given
-  `close`, at most 4, then `entries` and options under a divider, `lastEntries` after them; opens
-  halfway when taller than half the screen), `ConfigToggle` (row with a trailing `Switch`),
+  `close`, at most 4, then `entries` and `lastEntries` under a divider, options (toggles) last
+  under another; opens halfway when taller than half the screen), `ConfigToggle` (row with a
+  trailing `Switch`),
   `ConfigEntry` (an action,
   optional long press and `summary` line,
   as a row, given `close` like the buttons; the artist menu's). Used by the home tabs.
@@ -61,7 +62,15 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `SongDownload.kt` — `LocalSongStorage` (provided in KreateApp), `MediaItem.storage`,
   `StorageBadge` (downloaded > cached, in `ItemBadges`), `SongDownloadAction` (song menu header
   button next to Share: Download / Cached → move-or-remove dialog with worse-quality warning /
-  Downloading → stop dialog / Paused → stop or Resume / Downloaded → delete dialog).
+  Downloading → stop dialog / Paused → stop or Resume / Downloaded → delete dialog);
+  `DownloadCoverOverlay(item, shown)` (a download button over a `SongItem` cover, no dialogs:
+  Download for not kept or cached (`download`, which moves or re-downloads by `plan`), Delete for
+  downloaded (at once, no message), a ring filling with the progress while downloading or
+  spinning while queued (tap cancels), a still ring + play while paused (tap resumes)),
+  `ProvideDownloadProgress(active)` / `LocalDownloadProgress` (`SongDownloads.progress` polled only
+  while active), `MediaItem.downloadable`, `DownloadButtonsToggle` (the sheets' Download toggle).
+  Used by the playlist and album pages (`PlaylistMenu`, `AlbumMenu`), the Songs tab and "Songs by"
+  (OpenSubsonic artist songs); `onCover = false` draws it without the scrim, for album tracks.
 - `CollectionMenu.kt` — the long-press menu of an album, artist or playlist item (rides in a
   `SongMenuRequest.collection`, drawn by `SongMenu.kt`'s sheet): `rememberCollectionAnchor` (the
   item's modifier + `onLongClick`, lifted copy: grid cards (albums, artists) stay in the grid and a
@@ -101,7 +110,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `CoverEdit.kt` — `CoverEditMode` NONE/REORDER/REMOVE and `CoverEditOverlay` (drag handle or X
   button over a `SongItem` cover, the handle being the caller's reorderable `draggableHandle`), for
   the queue and the app's playlists; `DragHandle` (the handle alone in the cover's place, for
-  cover-less rows: device albums; `ItemRow` draws `thumbnailOverlay` alone without the cover).
+  cover-less rows: device albums; `ItemRow` draws `thumbnailOverlay` alone without the cover);
+  `CoverIcon`/`CoverScrim` (the darkened cover with something white over it, also for
+  `DownloadCoverOverlay`).
 - `CenteredPicker` (now in `ui/screen/search/SearchScreen.kt`) — generic LazyRow picker, each value
   once (no looping — the maintainer rejected a pseudo-infinite list): selected item centered (snap),
   neighbours scaled 0.75 / faded, ends have one side empty, tap slides an item to the middle; used

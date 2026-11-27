@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
@@ -585,6 +586,35 @@ class SongDownloads(
                 delay(OVERVIEW_INTERVAL)
             }
         }
+
+    /**
+     * How far each unfinished download of the active user is, from 0 to 1, by its song's key
+     * ([key]): those being downloaded and paused ones. One waiting for its turn, or whose size
+     * isn't known yet, is missing. Again about every second while one of their songs is
+     * [SongStorage.DOWNLOADING], and when that changes.
+     */
+    @kotlin.OptIn(ExperimentalCoroutinesApi::class)
+    fun progress(): Flow<Map<String, Float>> =
+        _songs.map { it.containsValue(SongStorage.DOWNLOADING) }
+            .distinctUntilChanged()
+            .transformLatest { running ->
+                emit(progressNow())
+                while (running) {
+                    delay(OVERVIEW_INTERVAL)
+                    emit(progressNow())
+                }
+            }
+
+    private suspend fun progressNow(): Map<String, Float> {
+        // The manager is the main thread's, the running downloads' progress is only there
+        val current = withContext(Dispatchers.Main) { manager.currentDownloads }
+        return withContext(Dispatchers.Default) {
+            current.filter {
+                (it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_STOPPED)
+                        && it.percentDownloaded != C.PERCENTAGE_UNSET.toFloat()
+            }.associate { it.request.id to (it.percentDownloaded / 100f).coerceIn(0f, 1f) }
+        }
+    }
 
     private suspend fun overviewNow(): DownloadsOverview {
         // The manager is the main thread's, the running downloads' progress is only there

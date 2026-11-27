@@ -107,6 +107,8 @@ import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverGrid
+import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.GRID_COVERS
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LabeledIconToggle
@@ -831,6 +833,10 @@ private fun FramedTopBar(
  * its songs are fetched and closes once the file is written or given up
  * @param isSaved whether the playlist is in the account's library, `null` hides the button
  * @param canDelete whether the user may delete it, the row is grayed out otherwise
+ * @param downloadButtons whether the songs' covers are download buttons
+ * ([DownloadCoverOverlay]), `null` for no row. The switch is off while [mode] edits the songs or
+ * there are none ([canShowDownloads]), and turning a mode on turns the buttons off: one thing
+ * over the covers at a time
  * @param busy for a playlist of a server, whose edits are sent when the user turns the mode off:
  * whether the page waits for the server. The row that was tapped is a spinner then and the other
  * rows are off. The sheet stays until the mode changed, tapping a row can take a while there;
@@ -854,12 +860,16 @@ fun PlaylistMenu(
     onModeChange: (CoverEditMode) -> Unit = {},
     busy: Boolean? = null,
     exportId: Long? = null,
+    downloadButtons: Boolean? = null,
+    canShowDownloads: Boolean = true,
+    onDownloadButtonsChange: (Boolean) -> Unit = {},
 ) {
     val linkShare = rememberLinkShare(name, ShareKind.PLAYLIST) {
         share?.invoke() ?: Result.failure(IllegalStateException("Nothing to share"))
     }
     // The page's bar has them already
     val inBar = LocalQueueButtonsInBar.current
+    val hasEntries = mode != null || exportId != null
 
     ConfigSheet(
         onDismiss = onDismiss,
@@ -894,10 +904,25 @@ fun PlaylistMenu(
                     // A link of the server can take a moment, the sheet stays until it is there
                 ) { linkShare.share { close {} } }
         },
-        entries = if (mode == null && exportId == null) null else { close ->
+        options = downloadButtons?.let { shown ->
+            {
+                DownloadButtonsToggle(
+                    checked = shown,
+                    // Stays on to be turned off when the last song goes
+                    enabled = shown ||
+                            (canShowDownloads && busy != true &&
+                                    (mode == null || mode == CoverEditMode.NONE)),
+                ) { onDownloadButtonsChange(!shown) }
+            }
+        },
+        entries = if (!hasEntries) null else { close ->
             if (mode != null)
                 PlaylistEditEntries(
-                    close, mode, canEdit, canRemove, onEdit, onModeChange, busy,
+                    close, mode, canEdit, canRemove, onEdit, busy = busy,
+                    onModeChange = { new ->
+                        if (new != CoverEditMode.NONE) onDownloadButtonsChange(false)
+                        onModeChange(new)
+                    },
                 )
             if (exportId != null) {
                 val exporting = rememberPlaylistExport(

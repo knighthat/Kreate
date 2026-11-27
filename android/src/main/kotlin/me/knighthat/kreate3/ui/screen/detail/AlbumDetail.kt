@@ -102,6 +102,8 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLinks
 import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
+import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.EXTRA_ARTIST_IDS
 import me.knighthat.kreate3.ui.component.EXTRA_ARTIST_NAMES
 import me.knighthat.kreate3.ui.component.ExplicitBadge
@@ -852,6 +854,9 @@ internal fun List<MediaItem>.albumArtistRoute(names: List<String>?): Route? {
  * @param onOpenArtist opens the album's artist, `null` hides the row
  * @param isReordering whether the songs are being moved, `null` hides Reorder
  * @param onResetOrder what a long press on Reorder does, asking to put back the album's order
+ * @param downloadButtons whether the tracks' numbers are download buttons
+ * ([DownloadCoverOverlay]), `null` for no toggle (an album of the device). Off without songs
+ * ([canShowDownloads]) and while reordering; Reorder turns it off
  */
 @Composable
 fun AlbumMenu(
@@ -868,6 +873,9 @@ fun AlbumMenu(
     canReorder: Boolean = true,
     onReorder: () -> Unit = {},
     onResetOrder: () -> Unit = {},
+    downloadButtons: Boolean? = null,
+    canShowDownloads: Boolean = true,
+    onDownloadButtonsChange: (Boolean) -> Unit = {},
 ) {
     val linkShare = rememberLinkShare(name, ShareKind.ALBUM) {
         share?.invoke() ?: Result.failure(IllegalStateException("Nothing to share"))
@@ -939,7 +947,19 @@ fun AlbumMenu(
                     // Stays on with fewer songs, so it can be turned off
                     enabled = isReordering || canReorder,
                     onLongClick = { close(onResetOrder) },
-                ) { close(onReorder) }
+                ) {
+                    if (!isReordering) onDownloadButtonsChange(false)
+                    close(onReorder)
+                }
+        },
+        options = downloadButtons?.let { shown ->
+            {
+                DownloadButtonsToggle(
+                    checked = shown,
+                    // Stays on to be turned off when the last song goes
+                    enabled = shown || (canShowDownloads && isReordering != true),
+                ) { onDownloadButtonsChange(!shown) }
+            }
         },
     )
 }

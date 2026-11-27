@@ -128,6 +128,7 @@ import me.knighthat.kreate3.ui.component.BlurredCover
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.ItemBadges
 import me.knighthat.kreate3.ui.component.MessageHost
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.hasMiniPlayer
@@ -465,12 +466,17 @@ private fun FullPlayer(
             queueList.requestScrollToItem((latestCurrentRow - 1).coerceAtLeast(0))
         }
         var queueMode by remember { mutableStateOf(CoverEditMode.NONE) }
+        // Download buttons over the queue's covers, never with a mode on
+        var queueDownloads by remember { mutableStateOf(false) }
         val lyricsControls = remember(item.mediaId) { LyricsControls() }
         val latestLyricsControls by rememberUpdatedState(lyricsControls)
         // The buttons of a page turn back off once another page is shown
         LaunchedEffect(pagerState, tabs) {
             snapshotFlow { tabs[pagerState.currentPage] }.collect { tab ->
-                if (tab != PlayerTab.QUEUE) queueMode = CoverEditMode.NONE
+                if (tab != PlayerTab.QUEUE) {
+                    queueMode = CoverEditMode.NONE
+                    queueDownloads = false
+                }
                 if (tab != PlayerTab.LYRICS) latestLyricsControls.reset()
             }
         }
@@ -514,13 +520,16 @@ private fun FullPlayer(
                     contentPadding = padding,
                 )
 
-                PlayerTab.QUEUE -> QueuePage(
-                    controller = controller,
-                    currentIndex = index,
-                    mode = queueMode,
-                    listState = queueList,
-                    contentPadding = padding,
-                )
+                PlayerTab.QUEUE -> ProvideDownloadProgress(queueDownloads) {
+                    QueuePage(
+                        controller = controller,
+                        currentIndex = index,
+                        mode = queueMode,
+                        downloadButtons = queueDownloads,
+                        listState = queueList,
+                        contentPadding = padding,
+                    )
+                }
             }
         }
         val pageButtons: @Composable (Modifier) -> Unit = { buttonsModifier ->
@@ -532,7 +541,15 @@ private fun FullPlayer(
                 lyricsControls = lyricsControls,
                 queueMode = queueMode,
                 isShuffled = isShuffled,
-                onQueueModeChange = { queueMode = it },
+                onQueueModeChange = {
+                    if (it != CoverEditMode.NONE) queueDownloads = false
+                    queueMode = it
+                },
+                queueDownloads = queueDownloads,
+                onQueueDownloadsChange = {
+                    if (it) queueMode = CoverEditMode.NONE
+                    queueDownloads = it
+                },
                 onLocate = {
                     scope.launch {
                         queueList.animateScrollToItem((currentRow - 1).coerceAtLeast(0))
@@ -821,6 +838,8 @@ private fun PageButtons(
     queueMode: CoverEditMode,
     isShuffled: Boolean,
     onQueueModeChange: (CoverEditMode) -> Unit,
+    queueDownloads: Boolean,
+    onQueueDownloadsChange: (Boolean) -> Unit,
     onLocate: () -> Unit,
     modifier: Modifier = Modifier,
 ) = Box(contentAlignment = Alignment.Center, modifier = modifier) {
@@ -856,6 +875,8 @@ private fun PageButtons(
             mode = queueMode,
             isShuffled = isShuffled,
             onModeChange = onQueueModeChange,
+            downloadButtons = queueDownloads,
+            onDownloadButtonsChange = onQueueDownloadsChange,
             onLocate = onLocate,
             modifier = Modifier.graphicsLayer {
                 alpha = 1f - pagerState.distanceTo(PlayerTab.QUEUE, tabs)

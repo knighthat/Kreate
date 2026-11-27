@@ -24,6 +24,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,8 +43,11 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
+import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -118,42 +124,55 @@ private fun HomeSongsContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    HomeScaffold(
-        title = stringResource(R.string.screen_title_songs),
-        choices = choices,
-        selected = selected,
-        onToggleOrigin = onToggleOrigin,
-        modifier = modifier,
-        contentPadding = contentPadding,
-        onSearch = onSearch,
-        onProfile = onProfile,
-        onSettings = onSettings,
-        refreshing = refreshing,
-        onRefresh = onRefresh,
-        sheet = { onDismiss ->
-            SongsSheet(
-                songs.itemCount > 0,
-                filters,
-                onFilter,
-                onAction,
-                onRecognize,
-                recognitionEnabled,
-                onDismiss,
-            )
-        },
-    ) { padding ->
-        LazyColumn(
-            contentPadding = padding,
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(
-                count = songs.itemCount,
-                key = songs.itemKey { it.mediaId }
-            ) { index ->
-                // A song leaving the list (Cached only / Downloaded only) fades out and the rows
-                // below slide up, as in the queue
-                songs[index]?.let {
-                    SongItem(it, onClick = { onSongClick(it) }, modifier = Modifier.animateItem())
+    var downloadButtons by rememberSaveable { mutableStateOf(false) }
+
+    ProvideDownloadProgress(downloadButtons) {
+        HomeScaffold(
+            title = stringResource(R.string.screen_title_songs),
+            choices = choices,
+            selected = selected,
+            onToggleOrigin = onToggleOrigin,
+            modifier = modifier,
+            contentPadding = contentPadding,
+            onSearch = onSearch,
+            onProfile = onProfile,
+            onSettings = onSettings,
+            refreshing = refreshing,
+            onRefresh = onRefresh,
+            sheet = { onDismiss ->
+                SongsSheet(
+                    songs.itemCount > 0,
+                    filters,
+                    onFilter,
+                    onAction,
+                    onRecognize,
+                    recognitionEnabled,
+                    downloadButtons,
+                    { downloadButtons = it },
+                    onDismiss,
+                )
+            },
+        ) { padding ->
+            LazyColumn(
+                contentPadding = padding,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(
+                    count = songs.itemCount,
+                    key = songs.itemKey { it.mediaId }
+                ) { index ->
+                    // A song leaving the list (Cached only / Downloaded only) fades out and the
+                    // rows below slide up, as in the queue
+                    songs[index]?.let { song ->
+                        SongItem(
+                            song,
+                            onClick = { onSongClick(song) },
+                            modifier = Modifier.animateItem(),
+                            thumbnailOverlay = {
+                                DownloadCoverOverlay(song, shown = downloadButtons)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -168,6 +187,8 @@ private fun HomeSongsContent(
  * @param hasSongs whether the tab shows any song; the quick actions are grayed out without one
  * @param recognitionEnabled [Preferences.SHAZAM_ENABLED]; while off, Recognize song is grayed out
  * and says it's disabled in settings
+ * @param downloadButtons whether the songs' covers are download buttons ([DownloadCoverOverlay]);
+ * off without songs, unless it is on
  */
 @Composable
 private fun SongsSheet(
@@ -177,6 +198,8 @@ private fun SongsSheet(
     onAction: (QueueAction) -> Unit,
     onRecognize: (() -> Unit)?,
     recognitionEnabled: Boolean,
+    downloadButtons: Boolean,
+    onDownloadButtonsChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) = ConfigSheet(
     onDismiss = onDismiss,
@@ -241,6 +264,9 @@ private fun SongsSheet(
             stringResource(R.string.menu_downloaded_only),
             filters.downloadedOnly,
         ) { onFilter { it.copy(downloadedOnly = !it.downloadedOnly, cachedOnly = false) } }
+        DownloadButtonsToggle(downloadButtons, enabled = downloadButtons || hasSongs) {
+            onDownloadButtonsChange(!downloadButtons)
+        }
     },
 )
 

@@ -22,11 +22,14 @@ import android.content.res.Resources
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -60,10 +63,12 @@ import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.ExplicitBadge
 import me.knighthat.kreate3.ui.component.OriginBadge
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.Thumbnail
+import me.knighthat.kreate3.ui.component.downloadable
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Lines of [DetailDescription] shown until it is opened. */
@@ -241,10 +246,16 @@ fun DetailDescription(
 
 /**
  * A song of an album's tracklist: its [number] where a list's cover would be, no album, which the
- * page is.
+ * page is. While [downloadButtons], a download button takes the number's place
+ * ([DownloadCoverOverlay]), for a song that has one.
  */
 @Composable
-internal fun AlbumTrack(item: MediaItem, number: Int?, onClick: () -> Unit) = SongItem(
+internal fun AlbumTrack(
+    item: MediaItem,
+    number: Int?,
+    onClick: () -> Unit,
+    downloadButtons: Boolean = false,
+) = SongItem(
     item = item,
     onClick = onClick,
     showThumbnail = false,
@@ -252,14 +263,22 @@ internal fun AlbumTrack(item: MediaItem, number: Int?, onClick: () -> Unit) = So
     // The page says where they come from already
     showBadges = false,
     thumbnailOverlay = {
+        val button = downloadButtons && item.downloadable
         number?.let {
-            Text(
-                it.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            AnimatedVisibility(
+                visible = !button,
+                enter = fadeIn(),
+                exit = fadeOut(),
                 modifier = Modifier.align(Alignment.Center),
-            )
+            ) {
+                Text(
+                    it.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        DownloadCoverOverlay(item, shown = button, onCover = false)
     },
 )
 

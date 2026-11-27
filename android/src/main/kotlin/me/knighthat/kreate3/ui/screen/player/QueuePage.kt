@@ -67,9 +67,14 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_clear
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
+import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverEditOverlay
+import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.LocalNotifier
+import me.knighthat.kreate3.ui.component.MoreSheetButton
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.clearUndoable
 import me.knighthat.kreate3.ui.component.stopUndoable
@@ -109,12 +114,15 @@ private fun List<MediaItem>.toEntries(): List<QueueEntry> {
  * spinner under the last song until it is there.
  *
  * @param currentIndex where the song playing is in the queue, `-1` when none is
+ * @param downloadButtons whether the covers are download buttons ([DownloadCoverOverlay]), never
+ * with a [mode] on; their progress comes from a [ProvideDownloadProgress] around the page
  */
 @Composable
 internal fun QueuePage(
     controller: PlaybackController,
     currentIndex: Int,
     mode: CoverEditMode,
+    downloadButtons: Boolean,
     listState: LazyListState,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -217,6 +225,7 @@ internal fun QueuePage(
                                 }
                             },
                         )
+                        DownloadCoverOverlay(entry.item, shown = downloadButtons)
                     },
                 )
             }
@@ -244,8 +253,9 @@ internal fun QueuePage(
 
 /**
  * The buttons of [QueuePage]: back to the song playing, the switches of [mode], to move songs
- * and to remove them, and one to clear the queue once confirmed. At most one mode is on, turning
- * one on turns the other off.
+ * and to remove them, one to clear the queue once confirmed, and ⋮, a sheet with Download, which
+ * turns the covers into download buttons ([downloadButtons]). At most one of the modes and the
+ * download buttons is on, the caller turns the others off.
  *
  * While [isShuffled], songs can't be moved: the page shows the shuffled order they play in,
  * moving would change the queue's own. The button looks off and tapping it says to turn shuffle
@@ -257,6 +267,8 @@ internal fun QueueButtons(
     mode: CoverEditMode,
     isShuffled: Boolean,
     onModeChange: (CoverEditMode) -> Unit,
+    downloadButtons: Boolean,
+    onDownloadButtonsChange: (Boolean) -> Unit,
     onLocate: () -> Unit,
     modifier: Modifier = Modifier,
 ) = Row(
@@ -270,6 +282,7 @@ internal fun QueueButtons(
     val reordering = mode == CoverEditMode.REORDER
     val removing = mode == CoverEditMode.REMOVE
     var confirmClear by remember { mutableStateOf(false) }
+    var sheetOpen by remember { mutableStateOf(false) }
 
     ModeButton(
         R.drawable.my_location,
@@ -307,6 +320,16 @@ internal fun QueueButtons(
         isOn = false,
         onClick = { confirmClear = true },
     )
+    MoreSheetButton(onClick = { sheetOpen = true })
+
+    if (sheetOpen)
+        ConfigSheet(
+            onDismiss = { sheetOpen = false },
+            actions = null,
+            options = {
+                DownloadButtonsToggle(downloadButtons) { onDownloadButtonsChange(!downloadButtons) }
+            },
+        )
 
     if (confirmClear)
         ClearQueueDialog(

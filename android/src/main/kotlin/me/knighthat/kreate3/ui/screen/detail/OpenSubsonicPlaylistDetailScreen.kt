@@ -43,8 +43,10 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
+import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.playlistPictureKey
@@ -188,6 +190,7 @@ private fun OpenSubsonicPlaylistDetailContent(
     val resources = LocalResources.current
     val listState = rememberLazyListState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    var downloadButtons by rememberSaveable { mutableStateOf(false) }
     val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding)
 
     // Changes not sent are not lost without asking; while a request waits, back waits
@@ -203,58 +206,71 @@ private fun OpenSubsonicPlaylistDetailContent(
         playlist?.songs.orEmpty().let { if (reversed) it.asReversed() else it }
     }
 
-    PlaylistDetailScaffold(
-        name = playlist?.name ?: opened.name.orEmpty(),
-        models = models,
-        songCovers = songCovers,
-        owner = null,
-        summary = playlist?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
-            listOfNotNull(
-                resources.songCount(songs.size),
-                resources.totalLength(songs.sumOf { it.mediaMetadata.durationMs ?: 0 }),
-            )
-        }.orEmpty(),
-        origin = Origin.OPEN_SUBSONIC,
-        onBack = { if (edit.dirty) confirmLeave = true else onBack() },
-        onAction = onAction.takeIf { playlist?.songs?.isNotEmpty() == true },
-        share = if (share != null && playlist != null) ({ share(playlist.name) }) else null,
-        modifier = modifier,
-        contentPadding = contentPadding,
-        listState = listState,
-        reversed = reversed,
-        onToggleOrder = onToggleOrder.takeIf { shown.isNotEmpty() && !edit.editing },
-        pictureKey = pictureKey,
-        menu = { onDismiss ->
-            PlaylistMenu(
-                name = playlist?.name,
-                onDismiss = onDismiss,
-                onAction = onAction.takeIf { playlist?.songs?.isNotEmpty() == true },
-                share = if (share != null && playlist != null) ({ share(playlist.name) }) else null,
-                mode = edit.mode,
-                // Stays on while the last song is taken out, so it can be turned off
-                canEdit = playlist?.editable == true &&
-                        (edit.mode != CoverEditMode.NONE || playlist.songs.isNotEmpty()),
-                onModeChange = actions.onModeChange,
-                onEdit = onEdit.takeIf { playlist?.editable == true },
-                onDelete = actions.onAskDelete,
-                canDelete = playlist?.editable == true,
-                busy = edit.busy,
-            )
-        },
-    ) {
-        if (playlist == null) {
-            item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
-            return@PlaylistDetailScaffold
-        }
-        if (editing.active) {
-            with(editing) { rows(onSongClick) }
-            if (edit.arranging?.isEmpty() == true) item(key = "empty") { EmptyPlaylist() }
-        } else {
-            items(shown, key = { it.mediaId }) {
-                SongItem(it, onClick = { onSongClick(it) })
+    ProvideDownloadProgress(downloadButtons) {
+        PlaylistDetailScaffold(
+            name = playlist?.name ?: opened.name.orEmpty(),
+            models = models,
+            songCovers = songCovers,
+            owner = null,
+            summary = playlist?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
+                listOfNotNull(
+                    resources.songCount(songs.size),
+                    resources.totalLength(songs.sumOf { it.mediaMetadata.durationMs ?: 0 }),
+                )
+            }.orEmpty(),
+            origin = Origin.OPEN_SUBSONIC,
+            onBack = { if (edit.dirty) confirmLeave = true else onBack() },
+            onAction = onAction.takeIf { playlist?.songs?.isNotEmpty() == true },
+            share = if (share != null && playlist != null) ({ share(playlist.name) }) else null,
+            modifier = modifier,
+            contentPadding = contentPadding,
+            listState = listState,
+            reversed = reversed,
+            onToggleOrder = onToggleOrder.takeIf { shown.isNotEmpty() && !edit.editing },
+            pictureKey = pictureKey,
+            menu = { onDismiss ->
+                PlaylistMenu(
+                    name = playlist?.name,
+                    onDismiss = onDismiss,
+                    onAction = onAction.takeIf { playlist?.songs?.isNotEmpty() == true },
+                    share = if (share != null && playlist != null) {
+                        { share(playlist.name) }
+                    } else {
+                        null
+                    },
+                    mode = edit.mode,
+                    // Stays on while the last song is taken out, so it can be turned off
+                    canEdit = playlist?.editable == true &&
+                            (edit.mode != CoverEditMode.NONE || playlist.songs.isNotEmpty()),
+                    onModeChange = actions.onModeChange,
+                    onEdit = onEdit.takeIf { playlist?.editable == true },
+                    onDelete = actions.onAskDelete,
+                    canDelete = playlist?.editable == true,
+                    busy = edit.busy,
+                    downloadButtons = downloadButtons,
+                    canShowDownloads = playlist?.songs?.isNotEmpty() == true,
+                    onDownloadButtonsChange = { downloadButtons = it },
+                )
+            },
+        ) {
+            if (playlist == null) {
+                item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
+                return@PlaylistDetailScaffold
             }
-            if (playlist.songs.isEmpty())
-                item(key = "empty") { EmptyPlaylist() }
+            if (editing.active) {
+                with(editing) { rows(onSongClick) }
+                if (edit.arranging?.isEmpty() == true) item(key = "empty") { EmptyPlaylist() }
+            } else {
+                items(shown, key = { it.mediaId }) {
+                    SongItem(
+                        it,
+                        onClick = { onSongClick(it) },
+                        thumbnailOverlay = { DownloadCoverOverlay(it, shown = downloadButtons) },
+                    )
+                }
+                if (playlist.songs.isEmpty())
+                    item(key = "empty") { EmptyPlaylist() }
+            }
         }
     }
 

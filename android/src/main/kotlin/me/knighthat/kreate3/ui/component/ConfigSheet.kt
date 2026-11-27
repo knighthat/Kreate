@@ -60,14 +60,15 @@ import me.knighthat.kreate3.R
 
 /**
  * The options of a screen in a sheet: [actions] as a row of buttons, an icon
- * over its label ([LabeledIconButton]), then [entries] and [options] under a divider, then
- * [lastEntries] under another one, `null` for none.
+ * over its label ([LabeledIconButton]), then [entries] and [lastEntries] under a divider, then
+ * [options] under another one, below every row, `null` for none.
  *
  * @param actions at most 4 buttons, more go in [entries]; gets `close`, which slides the sheet away
  * and then runs what it is given; an action calls it, an option applies at once and leaves the sheet
  * open
+ * @param options what applies at once ([ConfigToggle]s, filters), last in the sheet
  * @param entries actions less used as rows ([ConfigEntry]), which get `close` like [actions]
- * @param lastEntries rows like [entries] at the end of the sheet, after [options] (Delete all)
+ * @param lastEntries rows like [entries] after them, above [options] (Delete all)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,11 +121,12 @@ private fun ConfigSheetContent(
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
     }
     entries?.invoke(this)
-    options?.invoke(this)
-    if (lastEntries != null) {
-        if (entries != null || options != null)
+    lastEntries?.invoke(this)
+    // The options apply at once, under every row that acts
+    if (options != null) {
+        if (entries != null || lastEntries != null)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        lastEntries()
+        options()
     }
 }
 
@@ -246,7 +248,7 @@ private fun ConfigSheetEntriesPreview() = PreviewTheme {
     }
 }
 
-/** A row at the end, after the options, like Downloaded's Delete all. */
+/** A row after the others, above the options, like Downloaded's Delete all. */
 @OptIn(ExperimentalMaterial3Api::class)
 @ComponentPreviews
 @Composable

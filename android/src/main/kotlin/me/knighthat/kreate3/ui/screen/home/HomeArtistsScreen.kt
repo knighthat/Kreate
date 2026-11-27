@@ -152,14 +152,15 @@ private fun HomeArtistsContent(
                         enabled = artists.itemCount > 0 || live.isNotEmpty(),
                     ) { close(onRandom) }
                 },
-            ) {
-                ConfigToggle(
-                    R.drawable.how_to_reg,
-                    stringResource(R.string.menu_followed_only),
-                    followedOnly,
-                    onToggle = onToggleFollowedOnly,
-                )
-            }
+                options = {
+                    ConfigToggle(
+                        R.drawable.how_to_reg,
+                        stringResource(R.string.menu_followed_only),
+                        followedOnly,
+                        onToggle = onToggleFollowedOnly,
+                    )
+                },
+            )
         },
     ) { padding ->
         LazyVerticalGrid(

@@ -163,14 +163,15 @@ private fun HomeAlbumsContent(
                         enabled = any,
                     ) { close(onPlayRandom) }
                 },
-            ) {
-                ConfigToggle(
-                    R.drawable.bookmark_filled,
-                    stringResource(R.string.menu_bookmarked_only),
-                    bookmarkedOnly,
-                    onToggle = onToggleBookmarkedOnly,
-                )
-            }
+                options = {
+                    ConfigToggle(
+                        R.drawable.bookmark_filled,
+                        stringResource(R.string.menu_bookmarked_only),
+                        bookmarkedOnly,
+                        onToggle = onToggleBookmarkedOnly,
+                    )
+                },
+            )
         },
     ) { padding ->
         LazyVerticalGrid(

@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +37,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -130,49 +134,60 @@ private fun YouTubeAlbumDetailContent(
     val models =
         remember(album?.thumbnail) { listOfNotNull(thumbnailModel(album?.thumbnail, null)) }
     val artist = remember(album) { album?.songs?.albumArtistRoute(album.artists) }
+    var downloadButtons by rememberSaveable { mutableStateOf(false) }
 
-    AlbumDetailScaffold(
-        name = (album?.name ?: opened.name).orEmpty(),
-        albumId = albumId,
-        models = models,
-        standIn = opened.picture,
-        artists = album?.artists?.joinToString(", "),
-        year = album?.year,
-        summary = album?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
-            resources.albumSummary(songs.size, songs.sumOf { it.mediaMetadata.durationMs ?: 0 })
-        },
-        origin = Origin.YOUTUBE,
-        isExplicit = album?.isExplicit == true,
-        description = album?.description,
-        onBack = onBack,
-        onOpenArtist = artist?.let { { onOpenArtist(it) } },
-        modifier = modifier,
-        contentPadding = contentPadding,
-        action = action,
-        onAction = onAction.takeIf { album?.songs?.isNotEmpty() == true },
-        menu = { onDismiss ->
-            AlbumMenu(
-                name = album?.name,
-                onDismiss = onDismiss,
-                onAction = onAction.takeIf { album?.songs?.isNotEmpty() == true },
-                isBookmarked = isBookmarked.takeIf { album != null },
-                onToggleBookmark = onToggleBookmark,
-                share = share,
-                onOpenArtist = artist?.let { { onOpenArtist(it) } },
-                onOpenStatistics = onOpenStatistics,
-                onEdit = onEdit,
-            )
-        },
-    ) {
-        if (album == null) {
-            item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
-            return@AlbumDetailScaffold
-        }
-        itemsIndexed(album.songs, key = { _, it -> it.mediaId }) { index, song ->
-            AlbumTrack(song, index + 1, onClick = { onSongClick(song) })
-        }
-        items(album.sections.size, key = { "section:$it" }) {
-            LiveSectionRow(album.sections[it], onOpen, onSeeMore)
+    ProvideDownloadProgress(downloadButtons) {
+        AlbumDetailScaffold(
+            name = (album?.name ?: opened.name).orEmpty(),
+            albumId = albumId,
+            models = models,
+            standIn = opened.picture,
+            artists = album?.artists?.joinToString(", "),
+            year = album?.year,
+            summary = album?.songs?.takeIf { it.isNotEmpty() }?.let { songs ->
+                resources.albumSummary(songs.size, songs.sumOf { it.mediaMetadata.durationMs ?: 0 })
+            },
+            origin = Origin.YOUTUBE,
+            isExplicit = album?.isExplicit == true,
+            description = album?.description,
+            onBack = onBack,
+            onOpenArtist = artist?.let { { onOpenArtist(it) } },
+            modifier = modifier,
+            contentPadding = contentPadding,
+            action = action,
+            onAction = onAction.takeIf { album?.songs?.isNotEmpty() == true },
+            menu = { onDismiss ->
+                AlbumMenu(
+                    name = album?.name,
+                    onDismiss = onDismiss,
+                    onAction = onAction.takeIf { album?.songs?.isNotEmpty() == true },
+                    isBookmarked = isBookmarked.takeIf { album != null },
+                    onToggleBookmark = onToggleBookmark,
+                    share = share,
+                    onOpenArtist = artist?.let { { onOpenArtist(it) } },
+                    onOpenStatistics = onOpenStatistics,
+                    onEdit = onEdit,
+                    downloadButtons = downloadButtons,
+                    canShowDownloads = album?.songs?.isNotEmpty() == true,
+                    onDownloadButtonsChange = { downloadButtons = it },
+                )
+            },
+        ) {
+            if (album == null) {
+                item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
+                return@AlbumDetailScaffold
+            }
+            itemsIndexed(album.songs, key = { _, it -> it.mediaId }) { index, song ->
+                AlbumTrack(
+                    song,
+                    index + 1,
+                    onClick = { onSongClick(song) },
+                    downloadButtons = downloadButtons,
+                )
+            }
+            items(album.sections.size, key = { "section:$it" }) {
+                LiveSectionRow(album.sections[it], onOpen, onSeeMore)
+            }
         }
     }
 }

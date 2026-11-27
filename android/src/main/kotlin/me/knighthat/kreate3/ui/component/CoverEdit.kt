@@ -96,20 +96,26 @@ internal fun BoxScope.CoverEditOverlay(
 
 /** [icon] in white over the cover darkened, in the cover's shape. */
 @Composable
-private fun CoverIcon(
+internal fun CoverIcon(
     @DrawableRes icon: Int,
     description: String,
     modifier: Modifier = Modifier,
-) = Box(
-    contentAlignment = Alignment.Center,
-    modifier = Modifier
-        .fillMaxSize()
-        .clip(MaterialTheme.shapes.small)
-        .background(Color.Black.copy(alpha = COVER_SCRIM_ALPHA))
-        .then(modifier),
-) {
+) = CoverScrim(modifier) {
     Icon(painterResource(icon), contentDescription = description, tint = Color.White)
 }
+
+/** The cover darkened, in its shape, with [content] in white over its middle. */
+@Composable
+internal fun CoverScrim(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(MaterialTheme.shapes.small)
+            .background(Color.Black.copy(alpha = COVER_SCRIM_ALPHA))
+            .then(modifier),
+        content = content,
+    )
 
 //<editor-fold defaultstate="collapsed" desc="Previews">
 @ComponentPreviews
