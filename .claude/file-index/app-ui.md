@@ -55,6 +55,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   button (`rowBounds = null`: no lifted row; `showQueueActions = false`: no play next / add to
   queue).
 - `OpenLink.kt` — `rememberOpenLink()`: opens a link, posts `error_no_browser` when no app can.
+- `DeviceWarning.kt` — `DeviceWarning()` (in `KreateApp`): on a TV (`isTelevision`), while
+  `Preferences.DEVICE_WARNING` is on, a dialog saying the app is made for phones: Get app
+  (KreateTV's F-Droid page), Don't show again (turns the setting off), Close (until next launch).
 - `SongDownload.kt` — `LocalSongStorage` (provided in KreateApp), `MediaItem.storage`,
   `StorageBadge` (downloaded > cached, in `ItemBadges`), `SongDownloadAction` (song menu header
   button next to Share: Download / Cached → move-or-remove dialog with worse-quality warning /

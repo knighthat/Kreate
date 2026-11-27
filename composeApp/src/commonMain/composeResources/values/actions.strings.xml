@@ -25,4 +25,8 @@
     <string name="action_update">Update</string>
     <string name="action_next">Next</string>
     <string name="action_try_again">Try again</string>
+    <string name="action_close">Close</string>
+    <!-- Opens F-Droid's page of the app made for this kind of device (the phone app on a TV, KreateTV on a phone) -->
+    <string name="action_get_app">Get app</string>
+    <string name="action_dont_show_again">Don't show again</string>
 </resources>

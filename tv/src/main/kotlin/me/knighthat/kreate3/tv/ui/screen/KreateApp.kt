@@ -48,6 +48,7 @@ import androidx.navigation3.ui.defaultTransitionSpec
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.tv.ui.component.DeviceWarning
 import me.knighthat.kreate3.tv.ui.component.HomeTopBar
 import me.knighthat.kreate3.tv.ui.component.LocalContentPadding
 import me.knighthat.kreate3.tv.ui.component.LocalOpenPlayer
@@ -248,6 +249,8 @@ fun KreateApp() {
                     )
                 }
             }
+
+            DeviceWarning()
 
             if (isSettingsOpen) {
                 SettingsModal(

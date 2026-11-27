@@ -174,6 +174,9 @@ a settings panel, playback and the player screen are built.
   background playback is on and the queue has a song: round cover turning (8 s a turn) while
   playing, keeping its angle when paused; title over artist; at most 30% of the screen wide;
   dimmed, outline on focus; opens the player.
+- `ui/component/DeviceWarning.kt` — `DeviceWarning()` (in `KreateApp`): on anything but a TV,
+  while `Preferences.DEVICE_WARNING` is on, a panel saying the app is made for TV with three
+  `ActionButton`s stacked: Get app (the phone app's F-Droid page), Don't show again, Close.
 - `ui/component/ActionButton.kt` — `RowScope.ActionButton(label, enabled, modifier)`: no fill,
   outline and
   brighter text on focus, equal widths in a row; disabled = dimmer and skipped.

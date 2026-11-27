@@ -509,6 +509,13 @@ object Preferences : KoinComponent {
     val TV_BACKGROUND_PLAYBACK by lazy { boolean("tv_background_playback", false) }
 
     /**
+     * Warns, as the app opens, that it runs on the kind of device the other app is for, on by
+     * default: the phone app's `DeviceWarning` on a TV, KreateTV's on anything else. Its
+     * "Don't show again" turns it off.
+     */
+    val DEVICE_WARNING by lazy { boolean("device_warning", true) }
+
+    /**
      * Evens out the loudness of songs with their measured gain, on by default. Off, every song
      * plays as it is. `LoudnessNormalizer` follows it while playing.
      */

@@ -26,6 +26,9 @@ describes, except
 
 utils/ (`androidMain`) — also `PermUtil.kt` (audio/notification permission helpers).
 
+utils/ (`androidMain`) — also `DeviceKind.kt` (`Context.isTelevision`: TV UI mode or the
+leanback feature; F-Droid page addresses of both apps).
+
 `AppRestart.kt` (`androidMain`) — see `app.md`.
 
 `NetworkModule.kt` — `expect` `networkModule(debug)`, the Koin module of the app's Ktor client:

@@ -75,6 +75,7 @@ import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.PreferenceFailure
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.ui.component.DeviceWarning
 import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.LocalMessageHost
 import me.knighthat.kreate3.ui.component.LocalNotifier
@@ -406,7 +407,8 @@ fun KreateApp(
             LocalNavigator provides navigator,
             LocalSongMenuHost provides songMenu,
         ) {
-            // Inside, for the notifier of the links it opens
+            // Inside, for the notifier of the links they open
+            DeviceWarning()
             recognition?.let {
                 SongRecognitionDialog(it) { query ->
                     topLevel.push(SearchResults(query, Origin.YOUTUBE, Tab.SONGS))
