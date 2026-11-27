@@ -64,6 +64,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
@@ -139,7 +141,8 @@ private fun IconAction(
 
 /**
  * A filter shown as its [icon] alone, like an origin chip while [LocalIconOnly]: in the primary
- * color while [selected], in the disabled color otherwise. It can be tapped either way.
+ * color while [selected], in red (the error color) while [excluded], in the disabled color
+ * otherwise. It can be tapped either way.
  */
 @Composable
 fun FilterIconButton(
@@ -148,14 +151,22 @@ fun FilterIconButton(
     selected: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    excluded: Boolean = false,
 ) = Tooltip(description) {
+    val excludedState = stringResource(R.string.semantic_excluded)
     IconToggleButton(
-        checked = selected,
+        checked = selected || excluded,
         onCheckedChange = { onToggle() },
-        modifier = modifier,
+        modifier = if (excluded)
+            modifier.semantics { stateDescription = excludedState }
+        else
+            modifier,
         colors = IconButtonDefaults.iconToggleButtonColors(
             contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = UNSELECTED_FILTER_ALPHA),
-            checkedContentColor = MaterialTheme.colorScheme.primary,
+            checkedContentColor = if (excluded)
+                MaterialTheme.colorScheme.error
+            else
+                MaterialTheme.colorScheme.primary,
         ),
     ) {
         Icon(painterResource(icon), contentDescription = description)

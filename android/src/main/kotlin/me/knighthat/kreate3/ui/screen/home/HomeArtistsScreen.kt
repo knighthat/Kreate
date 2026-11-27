@@ -50,6 +50,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewArtists
+import me.knighthat.kreate3.ui.screen.account.originFilters
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -71,7 +72,7 @@ fun HomeArtistsScreen(
     val live by viewModel.live.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val followedOnly by viewModel.followedOnly.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_artists)
@@ -84,7 +85,7 @@ fun HomeArtistsScreen(
         artists = viewModel.artists.collectAsLazyPagingItems(),
         live = live,
         choices = choices,
-        selected = selected,
+        origins = origins,
         followedOnly = followedOnly,
         onToggleOrigin = viewModel.filter::toggle,
         onToggleFollowedOnly = viewModel::toggleFollowedOnly,
@@ -116,7 +117,7 @@ private fun HomeArtistsContent(
     artists: LazyPagingItems<MediaItem>,
     live: List<MediaItem>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    origins: OriginChoice,
     followedOnly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
     onToggleFollowedOnly: () -> Unit,
@@ -132,9 +133,6 @@ private fun HomeArtistsContent(
 ) {
     HomeScaffold(
         title = stringResource(R.string.screen_title_artists),
-        choices = choices,
-        selected = selected,
-        onToggleOrigin = onToggleOrigin,
         modifier = modifier,
         contentPadding = contentPadding,
         onSearch = onSearch,
@@ -145,6 +143,7 @@ private fun HomeArtistsContent(
         sheet = { onDismiss ->
             ConfigSheet(
                 onDismiss = onDismiss,
+                filters = originFilters(choices, origins, onToggleOrigin),
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
@@ -189,7 +188,7 @@ private fun HomeArtistsPreview() = PreviewTheme {
         artists = flowOf(PagingData.from(previewArtists())).collectAsLazyPagingItems(),
         live = previewArtists(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
-        selected = emptySet(),
+        origins = OriginChoice(),
         followedOnly = false,
         onToggleOrigin = {},
         onToggleFollowedOnly = {},

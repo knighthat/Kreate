@@ -58,22 +58,33 @@ internal class UserSongRepositoryImpl(
     override fun all(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
         withDisliked: Boolean,
     ): Flow<PagingData<UserSongView>> =
-        paged(order.toOrderBy(), filter = originFilter(origins), includeDisliked = withDisliked)
+        paged(
+            order.toOrderBy(),
+            filter = originFilter(origins, excluded),
+            includeDisliked = withDisliked,
+        )
 
     override suspend fun list(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
         withDisliked: Boolean,
-    ) = listed(order.toOrderBy(), filter = originFilter(origins), includeDisliked = withDisliked)
+    ) = listed(
+        order.toOrderBy(),
+        filter = originFilter(origins, excluded),
+        includeDisliked = withDisliked,
+    )
 
     // A like is a time, a dislike is negative
     override fun liked(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): Flow<PagingData<UserSongView>> =
-        paged(order.toOrderBy(), filter = "AND liked_at >= 0 ${originFilter(origins)}")
+        paged(order.toOrderBy(), filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}")
 
     override fun likedOrigins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId ->
@@ -128,13 +139,14 @@ internal class UserSongRepositoryImpl(
     override fun disliked(
         origins: Set<Origin>,
         newestFirst: Boolean,
+        excluded: Set<Origin>,
     ): Flow<PagingData<DislikedSong>> =
         scope.observe(PagingData.empty()) { userId ->
             database.pagedFlow(DislikedSongRow::toModel, "user_song_view") {
                 userSongDao.pagedDisliked(
                     RoomRawQuery(
                         sql = """
-                            $DISLIKED ${originFilter(origins)}
+                            $DISLIKED ${originFilter(origins, excluded)}
                             ORDER BY disliked_at ${if (newestFirst) "DESC" else "ASC"}, song_id
                         """.trimIndent(),
                         onBindStatement = { it.bindText(1, userId) },
@@ -148,13 +160,19 @@ internal class UserSongRepositoryImpl(
             userSongDao.dislikedOrigins(userId).map { it.toSet() }
         }.distinctUntilChanged()
 
-    override suspend fun listLiked(origins: Set<Origin>): List<UserSongView> =
-        listed(orderBy = "", filter = "AND liked_at >= 0 ${originFilter(origins)}")
+    override suspend fun listLiked(
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+    ): List<UserSongView> =
+        listed(orderBy = "", filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}")
 
-    override suspend fun listDisliked(origins: Set<Origin>): List<UserSongView> =
+    override suspend fun listDisliked(
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+    ): List<UserSongView> =
         listed(
             orderBy = "",
-            filter = "AND liked_at < 0 ${originFilter(origins)}",
+            filter = "AND liked_at < 0 ${originFilter(origins, excluded)}",
             includeDisliked = true,
         )
 

@@ -31,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +60,6 @@ import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.LabeledIconButton
-import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -71,6 +69,7 @@ import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -125,7 +124,7 @@ fun LikedScreen(
 private fun LikedContent(
     songs: LazyPagingItems<LikedRow>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    selected: OriginChoice,
     affected: Set<Origin>,
     newestFirst: Boolean,
     onBack: () -> Unit,
@@ -136,7 +135,7 @@ private fun LikedContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val filtered = selected.isNotEmpty()
+    val filtered = !selected.isEmpty
     val empty = songs.loadState.refresh is LoadState.NotLoading && songs.itemCount == 0
     val listState = rememberLazyListState()
 
@@ -173,9 +172,6 @@ private fun LikedContent(
         },
     ) { padding ->
         Column(Modifier.padding(top = padding.calculateTopPadding())) {
-            if (choices.isNotEmpty())
-                OriginChips(choices, selected, onToggleOrigin)
-
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
@@ -219,6 +215,7 @@ private fun LikedContent(
     if (configuring)
         ConfigSheet(
             onDismiss = { configuring = false },
+            filters = originFilters(choices, selected, onToggleOrigin),
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_up_outline,
@@ -274,13 +271,6 @@ private fun UnlikeAllDialog(
 @Composable
 private fun LikedPreview() = PreviewTheme { LikedSample() }
 
-/** The origin chips as their icons alone, see [LocalIconOnly]. */
-@ScreenPreviews
-@Composable
-private fun LikedIconOnlyPreview() = PreviewTheme {
-    CompositionLocalProvider(LocalIconOnly provides true) { LikedSample() }
-}
-
 @Composable
 private fun LikedSample() {
     val times = listOf("5 min. ago", "2 hr. ago", "Yesterday", "3 days ago", "Oct 2")
@@ -291,7 +281,7 @@ private fun LikedSample() {
     LikedContent(
         songs = flowOf(PagingData.from(rows)).collectAsLazyPagingItems(),
         choices = listOf(Origin.LOCAL, Origin.YOUTUBE),
-        selected = setOf(Origin.LOCAL),
+        selected = OriginChoice(shown = setOf(Origin.LOCAL)),
         affected = setOf(Origin.LOCAL),
         newestFirst = true,
         onBack = {},

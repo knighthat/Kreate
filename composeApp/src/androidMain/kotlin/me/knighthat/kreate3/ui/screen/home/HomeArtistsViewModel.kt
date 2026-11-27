@@ -56,6 +56,7 @@ class HomeArtistsViewModel(
     val filter = OriginFilter(
         viewModelScope,
         Preferences.HOME_ARTISTS_ORIGINS,
+        Preferences.HOME_ARTISTS_EXCLUDED_ORIGINS,
         stored = artistRepository.origins(),
         liveItems = remote.items,
     )
@@ -68,9 +69,13 @@ class HomeArtistsViewModel(
      */
     val followedOnly: StateFlow<Boolean> = _followedOnly.asStateFlow()
 
-    val artists = combine(filter.selected, _followedOnly, ::Pair)
-        .flatMapLatest { (origins, only) ->
-            artistRepository.all(origins = origins, followedOnly = only)
+    val artists = combine(filter.choice, _followedOnly, ::Pair)
+        .flatMapLatest { (picked, only) ->
+            artistRepository.all(
+                origins = picked.shown,
+                followedOnly = only,
+                excluded = picked.excluded,
+            )
         }
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
@@ -98,10 +103,10 @@ class HomeArtistsViewModel(
 
     /** One artist of the list at random, `null` when the list is empty. */
     suspend fun random(): MediaItem? {
-        val origins = filter.selected.value
+        val picked = filter.choice.value
         val only = _followedOnly.value
-        return pickRandom(artistRepository.count(origins, only), live.value) {
-            artistRepository.random(origins, only)?.toMediaItem()
+        return pickRandom(artistRepository.count(picked.shown, only, picked.excluded), live.value) {
+            artistRepository.random(picked.shown, only, picked.excluded)?.toMediaItem()
         }
     }
 }

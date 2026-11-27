@@ -46,11 +46,13 @@ interface UserSongRepository {
      * and the list follows changes in the database.
      *
      * @param origins only the songs from these, every song when empty
+     * @param excluded never the songs from these, even when in [origins]
      * @param withDisliked keeps the songs the user disliked
      */
     fun all(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
         withDisliked: Boolean = false,
     ): Flow<PagingData<UserSongView>>
 
@@ -58,11 +60,13 @@ interface UserSongRepository {
      * Every song in the library right now, all at once, in the order [all] shows them.
      *
      * @param origins only the songs from these, every song when empty
+     * @param excluded never the songs from these, even when in [origins]
      * @param withDisliked keeps the songs the user disliked
      */
     suspend fun list(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
         withDisliked: Boolean = false,
     ): List<UserSongView>
 
@@ -70,17 +74,25 @@ interface UserSongRepository {
      * Songs the user liked, a page at a time. Newest like first unless [order] says otherwise.
      *
      * @param origins only the songs from these, every liked song when empty
+     * @param excluded never the songs from these, even when in [origins]
      */
     fun liked(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.LIKED_AT, SortDirection.DESCENDING),
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<PagingData<UserSongView>>
 
     /** The origins the liked songs are from. It follows changes in the database. */
     fun likedOrigins(): Flow<Set<Origin>>
 
-    /** Every liked song of [origins] right now, all at once, every origin when empty. */
-    suspend fun listLiked(origins: Set<Origin>): List<UserSongView>
+    /**
+     * Every liked song of [origins] right now, all at once, every origin when empty, none of
+     * [excluded].
+     */
+    suspend fun listLiked(
+        origins: Set<Origin>,
+        excluded: Set<Origin> = emptySet(),
+    ): List<UserSongView>
 
     /**
      * Songs of the library that are on the album, a page at a time, in album order unless
@@ -150,14 +162,22 @@ interface UserSongRepository {
      * [newestFirst] is false. It follows changes in the database.
      *
      * @param origins only the songs from these, every song when empty
+     * @param excluded never the songs from these, even when in [origins]
      */
-    fun disliked(origins: Set<Origin>, newestFirst: Boolean): Flow<PagingData<DislikedSong>>
+    fun disliked(
+        origins: Set<Origin>,
+        newestFirst: Boolean,
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<PagingData<DislikedSong>>
 
     /** The origins the disliked songs are from. It follows changes in the database. */
     fun dislikedOrigins(): Flow<Set<Origin>>
 
     /** Every song of [disliked] right now, all at once. */
-    suspend fun listDisliked(origins: Set<Origin>): List<UserSongView>
+    suspend fun listDisliked(
+        origins: Set<Origin>,
+        excluded: Set<Origin> = emptySet(),
+    ): List<UserSongView>
 
     /**
      * Songs of the library whose title, artists or album contain [query], a page at a time.

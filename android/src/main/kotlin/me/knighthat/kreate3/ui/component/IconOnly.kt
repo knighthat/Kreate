@@ -21,7 +21,7 @@ package me.knighthat.kreate3.ui.component
 import androidx.compose.runtime.compositionLocalOf
 
 /**
- * Whether the bottom bar, the origin chips and the quick actions of detail screens show only
- * their icons, see `Preferences.ICON_ONLY`. Off unless provided, like in previews.
+ * Whether the bottom bar, the source chips of the sheets and the quick actions of detail screens
+ * show only their icons, see `Preferences.ICON_ONLY`. Off unless provided, like in previews.
  */
 val LocalIconOnly = compositionLocalOf { false }

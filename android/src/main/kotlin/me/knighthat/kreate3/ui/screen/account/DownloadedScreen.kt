@@ -68,6 +68,7 @@ import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -128,7 +129,7 @@ fun DownloadedScreen(
 private fun DownloadedContent(
     songs: List<DownloadedRow>?,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    selected: OriginChoice,
     newestFirst: Boolean,
     showDisliked: Boolean,
     hidesDisliked: Boolean,
@@ -148,7 +149,7 @@ private fun DownloadedContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     // Delete all and the empty text speak of what's shown while some songs are hidden
-    val filtered = selected.isNotEmpty() || hidesDisliked
+    val filtered = !selected.isEmpty || hidesDisliked
     val listState = rememberLazyListState()
 
     // Another order or filter starts at the top, coming back to the page keeps the place
@@ -213,11 +214,6 @@ private fun DownloadedContent(
                 }
             }
 
-            if (songs != null && choices.isNotEmpty())
-                item(key = "origins") {
-                    OriginChips(choices, selected, onToggleOrigin)
-                }
-
             if (songs?.isEmpty() == true)
                 item(key = "empty") {
                     Text(
@@ -249,6 +245,9 @@ private fun DownloadedContent(
     if (configuring)
         DownloadedSheet(
             hasSongs = !songs.isNullOrEmpty(),
+            choices = choices,
+            origins = selected,
+            onToggleOrigin = onToggleOrigin,
             showDisliked = showDisliked,
             onQueue = onQueue,
             onDeleteAll = { confirmDelete = true },
@@ -257,10 +256,16 @@ private fun DownloadedContent(
         )
 }
 
-/** The quick actions on the songs shown, whether disliked songs show, then Delete all as a row at the end. */
+/**
+ * The quick actions on the songs shown, the sources shown, Delete all as a row, then whether
+ * disliked songs show.
+ */
 @Composable
 private fun DownloadedSheet(
     hasSongs: Boolean,
+    choices: List<Origin>,
+    origins: OriginChoice,
+    onToggleOrigin: (Origin) -> Unit,
     showDisliked: Boolean,
     onQueue: (QueueAction) -> Unit,
     onDeleteAll: () -> Unit,
@@ -268,6 +273,7 @@ private fun DownloadedSheet(
     onDismiss: () -> Unit,
 ) = ConfigSheet(
     onDismiss = onDismiss,
+    filters = originFilters(choices, origins, onToggleOrigin),
     actions = { close ->
         @Composable
         fun Queue(@DrawableRes icon: Int, @StringRes label: Int, action: QueueAction) =
@@ -372,7 +378,7 @@ private fun DownloadedSample(storage: StorageUse) {
     DownloadedContent(
         songs = rows,
         choices = listOf(Origin.OPEN_SUBSONIC, Origin.YOUTUBE),
-        selected = emptySet(),
+        selected = OriginChoice(),
         newestFirst = true,
         showDisliked = true,
         hidesDisliked = false,

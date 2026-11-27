@@ -90,6 +90,7 @@ class HomeSongsViewModel(
     val filter = OriginFilter(
         viewModelScope,
         Preferences.HOME_SONGS_ORIGINS,
+        Preferences.HOME_SONGS_EXCLUDED_ORIGINS,
         stored = songRepository.origins(),
     )
 
@@ -101,9 +102,17 @@ class HomeSongsViewModel(
     val pulling: StateFlow<Boolean> = _pulling.asStateFlow()
 
     val songs: Flow<PagingData<MediaItem>> =
-        combine(filter.selected, _filters.map { it.withDisliked }.distinctUntilChanged(), ::Pair)
-            .flatMapLatest { (origins, withDisliked) ->
-                songRepository.all(origins = origins, withDisliked = withDisliked)
+        combine(
+            filter.choice,
+            _filters.map { it.withDisliked }.distinctUntilChanged(),
+            ::Pair,
+        )
+            .flatMapLatest { (picked, withDisliked) ->
+                songRepository.all(
+                    origins = picked.shown,
+                    excluded = picked.excluded,
+                    withDisliked = withDisliked,
+                )
             }
             .toMediaItems()
             .cachedIn(viewModelScope)
@@ -152,7 +161,11 @@ class HomeSongsViewModel(
             val filters = _filters.value
             val storage = keptSongs.songs.value
             songRepository
-                .list(origins = filter.selected.value, withDisliked = filters.withDisliked)
+                .list(
+                    origins = filter.choice.value.shown,
+                    excluded = filter.choice.value.excluded,
+                    withDisliked = filters.withDisliked,
+                )
                 .mapNotNull { it.toMediaItem() }
                 .filter { filters.keeps(it, storage) }
         }

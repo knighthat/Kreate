@@ -46,9 +46,13 @@ internal class StatisticsRepositoryImpl(
 
     private val scope = UserScope(activeUser)
 
-    override fun summary(period: PlayPeriod?, origins: Set<Origin>): Flow<ListeningSummary> =
+    override fun summary(
+        period: PlayPeriod?,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+    ): Flow<ListeningSummary> =
         scope.observe(ListeningSummary(0, 0, 0, Duration.ZERO)) { userId ->
-            val plays = playsIn(period, origins = origins)
+            val plays = playsIn(period, origins = origins, excluded = excluded)
             playbackHistoryDao.observeListeningSummary(
                 query(
                     userId,
@@ -67,22 +71,25 @@ internal class StatisticsRepositoryImpl(
         period: PlayPeriod?,
         limit: Int,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): Flow<List<TopSong>> =
-        songs(period, Of.All, limit, origins)
+        songs(period, Of.All, limit, origins, excluded)
 
     override fun topAlbums(
         period: PlayPeriod?,
         limit: Int,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): Flow<List<TopAlbum>> =
-        albums(period, Of.All, limit, origins)
+        albums(period, Of.All, limit, origins, excluded)
 
     override fun topArtists(
         period: PlayPeriod?,
         limit: Int,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): Flow<List<TopArtist>> =
-        artists(period, Of.All, limit, origins)
+        artists(period, Of.All, limit, origins, excluded)
 
     override suspend fun mostListened(likedOnly: Boolean): UserSongView? {
         // A like is a time, a dislike is negative
@@ -105,7 +112,11 @@ internal class StatisticsRepositoryImpl(
         ).firstOrNull()?.song?.toModel()
     }
 
-    override fun timeByOrigin(period: PlayPeriod?, origins: Set<Origin>): Flow<List<OriginTime>> =
+    override fun timeByOrigin(
+        period: PlayPeriod?,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+    ): Flow<List<OriginTime>> =
         scope.observe(emptyList()) { userId ->
             playbackHistoryDao.observeOriginTimes(
                 query(
@@ -115,7 +126,8 @@ internal class StatisticsRepositoryImpl(
                         ${
                         playsIn(
                             period,
-                            origins = origins
+                            origins = origins,
+                            excluded = excluded,
                         )
                     } GROUP BY v.origin ORDER BY time_spent DESC
                     """.trimIndent()
@@ -152,6 +164,7 @@ internal class StatisticsRepositoryImpl(
         of: Of,
         limit: Int,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<TopSong>> =
         scope.observe(emptyList()) { userId ->
             playbackHistoryDao.observeTopSongs(
@@ -163,6 +176,7 @@ internal class StatisticsRepositoryImpl(
                             period,
                             of,
                             origins,
+                            excluded,
                         )
                     } SELECT v.*, ps.listens AS listens, ps.time_spent AS time_spent
                         FROM per_song ps
@@ -182,6 +196,7 @@ internal class StatisticsRepositoryImpl(
         of: Of,
         limit: Int,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<TopAlbum>> =
         scope.observe(emptyList()) { userId ->
             // The columns of user_album_view, for albums the user may keep nothing about
@@ -189,7 +204,8 @@ internal class StatisticsRepositoryImpl(
                 query(
                     userId,
                     """
-                        ${perSong(period, of, origins)} SELECT ?1 AS user_id, a.id AS album_id,
+                        ${perSong(period, of, origins, excluded)}
+                        SELECT ?1 AS user_id, a.id AS album_id,
                         a.origin AS origin, COALESCE(ual.name, a.name) AS name,
                         COALESCE(ual.artists, a.artists) AS artists,
                         COALESCE(ual.thumbnail, a.thumbnail) AS thumbnail, a.year AS year,
@@ -217,6 +233,7 @@ internal class StatisticsRepositoryImpl(
         of: Of,
         limit: Int,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<TopArtist>> =
         scope.observe(emptyList()) { userId ->
             val only = if (of is Of.Artist) "AND ar.id = ?2" else ""
@@ -225,7 +242,8 @@ internal class StatisticsRepositoryImpl(
                 query(
                     userId,
                     """
-                        ${perSong(period, of, origins)} SELECT ?1 AS user_id, ar.id AS artist_id,
+                        ${perSong(period, of, origins, excluded)}
+                        SELECT ?1 AS user_id, ar.id AS artist_id,
                         ar.origin AS origin, COALESCE(ua.name, ar.name) AS name,
                         COALESCE(ua.thumbnail, ar.thumbnail) AS thumbnail,
                         (SELECT COUNT(*) FROM song_artist_map c WHERE c.artist_id = ar.id) AS song_count,
@@ -291,13 +309,15 @@ internal class StatisticsRepositoryImpl(
         /**
          * `FROM` the plays of the user `?1` in [period], every play for `null` (aliased `h`), of
          * songs the library keeps and aren't disliked (aliased `v`), from [origins] (every origin
-         * while empty), narrowed by [of]. A like is a time, a dislike is negative. The period's
-         * numbers and the origins' names are written into the query, never the user's input.
+         * while empty) and not from [excluded], narrowed by [of]. A like is a time, a dislike is
+         * negative. The period's numbers and the origins' names are written into the query, never
+         * the user's input.
          */
         fun playsIn(
             period: PlayPeriod?,
             of: Of = Of.All,
             origins: Set<Origin> = emptySet(),
+            excluded: Set<Origin> = emptySet(),
         ): String {
             val span = period?.let {
                 """
@@ -305,7 +325,7 @@ internal class StatisticsRepositoryImpl(
                     AND h.created_at < ${it.end.toEpochMilliseconds()}
                 """.trimIndent()
             }.orEmpty()
-            val origin = originFilter(origins).replace("AND origin", "AND v.origin")
+            val origin = originFilter(origins, excluded).replace("AND origin", "AND v.origin")
             return """
                 FROM playback_history h
                 JOIN user_song_view v ON v.user_id = h.user_id AND v.song_id = h.song_id
@@ -314,17 +334,22 @@ internal class StatisticsRepositoryImpl(
         }
 
         /**
-         * `WITH per_song`: each song from [origins] played in [period] that [of] allows, with its
-         * album, time spent in seconds and listens (time spent over its length, a listen per play
-         * while the length is unknown).
+         * `WITH per_song`: each song from [origins] and not from [excluded] played in [period] that
+         * [of] allows, with its album, time spent in seconds and listens (time spent over its
+         * length, a listen per play while the length is unknown).
          */
-        fun perSong(period: PlayPeriod?, of: Of, origins: Set<Origin> = emptySet()): String =
+        fun perSong(
+            period: PlayPeriod?,
+            of: Of,
+            origins: Set<Origin> = emptySet(),
+            excluded: Set<Origin> = emptySet(),
+        ): String =
             """
                 WITH per_song AS (SELECT h.song_id AS song_id, MAX(v.album_id) AS album_id,
                 SUM(h.time_spent) AS time_spent,
                 CASE WHEN MAX(v.duration) > 0 THEN SUM(h.time_spent) * 1.0 / MAX(v.duration)
                 ELSE COUNT(*) * 1.0 END AS listens
-                ${playsIn(period, of, origins)} GROUP BY h.song_id)
+                ${playsIn(period, of, origins, excluded)} GROUP BY h.song_id)
             """.trimIndent()
     }
 }

@@ -27,7 +27,7 @@ charts: `.claude/docs/charts.md`.
 - Helpers shared across files are `internal` top-level extensions (
   `internal fun Context.restart()`),
   not companion-object functions; companions are for the class's own constants and factories.
-- Origin badges and the home origin chips both use `Origin.icon`; keep them in step. The YouTube
+- Origin badges and the source chips both use `Origin.icon`; keep them in step. The YouTube
   Music and OpenSubsonic logos are the maintainer's choice and the trademark risk was discussed:
   don't raise it again or swap in a generic icon unless asked.
 - Screens with the mini player never pad around it from outside, or swiping it away leaves an
@@ -68,7 +68,9 @@ charts: `.claude/docs/charts.md`.
   it open.
 - Toggles (`ConfigToggle`, and other options that apply at once) always go below every other entry
   of a sheet, separated from the rows above by a divider: pass them as `ConfigSheet`'s `options`,
-  never inside `entries`/`lastEntries` (maintainer, 2026-11-26).
+  never inside `entries`/`lastEntries` (maintainer, 2026-11-26). The exception is source chips,
+  which go above the entries as `filters` (`originFilters`), never on the screen itself (home
+  tabs, Liked, Disliked, Downloaded; maintainer, 2026-11-26).
 - A sheet's row of quick action buttons (a `ConfigSheet`'s `actions`, the song and collection
   menus' rows) holds at most 4 buttons; the less used ones beyond that go under it as
   `ConfigEntry` rows with `menu_*` labels. A Delete all row goes last of the entries (`ConfigSheet`

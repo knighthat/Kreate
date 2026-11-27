@@ -72,11 +72,13 @@ interface HistoryRepository {
      *
      * @param periods spans of time that don't overlap, the most recent first
      * @param origins only the plays of songs from these, every song when empty
+     * @param excluded never the plays of songs from these, even when in [origins]
      */
     fun plays(
         periods: List<PlayPeriod>,
         origins: Set<Origin>,
         newestFirst: Boolean,
+        excluded: Set<Origin> = emptySet(),
     ): Flow<PagingData<PeriodPlay>>
 
     /** Like [plays], every play at once. */
@@ -84,10 +86,15 @@ interface HistoryRepository {
         periods: List<PlayPeriod>,
         origins: Set<Origin>,
         newestFirst: Boolean,
+        excluded: Set<Origin> = emptySet(),
     ): List<PeriodPlay>
 
     /** How many plays and songs [plays] has in each period that has any, and for how long. */
-    fun periodSummaries(periods: List<PlayPeriod>, origins: Set<Origin>): Flow<List<PeriodSummary>>
+    fun periodSummaries(
+        periods: List<PlayPeriod>,
+        origins: Set<Origin>,
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<List<PeriodSummary>>
 
     /**
      * Records that the song was played for [timeSpent]. The song must be saved first.

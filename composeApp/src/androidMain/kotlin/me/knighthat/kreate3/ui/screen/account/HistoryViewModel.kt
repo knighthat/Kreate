@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -57,6 +58,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.util.TimeZone
@@ -77,7 +79,7 @@ class HistoryViewModel(
 
     private val _range = MutableStateFlow<HistoryRange?>(null)
     private val _newestFirst = MutableStateFlow(true)
-    private val _origins = MutableStateFlow(emptySet<Origin>())
+    private val _origins = MutableStateFlow(OriginChoice())
     private var queries = 0
 
     /** The groups the page can show, the most recent first, `null` until they're worked out. */
@@ -96,17 +98,16 @@ class HistoryViewModel(
     /** Whether the most recent group and song come first. */
     val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
 
-    /** The origins shown, every origin while it is empty. */
-    val origins: StateFlow<Set<Origin>> = _origins.asStateFlow()
+    /** The origins shown and left out. */
+    val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
 
     /**
-     * The origins to offer a chip for: the library's and the selected ones, so they can be turned
-     * off. Offered even when there is one, the sheet always shows its source.
+     * The origins to offer a chip for, of the library, see [OriginChoice.choices]. Offered even
+     * when there is one, the sheet always shows its source.
      */
     val choices: StateFlow<List<Origin>> =
-        combine(songRepository.origins(), _origins) { stored, chosen ->
-            val offered = stored + chosen
-            Origin.entries.filter { it in offered }
+        combine(songRepository.origins(), _origins) { stored, picked ->
+            picked.choices(stored, always = true)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
@@ -114,13 +115,14 @@ class HistoryViewModel(
      * have no headers, their plays follow each other.
      */
     val entries: Flow<PagingData<HistoryEntry>> =
-        combine(spans.filterNotNull(), _origins, _newestFirst) { spans, origins, newestFirst ->
-            Triple(spans, origins, newestFirst)
-        }.flatMapLatest { (spans, origins, newestFirst) ->
+        combine(spans.filterNotNull(), _origins, _newestFirst) { spans, picked, newestFirst ->
+            Triple(spans, picked, newestFirst)
+        }.flatMapLatest { (spans, picked, newestFirst) ->
             val query = ++queries
             // The spans follow the range, it's the one they were clipped to
             val headers = _range.value == null
-            history.plays(spans.map(HistorySpan::period), origins, newestFirst).map { page ->
+            val periods = spans.map(HistorySpan::period)
+            history.plays(periods, picked.shown, newestFirst, picked.excluded).map { page ->
                 val rows = page.flatMap<PeriodPlay, HistoryEntry> {
                     listOfNotNull(it.toRow(query, withDate = !headers))
                 }
@@ -137,9 +139,13 @@ class HistoryViewModel(
 
     /** How much was played in each group, by its index. */
     val summaries: StateFlow<Map<Int, PeriodSummary>> =
-        combine(spans.filterNotNull(), _origins) { spans, origins -> spans to origins }
-            .flatMapLatest { (spans, origins) ->
-                history.periodSummaries(spans.map(HistorySpan::period), origins)
+        combine(spans.filterNotNull(), _origins) { spans, picked -> spans to picked }
+            .flatMapLatest { (spans, picked) ->
+                history.periodSummaries(
+                    spans.map(HistorySpan::period),
+                    picked.shown,
+                    picked.excluded,
+                )
             }
             .map { list -> list.associateBy(PeriodSummary::period) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
@@ -152,10 +158,8 @@ class HistoryViewModel(
         _newestFirst.value = !_newestFirst.value
     }
 
-    /** Shows the songs of [origin] when they're hidden, hides them otherwise. */
-    fun toggleOrigin(origin: Origin) {
-        _origins.value = _origins.value.let { if (origin in it) it - origin else it + origin }
-    }
+    /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
+    fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }
 
     /**
      * The songs of the group [period] in its order, of every group when `null`, once each.
@@ -184,7 +188,14 @@ class HistoryViewModel(
         val periods = if (period == null) spans else listOfNotNull(spans.getOrNull(period))
         // A long history takes long to turn into items, never on the main thread
         return withContext(Dispatchers.Default) {
-            history.listPlays(periods.map(HistorySpan::period), _origins.value, _newestFirst.value)
+            val picked = _origins.value
+            history
+                .listPlays(
+                    periods.map(HistorySpan::period),
+                    picked.shown,
+                    _newestFirst.value,
+                    picked.excluded,
+                )
                 .mapNotNull { play -> play.song.toMediaItem()?.let { play.id to it } }
         }
     }

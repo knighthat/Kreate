@@ -82,6 +82,7 @@ class HomePlaylistsViewModel(
     val filter = OriginFilter(
         viewModelScope,
         Preferences.HOME_PLAYLISTS_ORIGINS,
+        Preferences.HOME_PLAYLISTS_EXCLUDED_ORIGINS,
         stored = playlistRepository.origins(),
         liveItems = remote.items,
     )
@@ -93,8 +94,8 @@ class HomePlaylistsViewModel(
      * user has some and the origin filter shows them.
      */
     val offersMonthly: StateFlow<Boolean> =
-        combine(playlistRepository.origins(), filter.selected) { stored, selected ->
-            Origin.LOCAL in stored && (selected.isEmpty() || Origin.LOCAL in selected)
+        combine(playlistRepository.origins(), filter.choice) { stored, picked ->
+            Origin.LOCAL in stored && picked.keeps(Origin.LOCAL)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /**
@@ -108,9 +109,13 @@ class HomePlaylistsViewModel(
     private val monthly = combine(_monthlyOnly, offersMonthly) { only, offered -> only && offered }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    val playlists = combine(filter.selected, monthly, ::Pair)
-        .flatMapLatest { (origins, only) ->
-            playlistRepository.all(origins = origins, monthlyOnly = only)
+    val playlists = combine(filter.choice, monthly, ::Pair)
+        .flatMapLatest { (picked, only) ->
+            playlistRepository.all(
+                origins = picked.shown,
+                monthlyOnly = only,
+                excluded = picked.excluded,
+            )
         }
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
@@ -132,8 +137,8 @@ class HomePlaylistsViewModel(
      * others while the filter shows YouTube's playlists.
      */
     val created: StateFlow<List<CreatedPlaylist>> =
-        combine(createdPlaylists.waiting, filter.selected, monthly) { list, origins, only ->
-            if (only || (origins.isNotEmpty() && Origin.YOUTUBE !in origins)) emptyList() else list
+        combine(createdPlaylists.waiting, filter.choice, monthly) { list, picked, only ->
+            if (only || !picked.keeps(Origin.YOUTUBE)) emptyList() else list
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
@@ -170,10 +175,11 @@ class HomePlaylistsViewModel(
 
     /** One playlist of the list at random, `null` when the list is empty. */
     suspend fun random(): MediaItem? {
-        val origins = filter.selected.value
+        val picked = filter.choice.value
         val only = monthly.value
-        return pickRandom(playlistRepository.count(origins, only), live.value) {
-            playlistRepository.random(origins, only)?.toMediaItem()
+        val stored = playlistRepository.count(picked.shown, only, picked.excluded)
+        return pickRandom(stored, live.value) {
+            playlistRepository.random(picked.shown, only, picked.excluded)?.toMediaItem()
         }
     }
 

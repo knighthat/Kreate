@@ -21,12 +21,16 @@ package me.knighthat.kreate3.ui.screen.home
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,7 +39,13 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
@@ -53,6 +63,7 @@ import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
+import me.knighthat.kreate3.ui.screen.account.originFilters
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -73,7 +84,7 @@ fun HomeSongsScreen(
 ) {
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val recognitionEnabled by Preferences.SHAZAM_ENABLED.state.collectAsStateWithLifecycle()
 
@@ -83,7 +94,7 @@ fun HomeSongsScreen(
     HomeSongsContent(
         songs = viewModel.songs.collectAsLazyPagingItems(),
         choices = choices,
-        selected = selected,
+        origins = origins,
         filters = filters,
         onToggleOrigin = viewModel.filter::toggle,
         onFilter = viewModel::filter,
@@ -108,7 +119,7 @@ fun HomeSongsScreen(
 private fun HomeSongsContent(
     songs: LazyPagingItems<MediaItem>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    origins: OriginChoice,
     filters: SongFilters,
     onToggleOrigin: (Origin) -> Unit,
     onFilter: ((SongFilters) -> SongFilters) -> Unit,
@@ -125,13 +136,12 @@ private fun HomeSongsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    ScrollToTopOnFilter(listState, songs, origins to filters)
 
     ProvideDownloadProgress(downloadButtons) {
         HomeScaffold(
             title = stringResource(R.string.screen_title_songs),
-            choices = choices,
-            selected = selected,
-            onToggleOrigin = onToggleOrigin,
             modifier = modifier,
             contentPadding = contentPadding,
             onSearch = onSearch,
@@ -142,6 +152,9 @@ private fun HomeSongsContent(
             sheet = { onDismiss ->
                 SongsSheet(
                     songs.itemCount > 0,
+                    choices,
+                    origins,
+                    onToggleOrigin,
                     filters,
                     onFilter,
                     onAction,
@@ -154,6 +167,7 @@ private fun HomeSongsContent(
             },
         ) { padding ->
             LazyColumn(
+                state = listState,
                 contentPadding = padding,
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -180,11 +194,39 @@ private fun HomeSongsContent(
 }
 
 /**
- * The quick actions on every song shown, recognizing a song (unless [onRecognize] is `null`), then
- * what the tab shows. Cached only and Downloaded only exclude each other, turning one on turns the
- * other off.
+ * Jumps [listState] to the top, without animating, each time [filter] changes; not when the screen
+ * shows again with the same one (coming back from a page, rotation).
+ *
+ * The list keeps showing the item it showed when its items change, so it jumps again once the
+ * filtered [songs] arrive, unless the user scrolls first or the filter changes again.
+ */
+@Composable
+private fun ScrollToTopOnFilter(
+    listState: LazyListState,
+    songs: LazyPagingItems<MediaItem>,
+    filter: Any,
+) {
+    val current by rememberUpdatedState(filter)
+    LaunchedEffect(listState, songs) {
+        snapshotFlow { current }.drop(1).collectLatest {
+            listState.scrollToItem(0)
+            val arrived = merge(
+                snapshotFlow { songs.itemSnapshotList }.drop(1).map { true },
+                snapshotFlow { listState.isScrollInProgress }.filter { it }.map { false },
+            ).first()
+            if (arrived) listState.requestScrollToItem(0)
+        }
+    }
+}
+
+/**
+ * The quick actions on every song shown, the sources the tab shows, recognizing a song (unless
+ * [onRecognize] is `null`), then what else the tab shows. Cached only and Downloaded only exclude
+ * each other, turning one on turns the other off.
  *
  * @param hasSongs whether the tab shows any song; the quick actions are grayed out without one
+ * @param choices the sources to offer a chip for, none while there's only one
+ * ([OriginFilter.choices]), see [OriginChoice.next]
  * @param recognitionEnabled [Preferences.SHAZAM_ENABLED]; while off, Recognize song is grayed out
  * and says it's disabled in settings
  * @param downloadButtons whether the songs' covers are download buttons ([DownloadCoverOverlay]);
@@ -193,6 +235,9 @@ private fun HomeSongsContent(
 @Composable
 private fun SongsSheet(
     hasSongs: Boolean,
+    choices: List<Origin>,
+    origins: OriginChoice,
+    onToggleOrigin: (Origin) -> Unit,
     filters: SongFilters,
     onFilter: ((SongFilters) -> SongFilters) -> Unit,
     onAction: (QueueAction) -> Unit,
@@ -233,6 +278,7 @@ private fun SongsSheet(
             close { onAction(QueueAction.ENQUEUE) }
         }
     },
+    filters = originFilters(choices, origins, onToggleOrigin),
     entries = if (onRecognize == null) {
         null
     } else {
@@ -277,7 +323,7 @@ private fun HomeSongsPreview() = PreviewTheme {
         songs = flowOf(PagingData.from(previewSongs() + previewSongs(Origin.YOUTUBE)))
             .collectAsLazyPagingItems(),
         choices = Origin.entries,
-        selected = setOf(Origin.LOCAL),
+        origins = OriginChoice(shown = setOf(Origin.LOCAL), excluded = setOf(Origin.YOUTUBE)),
         filters = SongFilters(),
         onToggleOrigin = {},
         onFilter = {},

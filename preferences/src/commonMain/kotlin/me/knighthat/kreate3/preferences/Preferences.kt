@@ -190,6 +190,13 @@ object Preferences : KoinComponent {
     val HOME_SONGS_ORIGINS by lazy { stringSet("home_songs_origins", emptySet()) }
 
     /**
+     * Names of the origins the songs tab leaves out, none while it is empty. Read by the tab's
+     * filter and by Android Auto's Songs tab, on top of [HOME_SONGS_ORIGINS]; an origin is never
+     * in both. Each home tab has its own.
+     */
+    val HOME_SONGS_EXCLUDED_ORIGINS by lazy { stringSet("home_songs_excluded_origins", emptySet()) }
+
+    /**
      * What tapping a song in the songs tab starts, both a new queue. Off by default: the song
      * plays followed by the songs below it in the list. On: the song plays followed by songs
      * like it, a radio. Albums, artists and playlists always play the list from the song.
@@ -199,11 +206,26 @@ object Preferences : KoinComponent {
     /** Like [HOME_SONGS_ORIGINS], for the albums tab. */
     val HOME_ALBUMS_ORIGINS by lazy { stringSet("home_albums_origins", emptySet()) }
 
+    /** Like [HOME_SONGS_EXCLUDED_ORIGINS], for the albums tab. */
+    val HOME_ALBUMS_EXCLUDED_ORIGINS by lazy {
+        stringSet("home_albums_excluded_origins", emptySet())
+    }
+
     /** Like [HOME_SONGS_ORIGINS], for the artists tab. */
     val HOME_ARTISTS_ORIGINS by lazy { stringSet("home_artists_origins", emptySet()) }
 
+    /** Like [HOME_SONGS_EXCLUDED_ORIGINS], for the artists tab. */
+    val HOME_ARTISTS_EXCLUDED_ORIGINS by lazy {
+        stringSet("home_artists_excluded_origins", emptySet())
+    }
+
     /** Like [HOME_SONGS_ORIGINS], for the playlists tab. */
     val HOME_PLAYLISTS_ORIGINS by lazy { stringSet("home_playlists_origins", emptySet()) }
+
+    /** Like [HOME_SONGS_EXCLUDED_ORIGINS], for the playlists tab. */
+    val HOME_PLAYLISTS_EXCLUDED_ORIGINS by lazy {
+        stringSet("home_playlists_excluded_origins", emptySet())
+    }
     //</editor-fold>
 
     //<editor-fold defaultstate="collapsed" desc="Search">

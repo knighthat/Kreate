@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.error_like_song
@@ -56,6 +57,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 
@@ -81,45 +83,43 @@ class LikedViewModel(
 ) : ViewModel() {
 
     private val _newestFirst = MutableStateFlow(true)
-    private val _origins = MutableStateFlow(emptySet<Origin>())
+    private val _origins = MutableStateFlow(OriginChoice())
     private var queries = 0
 
     /** Whether the most recently liked song comes first. */
     val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
 
-    /** The origins shown, every origin while it is empty. */
-    val origins: StateFlow<Set<Origin>> = _origins.asStateFlow()
+    /** The origins shown and left out. */
+    val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
 
-    /**
-     * The origins to offer a chip for: the ones of liked songs and the selected ones, so they can
-     * be turned off. Empty when there's nothing to choose between.
-     */
+    /** The origins to offer a chip for, of liked songs, see [OriginChoice.choices]. */
     val choices: StateFlow<List<Origin>> =
-        combine(songRepository.likedOrigins(), _origins) { stored, chosen ->
-            val offered = stored + chosen
-            if (offered.size <= 1 && chosen.isEmpty())
-                emptyList()
-            else
-                Origin.entries.filter { it in offered }
+        combine(songRepository.likedOrigins(), _origins) { stored, picked ->
+            picked.choices(stored)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
      * The origins of the songs Unlike all takes the like from: the ones shown, of liked songs
-     * only, every one of them while no origin is picked.
+     * only.
      */
     val affectedOrigins: StateFlow<Set<Origin>> =
-        combine(songRepository.likedOrigins(), _origins) { stored, chosen ->
-            if (chosen.isEmpty()) stored else stored.intersect(chosen)
+        combine(songRepository.likedOrigins(), _origins) { stored, picked ->
+            stored.filterTo(mutableSetOf(), picked::keeps)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     /** The liked songs of the origins shown, in the order picked, a page at a time. */
     val songs: Flow<PagingData<LikedRow>> =
         combine(_origins, _newestFirst, ::Pair)
-            .flatMapLatest { (origins, newestFirst) ->
+            .flatMapLatest { (picked, newestFirst) ->
                 val query = ++queries
                 val direction =
                     if (newestFirst) SortDirection.DESCENDING else SortDirection.ASCENDING
-                songRepository.liked(SortOrder(UserSongSort.LIKED_AT, direction), origins)
+                songRepository
+                    .liked(
+                        SortOrder(UserSongSort.LIKED_AT, direction),
+                        picked.shown,
+                        picked.excluded
+                    )
                     .map { page ->
                         val now = System.currentTimeMillis()
                         page.flatMap { listOfNotNull(it.toRow(query, now)) }
@@ -130,10 +130,8 @@ class LikedViewModel(
         _newestFirst.value = !_newestFirst.value
     }
 
-    /** Shows the songs of [origin] when they're hidden, hides them otherwise. */
-    fun toggleOrigin(origin: Origin) {
-        _origins.value = _origins.value.let { if (origin in it) it - origin else it + origin }
-    }
+    /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
+    fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }
 
     /**
      * Takes back the like of every song shown, of every liked song while no origin is picked, one
@@ -142,9 +140,9 @@ class LikedViewModel(
      * the songs done again, from the time they were liked.
      */
     fun unlikeAll(onDone: (Message) -> Unit) {
-        val origins = _origins.value
+        val picked = _origins.value
         scope.launch {
-            val songs = songRepository.listLiked(origins)
+            val songs = songRepository.listLiked(picked.shown, picked.excluded)
             // Only a like goes, a dislike made meanwhile stays
             val failures = songs.map { song ->
                 react(song, Res.string.error_remove_like) { likedAt ->

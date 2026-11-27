@@ -37,10 +37,10 @@ import me.knighthat.kreate3.database.model.PeriodSummary
 import me.knighthat.kreate3.database.model.PlayPeriod
 import me.knighthat.kreate3.database.model.PlaybackHistory
 import me.knighthat.kreate3.database.model.SearchHistory
+import me.knighthat.kreate3.database.normalizeComposed
 import me.knighthat.kreate3.database.paging.LARGE_PAGE_SIZE
 import me.knighthat.kreate3.database.paging.SearchSort
 import me.knighthat.kreate3.database.paging.SortOrder
-import me.knighthat.kreate3.database.normalizeComposed
 import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.model.Origin
@@ -104,6 +104,7 @@ internal class HistoryRepositoryImpl(
         periods: List<PlayPeriod>,
         origins: Set<Origin>,
         newestFirst: Boolean,
+        excluded: Set<Origin>,
     ): Flow<PagingData<PeriodPlay>> =
         if (periods.isEmpty()) {
             flowOf(PagingData.empty())
@@ -120,7 +121,8 @@ internal class HistoryRepositoryImpl(
                             userId,
                             periods,
                             origins,
-                            newestFirst
+                            excluded,
+                            newestFirst,
                         )
                     )
                 }
@@ -131,18 +133,22 @@ internal class HistoryRepositoryImpl(
         periods: List<PlayPeriod>,
         origins: Set<Origin>,
         newestFirst: Boolean,
+        excluded: Set<Origin>,
     ): List<PeriodPlay> =
         if (periods.isEmpty()) {
             emptyList()
         } else {
             playbackHistoryDao
-                .listPeriodPlays(periodPlays(scope.awaitId(), periods, origins, newestFirst))
+                .listPeriodPlays(
+                    periodPlays(scope.awaitId(), periods, origins, excluded, newestFirst)
+                )
                 .map(PeriodPlayRow::toModel)
         }
 
     override fun periodSummaries(
         periods: List<PlayPeriod>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): Flow<List<PeriodSummary>> =
         if (periods.isEmpty()) {
             flowOf(emptyList())
@@ -154,7 +160,7 @@ internal class HistoryRepositoryImpl(
                             SELECT p.period AS period, COUNT(*) AS plays,
                             COUNT(DISTINCT h.song_id) AS songs,
                             SUM(h.time_spent) AS time_spent
-                            ${playsIn(periods, origins)} GROUP BY p.period
+                            ${playsIn(periods, origins, excluded)} GROUP BY p.period
                         """.trimIndent(),
                         onBindStatement = { it.bindText(1, userId) },
                     )
@@ -219,13 +225,14 @@ internal class HistoryRepositoryImpl(
         userId: String,
         periods: List<PlayPeriod>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
         newestFirst: Boolean,
     ): RoomRawQuery {
         val direction = if (newestFirst) "DESC" else "ASC"
         return RoomRawQuery(
             sql = """
                 SELECT v.*, p.period AS period, h.id AS play_id, h.created_at AS played_at
-                ${playsIn(periods, origins)}
+                ${playsIn(periods, origins, excluded)}
                 ORDER BY p.period ${if (newestFirst) "ASC" else "DESC"},
                 h.created_at $direction, h.id $direction
             """.trimIndent(),
@@ -243,17 +250,22 @@ internal class HistoryRepositoryImpl(
 
         /**
          * `FROM` the plays of the user `?1` in [periods] (aliased `p`, with `period`, `start`,
-         * `stop`) of songs from [origins] that the library keeps and aren't disliked, aliased
-         * `h`. The periods are numbers written into the query, never the user's input.
+         * `stop`) of songs from [origins] and not from [excluded] that the library keeps and aren't
+         * disliked, aliased `h`. The periods are numbers written into the query, never the user's
+         * input.
          */
-        fun playsIn(periods: List<PlayPeriod>, origins: Set<Origin>): String {
+        fun playsIn(
+            periods: List<PlayPeriod>,
+            origins: Set<Origin>,
+            excluded: Set<Origin>,
+        ): String {
             val spans = periods.withIndex().joinToString(" UNION ALL ") { (index, period) ->
                 """
                     SELECT $index AS period, ${period.start.toEpochMilliseconds()} AS start,
                     ${period.end.toEpochMilliseconds()} AS stop
                 """.trimIndent()
             }
-            val origin = originFilter(origins).replace("AND origin", "AND v.origin")
+            val origin = originFilter(origins, excluded).replace("AND origin", "AND v.origin")
             return """
                 FROM playback_history h
                 JOIN ($spans) p ON h.created_at >= p.start AND h.created_at < p.stop

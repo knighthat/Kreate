@@ -89,6 +89,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewPlaylists
 import me.knighthat.kreate3.ui.component.rememberQueueActions
+import me.knighthat.kreate3.ui.screen.account.originFilters
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -119,7 +120,7 @@ fun HomePlaylistsScreen(
     val live by viewModel.live.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val offersMonthly by viewModel.offersMonthly.collectAsStateWithLifecycle()
     val monthlyOnly by viewModel.monthlyOnly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
@@ -160,7 +161,7 @@ fun HomePlaylistsScreen(
         created = created,
         live = live,
         choices = choices,
-        selected = selected,
+        origins = origins,
         monthlyOnly = monthlyOnly,
         offersMonthly = offersMonthly,
         onToggleOrigin = viewModel.filter::toggle,
@@ -330,7 +331,7 @@ private fun HomePlaylistsContent(
     created: List<CreatedPlaylist>,
     live: List<MediaItem>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    origins: OriginChoice,
     monthlyOnly: Boolean,
     offersMonthly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
@@ -350,9 +351,6 @@ private fun HomePlaylistsContent(
 ) {
     HomeScaffold(
         title = stringResource(R.string.screen_title_playlists),
-        choices = choices,
-        selected = selected,
-        onToggleOrigin = onToggleOrigin,
         modifier = modifier,
         contentPadding = contentPadding,
         onSearch = onSearch,
@@ -364,6 +362,7 @@ private fun HomePlaylistsContent(
             val any = playlists.itemCount > 0 || live.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
+                filters = originFilters(choices, origins, onToggleOrigin),
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
@@ -449,7 +448,7 @@ private fun HomePlaylistsPreview() = PreviewTheme {
         created = listOf(CreatedPlaylist(0, "PL0", "Late night")),
         live = previewPlaylists(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
-        selected = emptySet(),
+        origins = OriginChoice(),
         monthlyOnly = false,
         offersMonthly = true,
         onToggleOrigin = {},

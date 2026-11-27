@@ -43,6 +43,7 @@ import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.source.ArtistPictures
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import java.util.Calendar
 import java.util.TimeZone
 import kotlin.time.Duration
@@ -53,12 +54,12 @@ enum class StatisticsPeriod { ALL_TIME, THIS_MONTH, LAST_3_MONTHS, LAST_6_MONTHS
 
 /**
  * The plays the Statistics page adds up: those of [range] (every day for `null`) of songs from
- * [origins] (every origin while it's empty).
+ * the origins [origins] shows.
  */
 @Immutable
 data class StatisticsFilter(
     val range: HistoryRange? = null,
-    val origins: Set<Origin> = emptySet(),
+    val origins: OriginChoice = OriginChoice(),
 )
 
 /**
@@ -101,13 +102,12 @@ class StatisticsViewModel(
     val filter: StateFlow<StatisticsFilter> = _filter.asStateFlow()
 
     /**
-     * The origins to offer a chip for: the library's and the selected ones, so they can be turned
-     * off. Offered even when there is one, the sheet always shows its source.
+     * The origins to offer a chip for, of the library, see [OriginChoice.choices]. Offered even
+     * when there is one, the sheet always shows its source.
      */
     val choices: StateFlow<List<Origin>> =
         combine(songRepository.origins(), _filter) { stored, filter ->
-            val offered = stored + filter.origins
-            Origin.entries.filter { it in offered }
+            filter.origins.choices(stored, always = true)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** `null` until the first answer of the filter. */
@@ -115,7 +115,8 @@ class StatisticsViewModel(
         .flatMapLatest { filter ->
             val now = System.currentTimeMillis()
             val zone = TimeZone.getDefault()
-            val origins = filter.origins
+            val origins = filter.origins.shown
+            val excluded = filter.origins.excluded
             val preset =
                 StatisticsPeriod.entries.firstOrNull { it.range(now, zone) == filter.range }
             val span = filter.range?.let {
@@ -128,16 +129,16 @@ class StatisticsViewModel(
             val lastMonth =
                 if (preset == StatisticsPeriod.THIS_MONTH) monthToDate(now, zone).second else null
             val totals = combine(
-                statistics.summary(span, origins),
-                lastMonth?.let { statistics.summary(it, origins) } ?: flowOf(null),
-                statistics.timeByOrigin(span, origins),
+                statistics.summary(span, origins, excluded),
+                lastMonth?.let { statistics.summary(it, origins, excluded) } ?: flowOf(null),
+                statistics.timeByOrigin(span, origins, excluded),
                 ::Triple,
             )
             val tops = combine(
-                statistics.topSongs(span, TOP_SONGS, origins),
-                statistics.topAlbums(span, TOP_ALBUMS, origins),
+                statistics.topSongs(span, TOP_SONGS, origins, excluded),
+                statistics.topAlbums(span, TOP_ALBUMS, origins, excluded),
                 // Artists stored from song credits have no picture, their source has it
-                statistics.topArtists(span, TOP_ARTISTS, origins)
+                statistics.topArtists(span, TOP_ARTISTS, origins, excluded)
                     .onEach { top -> pictures.fillMissing(top.map { it.artist }) },
                 ::Triple,
             )
@@ -176,11 +177,9 @@ class StatisticsViewModel(
         _filter.update { it.copy(range = range) }
     }
 
-    /** Counts the songs of [origin] when they're left out, leaves them out otherwise. */
+    /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
     fun toggleOrigin(origin: Origin) {
-        _filter.update {
-            it.copy(origins = if (origin in it.origins) it.origins - origin else it.origins + origin)
-        }
+        _filter.update { it.copy(origins = it.origins.next(origin)) }
     }
 
     private companion object {

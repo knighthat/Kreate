@@ -60,13 +60,15 @@ import me.knighthat.kreate3.R
 
 /**
  * The options of a screen in a sheet: [actions] as a row of buttons, an icon
- * over its label ([LabeledIconButton]), then [entries] and [lastEntries] under a divider, then
- * [options] under another one, below every row, `null` for none.
+ * over its label ([LabeledIconButton]), then [filters], [entries] and [lastEntries] under a
+ * divider, then [options] under another one, below every row, `null` for none.
  *
  * @param actions at most 4 buttons, more go in [entries]; gets `close`, which slides the sheet away
  * and then runs what it is given; an action calls it, an option applies at once and leaves the sheet
  * open
  * @param options what applies at once ([ConfigToggle]s, filters), last in the sheet
+ * @param filters filters that apply at once and come before the rows, e.g. the Songs tab's source
+ * chips; `null` while there's nothing to show
  * @param entries actions less used as rows ([ConfigEntry]), which get `close` like [actions]
  * @param lastEntries rows like [entries] after them, above [options] (Delete all)
  */
@@ -78,6 +80,7 @@ fun ConfigSheet(
     options: (@Composable ColumnScope.() -> Unit)? = null,
     entries: (@Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)? = null,
     lastEntries: (@Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)? = null,
+    filters: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     // A sheet taller than half the screen opens on its top half, the rest is a drag up
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -96,6 +99,7 @@ fun ConfigSheet(
             options = options,
             entries = entries?.let { { it(::close) } },
             lastEntries = lastEntries?.let { { it(::close) } },
+            filters = filters,
         )
     }
 }
@@ -106,6 +110,7 @@ private fun ConfigSheetContent(
     options: (@Composable ColumnScope.() -> Unit)?,
     entries: (@Composable ColumnScope.() -> Unit)? = null,
     lastEntries: (@Composable ColumnScope.() -> Unit)? = null,
+    filters: (@Composable ColumnScope.() -> Unit)? = null,
 ) = Column(
     Modifier
         .verticalScroll(rememberScrollState())
@@ -117,9 +122,11 @@ private fun ConfigSheetContent(
             modifier = Modifier.fillMaxWidth(),
         ) { actions() }
         // A sheet of options alone starts on them, the divider only parts them from the buttons
-        if (entries != null || options != null || lastEntries != null)
+        if (filters != null || entries != null || options != null || lastEntries != null)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
     }
+    // The filters lead into the rows, no divider between them
+    filters?.invoke(this)
     entries?.invoke(this)
     lastEntries?.invoke(this)
     // The options apply at once, under every row that acts

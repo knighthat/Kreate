@@ -166,40 +166,64 @@ internal class AutoLibrary(
         when (val tab = section.tab) {
             Tab.SONGS -> librarySongs().map { songItem(section, it) }
 
-            Tab.ALBUMS -> collections(tab, Preferences.HOME_ALBUMS_ORIGINS, { origins ->
-                albums.list(origins = origins).map { it.toMediaItem() }
-            }) { liveAlbums(openSubsonic, youTube) }
+            Tab.ALBUMS -> collections(
+                tab,
+                Preferences.HOME_ALBUMS_ORIGINS,
+                Preferences.HOME_ALBUMS_EXCLUDED_ORIGINS,
+                stored = { origins, excluded ->
+                    albums.list(origins = origins, excluded = excluded).map { it.toMediaItem() }
+                },
+                live = { liveAlbums(openSubsonic, youTube) },
+            )
 
-            Tab.ARTISTS -> collections(tab, Preferences.HOME_ARTISTS_ORIGINS, { origins ->
-                artists.list(origins = origins).map { it.toMediaItem() }
-            }) { liveArtists(openSubsonic, youTube) }
+            Tab.ARTISTS -> collections(
+                tab,
+                Preferences.HOME_ARTISTS_ORIGINS,
+                Preferences.HOME_ARTISTS_EXCLUDED_ORIGINS,
+                stored = { origins, excluded ->
+                    artists.list(origins = origins, excluded = excluded).map { it.toMediaItem() }
+                },
+                live = { liveArtists(openSubsonic, youTube) },
+            )
 
-            Tab.PLAYLISTS -> collections(tab, Preferences.HOME_PLAYLISTS_ORIGINS, { origins ->
-                playlists.list(origins = origins).map { it.toMediaItem() }
-            }) { livePlaylists(openSubsonic, youTube) }
+            Tab.PLAYLISTS -> collections(
+                tab,
+                Preferences.HOME_PLAYLISTS_ORIGINS,
+                Preferences.HOME_PLAYLISTS_EXCLUDED_ORIGINS,
+                stored = { origins, excluded ->
+                    playlists.list(origins = origins, excluded = excluded)
+                        .map { it.toMediaItem() }
+                },
+                live = { livePlaylists(openSubsonic, youTube) },
+            )
         }
 
     /**
-     * The items of the database and then the ones of the sources, of the origins [filter] shows,
-     * like a home tab.
+     * The items of the database and then the ones of the sources, of the origins [filter] shows
+     * and not of the ones [exclusions] leaves out, like a home tab.
      */
     private suspend fun collections(
         tab: Tab,
         filter: Preference<Set<String>>,
-        stored: suspend (Set<Origin>) -> List<MediaItem>,
+        exclusions: Preference<Set<String>>,
+        stored: suspend (origins: Set<Origin>, excluded: Set<Origin>) -> List<MediaItem>,
         live: suspend () -> List<MediaItem>,
     ): List<MediaItem> = coroutineScope {
         val origins = filter.origins()
+        val excluded = exclusions.origins()
         // The sources take the longest, asked while the database is read
         val fetched = async { live() }
-        val shown = stored(origins) + fetched.await()
-            .filter { origins.isEmpty() || it.origin in origins }
+        val shown = stored(origins, excluded) + fetched.await()
+            .filter { (origins.isEmpty() || it.origin in origins) && it.origin !in excluded }
         shown.map { collectionItem(tab, it) }
     }
 
     /** The songs of the Songs tab. */
     private suspend fun librarySongs(): List<MediaItem> =
-        songs.list(origins = Preferences.HOME_SONGS_ORIGINS.origins())
+        songs.list(
+            origins = Preferences.HOME_SONGS_ORIGINS.origins(),
+            excluded = Preferences.HOME_SONGS_EXCLUDED_ORIGINS.origins(),
+        )
             .mapNotNull { it.toMediaItem() }
 
     /** The songs of [collection], as its screen in the app shows them: without disliked ones. */
@@ -403,7 +427,7 @@ internal class AutoLibrary(
         .build()
 }
 
-/** The origins the home tab's filter shows, every origin when empty. */
+/** The origins a home tab's filter shows (every origin when empty) or leaves out. */
 private fun Preference<Set<String>>.origins(): Set<Origin> =
     value.let { names -> Origin.entries.filterTo(mutableSetOf()) { it.name in names } }
 

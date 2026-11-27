@@ -56,6 +56,7 @@ internal class PlaylistRepositoryImpl(
         order: SortOrder<PlaylistSort>,
         origins: Set<Origin>,
         monthlyOnly: Boolean,
+        excluded: Set<Origin>,
     ): Flow<PagingData<UserPlaylist>> =
         scope.observe(PagingData.empty()) { userId ->
             database.pagedFlow(
@@ -69,7 +70,7 @@ internal class PlaylistRepositoryImpl(
                     RoomRawQuery(
                         sql = """
                             SELECT *, $COVERS FROM user_playlist
-                            WHERE user_id = ? ${filter(origins, monthlyOnly)}
+                            WHERE user_id = ? ${filter(origins, excluded, monthlyOnly)}
                             ${order.toOrderBy("playlist_id", first = "is_pinned DESC")}
                         """.trimIndent(),
                         onBindStatement = { it.bindText(1, userId) },
@@ -81,12 +82,13 @@ internal class PlaylistRepositoryImpl(
     override suspend fun list(
         order: SortOrder<PlaylistSort>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): List<UserPlaylist> {
         val userId = scope.awaitId()
         return playlistDao.list(
             RoomRawQuery(
                 sql = """
-                    SELECT * FROM user_playlist WHERE user_id = ? ${originFilter(origins)}
+                    SELECT * FROM user_playlist WHERE user_id = ? ${originFilter(origins, excluded)}
                     ${order.toOrderBy("playlist_id")}
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
@@ -97,26 +99,34 @@ internal class PlaylistRepositoryImpl(
     override fun origins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId -> playlistDao.origins(userId).map { it.toSet() } }
 
-    override suspend fun count(origins: Set<Origin>, monthlyOnly: Boolean): Int {
+    override suspend fun count(
+        origins: Set<Origin>,
+        monthlyOnly: Boolean,
+        excluded: Set<Origin>,
+    ): Int {
         val userId = scope.awaitId()
         return playlistDao.count(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_playlist WHERE user_id = ?
-                    ${filter(origins, monthlyOnly)}
+                    ${filter(origins, excluded, monthlyOnly)}
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
             )
         )
     }
 
-    override suspend fun random(origins: Set<Origin>, monthlyOnly: Boolean): UserPlaylist? {
+    override suspend fun random(
+        origins: Set<Origin>,
+        monthlyOnly: Boolean,
+        excluded: Set<Origin>,
+    ): UserPlaylist? {
         val userId = scope.awaitId()
         return playlistDao.first(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_playlist WHERE user_id = ?
-                    ${filter(origins, monthlyOnly)}
+                    ${filter(origins, excluded, monthlyOnly)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
@@ -244,8 +254,8 @@ internal class PlaylistRepositoryImpl(
 
     private companion object {
 
-        fun filter(origins: Set<Origin>, monthlyOnly: Boolean) =
-            originFilter(origins) + if (monthlyOnly) " AND is_monthly = 1" else ""
+        fun filter(origins: Set<Origin>, excluded: Set<Origin>, monthlyOnly: Boolean) =
+            originFilter(origins, excluded) + if (monthlyOnly) " AND is_monthly = 1" else ""
 
         /**
          * The `covers` column of [UserPlaylistRow] for each row of `user_playlist`: the songs the

@@ -53,17 +53,21 @@ internal class UserAlbumRepositoryImpl(
         order: SortOrder<UserAlbumSort>,
         origins: Set<Origin>,
         bookmarkedOnly: Boolean,
-    ): Flow<PagingData<UserAlbumView>> = paged(order, filter = filter(origins, bookmarkedOnly))
+        excluded: Set<Origin>,
+    ): Flow<PagingData<UserAlbumView>> =
+        paged(order, filter = filter(origins, excluded, bookmarkedOnly))
 
     override suspend fun list(
         order: SortOrder<UserAlbumSort>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): List<UserAlbumView> {
         val userId = scope.awaitId()
         return userAlbumDao.list(
             RoomRawQuery(
                 sql = """
-                    SELECT * FROM user_album_view WHERE user_id = ? ${originFilter(origins)}
+                    SELECT * FROM user_album_view WHERE user_id = ?
+                    ${originFilter(origins, excluded)}
                     ${order.toOrderBy("album_id")}
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
@@ -74,26 +78,34 @@ internal class UserAlbumRepositoryImpl(
     override fun origins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId -> userAlbumDao.origins(userId).map { it.toSet() } }
 
-    override suspend fun count(origins: Set<Origin>, bookmarkedOnly: Boolean): Int {
+    override suspend fun count(
+        origins: Set<Origin>,
+        bookmarkedOnly: Boolean,
+        excluded: Set<Origin>,
+    ): Int {
         val userId = scope.awaitId()
         return userAlbumDao.count(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_album_view WHERE user_id = ?
-                    ${filter(origins, bookmarkedOnly)}
+                    ${filter(origins, excluded, bookmarkedOnly)}
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
             )
         )
     }
 
-    override suspend fun random(origins: Set<Origin>, bookmarkedOnly: Boolean): UserAlbumView? {
+    override suspend fun random(
+        origins: Set<Origin>,
+        bookmarkedOnly: Boolean,
+        excluded: Set<Origin>,
+    ): UserAlbumView? {
         val userId = scope.awaitId()
         return userAlbumDao.first(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_album_view WHERE user_id = ?
-                    ${filter(origins, bookmarkedOnly)}
+                    ${filter(origins, excluded, bookmarkedOnly)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
@@ -241,7 +253,7 @@ internal class UserAlbumRepositoryImpl(
         // A bookmark is a time, -1 is a dislike
         const val BOOKMARKED = "AND bookmarked_at >= 0"
 
-        fun filter(origins: Set<Origin>, bookmarkedOnly: Boolean) =
-            originFilter(origins) + if (bookmarkedOnly) " $BOOKMARKED" else ""
+        fun filter(origins: Set<Origin>, excluded: Set<Origin>, bookmarkedOnly: Boolean) =
+            originFilter(origins, excluded) + if (bookmarkedOnly) " $BOOKMARKED" else ""
     }
 }

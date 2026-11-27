@@ -21,12 +21,14 @@ package me.knighthat.kreate3.database.repository
 import me.knighthat.kreate3.model.Origin
 
 /**
- * The condition that keeps rows from [origins], to put after a `WHERE`. Nothing when [origins]
- * is empty, every origin is kept then. The names are written into the query, they are the
- * enum's, never the user's input.
+ * The condition that keeps rows from [origins] and drops the ones from [excluded], to put after a
+ * `WHERE`. Nothing when both are empty, every origin is kept then. The names are written into the
+ * query, they are the enum's, never the user's input.
  */
-internal fun originFilter(origins: Set<Origin>): String =
-    if (origins.isEmpty())
-        ""
-    else
-        origins.joinToString(prefix = "AND origin IN (", postfix = ")") { "'${it.name}'" }
+internal fun originFilter(origins: Set<Origin>, excluded: Set<Origin> = emptySet()): String =
+    listOfNotNull(
+        origins.takeIf { it.isNotEmpty() }
+            ?.joinToString(prefix = "AND origin IN (", postfix = ")") { "'${it.name}'" },
+        excluded.takeIf { it.isNotEmpty() }
+            ?.joinToString(prefix = "AND origin NOT IN (", postfix = ")") { "'${it.name}'" },
+    ).joinToString(" ")

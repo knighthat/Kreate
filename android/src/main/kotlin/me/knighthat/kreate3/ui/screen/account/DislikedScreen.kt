@@ -18,28 +18,18 @@
 
 package me.knighthat.kreate3.ui.screen.account
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,9 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.PagingData
@@ -69,19 +57,16 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.FilterIconButton
 import me.knighthat.kreate3.ui.component.LabeledIconButton
-import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SortOrderButton
-import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
-import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -134,7 +119,7 @@ fun DislikedScreen(
 private fun DislikedContent(
     songs: LazyPagingItems<DislikedRow>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    selected: OriginChoice,
     newestFirst: Boolean,
     onBack: () -> Unit,
     onToggleOrigin: (Origin) -> Unit,
@@ -144,7 +129,7 @@ private fun DislikedContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val filtered = selected.isNotEmpty()
+    val filtered = !selected.isEmpty
     val empty = songs.loadState.refresh is LoadState.NotLoading && songs.itemCount == 0
     val listState = rememberLazyListState()
 
@@ -180,9 +165,6 @@ private fun DislikedContent(
         },
     ) { padding ->
         Column(Modifier.padding(top = padding.calculateTopPadding())) {
-            if (choices.isNotEmpty())
-                OriginChips(choices, selected, onToggleOrigin)
-
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
@@ -228,6 +210,7 @@ private fun DislikedContent(
     if (configuring)
         ConfigSheet(
             onDismiss = { configuring = false },
+            filters = originFilters(choices, selected, onToggleOrigin),
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_down_outline,
@@ -236,48 +219,6 @@ private fun DislikedContent(
                 ) { close { confirmUndislike = true } }
             },
         )
-}
-
-/** A chip for each origin of [choices], scrolling sideways when they don't fit. */
-@Composable
-internal fun OriginChips(
-    choices: List<Origin>,
-    selected: Set<Origin>,
-    onToggleOrigin: (Origin) -> Unit,
-    modifier: Modifier = Modifier,
-) = Row(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = modifier
-        .fillMaxWidth()
-        .horizontalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp),
-) {
-    val iconOnly = LocalIconOnly.current
-    choices.forEach {
-        if (iconOnly) {
-            FilterIconButton(
-                it.icon,
-                stringResource(it.sourceRes),
-                selected = it in selected,
-                onToggle = { onToggleOrigin(it) },
-            )
-        } else {
-            FilterChip(
-                selected = it in selected,
-                onClick = { onToggleOrigin(it) },
-                label = { Text(stringResource(it.sourceRes)) },
-                leadingIcon = {
-                    // The label says the same, nothing more for screen readers
-                    Icon(
-                        painter = painterResource(it.icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                    )
-                },
-            )
-        }
-    }
 }
 
 @Composable
@@ -307,13 +248,6 @@ private fun UndislikeAllDialog(filtered: Boolean, onConfirm: () -> Unit, onDismi
 @Composable
 private fun DislikedPreview() = PreviewTheme { DislikedSample() }
 
-/** The origin chips as their icons alone, see [LocalIconOnly]. */
-@ScreenPreviews
-@Composable
-private fun DislikedIconOnlyPreview() = PreviewTheme {
-    CompositionLocalProvider(LocalIconOnly provides true) { DislikedSample() }
-}
-
 @Composable
 private fun DislikedSample() {
     val times = listOf("5 min. ago", "2 hr. ago", "Yesterday", "3 days ago", "Oct 2")
@@ -324,7 +258,7 @@ private fun DislikedSample() {
     DislikedContent(
         songs = flowOf(PagingData.from(rows)).collectAsLazyPagingItems(),
         choices = listOf(Origin.LOCAL, Origin.YOUTUBE),
-        selected = setOf(Origin.LOCAL),
+        selected = OriginChoice(shown = setOf(Origin.LOCAL)),
         newestFirst = true,
         onBack = {},
         onToggleOrigin = {},

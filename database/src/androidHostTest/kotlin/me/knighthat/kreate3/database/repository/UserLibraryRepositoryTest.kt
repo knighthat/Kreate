@@ -368,6 +368,26 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun excludedOriginsAreLeftOut() = runBlocking {
+        addSong("local", origin = Origin.LOCAL)
+        addSong("tube", origin = Origin.YOUTUBE)
+        addSong("server", origin = Origin.OPEN_SUBSONIC)
+        listOf("local", "tube", "server").forEach { librarySong(it) }
+
+        val tube = setOf(Origin.YOUTUBE)
+        assertEquals(
+            listOf("local", "server"),
+            songs.all(excluded = tube).asList().map { it.songId })
+        assertEquals(listOf("local", "server"), songs.list(excluded = tube).map { it.songId })
+        // Every origin excluded leaves nothing, not every song
+        assertTrue(songs.list(excluded = Origin.entries.toSet()).isEmpty())
+        assertEquals(
+            listOf("server"),
+            songs.list(origins = tube + Origin.OPEN_SUBSONIC, excluded = tube).map { it.songId },
+        )
+    }
+
+    @Test
     fun anUnavailableSongIsHidden() = runBlocking {
         addSong("here")
         addSong("gone", unavailableSince = EPOCH)
@@ -891,6 +911,28 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertEquals(0, artists.count(setOf(Origin.OPEN_SUBSONIC)))
         assertEquals(setOf(Origin.LOCAL, Origin.YOUTUBE), albums.origins().first())
         assertEquals(setOf(Origin.LOCAL, Origin.YOUTUBE), artists.origins().first())
+    }
+
+    @Test
+    fun excludedAlbumsAndArtistsAreLeftOut() = runBlocking {
+        addAlbum("localAlbum", origin = Origin.LOCAL)
+        addAlbum("tubeAlbum", origin = Origin.YOUTUBE)
+        addArtist("localArtist", origin = Origin.LOCAL)
+        addArtist("tubeArtist", origin = Origin.YOUTUBE)
+        albums.save(UserAlbum("localAlbum"))
+        albums.save(UserAlbum("tubeAlbum"))
+        artists.save(UserArtist("localArtist"))
+        artists.save(UserArtist("tubeArtist"))
+
+        val tube = setOf(Origin.YOUTUBE)
+        assertEquals(
+            listOf("localAlbum"),
+            albums.all(excluded = tube).asList().map { it.albumId },
+        )
+        assertEquals(listOf("localArtist"), artists.list(excluded = tube).map { it.artistId })
+        assertEquals(1, albums.count(excluded = tube))
+        assertEquals("localArtist", artists.random(excluded = tube)?.artistId)
+        assertNull(albums.random(excluded = Origin.entries.toSet()))
     }
     //</editor-fold>
 

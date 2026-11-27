@@ -320,7 +320,8 @@ auto/ (Android Auto, browsed through `PlaybackService`)
   `Collection(tab, origin, key)` (key = id at the origin, DB id for an app playlist),
   `Song(list, songId)`; `parse` returns `null` for anything else (source song ids).
 - `AutoLibrary.kt` — root → the 4 home tabs (albums/artists as grids), same items and order as
-  the home tabs with their `HOME_*_ORIGINS` filters (DB `list()` + `live*` from `LiveLibrary.kt`);
+  the home tabs with their `HOME_*_ORIGINS` / `HOME_*_EXCLUDED_ORIGINS` filters (DB `list()` +
+  `live*` from `LiveLibrary.kt`);
   albums/artists/playlists browsable or playable by `AUTO_*_TAP`; `queue(id)`: collection songs
   (shuffled for PLAY_RANDOMLY) or a song + those below it (Songs tab: radio while
   `HOME_SONGS_TAP_RADIO`). Collection songs like the detail screens (YouTube artist = top songs,

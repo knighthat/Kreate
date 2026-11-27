@@ -40,31 +40,40 @@ interface UserArtistRepository {
      * and the list follows changes in the database.
      *
      * @param origins only the artists from these, every artist when empty
+     * @param excluded never the artists from these, even when in [origins]
      * @param followedOnly only the artists the user follows
      */
     fun all(
         order: SortOrder<UserArtistSort> = SortOrder(UserArtistSort.NAME),
         origins: Set<Origin> = emptySet(),
         followedOnly: Boolean = false,
+        excluded: Set<Origin> = emptySet(),
     ): Flow<PagingData<UserArtistView>>
 
     /**
      * Every artist in the library right now, all at once, in the order [all] shows them.
      *
      * @param origins only the artists from these, every artist when empty
+     * @param excluded never the artists from these, even when in [origins]
      */
     suspend fun list(
         order: SortOrder<UserArtistSort> = SortOrder(UserArtistSort.NAME),
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): List<UserArtistView>
 
     /**
      * How many artists [all] has right now.
      *
      * @param origins only the artists from these, every artist when empty
+     * @param excluded never the artists from these, even when in [origins]
      * @param followedOnly only the artists the user follows
      */
-    suspend fun count(origins: Set<Origin> = emptySet(), followedOnly: Boolean = false): Int
+    suspend fun count(
+        origins: Set<Origin> = emptySet(),
+        followedOnly: Boolean = false,
+        excluded: Set<Origin> = emptySet(),
+    ): Int
 
     /**
      * The origins the library has artists from. It follows changes in the database.
@@ -75,11 +84,13 @@ interface UserArtistRepository {
      * One artist of the library picked at random, `null` when there is none.
      *
      * @param origins only the artists from these, every artist when empty
+     * @param excluded never the artists from these, even when in [origins]
      * @param followedOnly only the artists the user follows
      */
     suspend fun random(
         origins: Set<Origin> = emptySet(),
         followedOnly: Boolean = false,
+        excluded: Set<Origin> = emptySet(),
     ): UserArtistView?
 
     /**

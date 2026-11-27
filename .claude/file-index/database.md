@@ -86,4 +86,4 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   with its album/artists (`ImportedCredits`, rows inserted only when missing) and a bare
   `user_song` row, `storedSongs(origin)` for matching). Helpers: `Mappers.kt`
   (entity↔model),
-  `OriginFilter.kt` (SQL WHERE by origins), `SearchPattern.kt` (escaped LIKE).
+  `OriginFilter.kt` (SQL WHERE by origins, and excluded origins), `SearchPattern.kt` (escaped LIKE).

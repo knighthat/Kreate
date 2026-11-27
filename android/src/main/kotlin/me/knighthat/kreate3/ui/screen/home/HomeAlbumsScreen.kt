@@ -52,6 +52,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.rememberQueueActions
+import me.knighthat.kreate3.ui.screen.account.originFilters
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -73,7 +74,7 @@ fun HomeAlbumsScreen(
     val live by viewModel.live.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val bookmarkedOnly by viewModel.bookmarkedOnly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
@@ -87,7 +88,7 @@ fun HomeAlbumsScreen(
         albums = viewModel.albums.collectAsLazyPagingItems(),
         live = live,
         choices = choices,
-        selected = selected,
+        origins = origins,
         bookmarkedOnly = bookmarkedOnly,
         onToggleOrigin = viewModel.filter::toggle,
         onToggleBookmarkedOnly = viewModel::toggleBookmarkedOnly,
@@ -120,7 +121,7 @@ private fun HomeAlbumsContent(
     albums: LazyPagingItems<MediaItem>,
     live: List<MediaItem>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    origins: OriginChoice,
     bookmarkedOnly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
     onToggleBookmarkedOnly: () -> Unit,
@@ -137,9 +138,6 @@ private fun HomeAlbumsContent(
 ) {
     HomeScaffold(
         title = stringResource(R.string.screen_title_albums),
-        choices = choices,
-        selected = selected,
-        onToggleOrigin = onToggleOrigin,
         modifier = modifier,
         contentPadding = contentPadding,
         onSearch = onSearch,
@@ -151,6 +149,7 @@ private fun HomeAlbumsContent(
             val any = albums.itemCount > 0 || live.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
+                filters = originFilters(choices, origins, onToggleOrigin),
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
@@ -200,7 +199,7 @@ private fun HomeAlbumsPreview() = PreviewTheme {
         albums = flowOf(PagingData.from(previewAlbums())).collectAsLazyPagingItems(),
         live = previewAlbums(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
-        selected = emptySet(),
+        origins = OriginChoice(),
         bookmarkedOnly = false,
         onToggleOrigin = {},
         onToggleBookmarkedOnly = {},

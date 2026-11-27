@@ -53,17 +53,21 @@ internal class UserArtistRepositoryImpl(
         order: SortOrder<UserArtistSort>,
         origins: Set<Origin>,
         followedOnly: Boolean,
-    ): Flow<PagingData<UserArtistView>> = paged(order, filter = filter(origins, followedOnly))
+        excluded: Set<Origin>,
+    ): Flow<PagingData<UserArtistView>> =
+        paged(order, filter = filter(origins, excluded, followedOnly))
 
     override suspend fun list(
         order: SortOrder<UserArtistSort>,
         origins: Set<Origin>,
+        excluded: Set<Origin>,
     ): List<UserArtistView> {
         val userId = scope.awaitId()
         return userArtistDao.list(
             RoomRawQuery(
                 sql = """
-                    SELECT * FROM user_artist_view WHERE user_id = ? ${originFilter(origins)}
+                    SELECT * FROM user_artist_view WHERE user_id = ?
+                    ${originFilter(origins, excluded)}
                     ${order.toOrderBy("artist_id")}
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
@@ -74,26 +78,34 @@ internal class UserArtistRepositoryImpl(
     override fun origins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId -> userArtistDao.origins(userId).map { it.toSet() } }
 
-    override suspend fun count(origins: Set<Origin>, followedOnly: Boolean): Int {
+    override suspend fun count(
+        origins: Set<Origin>,
+        followedOnly: Boolean,
+        excluded: Set<Origin>,
+    ): Int {
         val userId = scope.awaitId()
         return userArtistDao.count(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_artist_view WHERE user_id = ?
-                    ${filter(origins, followedOnly)}
+                    ${filter(origins, excluded, followedOnly)}
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
             )
         )
     }
 
-    override suspend fun random(origins: Set<Origin>, followedOnly: Boolean): UserArtistView? {
+    override suspend fun random(
+        origins: Set<Origin>,
+        followedOnly: Boolean,
+        excluded: Set<Origin>,
+    ): UserArtistView? {
         val userId = scope.awaitId()
         return userArtistDao.first(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_artist_view WHERE user_id = ?
-                    ${filter(origins, followedOnly)}
+                    ${filter(origins, excluded, followedOnly)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
                 onBindStatement = { it.bindText(1, userId) },
@@ -230,7 +242,7 @@ internal class UserArtistRepositoryImpl(
         // A follow is a time, -1 is a dislike
         const val FOLLOWED = "AND follow_since >= 0"
 
-        fun filter(origins: Set<Origin>, followedOnly: Boolean) =
-            originFilter(origins) + if (followedOnly) " $FOLLOWED" else ""
+        fun filter(origins: Set<Origin>, excluded: Set<Origin>, followedOnly: Boolean) =
+            originFilter(origins, excluded) + if (followedOnly) " $FOLLOWED" else ""
     }
 }

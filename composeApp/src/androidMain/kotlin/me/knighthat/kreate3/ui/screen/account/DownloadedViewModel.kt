@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import me.knighthat.kreate3.database.model.DownloadedSong
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.DownloadedFile
@@ -48,6 +49,7 @@ import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.storageUse
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.getString
 
 /**
@@ -72,7 +74,7 @@ class DownloadedViewModel(
 ) : DownloadQueueViewModel(context, downloads) {
 
     private val _newestFirst = MutableStateFlow(true)
-    private val _origins = MutableStateFlow(emptySet<Origin>())
+    private val _origins = MutableStateFlow(OriginChoice())
     private val _showDisliked = MutableStateFlow(false)
 
     /** Every whole download in the order picked, disliked ones too, `null` until known. */
@@ -89,8 +91,8 @@ class DownloadedViewModel(
     /** Whether the most recently downloaded song comes first. */
     val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
 
-    /** The origins shown, every origin while it is empty. */
-    val origins: StateFlow<Set<Origin>> = _origins.asStateFlow()
+    /** The origins shown and left out. */
+    val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
 
     /** Whether the songs the user disliked show, which every other list hides. */
     val showDisliked: StateFlow<Boolean> = _showDisliked.asStateFlow()
@@ -101,25 +103,16 @@ class DownloadedViewModel(
             !show && rows.orEmpty().any { it.disliked }
         }.stateIn(viewModelScope, WHILE_SHOWN, false)
 
-    /**
-     * The origins to offer a chip for: the ones of downloaded songs and the selected ones, so they
-     * can be turned off. Empty when there's nothing to choose between.
-     */
+    /** The origins to offer a chip for, of downloaded songs, see [OriginChoice.choices]. */
     val choices: StateFlow<List<Origin>> =
-        combine(downloaded, _origins) { rows, chosen ->
-            val offered = rows.orEmpty().mapNotNull { it.item.origin }.toSet() + chosen
-            if (offered.size <= 1 && chosen.isEmpty())
-                emptyList()
-            else
-                Origin.entries.filter { it in offered }
+        combine(downloaded, _origins) { rows, picked ->
+            picked.choices(rows.orEmpty().mapNotNull { it.item.origin }.toSet())
         }.stateIn(viewModelScope, WHILE_SHOWN, emptyList())
 
     /** The whole downloads of the origins shown, and disliked ones if shown, `null` until known. */
     val songs: StateFlow<List<DownloadedRow>?> =
-        combine(downloaded, _origins, _showDisliked) { rows, origins, showDisliked ->
-            rows?.filter {
-                (origins.isEmpty() || it.item.origin in origins) && (showDisliked || !it.disliked)
-            }
+        combine(downloaded, _origins, _showDisliked) { rows, picked, showDisliked ->
+            rows?.filter { picked.keeps(it.item.origin) && (showDisliked || !it.disliked) }
         }.stateIn(viewModelScope, WHILE_SHOWN, null)
 
     /**
@@ -148,10 +141,8 @@ class DownloadedViewModel(
         _showDisliked.value = !_showDisliked.value
     }
 
-    /** Shows the songs of [origin] when they're hidden, hides them otherwise. */
-    fun toggleOrigin(origin: Origin) {
-        _origins.value = _origins.value.let { if (origin in it) it - origin else it + origin }
-    }
+    /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
+    fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }
 
     /** The active user leaves the download of every song shown, see [SongDownloads.delete]. */
     fun deleteAll() {

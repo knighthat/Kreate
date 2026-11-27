@@ -32,30 +32,38 @@ import me.knighthat.kreate3.model.Origin
 /**
  * What the active user's history adds up to. Every function follows changes, counts only the
  * plays in [PlayPeriod] (all of them for `null`), of songs from the given origins (every origin
- * while they're empty) and, like `HistoryRepository.plays`, leaves out
+ * while they're empty) and not from the `excluded` ones and, like `HistoryRepository.plays`, leaves
+ * out
  * disliked songs and songs no longer in the library.
  */
 interface StatisticsRepository {
 
-    fun summary(period: PlayPeriod?, origins: Set<Origin> = emptySet()): Flow<ListeningSummary>
+    fun summary(
+        period: PlayPeriod?,
+        origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<ListeningSummary>
 
     /** The [limit] songs listened to the most, see [TopSong.listens]. */
     fun topSongs(
         period: PlayPeriod?,
         limit: Int,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<TopSong>>
 
     fun topAlbums(
         period: PlayPeriod?,
         limit: Int,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<TopAlbum>>
 
     fun topArtists(
         period: PlayPeriod?,
         limit: Int,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<TopArtist>>
 
     /**
@@ -70,6 +78,7 @@ interface StatisticsRepository {
     fun timeByOrigin(
         period: PlayPeriod?,
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): Flow<List<OriginTime>>
 
     /** Every play of [songId], the oldest first. */

@@ -37,31 +37,40 @@ interface PlaylistRepository {
      * list follows plays and changes to the playlists' songs too.
      *
      * @param origins only the playlists from these, every playlist when empty
+     * @param excluded never the playlists from these, even when in [origins]
      * @param monthlyOnly only the monthly playlists
      */
     fun all(
         order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
         origins: Set<Origin> = emptySet(),
         monthlyOnly: Boolean = false,
+        excluded: Set<Origin> = emptySet(),
     ): Flow<PagingData<UserPlaylist>>
 
     /**
      * Every playlist of the active user right now, all at once, in the order [all] shows them.
      *
      * @param origins only the playlists from these, every playlist when empty
+     * @param excluded never the playlists from these, even when in [origins]
      */
     suspend fun list(
         order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
         origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
     ): List<UserPlaylist>
 
     /**
      * How many playlists [all] has right now.
      *
      * @param origins only the playlists from these, every playlist when empty
+     * @param excluded never the playlists from these, even when in [origins]
      * @param monthlyOnly only the monthly playlists
      */
-    suspend fun count(origins: Set<Origin> = emptySet(), monthlyOnly: Boolean = false): Int
+    suspend fun count(
+        origins: Set<Origin> = emptySet(),
+        monthlyOnly: Boolean = false,
+        excluded: Set<Origin> = emptySet(),
+    ): Int
 
     /**
      * The origins the active user has playlists from. It follows changes in the database.
@@ -72,11 +81,13 @@ interface PlaylistRepository {
      * One playlist of the active user picked at random, `null` when there is none.
      *
      * @param origins only the playlists from these, every playlist when empty
+     * @param excluded never the playlists from these, even when in [origins]
      * @param monthlyOnly only the monthly playlists
      */
     suspend fun random(
         origins: Set<Origin> = emptySet(),
         monthlyOnly: Boolean = false,
+        excluded: Set<Origin> = emptySet(),
     ): UserPlaylist?
 
     /**

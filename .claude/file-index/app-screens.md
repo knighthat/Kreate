@@ -49,10 +49,10 @@ ui/screen/
   kept to `DownloadsOverview.files`, row `trailing` = size · quality; storage header =
   `StorageUsage`
   of this user's and all users' bytes against `MEDIA3_DOWNLOAD_SIZE`; In progress section shows the
-  running downloads and the next in line (else the first one), its See more opens the rest; origin
-  chips (Disliked's `OriginChips`) as a row of the list; the bar's `ConfigButton` opens
-  `DownloadedSheet` (`ConfigSheet`): Play all, Shuffle, Play next, Add to queue, a Delete all row at
-  the end
+  running downloads and the next in line (else the first one), its See more opens the rest; the
+  bar's `ConfigButton` opens
+  `DownloadedSheet` (`ConfigSheet`): Play all, Shuffle, Play next, Add to queue, source chips
+  (`originFilters`), a Delete all row at the end
   (confirm, only what's shown), then Show disliked (`UserSongRepository.downloaded` includes
   disliked songs, hidden by default, marked with a thumb when shown); the newest/oldest button stays
   in the bar; tap plays the list from the song;
@@ -64,15 +64,16 @@ ui/screen/
   `UnfinishedItem`, `WaitingLine`, `unfinishedActions` are shared with Downloaded, whose view model
   extends this one; flows stop 5 s after the screen, `WHILE_SHOWN`).
   `LikedScreen.kt` + `LikedViewModel.kt` (paged `UserSongRepository.liked` by `liked_at`, trailing
-  time and origin chips like Disliked's, newest/oldest button, tap plays the song alone; the bar's
-  `ConfigButton` opens a sheet with Unlike all: confirm dialog with a line per YouTube/OpenSubsonic
+  time, newest/oldest button, tap plays the song alone; the bar's
+  `ConfigButton` opens a sheet with Unlike all and source chips (`originFilters`): confirm dialog
+  with a line per YouTube/OpenSubsonic
   among the songs affected, one song at a time via `reactToSong`, one `unlikedMessage` with Undo).
   `SongReactions.kt` (`reactToSong`, shared with Disliked). `relativeTime` and
   `removedReactionMessage` live in `DislikedViewModel.kt`.
   `DislikedScreen.kt` + `DislikedViewModel.kt` (paged
-  `UserSongRepository.disliked`, each row's `trailing` says how long ago it was disliked; origin
-  chips under the bar (only sources with dislikes); the bar's `ConfigButton` opens a `ConfigSheet`
-  with Undislike all (confirm dialog, only what's shown while filtered, one song at a time, then one
+  `UserSongRepository.disliked`, each row's `trailing` says how long ago it was disliked; the bar's
+  `ConfigButton` opens a `ConfigSheet` with source chips (only sources with dislikes) and
+  Undislike all (confirm dialog, only what's shown while filtered, one song at a time, then one
   message from
   `undislikedMessage`: done, the reason, or counts with failures; the song menu's Dislike takes one
   back); the newest/oldest button stays in the bar; tap plays the song alone; undislikes go through
@@ -111,14 +112,20 @@ ui/screen/
   `HistoryGroups.kt` (`HistoryBuckets`: Today, Yesterday, days to 6, weeks to a month, months to a
   year, years up to 50; `spans()` gives each bucket's time span; `HistoryRange` as picker UTC days,
   presets). `FilterSheet.kt` (filter sheet parts History and Statistics share: `SheetHeader`,
-  `OriginFilter` chips (shown even for one origin, `FilterIconButton`s while Icon only),
+  `OriginFilter` chips of an `OriginChoice` (`FilterIconButton`s while Icon only; excluded ones red
+  (error color) with an X icon), `originFilters` (the same as a `ConfigSheet`'s `filters`, `null`
+  without choices: the home tabs, Liked, Disliked, Downloaded),
   `DateRangeFilter` with `RangePreset` chips and an inline `DateRangePicker` up to today).
 - home/ — `HomeScaffold.kt` (collapsing title/toolbar, `contentPadding` added to its bars'; the
-  toolbar's `ConfigButton` opens the tab's `sheet`, `actions` sit before it),
+  toolbar's `ConfigButton` opens the tab's `sheet`, `actions` sit before it; no chips, every
+  tab's are in its sheet),
   `Home{Songs,Albums,Artists,Playlists}Screen/ViewModel.kt` (each tab's `ConfigSheet`: Songs play
   all/shuffle/play next/add to queue + a Recognize song entry (`onRecognize`, the dialog from
   `KreateApp`; `null` hides it in foss; grayed with "Disabled in settings" while `SHAZAM_ENABLED` is
-  off) + show disliked,
+  off), source chips above the entries in every tab's sheet (`originFilters`, only with 2+ sources:
+  off → shown → excluded → off, `HOME_*_EXCLUDED_ORIGINS`, Auto's tabs follow them; Songs: a filter
+  change jumps the list to the top, `ScrollToTopOnFilter`); toggles show
+  disliked,
   cached only, downloaded only (`SongFilters`,
   cache/download from `SongDownloads.songs`), Download (`DownloadCoverOverlay`, page state); Albums
   open random, play random (songs via
@@ -139,7 +146,9 @@ ui/screen/
   swiping, Local default; YouTube Music takes a
   description and who can see it, OpenSubsonic a description and public, Local pin; places that
   are off or signed out have no item; with a song only Local and the song's own source),
-  `OriginFilter.kt` (filter chips state),
+  `OriginFilter.kt` (`OriginChoice`: shown + excluded origins, `next` off → shown → excluded → off
+  (TV's chips skip excluded), `keeps`, `choices`; used by every source filter. `OriginFilter`: a
+  home tab's choice kept in its two preferences),
   `LiveItems.kt` (live items appended after DB items; `pull` = the user's pull to refresh). Pulling
   a home tab refetches its live items; Songs syncs both libraries now (`refreshNow`, past the time
   gate).

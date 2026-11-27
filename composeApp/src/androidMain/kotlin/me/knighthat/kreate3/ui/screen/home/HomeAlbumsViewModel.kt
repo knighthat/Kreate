@@ -61,6 +61,7 @@ class HomeAlbumsViewModel(
     val filter = OriginFilter(
         viewModelScope,
         Preferences.HOME_ALBUMS_ORIGINS,
+        Preferences.HOME_ALBUMS_EXCLUDED_ORIGINS,
         stored = albumRepository.origins(),
         liveItems = remote.items,
     )
@@ -73,9 +74,13 @@ class HomeAlbumsViewModel(
      */
     val bookmarkedOnly: StateFlow<Boolean> = _bookmarkedOnly.asStateFlow()
 
-    val albums = combine(filter.selected, _bookmarkedOnly, ::Pair)
-        .flatMapLatest { (origins, only) ->
-            albumRepository.all(origins = origins, bookmarkedOnly = only)
+    val albums = combine(filter.choice, _bookmarkedOnly, ::Pair)
+        .flatMapLatest { (picked, only) ->
+            albumRepository.all(
+                origins = picked.shown,
+                bookmarkedOnly = only,
+                excluded = picked.excluded,
+            )
         }
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
@@ -103,10 +108,10 @@ class HomeAlbumsViewModel(
 
     /** One album of the list at random, `null` when the list is empty. */
     suspend fun random(): MediaItem? {
-        val origins = filter.selected.value
+        val picked = filter.choice.value
         val only = _bookmarkedOnly.value
-        return pickRandom(albumRepository.count(origins, only), live.value) {
-            albumRepository.random(origins, only)?.toMediaItem()
+        return pickRandom(albumRepository.count(picked.shown, only, picked.excluded), live.value) {
+            albumRepository.random(picked.shown, only, picked.excluded)?.toMediaItem()
         }
     }
 

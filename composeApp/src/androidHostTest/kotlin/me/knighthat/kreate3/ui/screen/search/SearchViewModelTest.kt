@@ -87,17 +87,25 @@ class SearchViewModelTest {
         override suspend fun deleteSearch(query: String) = Unit
         override suspend fun clearSearches() = Unit
         override fun recentPlays(limit: Int): Flow<List<PlaybackHistory>> = flowOf(emptyList())
-        override fun plays(periods: List<PlayPeriod>, origins: Set<Origin>, newestFirst: Boolean) =
-            flowOf(PagingData.empty<PeriodPlay>())
+        override fun plays(
+            periods: List<PlayPeriod>,
+            origins: Set<Origin>,
+            newestFirst: Boolean,
+            excluded: Set<Origin>,
+        ) = flowOf(PagingData.empty<PeriodPlay>())
 
         override suspend fun listPlays(
             periods: List<PlayPeriod>,
             origins: Set<Origin>,
             newestFirst: Boolean,
+            excluded: Set<Origin>,
         ) = emptyList<PeriodPlay>()
 
-        override fun periodSummaries(periods: List<PlayPeriod>, origins: Set<Origin>) =
-            flowOf(emptyList<PeriodSummary>())
+        override fun periodSummaries(
+            periods: List<PlayPeriod>,
+            origins: Set<Origin>,
+            excluded: Set<Origin>,
+        ) = flowOf(emptyList<PeriodSummary>())
 
         override suspend fun recordPlay(songId: String, timeSpent: Duration) = 0L
         override suspend fun updatePlay(id: Long, timeSpent: Duration) = Unit

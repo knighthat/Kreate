@@ -78,7 +78,7 @@ fun SongsPage(
     viewModel: HomeSongsViewModel = koinViewModel(),
 ) {
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the songs liked on the sources are brought up to date
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -88,8 +88,9 @@ fun SongsPage(
         stored = viewModel.songs.collectAsLazyPagingItems(),
         live = emptyList(),
         choices = choices,
-        selected = selected,
-        onToggleOrigin = viewModel.filter::toggle,
+        selected = origins.shown,
+        // TV's chips only show or hide, they never exclude
+        onToggleOrigin = { viewModel.filter.toggle(it, canExclude = false) },
         contentPadding = contentPadding,
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
@@ -111,7 +112,7 @@ fun AlbumsPage(
 ) {
     val live by viewModel.live.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the items of the external sources are fetched again
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -121,8 +122,9 @@ fun AlbumsPage(
         stored = viewModel.albums.collectAsLazyPagingItems(),
         live = live,
         choices = choices,
-        selected = selected,
-        onToggleOrigin = viewModel.filter::toggle,
+        selected = origins.shown,
+        // TV's chips only show or hide, they never exclude
+        onToggleOrigin = { viewModel.filter.toggle(it, canExclude = false) },
         contentPadding = contentPadding,
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
@@ -143,7 +145,7 @@ fun ArtistsPage(
 ) {
     val live by viewModel.live.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the items of the external sources are fetched again
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -153,8 +155,9 @@ fun ArtistsPage(
         stored = viewModel.artists.collectAsLazyPagingItems(),
         live = live,
         choices = choices,
-        selected = selected,
-        onToggleOrigin = viewModel.filter::toggle,
+        selected = origins.shown,
+        // TV's chips only show or hide, they never exclude
+        onToggleOrigin = { viewModel.filter.toggle(it, canExclude = false) },
         contentPadding = contentPadding,
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
@@ -175,7 +178,7 @@ fun PlaylistsPage(
 ) {
     val live by viewModel.live.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
-    val selected by viewModel.filter.selected.collectAsStateWithLifecycle()
+    val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the items of the external sources are fetched again
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -185,8 +188,9 @@ fun PlaylistsPage(
         stored = viewModel.playlists.collectAsLazyPagingItems(),
         live = live,
         choices = choices,
-        selected = selected,
-        onToggleOrigin = viewModel.filter::toggle,
+        selected = origins.shown,
+        // TV's chips only show or hide, they never exclude
+        onToggleOrigin = { viewModel.filter.toggle(it, canExclude = false) },
         contentPadding = contentPadding,
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,

@@ -13,7 +13,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   /PlaylistOrder/UndislikeAll/DeleteAllDownloads
   buttons, `QueueActionButton` (the one of PlayAll/Shuffle/PlayNext/AddToQueue a `QueueAction`
   names, album/artist page bars), `FilterIconButton` (a filter as its icon alone, origin chips while
-  Icon only),
+  Icon only; `excluded` in the error color),
   `BookmarkButton`/`FollowButton` (filled in the primary color while set), `MoreSheetButton` (⋮ that
   opens a `ConfigSheet`, the artist pages'), `TileButton` (
   big icon+title+subtitle tile with busy spinner; wizard restore, Backup
@@ -35,7 +35,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
   software's name from `OpenSubsonicServer`, else `source_opensubsonic`); `Resources` variant for
   messages, composable one (reads `Preferences`) for screens to pass to their content.
 - `ConfigSheet.kt` — `ConfigSheet` (a screen's options: a row of `LabeledIconButton` actions given
-  `close`, at most 4, then `entries` and `lastEntries` under a divider, options (toggles) last
+  `close`, at most 4, then `filters` (source chips), then `entries` and `lastEntries` under a
+  divider, options (toggles) last
   under another; opens halfway when taller than half the screen), `ConfigToggle` (row with a
   trailing `Switch`),
   `ConfigEntry` (an action,
@@ -160,8 +161,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
   app scaffold shows it except on Search/SearchResults, which put it above their own bottom bar).
   Screens no longer have their own SnackbarHostState.
 - `IconOnly.kt` — `LocalIconOnly` (provided in `KreateApp` from `Preferences.ICON_ONLY`, false in
-  previews): bottom bar drops its text, home origin chips become `OriginToggle` icon toggles (
-  primary on / 38% onSurface off), `QueuePlayButton` becomes a FilledIconButton;
+  previews): bottom bar drops its text, sheets' source chips become `FilterIconButton`s (primary
+  on / error excluded / 38% onSurface off), `QueuePlayButton` becomes a FilledIconButton;
   icons carry the content description.
 - `PreviewSamples.kt` (sample data, `previewItem` with album/media type/reaction for badges,
   `PreviewTheme`, `@ScreenPreviews` phone-sized light+dark, `@ComponentPreviews` wrap-content

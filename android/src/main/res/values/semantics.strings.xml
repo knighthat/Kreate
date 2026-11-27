@@ -29,6 +29,8 @@
     <string name="semantic_create_playlist">Create playlist</string>
     <string name="semantic_dislike">Dislike</string>
     <string name="semantic_disliked">Disliked</string>
+    <!-- State of a source filter chip that leaves the source's items out of the list -->
+    <string name="semantic_excluded">Excluded</string>
     <string name="semantic_show_text">Show text</string>
     <string name="semantic_hide_text">Hide text</string>
     <string name="semantic_drag_to_move">Drag to move</string>

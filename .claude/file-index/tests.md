@@ -22,7 +22,8 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `MediaStoreScannerTest`, `CoverFilesTest`, `PlaylistFilesTest` (CSV writer),
   ui/navigation/`TopLevelBackStackTest`, ui/screen/detail/`LiveDetailViewModelTest`,
   `YouTubeDetailViewModelTest`, `SourceToggleTest`, ui/screen/search/`SearchViewModelTest`,
-  ui/screen/account/`HistoryBucketsTest`, `TimeTicksTest`, `UndislikedMessageTest`,
+  ui/screen/home/`OriginChoiceTest`, ui/screen/account/`HistoryBucketsTest`, `TimeTicksTest`,
+  `UndislikedMessageTest`,
   `UnlikedMessageTest`
   (Undislike all's and Unlike all's message), playlist/`PlaylistCsvTest` (old and new headers,
   durations, quoting, missing headers, grouping, `LocalMatcher`), update/`AppUpdateTest` (version

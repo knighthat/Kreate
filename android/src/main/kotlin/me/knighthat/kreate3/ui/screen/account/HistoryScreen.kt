@@ -90,6 +90,7 @@ import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.queue
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -169,7 +170,7 @@ private fun HistoryContent(
     entries: LazyPagingItems<HistoryEntry>,
     summaries: Map<Int, PeriodSummary>,
     choices: List<Origin>,
-    selected: Set<Origin>,
+    selected: OriginChoice,
     range: HistoryRange?,
     newestFirst: Boolean,
     paused: Boolean,
@@ -185,7 +186,7 @@ private fun HistoryContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val resources = LocalResources.current
-    val filtered = range != null || selected.isNotEmpty()
+    val filtered = range != null || !selected.isEmpty
     val empty = entries.loadState.refresh is LoadState.NotLoading && entries.itemCount == 0
     val listState = rememberLazyListState()
 
@@ -383,7 +384,7 @@ private fun PausedBanner(onResume: () -> Unit) =
 @Composable
 private fun HistorySheet(
     choices: List<Origin>,
-    selected: Set<Origin>,
+    selected: OriginChoice,
     range: HistoryRange?,
     onToggleOrigin: (Origin) -> Unit,
     onPickRange: (HistoryRange?) -> Unit,
@@ -452,7 +453,7 @@ private fun HistoryPreview() = PreviewTheme {
             1 to PeriodSummary(1, 2, 2, 72.minutes),
         ),
         choices = listOf(Origin.LOCAL, Origin.YOUTUBE),
-        selected = emptySet(),
+        selected = OriginChoice(),
         range = null,
         newestFirst = true,
         paused = true,

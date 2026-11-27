@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.error_dislike_song
@@ -58,6 +59,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
@@ -86,34 +88,27 @@ class DislikedViewModel(
 ) : ViewModel() {
 
     private val _newestFirst = MutableStateFlow(true)
-    private val _origins = MutableStateFlow(emptySet<Origin>())
+    private val _origins = MutableStateFlow(OriginChoice())
     private var queries = 0
 
     /** Whether the most recently disliked song comes first. */
     val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
 
-    /** The origins shown, every origin while it is empty. */
-    val origins: StateFlow<Set<Origin>> = _origins.asStateFlow()
+    /** The origins shown and left out. */
+    val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
 
-    /**
-     * The origins to offer a chip for: the ones of disliked songs and the selected ones, so they
-     * can be turned off. Empty when there's nothing to choose between.
-     */
+    /** The origins to offer a chip for, of disliked songs, see [OriginChoice.choices]. */
     val choices: StateFlow<List<Origin>> =
-        combine(songRepository.dislikedOrigins(), _origins) { stored, chosen ->
-            val offered = stored + chosen
-            if (offered.size <= 1 && chosen.isEmpty())
-                emptyList()
-            else
-                Origin.entries.filter { it in offered }
+        combine(songRepository.dislikedOrigins(), _origins) { stored, picked ->
+            picked.choices(stored)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** The disliked songs of the origins shown, in the order picked, a page at a time. */
     val songs: Flow<PagingData<DislikedRow>> =
         combine(_origins, _newestFirst, ::Pair)
-            .flatMapLatest { (origins, newestFirst) ->
+            .flatMapLatest { (picked, newestFirst) ->
                 val query = ++queries
-                songRepository.disliked(origins, newestFirst).map { page ->
+                songRepository.disliked(picked.shown, newestFirst, picked.excluded).map { page ->
                     val now = System.currentTimeMillis()
                     page.flatMap { listOfNotNull(it.toRow(query, now)) }
                 }
@@ -123,10 +118,8 @@ class DislikedViewModel(
         _newestFirst.value = !_newestFirst.value
     }
 
-    /** Shows the songs of [origin] when they're hidden, hides them otherwise. */
-    fun toggleOrigin(origin: Origin) {
-        _origins.value = _origins.value.let { if (origin in it) it - origin else it + origin }
-    }
+    /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
+    fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }
 
     /**
      * Takes back the dislike of every song shown, of every disliked song while no origin is picked,
@@ -135,9 +128,9 @@ class DislikedViewModel(
      * that dislikes the songs done again, from the time they were disliked.
      */
     fun undislikeAll(onDone: (Message) -> Unit) {
-        val origins = _origins.value
+        val picked = _origins.value
         scope.launch {
-            val songs = songRepository.listDisliked(origins)
+            val songs = songRepository.listDisliked(picked.shown, picked.excluded)
             // Only a dislike goes, a like made meanwhile stays
             val failures = songs.map { song ->
                 react(
