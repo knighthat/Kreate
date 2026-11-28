@@ -175,10 +175,15 @@ class PlaylistEditing internal constructor(
         }
     }
 
-    /** The rows of the songs being edited. */
-    fun LazyListScope.rows(onSongClick: (MediaItem) -> Unit) {
+    /**
+     * The rows of the songs being edited.
+     *
+     * @param found the ids of the songs a search narrows them to, `null` for every one
+     */
+    fun LazyListScope.rows(onSongClick: (MediaItem) -> Unit, found: Set<String>? = null) {
         val moving = entries() ?: return
-        items(moving, key = { it.mediaId }) { song ->
+        val rows = if (found == null) moving else moving.filter { it.mediaId in found }
+        items(rows, key = { it.mediaId }) { song ->
             ReorderableItem(reorder, key = song.mediaId) { isDragging ->
                 SongItem(
                     item = song,

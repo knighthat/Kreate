@@ -26,14 +26,25 @@ import co.touchlab.kermit.Logger
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.opensubsonic.Shareable
 import me.knighthat.kreate3.source.withoutDisliked
+import me.knighthat.kreate3.ui.component.CoverEditMode
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
+import me.knighthat.kreate3.ui.screen.SearchText
 
 private const val TAG = "OpenSubsonicPlaylist"
 
@@ -80,8 +91,53 @@ class OpenSubsonicPlaylistDetailViewModel(
         hidden = { disliked.value },
     )
 
+    private val _searching = MutableStateFlow(false)
+
+    /**
+     * Whether the page shows its search bar, off at first and never stored: turned on from the
+     * menu, see [toggleSearching]. Moving the songs turns it off.
+     */
+    val searching: StateFlow<Boolean> = _searching.asStateFlow()
+
+    /**
+     * What the search bar holds: [found] are the songs whose title, artists or album contain it.
+     * Emptied when the bar hides.
+     */
+    val search = SearchText()
+
+    /** The playlist's songs the search finds, in its order, all of them while it is blank. */
+    val found: StateFlow<List<MediaItem>> =
+        combine(state, search.query) { state, query ->
+            (state as? LiveState.Ready)?.value?.songs.orEmpty().filter { it.matches(query) }
+        }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     init {
         load()
+    }
+
+    /**
+     * The songs the page lists right now, in the playlist's order: what its taps and quick
+     * actions play.
+     */
+    fun listed(): List<MediaItem> =
+        if (search.current.isEmpty())
+            (state.value as? LiveState.Ready)?.value?.songs.orEmpty()
+        else
+            found.value
+
+    /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
+    fun toggleSearching() {
+        val on = !_searching.value
+        _searching.value = on
+        if (!on) search.clear()
+    }
+
+    /** Starts editing with [mode]. Moving songs moves the whole playlist: the search bar hides. */
+    fun startEditing(mode: CoverEditMode) {
+        if (mode == CoverEditMode.REORDER && _searching.value) toggleSearching()
+        edit.start(mode)
     }
 
     /**

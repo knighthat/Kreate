@@ -54,8 +54,10 @@ import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
 import me.knighthat.kreate3.ui.component.CoverEditMode
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
+import me.knighthat.kreate3.ui.screen.SearchText
 
 /**
  * A playlist of YouTube as its screen shows it, its songs are [YouTubePlaylistDetailViewModel.songs].
@@ -135,6 +137,26 @@ class YouTubePlaylistDetailViewModel(
     /** Whether YouTube has songs after [songs], see [loadMore]. */
     val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
 
+    private val _searching = MutableStateFlow(false)
+
+    /**
+     * Whether the page shows its search bar, off at first and never stored: turned on from the
+     * menu, see [toggleSearching]. Moving the songs turns it off.
+     */
+    val searching: StateFlow<Boolean> = _searching.asStateFlow()
+
+    /**
+     * What the search bar holds: [found] are the songs whose title, artists or album contain it.
+     * Emptied when the bar hides.
+     */
+    val search = SearchText()
+
+    /** The [songs] the search finds, all of them while it is blank. */
+    val found: StateFlow<List<MediaItem>> =
+        combine(songs, search.query) { songs, query -> songs.filter { it.matches(query) } }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     // What names each place of the playlist, by the song's id: a song held twice has two. Only
     // the signed in owner is given them.
     private val places = MutableStateFlow(emptyMap<String, List<String>>())
@@ -150,7 +172,10 @@ class YouTubePlaylistDetailViewModel(
     /** Moving and taking out songs, and deleting the playlist. */
     val edit = PlaylistEdit(
         scope = scope,
-        shown = { songs.value.takeIf { state.value is LiveState.Ready } },
+        // Not songs.value: it is behind the part startEditing has just fetched
+        shown = {
+            _songs.value.withoutDisliked(disliked.value).takeIf { state.value is LiveState.Ready }
+        },
         hidden = { disliked.value },
     )
 
@@ -179,6 +204,17 @@ class YouTubePlaylistDetailViewModel(
 
     // The songs are kept apart, in songs
     override fun YouTubePlaylistDetail.withoutSongs(disliked: Set<String>) = this
+
+    /** The songs the page lists right now: what its taps and quick actions play. */
+    fun listed(): List<MediaItem> =
+        if (search.current.isEmpty()) songs.value else found.value
+
+    /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
+    fun toggleSearching() {
+        val on = !_searching.value
+        _searching.value = on
+        if (!on) search.clear()
+    }
 
     /**
      * Fetches the next songs unless they are on their way or there are none. A failure leaves
@@ -223,12 +259,12 @@ class YouTubePlaylistDetailViewModel(
     /**
      * Starts editing with [mode]. Moving songs needs every song of the playlist, so the rest is
      * fetched first, [preparing] tells; when that fails nothing starts and [onFailed] gets what
-     * to tell the user.
+     * to tell the user. Moving them also hides the search bar.
      */
     fun startEditing(mode: CoverEditMode, onFailed: (String) -> Unit) {
         // Switching modes while editing has everything already
         if (edit.arranging.value != null || !_hasMore.value) {
-            edit.start(mode)
+            begin(mode)
             return
         }
         if (_preparing.value) return
@@ -241,7 +277,7 @@ class YouTubePlaylistDetailViewModel(
                     val page = provider.playlistEntries(token)
                     add(page.items, page.continuation)
                 }
-                edit.start(mode)
+                begin(mode)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: YouTubeException) {
@@ -250,6 +286,11 @@ class YouTubePlaylistDetailViewModel(
                 _preparing.value = false
             }
         }
+    }
+
+    private fun begin(mode: CoverEditMode) {
+        if (mode == CoverEditMode.REORDER && _searching.value) toggleSearching()
+        edit.start(mode)
     }
 
     /**

@@ -20,6 +20,7 @@ package me.knighthat.kreate3.ui.screen.detail
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
@@ -44,6 +46,7 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
@@ -75,11 +78,14 @@ fun OpenSubsonicPlaylistDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val canShare by viewModel.canShare.collectAsStateWithLifecycle()
     val edit = viewModel.edit.collectState()
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val found by viewModel.found.collectAsStateWithLifecycle()
     val reversedSetting by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
     // Edits are made on the playlist's own order
     val reversed = reversedSetting && !edit.editing
     val shownSongs: () -> List<MediaItem> = {
-        val songs = (viewModel.state.value as? LiveState.Ready)?.value?.songs.orEmpty()
+        val songs = viewModel.listed()
         if (reversed) songs.asReversed() else songs
     }
     val notifier = LocalNotifier.current
@@ -107,7 +113,7 @@ fun OpenSubsonicPlaylistDetailScreen(
                 if (new == CoverEditMode.NONE) {
                     viewModel.saveChanges { _, message -> notifier.post(message) }
                 } else {
-                    viewModel.edit.start(new)
+                    viewModel.startEditing(new)
                 }
             },
             onRemoved = { song, undo ->
@@ -152,6 +158,11 @@ fun OpenSubsonicPlaylistDetailScreen(
                 reversed = reversed,
                 onToggleOrder = { Preferences.PLAYLIST_REVERSED.update { !it } },
                 share = if (canShare) viewModel::shareLink else null,
+                searching = searching,
+                onToggleSearching = viewModel::toggleSearching,
+                query = query,
+                onQueryChange = viewModel.search::type,
+                found = found,
                 edit = edit,
                 actions = actions,
                 modifier = modifier,
@@ -165,6 +176,8 @@ fun OpenSubsonicPlaylistDetailScreen(
  * @param reversed whether the songs are listed from the playlist's end
  * @param onToggleOrder turns them around
  * @param share gives a link to the playlist, `null` while the user may not share
+ * @param searching whether the search bar shows under the header's buttons, turned on from the
+ * menu; [query] is what it holds, [found] are the songs it finds
  * @param edit where moving and taking out songs stands
  * @param actions what the user can do about it
  */
@@ -179,6 +192,11 @@ private fun OpenSubsonicPlaylistDetailContent(
     reversed: Boolean,
     onToggleOrder: () -> Unit,
     share: (suspend (name: String?) -> Result<String>)?,
+    searching: Boolean,
+    onToggleSearching: () -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    found: List<MediaItem>,
     edit: PlaylistEditState,
     actions: PlaylistEditActions,
     modifier: Modifier = Modifier,
@@ -202,8 +220,12 @@ private fun OpenSubsonicPlaylistDetailContent(
     val songCovers = remember(playlist?.songs, providers) {
         playlist?.songs.orEmpty().songCovers(providers)
     }
-    val shown = remember(playlist?.songs, reversed) {
-        playlist?.songs.orEmpty().let { if (reversed) it.asReversed() else it }
+    val listed = if (query.isBlank()) playlist?.songs.orEmpty() else found
+    val shown = remember(listed, reversed) {
+        if (reversed) listed.asReversed() else listed
+    }
+    val foundIds = remember(found, query) {
+        if (query.isBlank()) null else found.mapTo(HashSet()) { it.mediaId }
     }
 
     ProvideDownloadProgress(downloadButtons) {
@@ -220,7 +242,7 @@ private fun OpenSubsonicPlaylistDetailContent(
             }.orEmpty(),
             origin = Origin.OPEN_SUBSONIC,
             onBack = { if (edit.dirty) confirmLeave = true else onBack() },
-            onAction = onAction.takeIf { playlist?.songs?.isNotEmpty() == true },
+            onAction = onAction.takeIf { shown.isNotEmpty() },
             share = if (share != null && playlist != null) ({ share(playlist.name) }) else null,
             modifier = modifier,
             contentPadding = contentPadding,
@@ -232,7 +254,7 @@ private fun OpenSubsonicPlaylistDetailContent(
                 PlaylistMenu(
                     name = playlist?.name,
                     onDismiss = onDismiss,
-                    onAction = onAction.takeIf { playlist?.songs?.isNotEmpty() == true },
+                    onAction = onAction.takeIf { shown.isNotEmpty() },
                     share = if (share != null && playlist != null) {
                         { share(playlist.name) }
                     } else {
@@ -250,6 +272,8 @@ private fun OpenSubsonicPlaylistDetailContent(
                     downloadButtons = downloadButtons,
                     canShowDownloads = playlist?.songs?.isNotEmpty() == true,
                     onDownloadButtonsChange = { downloadButtons = it },
+                    searching = searching,
+                    onToggleSearching = onToggleSearching,
                 )
             },
         ) {
@@ -257,8 +281,19 @@ private fun OpenSubsonicPlaylistDetailContent(
                 item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
                 return@PlaylistDetailScaffold
             }
+            if (searching)
+                item(key = "search") {
+                    FilterField(
+                        text = query,
+                        onTextChange = onQueryChange,
+                        hint = stringResource(R.string.screen_playlist_hint_search),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
             if (editing.active) {
-                with(editing) { rows(onSongClick) }
+                with(editing) { rows(onSongClick, foundIds) }
                 if (edit.arranging?.isEmpty() == true) item(key = "empty") { EmptyPlaylist() }
             } else {
                 items(shown, key = { it.mediaId }) {
@@ -316,6 +351,11 @@ private fun OpenSubsonicPlaylistDetailPreview() = PreviewTheme {
         reversed = false,
         onToggleOrder = {},
         share = { Result.success("") },
+        searching = true,
+        onToggleSearching = {},
+        query = "",
+        onQueryChange = {},
+        found = emptyList(),
         edit = PlaylistEditState(),
         actions = PlaylistEditActions(),
     )

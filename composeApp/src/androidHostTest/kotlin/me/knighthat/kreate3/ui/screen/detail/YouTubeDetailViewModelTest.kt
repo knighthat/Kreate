@@ -41,6 +41,7 @@ import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.DeviceReactions
+import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
@@ -306,6 +307,27 @@ class YouTubeDetailViewModelTest {
         assertFalse(viewModel.hasMore.value)
         viewModel.loadMore()
         assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun editingAPlaylistStartsWithTheSongsJustFetched() = runTest {
+        val viewModel = YouTubePlaylistDetailViewModel(
+            RuntimeEnvironment.getApplication(),
+            SavedStateHandle(mapOf(YouTubePlaylist.ID to "PL1")),
+            provider { if (it.contains("\"continuation\"")) PLAYLIST_MORE else PLAYLIST },
+            library,
+            backgroundScope,
+            Notifier(),
+        )
+        viewModel.state.first { it !is LiveState.Loading }
+        viewModel.songs.first { it.isNotEmpty() }
+
+        viewModel.startEditing(CoverEditMode.REORDER) { error(it) }
+        val arranging = viewModel.edit.arranging.first { it != null }
+
+        assertEquals(listOf("v1", "v2", "v3"), arranging?.map { it.mediaId })
+        // Nothing was moved yet
+        assertFalse(viewModel.edit.hasChanges())
     }
 
     private companion object {

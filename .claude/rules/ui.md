@@ -84,7 +84,7 @@ charts: `.claude/docs/charts.md`.
 - A screen's search bar that narrows its own list is a `FilterField`, where the source chips used
   to be: on home tabs `HomeScaffold`'s `search`, left of the `actions` and `ConfigButton`; on
   Liked, Disliked and Downloaded above the songs. Its text lives in the view model (`SearchText`),
-  never in the preferences. Pages where it's rarely needed (the app's playlists, "Songs by") hide it
+  never in the preferences. Pages where it's rarely needed (playlist pages, "Songs by") hide it
   until a `SearchBarToggle` in their sheet shows it, under the page's play buttons; off at first,
   not stored, emptied when hidden (maintainer, 2026-11-27).
 - Artist, album and playlist pages open theirs (`ArtistMenu`, `AlbumMenu`, `PlaylistMenu`) from a ⋮

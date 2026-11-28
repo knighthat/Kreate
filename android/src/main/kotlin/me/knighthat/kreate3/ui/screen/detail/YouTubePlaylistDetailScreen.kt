@@ -48,6 +48,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
+import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
@@ -85,6 +86,9 @@ fun YouTubePlaylistDetailScreen(
     val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     val isSaved by viewModel.bookmark.isOn.collectAsStateWithLifecycle()
     val edit = viewModel.edit.collectState(preparing)
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
+    val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val found by viewModel.found.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val deleteFailed = stringResource(R.string.error_playlist_delete)
@@ -155,14 +159,26 @@ fun YouTubePlaylistDetailScreen(
                 onEdit = onEdit,
                 onAction = rememberYouTubePlaylistActions(
                     playlistId = viewModel.playlistId,
-                    shuffle = { (viewModel.state.value as? LiveState.Ready)?.value?.shuffle },
-                    continuation = { viewModel.continuation },
-                    songs = { viewModel.songs.value },
+                    // A search's songs play alone: YouTube's shuffle and the parts that
+                    // follow are the whole playlist's
+                    shuffle = {
+                        (viewModel.state.value as? LiveState.Ready)?.value?.shuffle
+                            ?.takeIf { viewModel.search.current.isEmpty() }
+                    },
+                    continuation = {
+                        viewModel.continuation.takeIf { viewModel.search.current.isEmpty() }
+                    },
+                    songs = { viewModel.listed() },
                 ),
-                onSongClick = rememberSongTap(null) { viewModel.songs.value },
+                onSongClick = rememberSongTap(null) { viewModel.listed() },
                 share = viewModel::shareLink,
                 // The account's liked songs are its own, nobody else can open them
                 link = viewModel.shareLink().getOrNull()?.takeUnless { it.endsWith("list=LM") },
+                searching = searching,
+                onToggleSearching = viewModel::toggleSearching,
+                query = query,
+                onQueryChange = viewModel.search::type,
+                found = found,
                 edit = edit,
                 actions = actions,
                 modifier = modifier,
@@ -176,6 +192,9 @@ fun YouTubePlaylistDetailScreen(
  * @param songs the songs fetched so far
  * @param hasMore whether YouTube has songs after [songs], [onLoadMore] fetches them
  * @param isSaved whether the playlist is in the account's library, `null` hides the row
+ * @param searching whether the search bar shows under the header's buttons, turned on from the
+ * menu; [query] is what it holds, [found] are the songs it finds. While it holds text,
+ * [onLoadMore] isn't called
  * @param edit where moving and taking out songs stands
  * @param actions what the user can do about it
  */
@@ -193,6 +212,11 @@ private fun YouTubePlaylistDetailContent(
     onAction: (QueueAction) -> Unit,
     onSongClick: (MediaItem) -> Unit,
     share: suspend () -> Result<String>,
+    searching: Boolean,
+    onToggleSearching: () -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    found: List<MediaItem>,
     edit: PlaylistEditState,
     actions: PlaylistEditActions,
     modifier: Modifier = Modifier,
@@ -213,6 +237,10 @@ private fun YouTubePlaylistDetailContent(
     val models = remember(cover) { listOfNotNull(thumbnailModel(cover, null)) }
     val providers = koinInject<Providers>()
     val songCovers = remember(songs, providers) { songs.songCovers(providers) }
+    val shown = if (query.isBlank()) songs else found
+    val foundIds = remember(found, query) {
+        if (query.isBlank()) null else found.mapTo(HashSet()) { it.mediaId }
+    }
 
     ProvideDownloadProgress(downloadButtons) {
         PlaylistDetailScaffold(
@@ -224,7 +252,7 @@ private fun YouTubePlaylistDetailContent(
             summary = listOfNotNull(playlist?.summary),
             origin = Origin.YOUTUBE,
             onBack = { if (edit.dirty) confirmLeave = true else onBack() },
-            onAction = onAction.takeIf { songs.isNotEmpty() },
+            onAction = onAction.takeIf { shown.isNotEmpty() },
             share = share,
             // A private playlist opens for its owner only, nobody else could follow the link
             link = link.takeUnless { playlist?.isPrivate == true },
@@ -237,7 +265,7 @@ private fun YouTubePlaylistDetailContent(
                 PlaylistMenu(
                     name = playlist?.name,
                     onDismiss = onDismiss,
-                    onAction = onAction.takeIf { songs.isNotEmpty() },
+                    onAction = onAction.takeIf { shown.isNotEmpty() },
                     share = share,
                     isSaved = isSaved,
                     onToggleSaved = onToggleSaved,
@@ -253,6 +281,8 @@ private fun YouTubePlaylistDetailContent(
                     downloadButtons = downloadButtons,
                     canShowDownloads = songs.isNotEmpty(),
                     onDownloadButtonsChange = { downloadButtons = it },
+                    searching = searching,
+                    onToggleSearching = onToggleSearching,
                 )
             },
         ) {
@@ -260,13 +290,25 @@ private fun YouTubePlaylistDetailContent(
                 item(key = "status") { LiveStatus(state, onRetry, Modifier.fillMaxWidth()) }
                 return@PlaylistDetailScaffold
             }
+            if (searching)
+                item(key = "search") {
+                    FilterField(
+                        text = query,
+                        onTextChange = onQueryChange,
+                        hint = stringResource(R.string.screen_playlist_hint_search),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
             if (editing.active) {
-                with(editing) { rows(onSongClick) }
+                with(editing) { rows(onSongClick, foundIds) }
                 if (edit.arranging?.isEmpty() == true) item(key = "empty") { EmptyPlaylist() }
                 return@PlaylistDetailScaffold
             }
-            itemsIndexed(songs, key = { _, it -> it.mediaId }) { index, song ->
-                if (index >= songs.size - PREFETCH_DISTANCE)
+            itemsIndexed(shown, key = { _, it -> it.mediaId }) { index, song ->
+                // A search stays with the songs fetched so far
+                if (query.isBlank() && index >= songs.size - PREFETCH_DISTANCE)
                     LaunchedEffect(songs.size) { onLoadMore() }
                 SongItem(
                     song,
@@ -276,7 +318,7 @@ private fun YouTubePlaylistDetailContent(
             }
             if (songs.isEmpty() && !hasMore)
                 item(key = "empty") { EmptyPlaylist() }
-            if (hasMore)
+            if (hasMore && query.isBlank())
                 item(key = "more") {
                     LaunchedEffect(songs.size) { onLoadMore() }
                     Box(
@@ -335,6 +377,11 @@ private fun YouTubePlaylistDetailPreview() = PreviewTheme {
         onAction = {},
         onSongClick = {},
         share = { Result.success("") },
+        searching = true,
+        onToggleSearching = {},
+        query = "",
+        onQueryChange = {},
+        found = emptyList(),
         edit = PlaylistEditState(),
         actions = PlaylistEditActions(),
     )

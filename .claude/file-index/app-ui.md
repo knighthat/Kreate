@@ -165,7 +165,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   keyboard's Search only closes the keyboard; owns its `TextFieldState`, `text` only starts it,
   changes go out through `onTextChange`),
   home toolbars' `search` slot; `SearchBarToggle` (the sheets' switch for a bar hidden at first:
-  playlist pages of the app, "Songs by").
+  playlist pages, "Songs by").
 - `IconOnly.kt` — `LocalIconOnly` (provided in `KreateApp` from `Preferences.ICON_ONLY`, false in
   previews): bottom bar drops its text, sheets' source chips become `FilterIconButton`s (primary
   on / error excluded / 38% onSurface off), `QueuePlayButton` becomes a FilledIconButton;
