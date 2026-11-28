@@ -30,6 +30,7 @@ import me.knighthat.kreate3.database.dao.UserPlaylistRow
 import me.knighthat.kreate3.database.entity.AlbumEntity
 import me.knighthat.kreate3.database.entity.ArtistEntity
 import me.knighthat.kreate3.database.entity.LyricsEntity
+import me.knighthat.kreate3.database.entity.LyricsText
 import me.knighthat.kreate3.database.entity.PersistentQueueEntity
 import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.SearchHistoryEntity
@@ -180,10 +181,10 @@ internal fun SongFormatEntity.toModel() = SongFormat(songId, tag, mimetype, bitr
 internal fun SongFormat.toEntity(createdAt: Instant, updatedAt: Instant) =
     SongFormatEntity(songId, tag, mimetype, bitrate, length, gain, createdAt, updatedAt)
 
-internal fun LyricsEntity.toModel() = Lyrics(songId, lyrics, sync, source, credit)
+internal fun LyricsEntity.toModel() = Lyrics(songId, lyrics.value, sync, source, credit)
 
 internal fun Lyrics.toEntity(createdAt: Instant, updatedAt: Instant) =
-    LyricsEntity(songId, source, lyrics, sync, credit, createdAt, updatedAt)
+    LyricsEntity(songId, source, LyricsText(lyrics), sync, credit, createdAt, updatedAt)
 
 internal fun SearchHistoryEntity.toModel() = SearchHistory(query, lastUsed)
 

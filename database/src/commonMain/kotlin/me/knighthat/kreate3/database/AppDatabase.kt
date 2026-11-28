@@ -98,6 +98,7 @@ internal class DropQueueTail : AutoMigrationSpec
         AutoMigration(from = 4, to = 5),
         // `persistent_queue.queue_tail` is gone: what a queue goes on with isn't saved
         AutoMigration(from = 5, to = 6, spec = DropQueueTail::class),
+        // From 6 to 7 is written by hand, see CompressLyrics
     ],
 )
 @TypeConverters(Converters::class)

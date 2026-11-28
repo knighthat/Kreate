@@ -7,7 +7,8 @@ tree on
 
 Kotlin Multiplatform (`androidMain`, `jvmMain`, commonMain): `DatabasePlatform.kt` (the file and how
 Room builds it; `DatabasePlatform(context)` in `androidMain/`, `DatabasePlatform(file)` in
-`jvmMain/`), `Normalizing.kt` (`normalizeComposed`, expect/actual), `AppDatabase.kt` has the
+`jvmMain/`), `Normalizing.kt` (`normalizeComposed`, expect/actual), `Compression.kt`
+(`deflate`/`inflate`, zlib stream, expect/actual), `AppDatabase.kt` has the
 `AppDatabaseConstructor` Room fills in per target.
 
 Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<version>.json`
@@ -15,6 +16,8 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
 
 - `AppDatabase.kt` — Room DB (internal), entity/view/DAO list. `DatabaseModule.kt` — Koin,
   BundledSQLiteDriver (`.claude/rules/database.md`), repositories.
+- `Migrations.kt` — migrations written by hand, added in `DatabaseModule.kt`: `CompressLyrics`
+  (6→7).
 - `DatabaseBackup.kt` — `export` (VACUUM INTO), `exportCleaned` (same, then `CleanupRepositoryImpl`
   on the copy only, returns removed playlists' pictures), `restore` (before the DB opens), `VERSION`
   (=
@@ -22,10 +25,11 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
 - `ActiveUser.kt` — interface the app provides to say whose data to use. `repository/UserScope.kt` —
   restarts queries on user change.
 - `Transaction.kt` — write-transaction helper (no `withTransaction` with SQLite driver).
-  `Converters.kt` — Instant/Duration/list/Uri.
+  `Converters.kt` — Instant/Duration/list/Uri/`LyricsText`.
   `FileUris.kt` — okio `Path` ↔ `file:` `Uri` (`toFileUri`, `toFilePathOrNull`) and `FileSystem`
   shorthands (`isFile`, `isDirectory`, `sizeOf`).
-- entity/ — shared tables `Song`, `Album`, `Artist`, `SongFormat` (gain), `Lyrics`, `SongArtistMap`,
+- entity/ — `LyricsText.kt` (the text of `lyrics.lyrics`, a blob: format byte 1 + the zlib stream);
+  shared tables `Song`, `Album`, `Artist`, `SongFormat` (gain), `Lyrics`, `SongArtistMap`,
   `SongPlaylistMap` (`position` = playlist order, gaps left by removals); per-user `User`,
   `UserSong` (`album_position` = the user's album order over `song.album_position`, set for every
   song of the album by `UserSongRepository.moveInAlbum`, cleared by `resetAlbumOrder`;

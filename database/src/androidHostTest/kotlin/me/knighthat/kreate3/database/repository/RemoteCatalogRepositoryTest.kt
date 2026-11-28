@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest
 import me.knighthat.kreate3.database.entity.LyricsEntity
+import me.knighthat.kreate3.database.entity.LyricsText
 import me.knighthat.kreate3.database.entity.PersistentQueueEntity
 import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.SongFormatEntity
@@ -416,7 +417,9 @@ internal class RemoteCatalogRepositoryTest : DatabaseTest() {
         )
         database.persistentQueueDao().replace(USER, listOf(PersistentQueueEntity(USER, 0, id)))
         database.lyricsDao().upsert(
-            LyricsEntity(id, LyricsProvider.LRCLIB, "la", LyricsSync.NONE, null, EPOCH, EPOCH)
+            LyricsEntity(
+                id, LyricsProvider.LRCLIB, LyricsText("la"), LyricsSync.NONE, null, EPOCH, EPOCH
+            )
         )
         database.songFormatDao()
             .upsert(SongFormatEntity(id, "251", "audio/webm", createdAt = EPOCH, updatedAt = EPOCH))

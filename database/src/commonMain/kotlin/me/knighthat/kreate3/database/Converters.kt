@@ -23,6 +23,7 @@ import com.eygraber.uri.Uri
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.database.entity.LyricsText
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -30,8 +31,8 @@ import kotlin.time.Instant
 private val NAMES_SERIALIZER = ListSerializer(String.serializer())
 
 /**
- * Stores [Instant] as epoch millis, [Duration] as whole seconds, name lists as a JSON array
- * and [Uri] as its text.
+ * Stores [Instant] as epoch millis, [Duration] as whole seconds, name lists as a JSON array,
+ * [Uri] as its text and [LyricsText] as a compressed blob.
  */
 internal class Converters {
 
@@ -60,4 +61,10 @@ internal class Converters {
 
     @TypeConverter
     fun toUri(value: String?): Uri? = value?.let(Uri::parse)
+
+    @TypeConverter
+    fun fromLyricsText(value: LyricsText?): ByteArray? = value?.toBlob()
+
+    @TypeConverter
+    fun toLyricsText(value: ByteArray?): LyricsText? = value?.let(LyricsText::fromBlob)
 }

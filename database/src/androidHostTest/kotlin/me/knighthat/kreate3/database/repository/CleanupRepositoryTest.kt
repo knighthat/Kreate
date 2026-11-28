@@ -23,6 +23,7 @@ import com.eygraber.uri.Uri
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest
 import me.knighthat.kreate3.database.entity.LyricsEntity
+import me.knighthat.kreate3.database.entity.LyricsText
 import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.SongPlaylistMapEntity
 import me.knighthat.kreate3.database.entity.UserAlbumEntity
@@ -143,7 +144,9 @@ internal class CleanupRepositoryTest : DatabaseTest() {
             "fetched" to LyricsProvider.LRCLIB
         ).forEach { (song, source) ->
             database.lyricsDao().upsert(
-                LyricsEntity(song, source, "la", LyricsSync.NONE, null, EPOCH, EPOCH)
+                LyricsEntity(
+                    song, source, LyricsText("la"), LyricsSync.NONE, null, EPOCH, EPOCH
+                )
             )
         }
 

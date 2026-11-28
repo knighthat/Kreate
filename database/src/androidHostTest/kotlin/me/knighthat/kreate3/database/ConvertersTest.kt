@@ -18,8 +18,11 @@
 
 package me.knighthat.kreate3.database
 
+import me.knighthat.kreate3.database.entity.LyricsText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -59,6 +62,36 @@ class ConvertersTest {
     }
 
     @Test
+    fun lyricsTextRoundTripsThroughItsBlob() {
+        listOf("", "[00:01.00] 名前 🎵\n[00:02.50] \"quoted\"", "<p>line</p>".repeat(10_000))
+            .forEach {
+                val blob = converters.fromLyricsText(LyricsText(it))
+
+                assertEquals(LyricsText(it), converters.toLyricsText(blob))
+            }
+    }
+
+    @Test
+    fun lyricsTextIsStoredCompressedAfterAByteNamingHow() {
+        val text = "[00:01.00] la la la\n".repeat(100)
+
+        val blob = converters.fromLyricsText(LyricsText(text))!!
+
+        assertEquals(1.toByte(), blob.first())
+        assertTrue(blob.size < text.length / 10)
+    }
+
+    @Test
+    fun aBlobOfAnUnknownFormatIsRefused() {
+        assertThrows(IllegalArgumentException::class.java) {
+            converters.toLyricsText("plain text".encodeToByteArray())
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            converters.toLyricsText(byteArrayOf())
+        }
+    }
+
+    @Test
     fun nullStaysNull() {
         assertNull(converters.fromInstant(null))
         assertNull(converters.toInstant(null))
@@ -66,5 +99,7 @@ class ConvertersTest {
         assertNull(converters.toDuration(null))
         assertNull(converters.fromNames(null))
         assertNull(converters.toNames(null))
+        assertNull(converters.fromLyricsText(null))
+        assertNull(converters.toLyricsText(null))
     }
 }

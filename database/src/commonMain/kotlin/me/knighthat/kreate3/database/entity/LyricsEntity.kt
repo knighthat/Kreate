@@ -29,7 +29,7 @@ import kotlin.time.Instant
  * Lyrics of a [SongEntity] from one [source], a song has at most one row per source.
  *
  * @property songId the [SongEntity] the lyrics belong to
- * @property lyrics the lyrics as the source gave them: plain text, LRC, TTML…
+ * @property lyrics the lyrics as the source gave them: plain text, LRC, TTML…, kept compressed
  * @property sync how finely [lyrics] are timed
  * @property source the provider of the lyrics
  * @property credit who the source names as the provider of the lyrics, `null` when it names no one
@@ -52,7 +52,7 @@ internal data class LyricsEntity(
     @ColumnInfo(name = "song_id")
     val songId: String,
     val source: LyricsProvider,
-    val lyrics: String,
+    val lyrics: LyricsText,
     val sync: LyricsSync,
     val credit: String?,
     @ColumnInfo(name = "created_at")

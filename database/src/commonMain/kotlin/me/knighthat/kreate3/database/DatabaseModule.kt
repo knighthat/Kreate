@@ -65,7 +65,7 @@ internal const val DATABASE_FILE_NAME = "kreate.db"
 /**
  * Schema version of [AppDatabase].
  */
-internal const val DATABASE_VERSION = 6
+internal const val DATABASE_VERSION = 7
 
 private const val LOG_TAG = "Database"
 
@@ -101,6 +101,7 @@ val databaseModule = module {
         platform.builderOf(platform.databaseFile)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
+            .addMigrations(CompressLyrics)
             .addCallback(object : RoomDatabase.Callback() {
 
                 override fun onCreate(connection: SQLiteConnection) {

@@ -9,7 +9,8 @@ paths:
 
 # Lyrics
 
-The `lyrics` table has one row per (song_id, source). Lyrics are stored raw and parsed when shown.
+The `lyrics` table has one row per (song_id, source). Lyrics are stored raw, compressed in a blob
+(`LyricsText` in `:database`), and parsed when shown.
 
 Loading rules (`loadLyrics` in `:composeApp`'s `LyricsLoading.kt`); don't change them without
 asking:
