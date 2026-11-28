@@ -49,8 +49,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
-import co.touchlab.kermit.Logger
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,24 +60,22 @@ import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.QueueContinuation
-import me.knighthat.kreate3.playback.QueuePart
 import me.knighthat.kreate3.playback.songTitle
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeQueueStart
-import me.knighthat.kreate3.source.youtube.continuedBy
-import me.knighthat.kreate3.source.youtube.shuffledQueue
+import me.knighthat.kreate3.source.youtube.playlistQueue
 import org.koin.compose.koinInject
 
 /**
  * Does [action] with the songs of [songs] that can be played. Play and Shuffle start the list
  * with shuffling and repeating off, see [PlaybackController.resetModes].
  *
- * @param continuation how the queue goes on after [songs]: Play and Add to queue hand it to the
- * queue (Add keeps one the queue already has), Shuffle and Play next leave it out, the songs
- * shuffled or put in the middle aren't followed by their rest
-
+ * @param continuation how the queue goes on after [songs]: Play, Play next and Add to queue hand
+ * it to the queue, the last two only while the queue has none (see [PlaybackController.add]). Its
+ * parts come at the queue's end, after Play next too. Shuffle leaves it out, the songs shuffled
+ * here aren't followed by their rest. Undo takes it back when this call gave it to the queue
  * @return what to tell the user, with an Undo button for songs added to the queue, `null` when
  * the player shows the result
  */
@@ -102,6 +98,8 @@ suspend fun PlaybackController.queue(
         QueueAction.ENQUEUE -> queue.value.size
         else -> state.value.index + 1
     }
+    // Whether the queue took the continuation from these songs, Undo takes both back then
+    var continued = false
     when (action) {
         QueueAction.PLAY -> {
             resetModes()
@@ -113,8 +111,8 @@ suspend fun PlaybackController.queue(
             play(playable.shuffled())
         }
 
-        QueueAction.ENQUEUE -> add(playable, start, continuation)
-        QueueAction.PLAY_NEXT -> add(playable, start)
+        QueueAction.ENQUEUE, QueueAction.PLAY_NEXT ->
+            add(playable, start, continuation) { continued = true }
     }
     val text = when (action) {
         QueueAction.ENQUEUE ->
@@ -124,18 +122,29 @@ suspend fun PlaybackController.queue(
 
         else -> return null
     }
-    return undoMessage(text) { undoAdd(playable, start) }
+    return undoMessage(text) {
+        undoAdd(playable, start, continuation.takeIf { continued })
+    }
 }
 
 /**
  * Takes back [items] that [PlaybackController.add] put at [start]. Only while they still sit there:
  * once the queue changed around them, nothing is taken out rather than songs that weren't added.
+ *
+ * @param continuation the one the queue took from that call, taken away with its songs; `null`
+ * when it took none
  */
-internal fun PlaybackController.undoAdd(items: List<MediaItem>, start: Int) {
+internal fun PlaybackController.undoAdd(
+    items: List<MediaItem>,
+    start: Int,
+    continuation: QueueContinuation? = null,
+) {
     val queued = queue.value
     val end = start + items.size
     if (start < 0 || end > queued.size) return
     if (items.indices.any { queued[start + it].mediaId != items[it].mediaId }) return
+    // First, or the shorter queue asks it for more songs
+    continuation?.let(::dropContinuation)
     remove(start, end)
 }
 
@@ -314,27 +323,14 @@ fun rememberYouTubePlaylistActions(
     return remember(playlistId, playback, youTube, library, notifier, scope, resources) {
         { action ->
             scope.launch {
-                val shuffled = currentShuffle()?.takeIf { action == QueueAction.SHUFFLE }?.let {
-                    try {
-                        youTube.shuffledQueue(it, library.listDislikedIds())
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Logger.w(e, "QueueActions") { "Couldn't fetch the shuffled playlist" }
-                        null
-                    }
-                }
-                val (played, part) = if (shuffled != null) {
-                    // YouTube shuffled them already
-                    QueueAction.PLAY to shuffled
-                } else {
-                    val shown = currentSongs()
-                    // Shuffled here, the rest of the playlist can't join in
-                    if (action == QueueAction.SHUFFLE)
-                        action to QueuePart(shown, null)
-                    else
-                        action to shown.continuedBy(playlistId, currentContinuation())
-                }
+                val (played, part) = youTube.playlistQueue(
+                    playlistId = playlistId,
+                    action = action,
+                    shuffle = currentShuffle(),
+                    disliked = library::listDislikedIds,
+                    songs = currentSongs,
+                    continuation = currentContinuation,
+                )
                 withContext(Dispatchers.Default) {
                     playback.queue(resources, played, part.items, part.next)
                 }?.let(notifier::post)

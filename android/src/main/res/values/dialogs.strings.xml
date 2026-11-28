@@ -42,6 +42,12 @@
     <string name="dialog_title_delete_playlist">Delete playlist?</string>
     <!-- %1$s is the playlist's quoted name -->
     <string name="dialog_body_delete_playlist">%1$s will be deleted. Its songs stay in your library.</string>
+    <!-- Asked on a playlist of YouTube Music of which only the first songs are loaded, before an action that needs all of them -->
+    <string name="dialog_title_load_playlist">Load the whole playlist?</string>
+    <!-- Under dialog_title_load_playlist. %1$s is the playlist's quoted name, or "this playlist" while its name isn't known -->
+    <string name="dialog_body_load_playlist">The rest of %1$s will be loaded first.</string>
+    <!-- Warning, second paragraph under dialog_body_load_playlist, only on a metered network (mobile data, or a network marked as metered) -->
+    <string name="dialog_body_load_playlist_1">You\'re on a metered network, so loading may add to your data costs.</string>
     <!-- Asked before importing a playlist file that has songs of YouTube Music -->
     <string name="dialog_title_look_up_songs">Look up songs again?</string>
     <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Skip" (action_skip) imports the songs as the file has them -->

@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -75,6 +76,17 @@ sealed interface QueueContinuation {
     @Serializable
     @SerialName("similar")
     data class Similar(val songId: String, val origin: Origin) : QueueContinuation
+
+    /**
+     * Whether this and [other] go through the same list: they are equal, or one is what the other
+     * moves on to as its parts come.
+     */
+    fun sameListAs(other: QueueContinuation): Boolean = when (this) {
+        is YouTubeNext -> other is YouTubeNext && copy(token = other.token) == other
+        is YouTubePlaylist -> other is YouTubePlaylist && playlistId == other.playlistId
+        is YouTubeRadio -> other is YouTubeRadio && songId == other.songId
+        is Similar -> this == other
+    }
 
     /** As [SetContinuationCommand] hands it over, see [decode]. */
     fun encode(): String = Json.encodeToString<QueueContinuation>(this)
@@ -145,6 +157,14 @@ class QueueContinuationState {
         _current.compareAndSet(expected, next)
 
     fun clear() = set(null)
+
+    /**
+     * Takes [continuation] away, also once its parts came and it moved on. Any other the queue
+     * goes on with stays.
+     */
+    fun drop(continuation: QueueContinuation) {
+        _current.update { if (it?.sameListAs(continuation) == true) null else it }
+    }
 
     /**
      * The player's queue is replaced by [size] songs, or emptied with `0`. What the queue went on

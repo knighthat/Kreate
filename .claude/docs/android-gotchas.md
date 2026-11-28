@@ -209,6 +209,19 @@ Locals derived from state at composition (`val shown = typed.url ?: url`) go sta
   values of the composition that shows every earlier key (`OpenSubsonicSignInScreen`).
 - Test typing with `adb shell input text`, which sends a whole string faster than a frame.
 
+## A derived `StateFlow` lags behind its source
+
+A `StateFlow` made with `flowOn(…).stateIn(…)` catches up after its source changed: the new value
+is computed on another thread and delivered later. Code that updates the source and reads the
+derived flow's `.value` without suspending in between gets the old one: editing a long YouTube
+playlist left out the part just fetched, `startEditing` read `songs.value` right after `add()`.
+
+- Right after updating the source, read the source and derive on the spot
+  (`PlaylistEdit(shown = { _songs.value.withoutDisliked(disliked.value) })`).
+- `.value` of the derived flow is for what the user sees now, like a tap on the list.
+- A test shows it with `Dispatchers.setMain(StandardTestDispatcher())`
+  (`editingAPlaylistStartsWithTheSongsJustFetched`).
+
 ## Gradients with many color stops
 
 A `Brush.verticalGradient` with many stops (33 were tried) is drawn from a texture, and its last

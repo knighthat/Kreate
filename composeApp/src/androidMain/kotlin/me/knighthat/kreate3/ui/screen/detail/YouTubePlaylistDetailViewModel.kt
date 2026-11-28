@@ -163,8 +163,17 @@ class YouTubePlaylistDetailViewModel(
 
     private val _preparing = MutableStateFlow(false)
 
-    /** Whether the rest of the songs is being fetched for [edit] to begin, see [startEditing]. */
+    /** Whether the rest of the songs is being fetched, see [loadAll]. */
     val preparing: StateFlow<Boolean> = _preparing.asStateFlow()
+
+    private val _followsOrder = MutableStateFlow(false)
+
+    /**
+     * Whether the page lists its songs as the saved sort order says: when they all came with the
+     * page, or once the user turned them around on it, see [followOrder]. Songs that become
+     * complete by scrolling stay as they are, the list never turns around by itself.
+     */
+    val followsOrder: StateFlow<Boolean> = _followsOrder.asStateFlow()
 
     // Whether a request of the changes got through, the playlist is then not what the page showed
     private var touched = false
@@ -189,6 +198,7 @@ class YouTubePlaylistDetailViewModel(
         _songs.value = emptyList()
         places.value = emptyMap()
         add(page.entries, page.continuation)
+        _followsOrder.value = page.continuation == null
         // Asked in the session, the page tells whether the playlist is in the library
         bookmark.known(page.saved.takeIf { provider.isSignedIn() && !page.editable })
         return YouTubePlaylistDetail(
@@ -256,28 +266,34 @@ class YouTubePlaylistDetailViewModel(
         _hasMore.value = next != null
     }
 
+    /** The page goes by the saved sort order from now on, see [followsOrder]. */
+    fun followOrder() {
+        _followsOrder.value = true
+    }
+
     /**
-     * Starts editing with [mode]. Moving songs needs every song of the playlist, so the rest is
-     * fetched first, [preparing] tells; when that fails nothing starts and [onFailed] gets what
-     * to tell the user. Moving them also hides the search bar.
+     * Fetches every song not there yet, [preparing] meanwhile, then runs [then], at once when
+     * they all are. A failure keeps the songs that came, and [onFailed] gets what to tell the
+     * user. Does nothing while a call is still fetching.
      */
-    fun startEditing(mode: CoverEditMode, onFailed: (String) -> Unit) {
-        // Switching modes while editing has everything already
-        if (edit.arranging.value != null || !_hasMore.value) {
-            begin(mode)
+    fun loadAll(onFailed: (String) -> Unit, then: () -> Unit) {
+        if (_preparing.value) return
+        if (!_hasMore.value) {
+            then()
             return
         }
-        if (_preparing.value) return
         _preparing.value = true
-        viewModelScope.launch {
+        val running = more
+        // The one fetch of the page meanwhile, loadMore asks for nothing beside it
+        more = viewModelScope.launch {
             try {
-                more?.join()
+                running?.join()
                 while (true) {
                     val token = continuation ?: break
                     val page = provider.playlistEntries(token)
                     add(page.items, page.continuation)
                 }
-                begin(mode)
+                then()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: YouTubeException) {
@@ -286,6 +302,19 @@ class YouTubePlaylistDetailViewModel(
                 _preparing.value = false
             }
         }
+    }
+
+    /**
+     * Starts editing with [mode]. Editing takes every song of the playlist, the rest is fetched
+     * first, see [loadAll]; when that fails nothing starts. Moving the songs also hides the
+     * search bar.
+     */
+    fun startEditing(mode: CoverEditMode, onFailed: (String) -> Unit) {
+        // Switching modes while editing has everything already
+        if (edit.arranging.value != null)
+            begin(mode)
+        else
+            loadAll(onFailed) { begin(mode) }
     }
 
     private fun begin(mode: CoverEditMode) {

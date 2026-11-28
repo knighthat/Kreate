@@ -178,7 +178,14 @@ private class PreviewController(
     override fun loadMore() = Unit
     override fun radio(seed: MediaItem, append: Boolean) = Unit
     override fun follow(seed: MediaItem, items: List<MediaItem>) = Unit
-    override fun add(items: List<MediaItem>, index: Int, continuation: QueueContinuation?) = Unit
+    override fun add(
+        items: List<MediaItem>,
+        index: Int,
+        continuation: QueueContinuation?,
+        onContinued: () -> Unit,
+    ) = Unit
+
+    override fun dropContinuation(continuation: QueueContinuation) = Unit
     override fun restore(items: List<MediaItem>, index: Int, positionMs: Long, play: Boolean) =
         Unit
     override fun progress(): Float = durationMs?.let { positionMs.toFloat() / it } ?: 0f

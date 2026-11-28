@@ -24,6 +24,8 @@
     <string name="action_save_changes">Save changes</string>
     <string name="action_discard_changes">Discard changes</string>
     <string name="action_cancel">Cancel</string>
+    <!-- Button of dialog_title_load_playlist: loads the rest of the playlist's songs -->
+    <string name="action_load">Load</string>
     <string name="action_ok">OK</string>
     <string name="action_skip">Skip</string>
     <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->

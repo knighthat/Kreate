@@ -22,7 +22,8 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `MediaStoreScannerTest`, `CoverFilesTest`, `PlaylistFilesTest` (CSV writer),
   ui/navigation/`TopLevelBackStackTest`, ui/screen/detail/`LiveDetailViewModelTest`,
   `YouTubeDetailViewModelTest`, `PlaylistReorderTest` (where a dropped song is saved, both
-  orders), `SourceToggleTest`, ui/screen/search/`SearchViewModelTest`,
+  orders), source/youtube/`PlaylistQueueTest` (what a playlist's queue actions take),
+  `SourceToggleTest`, ui/screen/search/`SearchViewModelTest`,
   ui/screen/home/`OriginChoiceTest`, ui/screen/account/`HistoryBucketsTest`, `TimeTicksTest`,
   `UndislikedMessageTest`,
   `UnlikedMessageTest`
@@ -53,7 +54,8 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 - shazam: `ShazamTest` (signature equal to Metrolist's reference, silence has no peaks and isn't
   sent, resampling, MockEngine request/404/429/match parsing).
 - lyrics: `LyricsFinderTest`, `LyricsSourcesTest` (MockEngine), `LyricsParserTest`. app:
-  ui/screen/player/`LoadLyricsTest`, `LyricsImportTest` (decoding and reading lyrics files).
+  ui/screen/player/`LoadLyricsTest`, `LyricsImportTest` (decoding and reading lyrics files),
+  ui/component/`UndoAddTest` (what Undo of Play next and Add to queue takes back).
 - provider: opensubsonic/ `OpenSubsonicLibraryTest`, `OpenSubsonicMappersTest`,
   `OpenSubsonicProviderTest`, `ServerStreamTest`, `SelfSignedTrustManagerTest`; youtube/
   `BotGuardTest`, `YouTubeStreamsTest`, `YouTubeLibraryTest`, `YouTubeLinksTest`,

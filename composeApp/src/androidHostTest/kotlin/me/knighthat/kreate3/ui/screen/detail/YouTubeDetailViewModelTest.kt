@@ -25,11 +25,13 @@ import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -330,6 +332,55 @@ class YouTubeDetailViewModelTest {
         assertFalse(viewModel.edit.hasChanges())
     }
 
+    private fun TestScope.playlist(first: String = PLAYLIST) = YouTubePlaylistDetailViewModel(
+        RuntimeEnvironment.getApplication(),
+        SavedStateHandle(mapOf(YouTubePlaylist.ID to "PL1")),
+        provider { if (it.contains("\"continuation\"")) PLAYLIST_MORE else first },
+        library,
+        backgroundScope,
+        Notifier(),
+    )
+
+    @Test
+    fun aPlaylistThatCameWholeFollowsTheSavedOrder() = runTest {
+        val whole = page("Playlist", """{"musicPlaylistShelfRenderer":{"contents":[$ONE]}}""")
+        val viewModel = playlist(whole)
+
+        viewModel.state.first { it !is LiveState.Loading }
+
+        assertTrue(viewModel.followsOrder.value)
+    }
+
+    @Test
+    fun aPlaylistCompletedLaterKeepsItsOrderUntilAsked() = runTest {
+        val viewModel = playlist()
+        viewModel.state.first { it !is LiveState.Loading }
+        assertFalse(viewModel.followsOrder.value)
+
+        viewModel.loadMore()
+        viewModel.hasMore.first { !it }
+        assertFalse(viewModel.followsOrder.value)
+
+        viewModel.followOrder()
+        assertTrue(viewModel.followsOrder.value)
+    }
+
+    @Test
+    fun loadingEverythingAsksForEachPartOnce() = runTest {
+        val viewModel = playlist()
+        viewModel.state.first { it !is LiveState.Loading }
+        val done = CompletableDeferred<Unit>()
+
+        viewModel.loadAll(onFailed = { error(it) }) { done.complete(Unit) }
+        // The end of the list coming into view meanwhile
+        viewModel.loadMore()
+        done.await()
+
+        assertFalse(viewModel.hasMore.value)
+        viewModel.songs.first { it.size == 3 }
+        assertEquals(2, requests.size)
+    }
+
     private companion object {
 
         fun song(id: String) = """{"musicResponsiveListItemRenderer":{"flexColumns":[
@@ -356,6 +407,8 @@ class YouTubeDetailViewModelTest {
             """{"musicPlaylistShelfRenderer":{"contents":[${song("v1")},${song("v2")},
             {"continuationItemRenderer":{"continuationEndpoint":{"continuationCommand":{"token":"T"}}}}]}}""",
         )
+
+        val ONE = song("v1")
 
         val PLAYLIST_MORE = """{"onResponseReceivedActions":[{"appendContinuationItemsAction":{
             "continuationItems":[${song("v2")},${song("v3")}]}}]}"""

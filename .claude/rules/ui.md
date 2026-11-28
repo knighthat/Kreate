@@ -92,9 +92,13 @@ charts: `.claude/docs/charts.md`.
   and artist bars also have one `QueueActionButton` before it, its action picked in the General
   settings (maintainer, 2026-11-02); nothing else goes in those bars. Playlist bars have a
   `PlaylistOrderButton` before it (`Preferences.PLAYLIST_REVERSED`, one value for every playlist;
-  maintainer, 2026-11-08), off while editing and on YouTube, whose songs come in parts. Editing
-  keeps the order shown; what is saved or sent is in the playlist's own order (maintainer,
-  2026-11-28).
+  maintainer, 2026-11-08), off while editing. Editing keeps the order shown; what is saved or
+  sent is in the playlist's own order (maintainer, 2026-11-28). On YouTube, whose songs come in
+  parts, it looks off until they are all there. The order button and moving and removing songs
+  ask first (`LoadPlaylistDialog`, with a warning on a metered network); queue actions never load
+  every song, on the page or a card's menu (`playlistQueue`). The page follows the saved order only
+  when complete as it opens or after a
+  tap on the button, never turning around by itself (maintainer, 2026-11-28).
 - Filters live in the screen's view model: kept while the screen is in the back stack (A > B > C,
   back to B keeps them), off when it is opened again. Never reset them from a `LaunchedEffect`, it
   also runs on coming back from a page and on rotation.

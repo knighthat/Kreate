@@ -175,6 +175,8 @@ private const val PANE_FIELD_ALPHA = 0.55f
  * @param menu the sheet the ⋮ button opens, given what closes it; `null` hides the button
  * @param reversed whether the songs run from the playlist's end, for the sort order button
  * @param onToggleOrder turns the songs around, `null` turns the button off
+ * @param orderLocked draws the order button as off though it takes taps, see [PlaylistOrderButton]
+ * @param orderLoading shows a spinner in the order button's place
  * @param link where anyone can open the playlist, for Discord's button; `null` for none
  * @param isPrivate whether only its owner can see the playlist, for Discord
  * @param pictureKey the cover's [playlistPictureKey], it moves from the row the page was opened
@@ -199,6 +201,8 @@ fun PlaylistDetailScaffold(
     menu: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     reversed: Boolean = false,
     onToggleOrder: (() -> Unit)? = null,
+    orderLocked: Boolean = false,
+    orderLoading: Boolean = false,
     link: String? = null,
     isPrivate: Boolean = false,
     pictureKey: String? = null,
@@ -256,6 +260,8 @@ fun PlaylistDetailScaffold(
             reversed = reversed,
             onClick = { onToggleOrder?.invoke() },
             enabled = onToggleOrder != null,
+            locked = orderLocked,
+            loading = orderLoading,
         )
         if (menu != null) MoreSheetButton({ menuOpen = true })
     }
@@ -266,6 +272,8 @@ fun PlaylistDetailScaffold(
             reversed = reversed,
             onClick = { onToggleOrder?.invoke() },
             enabled = onToggleOrder != null,
+            locked = orderLocked,
+            loading = orderLoading,
         )
         if (menu != null) MoreSheetButton({ menuOpen = true })
     }
@@ -836,8 +844,8 @@ private fun FramedTopBar(
  * @param canDelete whether the user may delete it, the row is grayed out otherwise
  * @param downloadButtons whether the songs' covers are download buttons
  * ([DownloadCoverOverlay]), `null` for no row. The switch is off while [mode] edits the songs or
- * there are none ([canShowDownloads]), and turning a mode on turns the buttons off: one thing
- * over the covers at a time
+ * there are none ([canShowDownloads]). The page turns the buttons off once a mode is on, see
+ * [onModeChange]: one thing over the covers at a time
  * @param searching whether the page shows its search bar ([SearchBarToggle]), `null` for no
  * switch. Off and grayed out while [mode] reorders the songs, which moves the whole playlist
  * @param busy for a playlist of a server, whose edits are sent when the user turns the mode off:
@@ -933,10 +941,7 @@ fun PlaylistMenu(
             if (mode != null)
                 PlaylistEditEntries(
                     close, mode, canEdit, canRemove, onEdit, busy = busy,
-                    onModeChange = { new ->
-                        if (new != CoverEditMode.NONE) onDownloadButtonsChange(false)
-                        onModeChange(new)
-                    },
+                    onModeChange = onModeChange,
                 )
             if (exportId != null) {
                 val exporting = rememberPlaylistExport(

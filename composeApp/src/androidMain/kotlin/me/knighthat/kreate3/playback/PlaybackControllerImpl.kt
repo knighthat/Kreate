@@ -265,7 +265,15 @@ class PlaybackControllerImpl(
             controller.addMediaItems(items)
         }
 
-    override fun add(items: List<MediaItem>, index: Int, continuation: QueueContinuation?) =
+    override fun dropContinuation(continuation: QueueContinuation) =
+        run("drop a continuation") { continuationState.drop(continuation) }
+
+    override fun add(
+        items: List<MediaItem>,
+        index: Int,
+        continuation: QueueContinuation?,
+        onContinued: () -> Unit,
+    ) =
         run("add ${items.size} items at $index") { controller ->
             if (items.isEmpty()) return@run
             val count = controller.mediaItemCount
@@ -281,8 +289,10 @@ class PlaybackControllerImpl(
                 controller.addMediaItems(at, items)
             }
             // The queue didn't have a continuation yet, or this is its first songs
-            if (continuation != null && continuationState.current.value == null)
+            if (continuation != null && continuationState.current.value == null) {
                 controller.continueWith(continuation, count + items.size)
+                onContinued()
+            }
             // Ready to play, the user starts it
             if (count == 0) controller.prepare()
         }

@@ -45,10 +45,13 @@ import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
+import me.knighthat.kreate3.ui.component.LoadPlaylistDialog
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
@@ -68,9 +71,13 @@ import org.koin.compose.koinInject
 /** Songs from the end of the list at which the next ones are asked for. */
 private const val PREFETCH_DISTANCE = 10
 
+/** What the user asked for that takes every song, waiting for them to agree to load the rest. */
+private enum class NeedsAll { REVERSE, MOVE, REMOVE }
+
 /**
  * A playlist of YouTube, fetched when the screen opens and never stored. Its songs come part after
- * part as the list scrolls.
+ * part as the list scrolls. Turning them around, moving them and taking them out need them all,
+ * the user is asked before the rest is loaded for it.
  */
 @Composable
 fun YouTubePlaylistDetailScreen(
@@ -89,6 +96,14 @@ fun YouTubePlaylistDetailScreen(
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
+    val reversedSetting by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
+    val followsOrder by viewModel.followsOrder.collectAsStateWithLifecycle()
+    // Only a whole playlist can run from its end
+    val reversed = reversedSetting && followsOrder && !hasMore
+    val shownSongs: () -> List<MediaItem> = {
+        val listed = viewModel.listed()
+        if (reversed) listed.asReversed() else listed
+    }
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val deleteFailed = stringResource(R.string.error_playlist_delete)
@@ -168,9 +183,21 @@ fun YouTubePlaylistDetailScreen(
                     continuation = {
                         viewModel.continuation.takeIf { viewModel.search.current.isEmpty() }
                     },
-                    songs = { viewModel.listed() },
+                    songs = { shownSongs() },
                 ),
-                onSongClick = rememberSongTap(null) { viewModel.listed() },
+                onSongClick = rememberSongTap(null, shownSongs),
+                reversed = reversed,
+                // Turned from what the page shows, which the setting may not be yet
+                onToggleOrder = {
+                    Preferences.PLAYLIST_REVERSED.update { !reversed }
+                    viewModel.followOrder()
+                },
+                onLoadAndReverse = {
+                    viewModel.loadAll(onFailed = { notifier.post(it) }) {
+                        Preferences.PLAYLIST_REVERSED.update { true }
+                        viewModel.followOrder()
+                    }
+                },
                 share = viewModel::shareLink,
                 // The account's liked songs are its own, nobody else can open them
                 link = viewModel.shareLink().getOrNull()?.takeUnless { it.endsWith("list=LM") },
@@ -192,6 +219,10 @@ fun YouTubePlaylistDetailScreen(
  * @param songs the songs fetched so far
  * @param hasMore whether YouTube has songs after [songs], [onLoadMore] fetches them
  * @param isSaved whether the playlist is in the account's library, `null` hides the row
+ * @param reversed whether the songs are listed from the playlist's end, only once they are all
+ * there
+ * @param onToggleOrder turns them around
+ * @param onLoadAndReverse fetches the rest of the songs, then lists them from the end
  * @param searching whether the search bar shows under the header's buttons, turned on from the
  * menu; [query] is what it holds, [found] are the songs it finds. While it holds text,
  * [onLoadMore] isn't called
@@ -211,6 +242,9 @@ private fun YouTubePlaylistDetailContent(
     onEdit: () -> Unit,
     onAction: (QueueAction) -> Unit,
     onSongClick: (MediaItem) -> Unit,
+    reversed: Boolean,
+    onToggleOrder: () -> Unit,
+    onLoadAndReverse: () -> Unit,
     share: suspend () -> Result<String>,
     searching: Boolean,
     onToggleSearching: () -> Unit,
@@ -229,7 +263,12 @@ private fun YouTubePlaylistDetailContent(
     val listState = rememberLazyListState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
-    val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding)
+    // One thing over the covers at a time. Only once the mode is on: it may ask first, or fail
+    LaunchedEffect(edit.mode) {
+        if (edit.mode != CoverEditMode.NONE) downloadButtons = false
+    }
+    var asking by rememberSaveable { mutableStateOf<NeedsAll?>(null) }
+    val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding, reversed)
     // Changes not sent are not lost without asking; while a request waits, back waits
     PlaylistEditBackHandler(edit) { confirmLeave = true }
     // What it was opened with until YouTube answers
@@ -237,7 +276,10 @@ private fun YouTubePlaylistDetailContent(
     val models = remember(cover) { listOfNotNull(thumbnailModel(cover, null)) }
     val providers = koinInject<Providers>()
     val songCovers = remember(songs, providers) { songs.songCovers(providers) }
-    val shown = if (query.isBlank()) songs else found
+    val listed = if (query.isBlank()) songs else found
+    val shown = remember(listed, reversed) {
+        if (reversed) listed.asReversed() else listed
+    }
     val foundIds = remember(found, query) {
         if (query.isBlank()) null else found.mapTo(HashSet()) { it.mediaId }
     }
@@ -261,6 +303,12 @@ private fun YouTubePlaylistDetailContent(
             modifier = modifier,
             contentPadding = contentPadding,
             listState = listState,
+            reversed = reversed,
+            onToggleOrder = {
+                if (hasMore) asking = NeedsAll.REVERSE else onToggleOrder()
+            }.takeIf { playlist != null && shown.isNotEmpty() && !edit.editing },
+            orderLocked = hasMore,
+            orderLoading = edit.preparing,
             menu = { onDismiss ->
                 PlaylistMenu(
                     name = playlist?.name,
@@ -273,7 +321,14 @@ private fun YouTubePlaylistDetailContent(
                     // Stays on while the last song is taken out, so it can be turned off
                     canEdit = playlist?.editable == true &&
                             (edit.mode != CoverEditMode.NONE || songs.isNotEmpty()),
-                    onModeChange = actions.onModeChange,
+                    onModeChange = { new ->
+                        if (hasMore && new == CoverEditMode.REORDER)
+                            asking = NeedsAll.MOVE
+                        else if (hasMore && new == CoverEditMode.REMOVE)
+                            asking = NeedsAll.REMOVE
+                        else
+                            actions.onModeChange(new)
+                    },
                     onEdit = onEdit.takeIf { playlist?.editable == true },
                     onDelete = actions.onAskDelete,
                     canDelete = playlist?.editable == true,
@@ -331,6 +386,22 @@ private fun YouTubePlaylistDetailContent(
         }
     }
 
+    asking?.let { asked ->
+        LoadPlaylistDialog(
+            name = playlist?.name?.let { stringResource(Res.string.quoted, it) }
+                ?: stringResource(Res.string.snackbar_this_playlist),
+            onConfirm = {
+                asking = null
+                when (asked) {
+                    NeedsAll.REVERSE -> onLoadAndReverse()
+                    NeedsAll.MOVE -> actions.onModeChange(CoverEditMode.REORDER)
+                    NeedsAll.REMOVE -> actions.onModeChange(CoverEditMode.REMOVE)
+                }
+            },
+            onDismiss = { asking = null },
+        )
+    }
+
     if (edit.confirmingDelete)
         PlaylistDeleteDialog(
             name = playlist?.name.orEmpty(),
@@ -376,6 +447,9 @@ private fun YouTubePlaylistDetailPreview() = PreviewTheme {
         onEdit = {},
         onAction = {},
         onSongClick = {},
+        reversed = false,
+        onToggleOrder = {},
+        onLoadAndReverse = {},
         share = { Result.success("") },
         searching = true,
         onToggleSearching = {},

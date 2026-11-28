@@ -81,8 +81,7 @@ import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.withoutDisliked
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
-import me.knighthat.kreate3.source.youtube.continuedBy
-import me.knighthat.kreate3.source.youtube.shuffledQueue
+import me.knighthat.kreate3.source.youtube.playlistQueue
 import me.knighthat.kreate3.ui.navigation.AlbumDetails
 import me.knighthat.kreate3.ui.navigation.ArtistDetails
 import me.knighthat.kreate3.ui.navigation.EditAlbum
@@ -209,11 +208,9 @@ internal class CollectionSongs(
         }
 
     /**
-     * The songs [action] queues of [item]. For a playlist of YouTube only the first part is
-     * fetched, the rest comes as it plays, see [me.knighthat.kreate3.playback.QueueContinuation]:
-     * Shuffle takes what the playlist's own "Shuffle play" plays, in YouTube's order; the other
-     * actions the songs of its page. [of] for the others, and for Shuffle on a playlist without
-     * that button.
+     * The songs [action] queues of [item]. A playlist of YouTube queues as on its page, see
+     * [playlistQueue], with the songs that came with it: only its first part is fetched. [of] for
+     * the others.
      *
      * @return the songs with how the queue goes on after them, and whether they are in the order
      * they play in already
@@ -228,16 +225,22 @@ internal class CollectionSongs(
             val playlistId = item.remoteId ?: item.mediaId
             val page = youTube.playlistPage(playlistId) ?: return@withContext null
             val disliked = library.listDislikedIds()
-            if (action != QueueAction.SHUFFLE) {
-                val songs = page.songs.map {
-                    it.toLiveMediaItem(
-                        youTube.artwork(it.song.thumbnail ?: it.album?.thumbnail, SONG_ARTWORK)
-                    )
-                }
-                return@withContext songs.withoutDisliked(disliked)
-                    .continuedBy(playlistId, page.continuation) to false
-            }
-            page.shuffle?.let { return@withContext youTube.shuffledQueue(it, disliked) to true }
+            val (played, part) = youTube.playlistQueue(
+                playlistId = playlistId,
+                action = action,
+                shuffle = page.shuffle,
+                disliked = { disliked },
+                songs = {
+                    page.songs.map {
+                        it.toLiveMediaItem(
+                            youTube.artwork(it.song.thumbnail ?: it.album?.thumbnail, SONG_ARTWORK)
+                        )
+                    }.withoutDisliked(disliked)
+                },
+                continuation = { page.continuation },
+            )
+            // Played as it comes when YouTube shuffled it
+            return@withContext part to (played != action)
         }
         of(kind, item)?.let { QueuePart(it, null) to false }
     }

@@ -82,7 +82,8 @@ playback/
   rows, `recordAnswered` tags from Content-Type; formats of unstored songs kept in memory
   (`pendingFormatsOf`/`pendingFormats`) until `flush`.
 - `StreamQuality.kt` — `Context.streamQuality(origin, youTube)` (Wi-Fi/mobile by metered network,
-  YouTube `_PREMIUM` pair while signed in, LOCAL = ORIGINAL), `Context.isOnline()`.
+  YouTube `_PREMIUM` pair while signed in, LOCAL = ORIGINAL), `Context.isMetered()`,
+  `Context.isOnline()`.
 - `CacheCopies.kt` — picks the per-quality cache copy at song start (best whole ≥ setting → part ≥
   setting → new copy → offline best), pins it for seeks, `readEnded` drops lower copies once the
   read one is whole.

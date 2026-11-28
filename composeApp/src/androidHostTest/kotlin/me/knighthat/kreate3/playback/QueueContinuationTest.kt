@@ -74,6 +74,27 @@ class QueueContinuationTest {
     }
 
     @Test
+    fun theStateDropsOnlyTheContinuationNamed() {
+        val state = QueueContinuationState()
+        val given = QueueContinuation.YouTubePlaylist("PL1", "a")
+        val others = listOf(
+            QueueContinuation.YouTubePlaylist("PL2", "a"),
+            QueueContinuation.YouTubeNext("PL1", token = "a"),
+            QueueContinuation.Similar("song", Origin.LOCAL),
+        )
+
+        for (other in others) {
+            state.set(other)
+            state.drop(given)
+            assertEquals(other, state.current.value)
+        }
+        // A later part of it is still the same playlist
+        state.set(QueueContinuation.YouTubePlaylist("PL1", "b"))
+        state.drop(given)
+        assertNull(state.current.value)
+    }
+
+    @Test
     fun aQueueReplacedWithTheSongsTheContinuationWasGivenForKeepsIt() {
         val state = QueueContinuationState()
         val continuation = QueueContinuation.YouTubeRadio("song", "token")

@@ -68,7 +68,8 @@ source/ (app-side glue for sources)
   `next` ~25, the
   playlist page ~100 or the radio), all as `QueuePart`s of playable, not disliked songs with the
   next continuation, up to 3 empty parts in a row; `List.continuedBy(playlistId, continuation)`
-  (the shown songs with the page's continuation).
+  (the shown songs with the page's continuation); `playlistQueue` (what a queue action takes of a
+  playlist, for its page and its card menu).
 - youtube/`BatchSearches.kt` — `BatchSearches` (Koin single): paces searches of many songs
   (`searchAll`: a worker on the app scope, batches take turns, one at a time, at most
   `YOUTUBE_SEARCHES_PER_SECOND` starting a second); single searches skip it; batches queue in call

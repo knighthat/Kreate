@@ -18,6 +18,9 @@
 package me.knighthat.kreate3.source.youtube
 
 import androidx.media3.common.MediaItem
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.CancellationException
+import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.playback.QueueContinuation
 import me.knighthat.kreate3.playback.QueuePart
 import me.knighthat.kreate3.provider.youtube.YouTubePage
@@ -25,6 +28,8 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeQueueStart
 import me.knighthat.kreate3.source.withoutDisliked
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
+
+private const val TAG = "YouTubeQueues"
 
 /** Parts asked for in a row when every song of one is left out, before giving up on the rest. */
 private const val EMPTY_PARTS = 3
@@ -46,6 +51,43 @@ suspend fun YouTubeProvider.shuffledQueue(
     queue(shuffle, token).let { page ->
         YouTubePage(page.items.map { it.toMediaItem(this) }, page.continuation)
     }
+}
+
+/**
+ * What [action] queues of the playlist [playlistId], and the action to queue it with, the same
+ * wherever the playlist's actions are. Shuffle takes what its own "Shuffle play" plays, in
+ * YouTube's order and part after part, see [shuffledQueue]: that is played as it comes. Without
+ * one, or when YouTube can't give it, the songs [songs] gives are shuffled, the rest of the
+ * playlist can't join in. The other actions take those songs, the rest of the playlist after them
+ * follows from its page. Nothing more of the playlist is fetched for any of them.
+ *
+ * @param shuffle the playlist's "Shuffle play", `null` while it has none
+ * @param disliked ids of the songs to leave out of what "Shuffle play" gives
+ * @param songs the songs at hand, without the disliked ones
+ * @param continuation the token of the playlist's page after [songs], `null` when there is none
+ */
+suspend fun YouTubeProvider.playlistQueue(
+    playlistId: String,
+    action: QueueAction,
+    shuffle: YouTubeQueueStart?,
+    disliked: suspend () -> Set<String>,
+    songs: suspend () -> List<MediaItem>,
+    continuation: () -> String?,
+): Pair<QueueAction, QueuePart> {
+    if (action == QueueAction.SHUFFLE && shuffle != null) {
+        try {
+            return QueueAction.PLAY to shuffledQueue(shuffle, disliked())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(e, TAG) { "Couldn't fetch the shuffled playlist" }
+        }
+    }
+    val shown = songs()
+    return if (action == QueueAction.SHUFFLE)
+        action to QueuePart(shown, null)
+    else
+        action to shown.continuedBy(playlistId, continuation())
 }
 
 /**

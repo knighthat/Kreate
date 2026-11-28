@@ -60,6 +60,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `DeviceWarning.kt` — `DeviceWarning()` (in `KreateApp`): on a TV (`isTelevision`), while
   `Preferences.DEVICE_WARNING` is on, a dialog saying the app is made for phones: Get app
   (KreateTV's F-Droid page), Don't show again (turns the setting off), Close (until next launch).
+- `LoadPlaylistDialog.kt` — `LoadPlaylistDialog(name, onConfirm, onDismiss)`: asks before the
+  rest of a YouTube playlist is loaded (its page's order button, move and remove), warns on a
+  metered network.
 - `SongDownload.kt` — `LocalSongStorage` (provided in KreateApp), `MediaItem.storage`,
   `StorageBadge` (downloaded > cached, in `ItemBadges`), `SongDownloadAction` (song menu header
   button next to Share: Download / Cached → move-or-remove dialog with worse-quality warning /

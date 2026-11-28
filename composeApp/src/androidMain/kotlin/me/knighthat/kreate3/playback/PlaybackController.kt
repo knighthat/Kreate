@@ -135,8 +135,21 @@ interface PlaybackController {
      *
      * @param continuation how the queue goes on, taken only while the queue has none: the songs
      * of one source don't push out what another still has to give
+     * @param onContinued told, on the main thread, when the queue takes [continuation] from this
+     * call
      */
-    fun add(items: List<MediaItem>, index: Int, continuation: QueueContinuation? = null)
+    fun add(
+        items: List<MediaItem>,
+        index: Int,
+        continuation: QueueContinuation? = null,
+        onContinued: () -> Unit = {},
+    )
+
+    /**
+     * Takes the queue's continuation away while it goes through the list of [continuation], see
+     * [QueueContinuation.sameListAs]; the songs queued stay.
+     */
+    fun dropContinuation(continuation: QueueContinuation)
 
     /**
      * Replaces the queue with [items], at the item [index] from [positionMs], playing when

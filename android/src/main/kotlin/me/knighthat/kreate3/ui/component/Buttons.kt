@@ -129,6 +129,7 @@ internal fun TooltipScope.ThemedTooltip(content: @Composable () -> Unit) = Plain
  * as [description].
  *
  * @param iconSize how big the icon is drawn, the usual 24dp while unspecified
+ * @param dimmed draws the icon in the disabled color, the button still takes taps
  */
 @Composable
 private fun IconAction(
@@ -138,11 +139,16 @@ private fun IconAction(
     modifier: Modifier,
     enabled: Boolean = true,
     iconSize: Dp = Dp.Unspecified,
+    dimmed: Boolean = false,
 ) = Tooltip(description) {
     IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
         Icon(
             painterResource(icon),
             contentDescription = description,
+            tint = if (dimmed)
+                LocalContentColor.current.copy(alpha = UNSELECTED_FILTER_ALPHA)
+            else
+                LocalContentColor.current,
             modifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier,
         )
     }
@@ -426,6 +432,9 @@ fun SortOrderButton(newestFirst: Boolean, onClick: () -> Unit, modifier: Modifie
 /**
  * A playlist's songs in its order or from its end, a tap turns them around. The arrows of
  * [SortOrderButton], in words of its own: a playlist's order can be anything once it's rearranged.
+ *
+ * @param locked looks off but takes taps, for songs that have to be loaded before they can turn
+ * @param loading a spinner in the button's place while they are
  */
 @Composable
 fun PlaylistOrderButton(
@@ -433,13 +442,29 @@ fun PlaylistOrderButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-) = IconAction(
-    if (reversed) R.drawable.arrow_downward else R.drawable.arrow_upward,
-    stringResource(if (reversed) R.string.semantic_reversed_order else R.string.semantic_playlist_order),
-    onClick,
-    modifier,
-    enabled,
-)
+    locked: Boolean = false,
+    loading: Boolean = false,
+) {
+    if (loading) {
+        Box(contentAlignment = Alignment.Center, modifier = modifier.size(48.dp)) {
+            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+        }
+    } else {
+        IconAction(
+            if (reversed) R.drawable.arrow_downward else R.drawable.arrow_upward,
+            stringResource(
+                if (reversed)
+                    R.string.semantic_reversed_order
+                else
+                    R.string.semantic_playlist_order
+            ),
+            onClick,
+            modifier,
+            enabled,
+            dimmed = locked,
+        )
+    }
+}
 
 /** Takes back the dislike of every song shown. */
 @Composable
@@ -634,6 +659,13 @@ private fun IconButtonsPreview() = PreviewTheme {
                 ShareButton({}, enabled = false, loading = true)
                 FilterIconButton(R.drawable.date_range, "Filter", selected = true, onToggle = {})
                 FilterIconButton(R.drawable.date_range, "Filter", selected = false, onToggle = {})
+            }
+            Row {
+                PlaylistOrderButton(reversed = false, onClick = {})
+                PlaylistOrderButton(reversed = true, onClick = {})
+                PlaylistOrderButton(reversed = false, onClick = {}, enabled = false)
+                PlaylistOrderButton(reversed = false, onClick = {}, locked = true)
+                PlaylistOrderButton(reversed = false, onClick = {}, loading = true)
             }
             Row {
                 PlayAllButton({})

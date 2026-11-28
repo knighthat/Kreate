@@ -50,11 +50,12 @@ suspend fun Context.streamQuality(
         Origin.OPEN_SUBSONIC ->
             Preferences.OPEN_SUBSONIC_QUALITY_WIFI to Preferences.OPEN_SUBSONIC_QUALITY_MOBILE
     }
-    val metered = getSystemService<ConnectivityManager>()
-        ?.isActiveNetworkMetered
-        ?: false
-    return (if (metered) mobile else wifi).value
+    return (if (isMetered()) mobile else wifi).value
 }
+
+/** Whether the network in use is metered, like mobile data. */
+fun Context.isMetered(): Boolean =
+    getSystemService<ConnectivityManager>()?.isActiveNetworkMetered ?: false
 
 /** Whether the device has a network that reaches the internet, so songs can be streamed. */
 fun Context.isOnline(): Boolean {

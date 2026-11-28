@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -207,6 +208,10 @@ private fun OpenSubsonicPlaylistDetailContent(
     val listState = rememberLazyListState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
+    // One thing over the covers at a time. Only once the mode is on: it may ask first, or fail
+    LaunchedEffect(edit.mode) {
+        if (edit.mode != CoverEditMode.NONE) downloadButtons = false
+    }
     val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding, reversed)
 
     // Changes not sent are not lost without asking; while a request waits, back waits

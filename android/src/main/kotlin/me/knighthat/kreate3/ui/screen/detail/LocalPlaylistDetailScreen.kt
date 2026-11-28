@@ -271,6 +271,10 @@ private fun LocalPlaylistDetailContent(
     val count = songs.itemCount
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
+    // One thing over the covers at a time. Only once the mode is on: it may ask first, or fail
+    LaunchedEffect(mode) {
+        if (mode != CoverEditMode.NONE) downloadButtons = false
+    }
 
     ProvideDownloadProgress(downloadButtons) {
         PlaylistDetailScaffold(

@@ -120,8 +120,8 @@ object Preferences : KoinComponent {
 
     /**
      * Pages of playlists list their songs from the playlist's end, set by the button beside ⋮ in
-     * their bars and read by the local and OpenSubsonic playlist screens; YouTube's come in parts
-     * from the start and stay in order.
+     * their bars and read by the playlist screens. YouTube's come in parts from the start: its
+     * page goes by this once it holds them all, see `YouTubePlaylistDetailViewModel.followsOrder`.
      */
     val PLAYLIST_REVERSED by lazy { boolean("playlist_reversed", false) }
 
