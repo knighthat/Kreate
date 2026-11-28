@@ -98,7 +98,7 @@ data class PlaylistEditState(
 /**
  * What the user can do on a page whose playlist is edited, see [PlaylistEditState].
  *
- * @property onArrange gets the songs after each change
+ * @property onArrange gets the songs after each change, in the playlist's own order
  * @property onModeChange switches the covers, or sends the changes with [CoverEditMode.NONE]
  * @property onRemoved a song was taken out of the list, with how to put it back
  * @property onAskDelete shows the dialog that asks to delete the playlist
@@ -154,6 +154,7 @@ class PlaylistEditing internal constructor(
     private val removeDescription: String,
     private val entries: () -> List<MediaItem>?,
     private val setEntries: (List<MediaItem>) -> Unit,
+    private val arrange: (List<MediaItem>) -> Unit,
 ) {
 
     /** Whether the songs are the user's, being edited. */
@@ -165,12 +166,12 @@ class PlaylistEditing internal constructor(
         val list = entries() ?: return
         val index = list.indexOfFirst { it.mediaId == song.mediaId }
         if (index < 0) return
-        list.toMutableList().apply { removeAt(index) }.also(setEntries).also(actions.onArrange)
+        list.toMutableList().apply { removeAt(index) }.also(setEntries).also(arrange)
         actions.onRemoved(song) {
             val now = entries() ?: return@onRemoved
             if (now.none { it.mediaId == song.mediaId }) {
                 now.toMutableList().apply { add(index.coerceAtMost(size), song) }
-                    .also(setEntries).also(actions.onArrange)
+                    .also(setEntries).also(arrange)
             }
         }
     }
@@ -218,6 +219,8 @@ class PlaylistEditing internal constructor(
  * The editing of a page's playlist, see [PlaylistEditing].
  *
  * @param contentPadding what the list is given, the reorderable list needs it too
+ * @param reversed whether the songs are listed from the playlist's end: they are moved and taken
+ * out as listed, [PlaylistEditActions.onArrange] gets them turned back
  */
 @Composable
 fun rememberPlaylistEditing(
@@ -225,11 +228,17 @@ fun rememberPlaylistEditing(
     actions: PlaylistEditActions,
     listState: LazyListState,
     contentPadding: PaddingValues,
+    reversed: Boolean = false,
 ): PlaylistEditing {
     val haptics = LocalHapticFeedback.current
     val editing = state.arranging != null
     // The user's changes are made here at once, the view model is told after each
-    var entries by remember(editing) { mutableStateOf(state.arranging) }
+    var entries by remember(editing, reversed) {
+        mutableStateOf(if (reversed) state.arranging?.asReversed() else state.arranging)
+    }
+    val arrange: (List<MediaItem>) -> Unit = { listed ->
+        actions.onArrange(if (reversed) listed.asReversed() else listed)
+    }
     val reorder = rememberReorderableLazyListState(listState, contentPadding) { from, to ->
         // Their indices count the header too, the songs are found by key
         entries = entries?.toMutableList()?.apply {
@@ -237,7 +246,7 @@ fun rememberPlaylistEditing(
             val toIndex = indexOfFirst { it.mediaId == to.key }
             if (fromIndex >= 0 && toIndex >= 0) add(toIndex, removeAt(fromIndex))
         }
-        entries?.let(actions.onArrange)
+        entries?.let(arrange)
         haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
     return PlaylistEditing(
@@ -250,6 +259,7 @@ fun rememberPlaylistEditing(
         removeDescription = stringResource(R.string.semantic_remove_from_the_playlist),
         entries = { entries },
         setEntries = { entries = it },
+        arrange = arrange,
     )
 }
 

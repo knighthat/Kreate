@@ -204,13 +204,14 @@ fun LocalPlaylistDetailScreen(
 }
 
 /**
- * @param arranged every song in the playlist's order while they are moved, see
+ * @param arranged every song as listed while they are moved, see
  * [LocalPlaylistDetailViewModel.arranged]
  * @param reversed whether [songs] run from the playlist's end
  * @param onToggleOrder turns them around
  * @param searching whether the search bar shows under the header's buttons, turned on from the
  * menu; [query] is what it holds, [songs] are the ones it finds
- * @param onMoveSong moves a song to right after another one, to the start after `null`
+ * @param onMoveSong moves a song to right after another one in the playlist's own order, to its
+ * start after `null`
  * @param onRemoveSong takes a song out
  * @param onEdit opens the screen to change the playlist's name, picture and pin
  * @param canRemove whether songs can be taken out, not of a monthly playlist
@@ -253,6 +254,7 @@ private fun LocalPlaylistDetailContent(
     // A drag handle keeps the callbacks it was first composed with, they find the song by
     // key in this instead of trusting the list they caught then
     val latestEntries by rememberUpdatedState(entries)
+    val latestReversed by rememberUpdatedState(reversed)
     var dragFrom by remember { mutableIntStateOf(-1) }
     val haptics = LocalHapticFeedback.current
     val reorder = rememberReorderableLazyListState(listState, contentPadding) { from, to ->
@@ -341,7 +343,7 @@ private fun LocalPlaylistDetailContent(
                                     val now = latestEntries.orEmpty()
                                     val to = now.indexOfFirst { it.mediaId == song.mediaId }
                                     if (dragFrom >= 0 && to >= 0 && to != dragFrom)
-                                        onMoveSong(song, now.getOrNull(to - 1))
+                                        onMoveSong(song, songBefore(now, to, latestReversed))
                                     dragFrom = -1
                                 },
                             ),

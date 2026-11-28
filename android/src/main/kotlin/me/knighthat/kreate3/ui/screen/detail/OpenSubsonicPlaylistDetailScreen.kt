@@ -81,9 +81,7 @@ fun OpenSubsonicPlaylistDetailScreen(
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
-    val reversedSetting by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
-    // Edits are made on the playlist's own order
-    val reversed = reversedSetting && !edit.editing
+    val reversed by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
     val shownSongs: () -> List<MediaItem> = {
         val songs = viewModel.listed()
         if (reversed) songs.asReversed() else songs
@@ -209,7 +207,7 @@ private fun OpenSubsonicPlaylistDetailContent(
     val listState = rememberLazyListState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
-    val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding)
+    val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding, reversed)
 
     // Changes not sent are not lost without asking; while a request waits, back waits
     PlaylistEditBackHandler(edit) { confirmLeave = true }

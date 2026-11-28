@@ -62,6 +62,16 @@ private const val TAG = "LocalPlaylistDetail"
 data class PlaylistOverview(val count: Int, val length: Long, val covers: List<Any>)
 
 /**
+ * The song a moved one goes right after in the playlist's own order, `null` for its start.
+ *
+ * @param shown the songs as listed once it was dropped, at [index]
+ * @param reversed whether they are listed from the playlist's end: the song it goes after is then
+ * the one below it, not the one above
+ */
+fun <T> songBefore(shown: List<T>, index: Int, reversed: Boolean): T? =
+    shown.getOrNull(if (reversed) index + 1 else index - 1)
+
+/**
  * The playlist whose id is in the saved state, `null` while it loads or when it doesn't exist, and its songs.
  * Its songs can be moved and taken out, see [edit].
  */
@@ -87,12 +97,10 @@ class LocalPlaylistDetailViewModel(
     val editMode = _editMode.asStateFlow()
 
     /**
-     * Whether [songs] run from the playlist's end, as [Preferences.PLAYLIST_REVERSED] says. Never
-     * while [editMode] is on, edits are made on the playlist's own order.
+     * Whether [songs] and [arranged] run from the playlist's end, as
+     * [Preferences.PLAYLIST_REVERSED] says, edited or not.
      */
-    val reversed = combine(Preferences.PLAYLIST_REVERSED.state, _editMode) { reversed, mode ->
-        reversed && mode == CoverEditMode.NONE
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, Preferences.PLAYLIST_REVERSED.value)
+    val reversed = Preferences.PLAYLIST_REVERSED.state
 
     private val _searching = MutableStateFlow(false)
 
@@ -118,8 +126,8 @@ class LocalPlaylistDetailViewModel(
     private val _arranged = MutableStateFlow<List<MediaItem>?>(null)
 
     /**
-     * Every song of the playlist in its order while [editMode] is [CoverEditMode.REORDER], `null`
-     * otherwise and while they load. A page of [songs] can't be dragged around, its songs move
+     * Every song of the playlist, as [reversed] says, while [editMode] is
+     * [CoverEditMode.REORDER], `null` otherwise and while they load. A page of [songs] can't be dragged around, its songs move
      * in this list instead.
      */
     val arranged = _arranged.asStateFlow()
@@ -175,12 +183,12 @@ class LocalPlaylistDetailViewModel(
     }
 
     private fun arrange() {
-        arranging = viewModelScope.launch { _arranged.value = listed(reversed = false) }
+        arranging = viewModelScope.launch { _arranged.value = listed(reversed.value) }
     }
 
     /**
-     * Moves the song [songId] to right after [after], to the start when it is `null`. [arranged]
-     * is expected to show it there already. [onDone] tells whether it worked, when it didn't
+     * Moves the song [songId] to right after [after] in the playlist's own order, to its start
+     * when [after] is `null`, see [songBefore]. [arranged] is expected to show it there already. [onDone] tells whether it worked, when it didn't
      * [arranged] loads again to show the order the playlist kept.
      */
     fun moveSong(songId: String, after: String?, onDone: (Boolean) -> Unit) {
