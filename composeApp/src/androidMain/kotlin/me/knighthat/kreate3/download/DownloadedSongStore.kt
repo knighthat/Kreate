@@ -194,8 +194,8 @@ class DownloadedSongStore(
     private suspend fun saveLyrics(item: MediaItem) {
         val query = item.lyricsQuery() ?: return
         var found: Lyrics? = null
-        // The settings' source, kept like the lyrics page keeps them: nothing when it has some
-        // stored already, or when the user wants them fetched each time
+        // The settings' source, kept like the lyrics page keeps them: nothing new when it has
+        // some stored already, unless the user wants them fetched each time
         loadLyrics(
             query = query,
             request = null,

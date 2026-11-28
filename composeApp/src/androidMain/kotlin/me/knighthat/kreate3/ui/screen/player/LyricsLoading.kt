@@ -147,8 +147,7 @@ fun MediaItem.lyricsQuery(): LyricsQuery? {
  * source.
  *
  * Lyrics shown are read with [parseLyrics] and timed no more finely than the user wants. Lyrics
- * fetched are given to [save], replacing the stored ones of their source, unless the settings say
- * to always fetch.
+ * fetched are given to [save], replacing the stored ones of their source.
  */
 suspend fun loadLyrics(
     query: LyricsQuery,
@@ -185,8 +184,7 @@ suspend fun loadLyrics(
         return LyricsState.Failed
     }
 
-    if (!settings.alwaysLive)
-        save(Lyrics(query.songId, found.text, found.sync, found.source, found.credit))
+    save(Lyrics(query.songId, found.text, found.sync, found.source, found.credit))
     return shown(found.text, getString(found.source.sourceRes), found.credit, settings)
 }
 

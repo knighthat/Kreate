@@ -192,7 +192,7 @@ class LoadLyricsTest {
     }
 
     @Test
-    fun alwaysLiveNeitherReadsNorSaves() {
+    fun alwaysLiveSkipsTheStoredOnesAndSavesTheFetched() {
         val state = load(
             LyricsFinder(listOf(FakeSource(chosen, LyricsSync.NONE))),
             settings(alwaysLive = true),
@@ -200,7 +200,7 @@ class LoadLyricsTest {
         )
 
         assertEquals("$chosen lyrics", (state as LyricsState.Found).text)
-        assertTrue(saved.isEmpty())
+        assertEquals("$chosen lyrics", saved.single().lyrics)
     }
 
     @Test

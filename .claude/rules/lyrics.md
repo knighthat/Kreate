@@ -3,6 +3,7 @@ paths:
   - "lyrics/**"
   - "android/src/main/kotlin/**/ui/screen/player/Lyrics*"
   - "android/src/main/kotlin/**/ui/screen/player/SyncedLyrics*"
+  - "composeApp/src/androidMain/kotlin/**/ui/screen/player/Lyrics*"
   - "android/src/main/kotlin/**/source/youtube/YouTubeLyricsSource.kt"
 ---
 
@@ -10,7 +11,8 @@ paths:
 
 The `lyrics` table has one row per (song_id, source). Lyrics are stored raw and parsed when shown.
 
-Loading rules (`loadLyrics` in `LyricsPage.kt`); don't change them without asking:
+Loading rules (`loadLyrics` in `:composeApp`'s `LyricsLoading.kt`); don't change them without
+asking:
 
 0. Lyrics imported from a file (`LyricsProvider.FILE`, `LyricsImport.kt`) show before any source's,
    even with `LYRICS_ALWAYS_LIVE`, unless a source was picked from the bar or words were typed.
@@ -21,12 +23,12 @@ Loading rules (`loadLyrics` in `LyricsPage.kt`); don't change them without askin
 
 - No lyrics from a source: "<source> has no lyrics for this song." + "Press Change source below to
   pick another source." + a **Reload** button that fetches that source again, skipping the DB.
-- `LYRICS_ALWAYS_LIVE` neither reads nor writes the DB for sources (imported lyrics still show).
-
-Judgment calls the maintainer hasn't confirmed (ask once, the next time this area changes): a
-fetch replaces that source's row; Retry also skips the DB; typed-word search asks every source and
-saves under the one that answered; display is coarsened to `LYRICS_SYNC`; leaving the page resets
-the bar.
+- A search with typed words asks every source and saves under the one that answered.
+- Every fetch is saved, replacing that source's row.
+- `LYRICS_ALWAYS_LIVE` only stops source lyrics from being read from the DB (imported lyrics
+  still show).
+- Lyrics show no more finely timed than `LYRICS_SYNC`.
+- Leaving the page resets the bar's choices (`player.md`).
 
 `LyricsFinder` asks sources one at a time, never in parallel (LRCLIB rate-limits).
 

@@ -305,9 +305,9 @@ download/
   `SongFormatRecorder.flush`; once whole the cover in both sizes (`CoverFiles.downloaded`, name =
   sha256 of the cover uri, JPEG q80), shared by songs of one cover, set as the active user's
   `user_song.thumbnail` (the 1440 file) unless a custom cover's file exists or it's another kind,
-  and with `DOWNLOAD_LYRICS` the settings' source lyrics through `loadLyrics` (stored row or
-  always-live → nothing); on removal `forgetThumbnail` for that song (every user), the files and
-  every row's use of them gone once no download uses them.
+  and with `DOWNLOAD_LYRICS` the settings' source lyrics through `loadLyrics` (stored row →
+  nothing, unless always-live, which fetches and replaces it); on removal `forgetThumbnail` for
+  that song (every user), the files and every row's use of them gone once no download uses them.
 - `SongDownloadService.kt` — Media3 `DownloadService`, dataSync foreground, no scheduler; re-applies
   the battery pause after `onCreate` (Media3 resumes all there), `ACTION_CANCEL` (data = id),
   `leave` for the active user only.

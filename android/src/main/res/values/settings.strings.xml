@@ -247,7 +247,7 @@
     <string name="setting_title_lyrics_source">Lyrics source</string>
     <string name="setting_title_preferred_timing">Preferred timing</string>
     <string name="setting_title_always_fetch_lyrics">Always fetch lyrics</string>
-    <string name="setting_description_always_fetch_lyrics_on">Lyrics are fetched every time they show and never saved</string>
+    <string name="setting_description_always_fetch_lyrics_on">Lyrics are fetched every time they show</string>
     <string name="setting_description_always_fetch_lyrics_off">Lyrics saved from the source show without fetching them again</string>
     <string name="setting_title_text_size">Text size</string>
     <string name="setting_title_tapping_an_album">Tapping an album</string>

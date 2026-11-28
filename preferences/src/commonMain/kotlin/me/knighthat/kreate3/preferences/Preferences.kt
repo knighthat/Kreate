@@ -663,8 +663,8 @@ object Preferences : KoinComponent {
     val LYRICS_SYNC by lazy { enum("lyrics_sync", LyricsSync.WORD) }
 
     /**
-     * Lyrics are fetched from the source every time they show, never read from or saved to the
-     * library. Off by default. Lyrics already saved stay.
+     * Lyrics are fetched from the source every time they show, never read from the library. The
+     * ones fetched are still saved there, replacing the source's. Off by default.
      */
     val LYRICS_ALWAYS_LIVE by lazy { boolean("lyrics_always_live", false) }
 

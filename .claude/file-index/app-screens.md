@@ -306,8 +306,8 @@ ui/screen/
   cover, left out when too short, controls and Player buttons) at the start and Lyrics/Queue
   beside it, opening on Queue, over the blurred cover without the fade; `FullPlayer` keeps the
   state and pages, `VerticalPlayer`/`HorizontalPlayer` lay them out), `LyricsPage.kt`
-  (`loadLyrics`,
-  rules in `.claude/rules/lyrics.md`; `LyricsRequest`/`loadRequested` for bar picks,
+  (loads through `loadLyrics` of `:composeApp`'s `LyricsLoading.kt` once any part of it is on
+  screen, rules in `.claude/rules/lyrics.md`; `LyricsRequest` for bar picks,
   `LyricsControls` hoisted per song in `FullPlayer`, text scaled via `LocalDensity.fontScale` ×
   `LYRICS_TEXT_SIZE`), `LyricsButtons.kt` (lyrics bar: source menu with the imported file's row,
   Import from file… and

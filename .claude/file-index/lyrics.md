@@ -34,6 +34,7 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
 - App side: `ui/screen/player/SyncedLyricsList.kt` (LazyColumn, position every frame while playing,
   lit lines, word fill drawn with clipRect + drawText from the TextLayoutResult in the draw phase,
   auto-scroll to 1/3 unless dragged, tap line = seek); `ui/screen/player/LyricsPage.kt` (shows
-  lyrics coarsened to the preferred timing; `loadLyrics` follows `.claude/rules/lyrics.md`),
+  lyrics coarsened to the preferred timing; `loadLyrics` in `:composeApp`'s `LyricsLoading.kt`
+  follows `.claude/rules/lyrics.md`),
   settings in `PlayerSettingsScreen` Lyrics section. DB `lyrics` table: `sync`, `source` (
   LyricsProvider by name), `credit` columns. Settings `LYRICS_SOURCE`/`LYRICS_SYNC` are enum prefs.
