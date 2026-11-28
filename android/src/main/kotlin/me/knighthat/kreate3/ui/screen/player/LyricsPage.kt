@@ -46,7 +46,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -145,11 +147,13 @@ internal val LyricsSync.labelRes: Int
 
 /**
  * The lyrics of [item], with who provides them under them. Timed lyrics follow the song, see
- * [SyncedLyricsList]. They load when the page shows, see [loadLyrics]. When the source has none or
+ * [SyncedLyricsList]. They load once the page shows, see [loadLyrics]. When the source has none or
  * can't be reached, a button fetches them again. The buttons under the tabs ask for other lyrics and change how they show, see
  * [controls]. The text is as large as [Preferences.LYRICS_TEXT_SIZE] says.
  *
  * @param isPlaying whether [item] is playing, timed lyrics follow it while it does
+ * @param isShown whether any part of the page is on screen, which a load waits for: the pager also
+ * makes the page ahead of a swipe. A load that started goes on when this turns `false`
  * @param controls made for [item]
  * @param scope stores the lyrics found, the page may be gone by then
  */
@@ -157,6 +161,7 @@ internal val LyricsSync.labelRes: Int
 internal fun LyricsPage(
     item: MediaItem,
     isPlaying: Boolean,
+    isShown: Boolean,
     controller: PlaybackController,
     controls: LyricsControls,
     contentPadding: PaddingValues,
@@ -165,6 +170,7 @@ internal fun LyricsPage(
     finder: LyricsFinder = koinInject(),
     scope: CoroutineScope = koinInject(),
 ) {
+    val latestIsShown by rememberUpdatedState(isShown)
     var attempt by remember(item.mediaId) { mutableIntStateOf(0) }
     // Set by the buttons that fetch again, for the next load alone
     var fetchAgain by remember(item.mediaId) { mutableStateOf(false) }
@@ -177,9 +183,10 @@ internal fun LyricsPage(
         request,
         revision,
     ) {
+        value = LyricsState.Loading
+        snapshotFlow { latestIsShown }.first { it }
         val remote = fetchAgain
         fetchAgain = false
-        value = LyricsState.Loading
         val query = item.lyricsQuery()
         val save: (Lyrics) -> Unit = { lyrics ->
             scope.launch {

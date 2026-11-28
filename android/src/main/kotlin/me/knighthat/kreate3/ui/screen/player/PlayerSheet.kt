@@ -485,6 +485,12 @@ private fun FullPlayer(
         val onLyricsPage by remember(pagerState, tabs) {
             derivedStateOf { tabs[pagerState.currentPage] == PlayerTab.LYRICS }
         }
+        // Any part of the lyrics page on screen, unlike merely made ahead of a swipe
+        val lyricsShown by remember(pagerState, tabs) {
+            derivedStateOf {
+                pagerState.layoutInfo.visiblePagesInfo.any { tabs[it.index] == PlayerTab.LYRICS }
+            }
+        }
         val syncedLyrics = lyricsControls.shown?.content as? SyncedLyrics
         LaunchedEffect(pip, onLyricsPage, syncedLyrics) {
             pip.onLyricsPage = onLyricsPage
@@ -515,6 +521,7 @@ private fun FullPlayer(
                 PlayerTab.LYRICS -> LyricsPage(
                     item = item,
                     isPlaying = isPlaying,
+                    isShown = lyricsShown,
                     controller = controller,
                     controls = lyricsControls,
                     contentPadding = padding,
