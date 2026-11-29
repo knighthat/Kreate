@@ -52,6 +52,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SongFilterChips
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.playlistPictureKey
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -59,6 +60,9 @@ import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import me.knighthat.kreate3.ui.theme.CoverTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -82,6 +86,7 @@ fun OpenSubsonicPlaylistDetailScreen(
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
+    val filters by viewModel.filters.collectAsStateWithLifecycle()
     val reversed by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
     val shownSongs: () -> List<MediaItem> = {
         val songs = viewModel.listed()
@@ -162,6 +167,8 @@ fun OpenSubsonicPlaylistDetailScreen(
                 query = query,
                 onQueryChange = viewModel.search::type,
                 found = found,
+                filters = filters,
+                onFilter = viewModel::filter,
                 edit = edit,
                 actions = actions,
                 modifier = modifier,
@@ -176,7 +183,8 @@ fun OpenSubsonicPlaylistDetailScreen(
  * @param onToggleOrder turns them around
  * @param share gives a link to the playlist, `null` while the user may not share
  * @param searching whether the search bar shows under the header's buttons, turned on from the
- * menu; [query] is what it holds, [found] are the songs it finds
+ * menu; [query] is what it holds, [found] are the songs it and [filters] keep
+ * @param filters what the menu's chips pick
  * @param edit where moving and taking out songs stands
  * @param actions what the user can do about it
  */
@@ -196,6 +204,8 @@ private fun OpenSubsonicPlaylistDetailContent(
     query: String,
     onQueryChange: (String) -> Unit,
     found: List<MediaItem>,
+    filters: SongFilters,
+    onFilter: ((SongFilters) -> SongFilters) -> Unit,
     edit: PlaylistEditState,
     actions: PlaylistEditActions,
     modifier: Modifier = Modifier,
@@ -223,12 +233,14 @@ private fun OpenSubsonicPlaylistDetailContent(
     val songCovers = remember(playlist?.songs, providers) {
         playlist?.songs.orEmpty().songCovers(providers)
     }
-    val listed = if (query.isBlank()) playlist?.songs.orEmpty() else found
+    // Whether the search or the chips pick the songs listed
+    val narrowed = query.isNotBlank() || filters.whileEditing(edit.mode) != SongFilters()
+    val listed = if (narrowed) found else playlist?.songs.orEmpty()
     val shown = remember(listed, reversed) {
         if (reversed) listed.asReversed() else listed
     }
-    val foundIds = remember(found, query) {
-        if (query.isBlank()) null else found.mapTo(HashSet()) { it.mediaId }
+    val foundIds = remember(found, narrowed) {
+        if (narrowed) found.mapTo(HashSet()) { it.mediaId } else null
     }
 
     ProvideDownloadProgress(downloadButtons) {
@@ -277,6 +289,15 @@ private fun OpenSubsonicPlaylistDetailContent(
                     onDownloadButtonsChange = { downloadButtons = it },
                     searching = searching,
                     onToggleSearching = onToggleSearching,
+                    // Moving takes every song, and the songs edited are never disliked ones
+                    filters = sheetFilters(emptyList(), OriginChoice(), {}) {
+                        SongFilterChips(
+                            filters,
+                            onPick = { trait -> onFilter { it.next(trait) } },
+                            enabled = !edit.busy && edit.mode != CoverEditMode.REORDER,
+                            dislikedEnabled = edit.mode == CoverEditMode.NONE,
+                        )
+                    },
                 )
             },
         ) {
@@ -303,6 +324,7 @@ private fun OpenSubsonicPlaylistDetailContent(
                     SongItem(
                         it,
                         onClick = { onSongClick(it) },
+                        modifier = Modifier.animateItem(),
                         thumbnailOverlay = { DownloadCoverOverlay(it, shown = downloadButtons) },
                     )
                 }
@@ -359,6 +381,8 @@ private fun OpenSubsonicPlaylistDetailPreview() = PreviewTheme {
         query = "",
         onQueryChange = {},
         found = emptyList(),
+        filters = SongFilters(),
+        onFilter = {},
         edit = PlaylistEditState(),
         actions = PlaylistEditActions(),
     )

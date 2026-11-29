@@ -54,6 +54,23 @@ class PlaylistChanges(
     val onlyRemoved: Boolean = order == original.filter { it !in removed }
 }
 
+/**
+ * The songs of a playlist after an edit: [arranged] are the ones the page edited, as the user left
+ * them. The ones in [hidden], which weren't edited, keep their places.
+ */
+fun List<MediaItem>.rearranged(arranged: List<MediaItem>, hidden: Set<String>): List<MediaItem> {
+    val left = arranged.iterator()
+    return buildList {
+        this@rearranged.forEach {
+            if (it.mediaId in hidden)
+                add(it)
+            else if (left.hasNext())
+                add(left.next())
+        }
+        left.forEachRemaining { add(it) }
+    }
+}
+
 /** How [PlaylistEdit.save] went. */
 sealed interface SaveResult {
 

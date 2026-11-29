@@ -103,6 +103,9 @@ abstract class LiveDetailViewModel<T : Any>(
     protected val disliked: StateFlow<Set<String>> =
         dislikedIds.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
+    /** What [fetch] gave as it is, the songs the user disliked too: for a list that shows them. */
+    protected val unfiltered: StateFlow<LiveState<T>> = _state.asStateFlow()
+
     /** What [fetch] gave, without the songs the user disliked, also the ones disliked meanwhile. */
     val state: StateFlow<LiveState<T>> = combine(_state, disliked) { state, ids ->
         if (state is LiveState.Ready && ids.isNotEmpty())

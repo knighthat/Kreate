@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
+import androidx.media3.common.MediaItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -61,5 +62,16 @@ class PlaylistReorderTest {
     fun theBottomOfTheReversedOrderIsThePlaylistsStart() {
         assertEquals(null, songBefore(listOf("d", "c", "a", "b"), 3, reversed = true))
         assertEquals("c", songBefore(listOf("d", "a", "c", "b"), 1, reversed = true))
+    }
+
+    @Test
+    fun theSongsLeftOutOfAnEditKeepTheirPlaces() {
+        val all = listOf("a", "hidden", "b", "c").map { MediaItem.Builder().setMediaId(it).build() }
+        val (a, _, _, c) = all
+
+        // "b" taken out, "c" moved before "a"
+        val after = all.rearranged(listOf(c, a), hidden = setOf("hidden"))
+
+        assertEquals(listOf("c", "hidden", "a"), after.map { it.mediaId })
     }
 }

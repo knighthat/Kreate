@@ -66,6 +66,9 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   `LocalMessageHost`, `MessageHost`, `MessageSnackbar`, `ShowMessages` (details in `app-ui.md`).
 - `ui/screen/SearchText.kt` (`commonMain`) — what a screen's search bar holds, in its view model:
   `text` for the bar, `query` (trimmed, distinct) for the list, `current`, `type`, `clear`.
+- `ui/screen/SongFilters.kt` — `SongFilters` (the Disliked, Cached, Downloaded picks of a list of
+  songs, `next(SongTrait)`, `keeps`, `whileEditing`) and `narrowed` (a live list filtered and
+  searched, shown disliked songs marked); the Songs tab and the playlist pages.
 - `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`, `matches`: the
   in-memory search of live items, case ignored) and
   `SourceNames.kt`

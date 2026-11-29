@@ -61,12 +61,13 @@ import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
-import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SongFilterChips
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
+import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
 import org.koin.androidx.compose.koinViewModel
 
@@ -329,24 +330,7 @@ private fun SongsSheet(
         }
     },
     filters = sheetFilters(choices, origins, onToggleOrigin) {
-        RequirementChip(
-            R.drawable.thumb_down,
-            stringResource(R.string.menu_disliked),
-            filters.disliked,
-            onClick = { onFilter { it.nextDisliked() } },
-        )
-        RequirementChip(
-            R.drawable.cloud_done,
-            stringResource(R.string.menu_cached),
-            filters.cached,
-            onClick = { onFilter { it.nextCached() } },
-        )
-        RequirementChip(
-            R.drawable.downloaded,
-            stringResource(R.string.menu_downloaded),
-            filters.downloaded,
-            onClick = { onFilter { it.nextDownloaded() } },
-        )
+        SongFilterChips(filters, onPick = { trait -> onFilter { it.next(trait) } })
     },
     entries = if (onRecognize == null) {
         null

@@ -40,6 +40,7 @@ import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.DeviceReactions
@@ -47,6 +48,8 @@ import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.SongTrait
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -187,6 +190,7 @@ class YouTubeDetailViewModelTest {
             library,
             backgroundScope,
             Notifier(),
+            KeptSongs.None,
         )
 
         assertEquals(listOf("v1"), viewModel.songs.first { it.isNotEmpty() }.map { it.mediaId })
@@ -289,6 +293,7 @@ class YouTubeDetailViewModelTest {
             library,
             backgroundScope,
             Notifier(),
+            KeptSongs.None,
         )
 
         val playlist = (viewModel.state.first { it !is LiveState.Loading } as LiveState.Ready).value
@@ -320,6 +325,7 @@ class YouTubeDetailViewModelTest {
             library,
             backgroundScope,
             Notifier(),
+            KeptSongs.None,
         )
         viewModel.state.first { it !is LiveState.Loading }
         viewModel.songs.first { it.isNotEmpty() }
@@ -339,6 +345,7 @@ class YouTubeDetailViewModelTest {
         library,
         backgroundScope,
         Notifier(),
+        KeptSongs.None,
     )
 
     @Test
@@ -379,6 +386,26 @@ class YouTubeDetailViewModelTest {
         assertFalse(viewModel.hasMore.value)
         viewModel.songs.first { it.size == 3 }
         assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun theChipsPickAmongTheSongsAndStartOverWithThePlaylist() = runTest {
+        val viewModel = playlist()
+        viewModel.state.first { it !is LiveState.Loading }
+        val done = CompletableDeferred<Unit>()
+        viewModel.loadAll(onFailed = { error(it) }) { done.complete(Unit) }
+        done.await()
+        assertFalse(viewModel.isNarrowed())
+
+        // Nothing is downloaded, so every song is one that isn't
+        viewModel.filter { it.next(SongTrait.DOWNLOADED).next(SongTrait.DOWNLOADED) }
+
+        assertTrue(viewModel.isNarrowed())
+        viewModel.found.first { it.size == 3 }
+
+        viewModel.load()
+        viewModel.filters.first { it == SongFilters() }
+        assertFalse(viewModel.isNarrowed())
     }
 
     private companion object {

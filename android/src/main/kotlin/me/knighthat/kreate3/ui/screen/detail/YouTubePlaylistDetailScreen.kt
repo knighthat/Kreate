@@ -56,6 +56,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SongFilterChips
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.playlistPictureKey
 import me.knighthat.kreate3.ui.component.previewSongs
@@ -63,6 +64,10 @@ import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.rememberYouTubePlaylistActions
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.SongTrait
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import me.knighthat.kreate3.ui.theme.CoverTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -72,12 +77,12 @@ import org.koin.compose.koinInject
 private const val PREFETCH_DISTANCE = 10
 
 /** What the user asked for that takes every song, waiting for them to agree to load the rest. */
-private enum class NeedsAll { REVERSE, MOVE, REMOVE }
+private enum class NeedsAll { REVERSE, MOVE, REMOVE, FILTER }
 
 /**
  * A playlist of YouTube, fetched when the screen opens and never stored. Its songs come part after
- * part as the list scrolls. Turning them around, moving them and taking them out need them all,
- * the user is asked before the rest is loaded for it.
+ * part as the list scrolls. Turning them around, moving them, taking them out and filtering them
+ * need them all, the user is asked before the rest is loaded for it.
  */
 @Composable
 fun YouTubePlaylistDetailScreen(
@@ -96,6 +101,7 @@ fun YouTubePlaylistDetailScreen(
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
+    val filters by viewModel.filters.collectAsStateWithLifecycle()
     val reversedSetting by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
     val followsOrder by viewModel.followsOrder.collectAsStateWithLifecycle()
     // Only a whole playlist can run from its end
@@ -174,14 +180,14 @@ fun YouTubePlaylistDetailScreen(
                 onEdit = onEdit,
                 onAction = rememberYouTubePlaylistActions(
                     playlistId = viewModel.playlistId,
-                    // A search's songs play alone: YouTube's shuffle and the parts that
-                    // follow are the whole playlist's
+                    // The songs a search or the chips pick play alone: YouTube's shuffle and
+                    // the parts that follow are the whole playlist's
                     shuffle = {
                         (viewModel.state.value as? LiveState.Ready)?.value?.shuffle
-                            ?.takeIf { viewModel.search.current.isEmpty() }
+                            ?.takeUnless { viewModel.isNarrowed() }
                     },
                     continuation = {
-                        viewModel.continuation.takeIf { viewModel.search.current.isEmpty() }
+                        viewModel.continuation.takeUnless { viewModel.isNarrowed() }
                     },
                     songs = { shownSongs() },
                 ),
@@ -199,6 +205,13 @@ fun YouTubePlaylistDetailScreen(
                     }
                 },
                 share = viewModel::shareLink,
+                filters = filters,
+                onFilter = viewModel::filter,
+                onLoadAndFilter = { trait ->
+                    viewModel.loadAll(onFailed = { notifier.post(it) }) {
+                        viewModel.filter { it.next(trait) }
+                    }
+                },
                 // The account's liked songs are its own, nobody else can open them
                 link = viewModel.shareLink().getOrNull()?.takeUnless { it.endsWith("list=LM") },
                 searching = searching,
@@ -224,8 +237,10 @@ fun YouTubePlaylistDetailScreen(
  * @param onToggleOrder turns them around
  * @param onLoadAndReverse fetches the rest of the songs, then lists them from the end
  * @param searching whether the search bar shows under the header's buttons, turned on from the
- * menu; [query] is what it holds, [found] are the songs it finds. While it holds text,
- * [onLoadMore] isn't called
+ * menu; [query] is what it holds, [found] are the songs it and [filters] keep. While it holds
+ * text, [onLoadMore] isn't called
+ * @param filters what the menu's chips pick, among every song of the playlist
+ * @param onLoadAndFilter fetches the rest of the songs, then moves a chip to its next state
  * @param edit where moving and taking out songs stands
  * @param actions what the user can do about it
  */
@@ -251,6 +266,9 @@ private fun YouTubePlaylistDetailContent(
     query: String,
     onQueryChange: (String) -> Unit,
     found: List<MediaItem>,
+    filters: SongFilters,
+    onFilter: ((SongFilters) -> SongFilters) -> Unit,
+    onLoadAndFilter: (SongTrait) -> Unit,
     edit: PlaylistEditState,
     actions: PlaylistEditActions,
     modifier: Modifier = Modifier,
@@ -268,6 +286,8 @@ private fun YouTubePlaylistDetailContent(
         if (edit.mode != CoverEditMode.NONE) downloadButtons = false
     }
     var asking by rememberSaveable { mutableStateOf<NeedsAll?>(null) }
+    // The chip tapped on a playlist not loaded whole, kept for the spinner while the rest loads
+    var picked by rememberSaveable { mutableStateOf<SongTrait?>(null) }
     val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding, reversed)
     // Changes not sent are not lost without asking; while a request waits, back waits
     PlaylistEditBackHandler(edit) { confirmLeave = true }
@@ -276,12 +296,14 @@ private fun YouTubePlaylistDetailContent(
     val models = remember(cover) { listOfNotNull(thumbnailModel(cover, null)) }
     val providers = koinInject<Providers>()
     val songCovers = remember(songs, providers) { songs.songCovers(providers) }
-    val listed = if (query.isBlank()) songs else found
+    // Whether the search or the chips pick the songs listed
+    val narrowed = query.isNotBlank() || filters.whileEditing(edit.mode) != SongFilters()
+    val listed = if (narrowed) found else songs
     val shown = remember(listed, reversed) {
         if (reversed) listed.asReversed() else listed
     }
-    val foundIds = remember(found, query) {
-        if (query.isBlank()) null else found.mapTo(HashSet()) { it.mediaId }
+    val foundIds = remember(found, narrowed) {
+        if (narrowed) found.mapTo(HashSet()) { it.mediaId } else null
     }
 
     ProvideDownloadProgress(downloadButtons) {
@@ -305,7 +327,12 @@ private fun YouTubePlaylistDetailContent(
             listState = listState,
             reversed = reversed,
             onToggleOrder = {
-                if (hasMore) asking = NeedsAll.REVERSE else onToggleOrder()
+                if (hasMore) {
+                    picked = null
+                    asking = NeedsAll.REVERSE
+                } else {
+                    onToggleOrder()
+                }
             }.takeIf { playlist != null && shown.isNotEmpty() && !edit.editing },
             orderLocked = hasMore,
             orderLoading = edit.preparing,
@@ -322,6 +349,7 @@ private fun YouTubePlaylistDetailContent(
                     canEdit = playlist?.editable == true &&
                             (edit.mode != CoverEditMode.NONE || songs.isNotEmpty()),
                     onModeChange = { new ->
+                        picked = null
                         if (hasMore && new == CoverEditMode.REORDER)
                             asking = NeedsAll.MOVE
                         else if (hasMore && new == CoverEditMode.REMOVE)
@@ -338,6 +366,24 @@ private fun YouTubePlaylistDetailContent(
                     onDownloadButtonsChange = { downloadButtons = it },
                     searching = searching,
                     onToggleSearching = onToggleSearching,
+                    // Moving takes every song, and the songs edited are never disliked ones
+                    filters = sheetFilters(emptyList(), OriginChoice(), {}) {
+                        SongFilterChips(
+                            filters,
+                            onPick = { trait ->
+                                if (hasMore) {
+                                    picked = trait
+                                    asking = NeedsAll.FILTER
+                                } else {
+                                    onFilter { it.next(trait) }
+                                }
+                            },
+                            enabled = !edit.busy && edit.mode != CoverEditMode.REORDER,
+                            dislikedEnabled = edit.mode == CoverEditMode.NONE,
+                            locked = hasMore,
+                            loading = picked.takeIf { edit.preparing },
+                        )
+                    },
                 )
             },
         ) {
@@ -368,6 +414,7 @@ private fun YouTubePlaylistDetailContent(
                 SongItem(
                     song,
                     onClick = { onSongClick(song) },
+                    modifier = Modifier.animateItem(),
                     thumbnailOverlay = { DownloadCoverOverlay(song, shown = downloadButtons) },
                 )
             }
@@ -396,6 +443,7 @@ private fun YouTubePlaylistDetailContent(
                     NeedsAll.REVERSE -> onLoadAndReverse()
                     NeedsAll.MOVE -> actions.onModeChange(CoverEditMode.REORDER)
                     NeedsAll.REMOVE -> actions.onModeChange(CoverEditMode.REMOVE)
+                    NeedsAll.FILTER -> picked?.let(onLoadAndFilter)
                 }
             },
             onDismiss = { asking = null },
@@ -456,6 +504,9 @@ private fun YouTubePlaylistDetailPreview() = PreviewTheme {
         query = "",
         onQueryChange = {},
         found = emptyList(),
+        filters = SongFilters(),
+        onFilter = {},
+        onLoadAndFilter = {},
         edit = PlaylistEditState(),
         actions = PlaylistEditActions(),
     )

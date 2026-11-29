@@ -204,6 +204,12 @@ ui/screen/
   (`searching`, the app's playlists only: `LocalPlaylistDetailViewModel.searching`/`search`, a
   `FilterField` item under the header's buttons, off at first and never stored, emptied when hidden,
   hidden and grayed while reordering; the header keeps the whole playlist's count and covers),
+  filter chips (`filters`, `sheetFilters` + `SongFilterChips`: Disliked, Cached, Downloaded on all
+  three pages, source chips on the app's playlists; taps and quick actions take what's listed; all
+  grayed while moving songs, Disliked also while a server playlist is edited; the app's playlist
+  lists `storageSongs` whole while Cached or Downloaded is picked, the live pages their `found`;
+  YouTube's chips look off until every part is there and ask first (`LoadPlaylistDialog`, then the
+  rest loads and the tapped chip moves), starting over when the playlist is fetched again),
   Download
   toggle (`DownloadCoverOverlay` over the covers, page state; off while a mode edits, a mode turns
   it off), Export playlist (the

@@ -40,72 +40,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.KeptSongs
-import me.knighthat.kreate3.download.SongDownloads
-import me.knighthat.kreate3.download.SongStorage
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
-import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
-
-/**
- * What the Songs tab shows on top of its origins, disliked songs left out at first, the rest
- * neutral. They live with the view model, as long as the tab is in the back stack.
- *
- * @property disliked whether the songs show by the user's dislike
- * @property cached whether they show by having a whole copy in the cache
- * @property downloaded whether they show by being downloaded; never [Requirement.MUST_HAVE]
- * together with [cached], no song is both
- */
-data class SongFilters(
-    val disliked: Requirement = Requirement.MUST_NOT_HAVE,
-    val cached: Requirement = Requirement.NEUTRAL,
-    val downloaded: Requirement = Requirement.NEUTRAL,
-) {
-
-    /** Whether the songs shown depend on where each is kept on the device. */
-    val readsStorage: Boolean
-        get() = cached != Requirement.NEUTRAL || downloaded != Requirement.NEUTRAL
-
-    /** Whether [song] shows, where [storage] says each song is kept ([KeptSongs.songs]). */
-    fun keeps(song: MediaItem, storage: Map<String, SongStorage>): Boolean {
-        if (!readsStorage) return true
-        val kept = song.origin?.let { storage[SongDownloads.key(it, song.mediaId)] }
-        return cached.keeps(kept == SongStorage.CACHED)
-                && downloaded.keeps(kept == SongStorage.DOWNLOADED)
-    }
-
-    /** After a tap on the Disliked chip, see [Requirement.next]. */
-    fun nextDisliked(): SongFilters = copy(disliked = disliked.next())
-
-    /**
-     * After a tap on the Cached chip, see [Requirement.next]. One that starts asking for cached
-     * songs stops [downloaded] asking for downloaded ones.
-     */
-    fun nextCached(): SongFilters {
-        val next = cached.next()
-        return copy(cached = next, downloaded = downloaded.besides(next))
-    }
-
-    /** [nextCached] of the Downloaded chip. */
-    fun nextDownloaded(): SongFilters {
-        val next = downloaded.next()
-        return copy(downloaded = next, cached = cached.besides(next))
-    }
-
-    // Two that must both be had would leave no song, the older one turns neutral
-    private fun Requirement.besides(other: Requirement): Requirement =
-        if (this == Requirement.MUST_HAVE && other == Requirement.MUST_HAVE)
-            Requirement.NEUTRAL
-        else
-            this
-}
 
 /**
  * The songs in the active user's library, of the origins the filter shows, matching the search

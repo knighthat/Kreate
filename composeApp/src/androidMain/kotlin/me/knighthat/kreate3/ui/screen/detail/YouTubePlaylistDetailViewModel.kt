@@ -42,6 +42,7 @@ import me.knighthat.kreate3.composeapp.resources.error_source_not_found_playlist
 import me.knighthat.kreate3.composeapp.resources.error_source_not_found_playlist_unnamed
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.provider.youtube.YouTubeException
@@ -54,10 +55,11 @@ import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
 import me.knighthat.kreate3.ui.component.CoverEditMode
-import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.YouTubePlaylist
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.narrowed
 
 /**
  * A playlist of YouTube as its screen shows it, its songs are [YouTubePlaylistDetailViewModel.songs].
@@ -89,6 +91,7 @@ class YouTubePlaylistDetailViewModel(
     library: UserSongRepository,
     scope: CoroutineScope,
     notifier: Notifier,
+    keptSongs: KeptSongs,
 ) : LiveDetailViewModel<YouTubePlaylistDetail>(context, library.dislikedIds()) {
 
     val playlistId: String = checkNotNull(savedStateHandle[YouTubePlaylist.ID]) {
@@ -151,11 +154,14 @@ class YouTubePlaylistDetailViewModel(
      */
     val search = SearchText()
 
-    /** The [songs] the search finds, all of them while it is blank. */
-    val found: StateFlow<List<MediaItem>> =
-        combine(songs, search.query) { songs, query -> songs.filter { it.matches(query) } }
-            .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val _filters = MutableStateFlow(SongFilters())
+
+    /**
+     * What the menu's chips pick, see [filter]. They pick among every song of the playlist, so
+     * the page asks for them only once all are there ([loadAll]); fetching the playlist again
+     * starts them over.
+     */
+    val filters: StateFlow<SongFilters> = _filters.asStateFlow()
 
     // What names each place of the playlist, by the song's id: a song held twice has two. Only
     // the signed in owner is given them.
@@ -188,6 +194,23 @@ class YouTubePlaylistDetailViewModel(
         hidden = { disliked.value },
     )
 
+    /**
+     * The songs fetched so far that the search finds and [filters] keep, as they apply while
+     * editing ([SongFilters.whileEditing]), in the playlist's order.
+     */
+    val found: StateFlow<List<MediaItem>> =
+        combine(
+            _songs,
+            disliked,
+            combine(_filters, edit.mode, SongFilters::whileEditing),
+            search.query,
+            keptSongs.songs,
+        ) { songs, hidden, filters, query, storage ->
+            songs.narrowed(filters, query, hidden, storage)
+        }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     init {
         load()
     }
@@ -197,6 +220,7 @@ class YouTubePlaylistDetailViewModel(
         val page = provider.playlistPage(playlistId) ?: return null
         _songs.value = emptyList()
         places.value = emptyMap()
+        _filters.value = SongFilters()
         add(page.entries, page.continuation)
         _followsOrder.value = page.continuation == null
         // Asked in the session, the page tells whether the playlist is in the library
@@ -216,8 +240,15 @@ class YouTubePlaylistDetailViewModel(
     override fun YouTubePlaylistDetail.withoutSongs(disliked: Set<String>) = this
 
     /** The songs the page lists right now: what its taps and quick actions play. */
-    fun listed(): List<MediaItem> =
-        if (search.current.isEmpty()) songs.value else found.value
+    fun listed(): List<MediaItem> = if (isNarrowed()) found.value else songs.value
+
+    /** Whether the search or [filters] pick the songs listed, rather than the whole playlist. */
+    fun isNarrowed(): Boolean =
+        search.current.isNotEmpty() ||
+                _filters.value.whileEditing(edit.mode.value) != SongFilters()
+
+    /** Changes what the menu's chips pick, at once. */
+    fun filter(transform: (SongFilters) -> SongFilters) = _filters.update(transform)
 
     /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
     fun toggleSearching() {
@@ -347,9 +378,9 @@ class YouTubePlaylistDetailViewModel(
             applied = { result, arranged ->
                 when (result) {
                     SaveResult.Saved -> {
-                        // Songs of the playlist the user can't see keep their places in the list
+                        // The disliked songs weren't edited, they stay where they were
                         val hidden = disliked.value
-                        _songs.update { all -> arranged + all.filter { it.mediaId in hidden } }
+                        _songs.update { it.rearranged(arranged, hidden) }
                         val kept = arranged.mapTo(HashSet()) { it.mediaId } + hidden
                         places.update { known -> known.filterKeys { it in kept } }
                     }

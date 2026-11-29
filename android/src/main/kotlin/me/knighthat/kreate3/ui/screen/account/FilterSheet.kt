@@ -86,6 +86,7 @@ private fun OriginChips(
     choices: List<Origin>,
     choice: OriginChoice,
     onToggle: (Origin) -> Unit,
+    enabled: Boolean = true,
 ) {
     choices.forEach {
         RequirementChip(
@@ -97,6 +98,7 @@ private fun OriginChips(
                 else -> Requirement.NEUTRAL
             },
             onClick = { onToggle(it) },
+            enabled = enabled,
         )
     }
 }
@@ -122,18 +124,20 @@ internal fun OriginFilter(
  * the [OriginChips], then [others] right after them, with a space below them all. `null` while
  * there is neither, so the sheet leaves no room for them.
  *
+ * @param originsEnabled whether the source chips can be tapped
  * @param others the chips narrowing the list by something else than its items' origin
  */
 internal fun sheetFilters(
     choices: List<Origin>,
     choice: OriginChoice,
     onToggle: (Origin) -> Unit,
+    originsEnabled: Boolean = true,
     others: (@Composable FlowRowScope.() -> Unit)? = null,
 ): (@Composable ColumnScope.() -> Unit)? =
     if (choices.isEmpty() && others == null) null else {
         {
             FilterChips {
-                OriginChips(choices, choice, onToggle)
+                OriginChips(choices, choice, onToggle, originsEnabled)
                 others?.invoke(this)
             }
             Spacer(Modifier.height(SPACE_BELOW_CHIPS))

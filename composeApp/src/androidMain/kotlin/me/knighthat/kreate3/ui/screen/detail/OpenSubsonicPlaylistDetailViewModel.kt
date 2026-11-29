@@ -34,17 +34,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.opensubsonic.Shareable
 import me.knighthat.kreate3.source.withoutDisliked
 import me.knighthat.kreate3.ui.component.CoverEditMode
-import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.narrowed
 
 private const val TAG = "OpenSubsonicPlaylist"
 
@@ -70,6 +73,7 @@ class OpenSubsonicPlaylistDetailViewModel(
     private val provider: OpenSubsonicProvider,
     library: UserSongRepository,
     scope: CoroutineScope,
+    keptSongs: KeptSongs,
 ) : LiveDetailViewModel<OpenSubsonicPlaylistDetail>(context, library.dislikedIds()) {
 
     val playlistId: String = checkNotNull(savedStateHandle[OpenSubsonicPlaylist.ID]) {
@@ -105,10 +109,25 @@ class OpenSubsonicPlaylistDetailViewModel(
      */
     val search = SearchText()
 
-    /** The playlist's songs the search finds, in its order, all of them while it is blank. */
+    private val _filters = MutableStateFlow(SongFilters())
+
+    /** What the menu's chips pick, see [filter]. */
+    val filters: StateFlow<SongFilters> = _filters.asStateFlow()
+
+    /**
+     * The playlist's songs that the search finds and [filters] keep, as they apply while editing
+     * ([SongFilters.whileEditing]), in its order.
+     */
     val found: StateFlow<List<MediaItem>> =
-        combine(state, search.query) { state, query ->
-            (state as? LiveState.Ready)?.value?.songs.orEmpty().filter { it.matches(query) }
+        combine(
+            unfiltered,
+            disliked,
+            combine(_filters, edit.mode, SongFilters::whileEditing),
+            search.query,
+            keptSongs.songs,
+        ) { fetched, hidden, filters, query, storage ->
+            (fetched as? LiveState.Ready)?.value?.songs.orEmpty()
+                .narrowed(filters, query, hidden, storage)
         }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -122,10 +141,13 @@ class OpenSubsonicPlaylistDetailViewModel(
      * actions play.
      */
     fun listed(): List<MediaItem> =
-        if (search.current.isEmpty())
+        if (search.current.isEmpty() && _filters.value.whileEditing(edit.mode.value) == SongFilters())
             (state.value as? LiveState.Ready)?.value?.songs.orEmpty()
         else
             found.value
+
+    /** Changes what the menu's chips pick, at once. */
+    fun filter(transform: (SongFilters) -> SongFilters) = _filters.update(transform)
 
     /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
     fun toggleSearching() {
@@ -168,7 +190,10 @@ class OpenSubsonicPlaylistDetailViewModel(
             },
             applied = { result, songs ->
                 when (result) {
-                    SaveResult.Saved -> amend { copy(songs = songs) }
+                    // The disliked songs weren't edited, they stay where they were
+                    SaveResult.Saved -> amend {
+                        copy(songs = this.songs.rearranged(songs, disliked.value))
+                    }
                     // The server's playlist is not what the page showed, it is fetched again
                     SaveResult.Changed -> load()
                     is SaveResult.Failed -> {}

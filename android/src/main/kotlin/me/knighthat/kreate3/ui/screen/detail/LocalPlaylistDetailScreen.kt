@@ -69,6 +69,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SongFilterChips
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SongMenuAction
 import me.knighthat.kreate3.ui.component.playlistPictureKey
@@ -78,6 +79,9 @@ import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.songsLabel
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.LocalPlaylist
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import me.knighthat.kreate3.ui.theme.CoverTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -103,6 +107,10 @@ fun LocalPlaylistDetailScreen(
     val reversed by viewModel.reversed.collectAsStateWithLifecycle()
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val choices by viewModel.choices.collectAsStateWithLifecycle()
+    val origins by viewModel.origins.collectAsStateWithLifecycle()
+    val filters by viewModel.filters.collectAsStateWithLifecycle()
+    val storageSongs by viewModel.storageSongs.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val moveFailed = stringResource(R.string.error_move_song)
@@ -119,11 +127,11 @@ fun LocalPlaylistDetailScreen(
     }
     val cover = playlist?.thumbnail
     val loaded = songs.itemSnapshotList.items
-    // The header stays the same whichever way the songs run and whatever the search: the pages
-    // start at the wrong end or hold only the songs found
-    val searched = query.isNotBlank()
-    val songCovers = remember(loaded, providers, reversed, searched, overview) {
-        if (reversed || searched)
+    // The header stays the same whichever way the songs run and whatever narrows them: the pages
+    // start at the wrong end or hold only some songs
+    val narrowed = query.isNotBlank() || !origins.isEmpty || filters != SongFilters()
+    val songCovers = remember(loaded, providers, reversed, narrowed, overview) {
+        if (reversed || narrowed)
             overview?.covers.orEmpty()
         else
             loaded.songCovers(providers)
@@ -152,6 +160,12 @@ fun LocalPlaylistDetailScreen(
             onToggleSearching = viewModel::toggleSearching,
             query = query,
             onQueryChange = viewModel.search::type,
+            choices = choices,
+            origins = origins,
+            onToggleOrigin = viewModel::toggleOrigin,
+            filters = filters,
+            onFilter = viewModel::filter,
+            storageSongs = storageSongs,
             onBack = onBack,
             onEdit = onEdit,
             canRemove = playlist?.isMonthly == false,
@@ -210,6 +224,10 @@ fun LocalPlaylistDetailScreen(
  * @param onToggleOrder turns them around
  * @param searching whether the search bar shows under the header's buttons, turned on from the
  * menu; [query] is what it holds, [songs] are the ones it finds
+ * @param choices the sources to offer a chip for, [origins] what they pick
+ * @param filters what the menu's other chips pick
+ * @param storageSongs shown instead of [songs] unless `null`, see
+ * [LocalPlaylistDetailViewModel.storageSongs]
  * @param onMoveSong moves a song to right after another one in the playlist's own order, to its
  * start after `null`
  * @param onRemoveSong takes a song out
@@ -234,6 +252,12 @@ private fun LocalPlaylistDetailContent(
     onToggleSearching: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    choices: List<Origin>,
+    origins: OriginChoice,
+    onToggleOrigin: (Origin) -> Unit,
+    filters: SongFilters,
+    onFilter: ((SongFilters) -> SongFilters) -> Unit,
+    storageSongs: List<MediaItem>?,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     canRemove: Boolean,
@@ -268,7 +292,9 @@ private fun LocalPlaylistDetailContent(
     }
     val lifted = MaterialTheme.colorScheme.surfaceContainerHighest
     val models = remember(thumbnail) { listOfNotNull(thumbnailModel(thumbnail, null)) }
-    val count = songs.itemCount
+    // The songs listed, and whether something picks them, which may leave none of them
+    val count = storageSongs?.size ?: songs.itemCount
+    val narrowed = query.isNotBlank() || !origins.isEmpty || filters != SongFilters()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
     // One thing over the covers at a time. Only once the mode is on: it may ask first, or fail
@@ -303,7 +329,7 @@ private fun LocalPlaylistDetailContent(
                     canShare = false,
                     mode = mode,
                     // Stays on while the last song is taken out, so it can be turned off
-                    canEdit = mode != CoverEditMode.NONE || count > 0,
+                    canEdit = mode != CoverEditMode.NONE || count > 0 || narrowed,
                     canRemove = canRemove,
                     onEdit = onEdit,
                     onDelete = { confirmDelete = true },
@@ -314,6 +340,19 @@ private fun LocalPlaylistDetailContent(
                     onDownloadButtonsChange = { downloadButtons = it },
                     searching = searching,
                     onToggleSearching = onToggleSearching,
+                    // Moving takes every song, no chip applies meanwhile
+                    filters = sheetFilters(
+                        choices,
+                        origins,
+                        onToggleOrigin,
+                        originsEnabled = mode != CoverEditMode.REORDER,
+                    ) {
+                        SongFilterChips(
+                            filters,
+                            onPick = { trait -> onFilter { it.next(trait) } },
+                            enabled = mode != CoverEditMode.REORDER,
+                        )
+                    },
                 )
             },
         ) {
@@ -360,6 +399,19 @@ private fun LocalPlaylistDetailContent(
                         )
                     }
                 }
+            } else if (storageSongs != null) {
+                items(storageSongs, key = { it.mediaId }) { song ->
+                    PlaylistSong(
+                        item = song,
+                        mode = if (mode == CoverEditMode.REORDER) CoverEditMode.NONE else mode,
+                        handle = Modifier,
+                        onClick = { onSongClick(song) },
+                        onRemove = { onRemoveSong(song) },
+                        canRemove = canRemove,
+                        downloadButtons = downloadButtons,
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             } else {
                 items(count = songs.itemCount, key = songs.itemKey { it.mediaId }) { index ->
                     songs[index]?.let { song ->
@@ -372,6 +424,7 @@ private fun LocalPlaylistDetailContent(
                             onRemove = { onRemoveSong(song) },
                             canRemove = canRemove,
                             downloadButtons = downloadButtons,
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }
@@ -462,6 +515,12 @@ private fun LocalPlaylistDetailPreview() = PreviewTheme {
         onToggleSearching = {},
         query = "",
         onQueryChange = {},
+        choices = Origin.entries,
+        origins = OriginChoice(),
+        onToggleOrigin = {},
+        filters = SongFilters(),
+        onFilter = {},
+        storageSongs = null,
         onBack = {},
         onEdit = {},
         canRemove = true,

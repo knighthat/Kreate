@@ -175,6 +175,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `RequirementChip.kt` — `RequirementChip` (filter chip of a `Requirement`: neutral, must have
   (selected), must not have (error color, X icon); a `FilterIconButton` while Icon only),
   `FilterChips` (the wrapping row of them).
+- `SongFilterChips.kt` — `SongFilterChips`: the Disliked, Cached and Downloaded chips of
+  `SongFilters` (Songs tab, playlist pages).
 - `IconOnly.kt` — `LocalIconOnly` (provided in `KreateApp` from `Preferences.ICON_ONLY`, false in
   previews): bottom bar drops its text, sheets' filter chips become `FilterIconButton`s (primary
   on / error excluded / 38% onSurface off), `QueuePlayButton` becomes a FilledIconButton;

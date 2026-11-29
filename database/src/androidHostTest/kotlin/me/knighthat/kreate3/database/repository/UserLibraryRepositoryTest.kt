@@ -280,6 +280,54 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun aPlaylistsSongsAreFilteredBySourceAndDislike() = runBlocking {
+        addSong("device", origin = Origin.LOCAL)
+        addSong("video", origin = Origin.YOUTUBE)
+        addSong("disliked", origin = Origin.OPEN_SUBSONIC)
+        addSong("elsewhere", origin = Origin.OPEN_SUBSONIC)
+        listOf("device", "video", "elsewhere").forEach { librarySong(it) }
+        librarySong("disliked", DISLIKED)
+        val playlistId = database.userPlaylistDao().upsert(
+            UserPlaylistEntity(
+                userId = USER,
+                origin = Origin.LOCAL,
+                name = "Mix",
+                createdAt = EPOCH,
+                updatedAt = EPOCH
+            )
+        )
+        listOf("device", "video", "disliked").forEachIndexed { position, id ->
+            database.userPlaylistDao().addSong(SongPlaylistMapEntity(id, playlistId, position))
+        }
+
+        suspend fun shown(
+            origins: Set<Origin> = emptySet(),
+            excluded: Set<Origin> = emptySet(),
+            disliked: Requirement = Requirement.MUST_NOT_HAVE,
+        ): List<String> {
+            val paged = songs.ofPlaylist(
+                playlistId, origins = origins, excluded = excluded, disliked = disliked
+            ).asList().map { it.songId }
+            val listed = songs.listOfPlaylist(
+                playlistId, origins = origins, excluded = excluded, disliked = disliked
+            ).map { it.songId }
+            val observed = songs.observeListOfPlaylist(
+                playlistId, origins = origins, excluded = excluded, disliked = disliked
+            ).first().map { it.songId }
+            assertEquals(paged, listed)
+            assertEquals(paged, observed)
+            return paged
+        }
+
+        assertEquals(listOf("device"), shown(origins = setOf(Origin.LOCAL)))
+        assertEquals(listOf("device"), shown(excluded = setOf(Origin.YOUTUBE)))
+        assertEquals(listOf("device", "video", "disliked"), shown(disliked = Requirement.NEUTRAL))
+        assertEquals(listOf("disliked"), shown(disliked = Requirement.MUST_HAVE))
+        // A source with disliked songs alone is offered too, one outside the playlist isn't
+        assertEquals(Origin.entries.toSet(), songs.playlistOrigins(playlistId).first())
+    }
+
+    @Test
     fun dislikedSongsAreLeftOutOfEveryListButStillFound() = runBlocking {
         addAlbum("a1")
         addArtist("r1")

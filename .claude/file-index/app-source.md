@@ -44,7 +44,8 @@ source/ (app-side glue for sources)
   isn't and removing the library entry again when taken back with nothing else kept
   (`removeIfEmpty`); YouTube detail screens use it while signed out.
 - `DislikedSongs.kt` — `withoutDisliked`/`withoutDislikedSongs` (lists) and `hidingDisliked`
-  (paged, after `cachedIn`): leave out songs whose id is in `UserSongRepository.dislikedIds`.
+  (paged, after `cachedIn`): leave out songs whose id is in `UserSongRepository.dislikedIds`;
+  `markedDisliked` puts the dislike on a live song a Disliked chip shows.
 - local/`MediaStoreScanner.kt` — reads device music from MediaStore → `LocalSong`.
 - local/`LocalMusicWorker.kt` + `LocalMusicScheduler.kt` — WorkManager scan of device music, then
   loudness.

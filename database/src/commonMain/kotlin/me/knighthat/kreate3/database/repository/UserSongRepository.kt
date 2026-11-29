@@ -147,12 +147,18 @@ interface UserSongRepository {
      *
      * @param reversed the playlist's order from its end, for no [order]
      * @param query only the songs whose title, artists or album contain it, every song when blank
+     * @param origins only the songs from these, every song when empty
+     * @param excluded never the songs from these, even when in [origins]
+     * @param disliked whether the songs the user disliked show, none of them by default
      */
     fun ofPlaylist(
         playlistId: Long,
         order: SortOrder<UserSongSort>? = null,
         reversed: Boolean = false,
         query: String = "",
+        origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
     ): Flow<PagingData<UserSongView>>
 
     /** Every song of [ofPlaylist] right now, all at once, in the same order. */
@@ -161,7 +167,27 @@ interface UserSongRepository {
         order: SortOrder<UserSongSort>? = null,
         reversed: Boolean = false,
         query: String = "",
+        origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
     ): List<UserSongView>
+
+    /** [listOfPlaylist], again each time the library or the playlist changes. */
+    fun observeListOfPlaylist(
+        playlistId: Long,
+        order: SortOrder<UserSongSort>? = null,
+        reversed: Boolean = false,
+        query: String = "",
+        origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
+    ): Flow<List<UserSongView>>
+
+    /**
+     * The origins the playlist has songs of the library from, disliked ones too. It follows
+     * changes in the database.
+     */
+    fun playlistOrigins(playlistId: Long): Flow<Set<Origin>>
 
     /**
      * The origins the library has songs from. It follows changes in the database.

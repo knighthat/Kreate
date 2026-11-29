@@ -29,19 +29,29 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.download.KeptSongs
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.PickedCovers
@@ -50,6 +60,9 @@ import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.navigation.LocalPlaylist
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.SongFilters
+import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
+import me.knighthat.kreate3.ui.screen.home.OriginChoice
 
 private const val TAG = "LocalPlaylistDetail"
 
@@ -71,6 +84,14 @@ data class PlaylistOverview(val count: Int, val length: Long, val covers: List<A
 fun <T> songBefore(shown: List<T>, index: Int, reversed: Boolean): T? =
     shown.getOrNull(if (reversed) index + 1 else index - 1)
 
+/** What the songs of a playlist's page are listed by. */
+private data class Picks(
+    val reversed: Boolean,
+    val query: String,
+    val origins: OriginChoice,
+    val filters: SongFilters,
+)
+
 /**
  * The playlist whose id is in the saved state, `null` while it loads or when it doesn't exist, and its songs.
  * Its songs can be moved and taken out, see [edit].
@@ -82,6 +103,7 @@ class LocalPlaylistDetailViewModel(
     private val songRepository: UserSongRepository,
     private val scope: CoroutineScope,
     private val pictures: PickedCovers,
+    private val keptSongs: KeptSongs,
 ) : ViewModel() {
 
     val playlistId: Long = checkNotNull(savedStateHandle[LocalPlaylist.ID]) {
@@ -116,12 +138,61 @@ class LocalPlaylistDetailViewModel(
      */
     val search = SearchText()
 
-    val songs = combine(reversed, search.query, ::Pair)
-        .flatMapLatest { (reversed, query) ->
-            songRepository.ofPlaylist(playlistId, reversed = reversed, query = query)
+    private val _origins = MutableStateFlow(OriginChoice())
+
+    /** The origins the menu's source chips show and leave out, see [toggleOrigin]. */
+    val origins = _origins.asStateFlow()
+
+    /** The origins to offer a chip for, of the playlist's songs, see [OriginChoice.choices]. */
+    val choices: StateFlow<List<Origin>> =
+        combine(songRepository.playlistOrigins(playlistId), _origins) { stored, picked ->
+            picked.choices(stored)
+        }.stateIn(viewModelScope, WHILE_SHOWN, emptyList())
+
+    private val _filters = MutableStateFlow(SongFilters())
+
+    /** What the menu's other chips pick, see [filter]. */
+    val filters = _filters.asStateFlow()
+
+    // What the songs are listed by, no chip applies while they are moved
+    private val picks =
+        combine(reversed, search.query, _origins, _filters, _editMode) { reversed, query, origins,
+                                                                         filters, mode ->
+            if (mode == CoverEditMode.REORDER)
+                Picks(reversed, query, OriginChoice(), SongFilters())
+            else
+                Picks(reversed, query, origins, filters)
+        }
+
+    /** The songs a page at a time, shown unless [storageSongs] holds a list. */
+    val songs = picks
+        // Where songs are kept doesn't change the pages, they stay as they are
+        .map { it.copy(filters = SongFilters(disliked = it.filters.disliked)) }
+        .distinctUntilChanged()
+        .flatMapLatest { picks ->
+            songRepository.ofPlaylist(
+                playlistId,
+                reversed = picks.reversed,
+                query = picks.query,
+                origins = picks.origins.shown,
+                excluded = picks.origins.excluded,
+                disliked = picks.filters.disliked,
+            )
         }
         .toMediaItems()
         .cachedIn(viewModelScope)
+
+    /**
+     * The songs shown while the Cached or Downloaded chip isn't neutral, all at once; `null`
+     * while both are, and until they are read. As on the Songs tab, where a song is kept isn't in
+     * the database, so it can't be paged by it.
+     */
+    val storageSongs: StateFlow<List<MediaItem>?> =
+        picks.map { it.filters.readsStorage }
+            .distinctUntilChanged()
+            .flatMapLatest { reads -> if (reads) pickByStorage() else flowOf(null) }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, WHILE_SHOWN, null)
 
     private val _arranged = MutableStateFlow<List<MediaItem>?>(null)
 
@@ -137,8 +208,22 @@ class LocalPlaylistDetailViewModel(
     // A move is relative to another song, they are made in the order the user made them
     private val moves = Mutex()
 
-    /** Every song of [songs] right now, in its order, for the quick actions. */
-    suspend fun allSongs(): List<MediaItem> = listed(reversed.value, search.current)
+    /** Every song the page lists right now, in its order, for the quick actions. */
+    suspend fun allSongs(): List<MediaItem> {
+        // As picks has it
+        val moving = _editMode.value == CoverEditMode.REORDER
+        val filters = if (moving) SongFilters() else _filters.value
+        val origins = if (moving) OriginChoice() else _origins.value
+        val storage = keptSongs.songs.value
+        return listed(reversed.value, search.current, origins, filters.disliked)
+            .filter { filters.keeps(it, storage) }
+    }
+
+    /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
+    fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }
+
+    /** Changes what the menu's chips besides the sources pick, at once. */
+    fun filter(transform: (SongFilters) -> SongFilters) = _filters.update(transform)
 
     /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
     fun toggleSearching() {
@@ -163,11 +248,45 @@ class LocalPlaylistDetailViewModel(
     }
 
     // Every song of a large library takes long to turn into items, never on the main thread
-    private suspend fun listed(reversed: Boolean, query: String = ""): List<MediaItem> =
+    private suspend fun listed(
+        reversed: Boolean,
+        query: String = "",
+        origins: OriginChoice = OriginChoice(),
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
+    ): List<MediaItem> =
         withContext(Dispatchers.Default) {
-            songRepository.listOfPlaylist(playlistId, reversed = reversed, query = query)
+            songRepository
+                .listOfPlaylist(
+                    playlistId,
+                    reversed = reversed,
+                    query = query,
+                    origins = origins.shown,
+                    excluded = origins.excluded,
+                    disliked = disliked,
+                )
                 .mapNotNull { it.toMediaItem() }
         }
+
+    /** The songs of [picks] the filters keep, again as the playlist or what is kept changes. */
+    private fun pickByStorage(): Flow<List<MediaItem>> {
+        val listed = picks
+            .flatMapLatest { picks ->
+                songRepository.observeListOfPlaylist(
+                    playlistId,
+                    reversed = picks.reversed,
+                    query = picks.query,
+                    origins = picks.origins.shown,
+                    excluded = picks.origins.excluded,
+                    disliked = picks.filters.disliked,
+                )
+            }
+            // Turned into items once, not on every change of what is kept
+            .map { songs -> songs.mapNotNull { it.toMediaItem() } }
+
+        return combine(listed, picks, keptSongs.songs) { songs, picks, storage ->
+            songs.filter { picks.filters.keeps(it, storage) }
+        }
+    }
 
     /**
      * Switches [editMode] to [mode], loading [arranged] for [CoverEditMode.REORDER], which moves

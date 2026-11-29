@@ -74,11 +74,13 @@ charts: `.claude/docs/charts.md`.
   of a sheet, separated from the rows above by a divider: pass them as `ConfigSheet`'s `options`,
   never inside `entries`/`lastEntries` (maintainer, 2026-11-26). The exception is filter chips,
   which go above the entries as `filters` (`sheetFilters`), never on the screen itself (home
-  tabs, Liked, Disliked, Downloaded; maintainer, 2026-11-26).
-- What narrows a home tab's or Downloaded's list is a chip of three states (`RequirementChip`:
-  neutral → must have → must not have), not a toggle. Those sheets have no section headers:
-  source chips and the other chips share one wrapping row, sources first, with a space only
-  below it (maintainer, 2026-11-29). History and Statistics keep their headers.
+  tabs, Liked, Disliked, Downloaded, playlist pages; maintainer, 2026-11-26).
+- What narrows a home tab's, Downloaded's or a playlist page's list is a chip of three states
+  (`RequirementChip`: neutral → must have → must not have), not a toggle; songs get theirs from
+  `SongFilterChips`. Playlist pages have source chips on the app's playlists only; a YouTube
+  playlist asks to load the rest before a chip applies (maintainer, 2026-11-29). Those sheets have
+  no section headers: source chips and the other chips share one wrapping row, sources first, with
+  a space only below it (maintainer, 2026-11-29). History and Statistics keep their headers.
 - A sheet's row of quick action buttons (a `ConfigSheet`'s `actions`, the song and collection
   menus' rows) holds at most 4 buttons; the less used ones beyond that go under it as
   `ConfigEntry` rows with `menu_*` labels. A Delete all row goes last of the entries (`ConfigSheet`

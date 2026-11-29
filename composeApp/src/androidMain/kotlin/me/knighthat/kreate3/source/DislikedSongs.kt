@@ -19,14 +19,22 @@
 package me.knighthat.kreate3.source
 
 import androidx.media3.common.MediaItem
+import androidx.media3.common.ThumbRating
 import androidx.paging.PagingData
 import androidx.paging.filter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import me.knighthat.kreate3.ui.navigation.Tab
 
-// Disliked songs are never shown, the database leaves them out of its lists. These hide them
-// from the lists fetched live, with the ids of UserSongRepository.dislikedIds.
+// Disliked songs don't show unless a list's Disliked chip lets them, the database leaves them out
+// of its lists. These hide them from the lists fetched live, with the ids of
+// UserSongRepository.dislikedIds.
+
+/** This song with the user's dislike on it, which a song fetched live doesn't come with. */
+fun MediaItem.markedDisliked(): MediaItem =
+    buildUpon()
+        .setMediaMetadata(mediaMetadata.buildUpon().setUserRating(ThumbRating(false)).build())
+        .build()
 
 /** The songs whose id isn't in [disliked], in the same order. */
 fun List<MediaItem>.withoutDisliked(disliked: Set<String>): List<MediaItem> =

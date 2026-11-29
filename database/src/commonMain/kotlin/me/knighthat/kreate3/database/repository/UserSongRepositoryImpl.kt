@@ -104,6 +104,10 @@ internal class UserSongRepositoryImpl(
     private fun librarySearch(origins: Set<Origin>, excluded: Set<Origin>, query: String) =
         withSearch(originFilter(origins, excluded), query)
 
+    /** [OF_PLAYLIST], the origins' condition, then [withSearch]'s at ?3. */
+    private fun playlistSearch(origins: Set<Origin>, excluded: Set<Origin>, query: String) =
+        withSearch("$OF_PLAYLIST ${originFilter(origins, excluded)}", query, index = 3)
+
     /**
      * [filter], then [searchClause] at [index] unless [query] is blank, bound by [bindSearch].
      */
@@ -160,10 +164,14 @@ internal class UserSongRepositoryImpl(
         order: SortOrder<UserSongSort>?,
         reversed: Boolean,
         query: String,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+        disliked: Requirement,
     ) = paged(
         order?.toOrderBy() ?: playlistOrder(reversed),
-        filter = withSearch(OF_PLAYLIST, query, index = 3),
+        filter = playlistSearch(origins, excluded, query),
         tables = arrayOf("user_song_view", "song_playlist_map"),
+        disliked = disliked,
     ) {
         it.bindLong(2, playlistId)
         it.bindSearch(query, index = 3)
@@ -174,13 +182,46 @@ internal class UserSongRepositoryImpl(
         order: SortOrder<UserSongSort>?,
         reversed: Boolean,
         query: String,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+        disliked: Requirement,
     ) = listed(
         order?.toOrderBy() ?: playlistOrder(reversed),
-        filter = withSearch(OF_PLAYLIST, query, index = 3),
+        filter = playlistSearch(origins, excluded, query),
+        disliked = disliked,
     ) {
         it.bindLong(2, playlistId)
         it.bindSearch(query, index = 3)
     }
+
+    override fun observeListOfPlaylist(
+        playlistId: Long,
+        order: SortOrder<UserSongSort>?,
+        reversed: Boolean,
+        query: String,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+        disliked: Requirement,
+    ): Flow<List<UserSongView>> =
+        scope.observe(emptyList()) { userId ->
+            userSongDao.observeListOfPlaylist(
+                query(
+                    userId,
+                    order?.toOrderBy() ?: playlistOrder(reversed),
+                    filter = playlistSearch(origins, excluded, query),
+                    bind = {
+                        it.bindLong(2, playlistId)
+                        it.bindSearch(query, index = 3)
+                    },
+                    disliked = disliked,
+                )
+            ).map { rows -> rows.map(UserSongViewEntity::toModel) }
+        }
+
+    override fun playlistOrigins(playlistId: Long): Flow<Set<Origin>> =
+        scope.observe(emptySet()) { userId ->
+            userSongDao.playlistOrigins(userId, playlistId).map { it.toSet() }
+        }.distinctUntilChanged()
 
     override fun origins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId -> userSongDao.origins(userId).map { it.toSet() } }

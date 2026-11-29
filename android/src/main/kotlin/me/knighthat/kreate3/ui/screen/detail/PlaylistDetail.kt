@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -130,6 +131,7 @@ import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPictureBelow
 import me.knighthat.kreate3.ui.component.rememberPlaylistExport
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
 
 /** Share of the screen's width the framed cover takes. */
 private const val FRAMED_COVER_WIDTH = 0.62f
@@ -846,6 +848,7 @@ private fun FramedTopBar(
  * ([DownloadCoverOverlay]), `null` for no row. The switch is off while [mode] edits the songs or
  * there are none ([canShowDownloads]). The page turns the buttons off once a mode is on, see
  * [onModeChange]: one thing over the covers at a time
+ * @param filters the chips of what narrows the page's songs ([sheetFilters]), `null` for none
  * @param searching whether the page shows its search bar ([SearchBarToggle]), `null` for no
  * switch. Off and grayed out while [mode] reorders the songs, which moves the whole playlist
  * @param busy for a playlist of a server, whose edits are sent when the user turns the mode off:
@@ -876,6 +879,7 @@ fun PlaylistMenu(
     onDownloadButtonsChange: (Boolean) -> Unit = {},
     searching: Boolean? = null,
     onToggleSearching: () -> Unit = {},
+    filters: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val linkShare = rememberLinkShare(name, ShareKind.PLAYLIST) {
         share?.invoke() ?: Result.failure(IllegalStateException("Nothing to share"))
@@ -886,6 +890,7 @@ fun PlaylistMenu(
 
     ConfigSheet(
         onDismiss = onDismiss,
+        filters = filters,
         actions = { close ->
             if (!inBar) {
                 LabeledIconButton(
