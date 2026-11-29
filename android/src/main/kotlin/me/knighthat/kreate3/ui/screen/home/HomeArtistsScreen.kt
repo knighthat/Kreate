@@ -42,17 +42,18 @@ import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.ArtistItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewArtists
-import me.knighthat.kreate3.ui.screen.account.originFilters
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -76,7 +77,7 @@ fun HomeArtistsScreen(
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
-    val followedOnly by viewModel.followedOnly.collectAsStateWithLifecycle()
+    val followed by viewModel.followed.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_artists)
     val scope = rememberCoroutineScope()
@@ -89,11 +90,11 @@ fun HomeArtistsScreen(
         live = live,
         choices = choices,
         origins = origins,
-        followedOnly = followedOnly,
+        followed = followed,
         onToggleOrigin = viewModel.filter::toggle,
         query = query,
         onQueryChange = viewModel.search::type,
-        onToggleFollowedOnly = viewModel::toggleFollowedOnly,
+        onToggleFollowed = viewModel::toggleFollowed,
         onOpen = onOpen,
         onRandom = {
             scope.launch {
@@ -123,11 +124,11 @@ private fun HomeArtistsContent(
     live: List<MediaItem>,
     choices: List<Origin>,
     origins: OriginChoice,
-    followedOnly: Boolean,
+    followed: Requirement,
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
-    onToggleFollowedOnly: () -> Unit,
+    onToggleFollowed: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
     onSearch: () -> Unit,
@@ -158,7 +159,14 @@ private fun HomeArtistsContent(
         sheet = { onDismiss ->
             ConfigSheet(
                 onDismiss = onDismiss,
-                filters = originFilters(choices, origins, onToggleOrigin),
+                filters = sheetFilters(choices, origins, onToggleOrigin) {
+                    RequirementChip(
+                        R.drawable.how_to_reg,
+                        stringResource(R.string.menu_followed),
+                        followed,
+                        onToggleFollowed,
+                    )
+                },
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
@@ -166,14 +174,6 @@ private fun HomeArtistsContent(
                         description = stringResource(R.string.semantic_open_random_artist),
                         enabled = artists.itemCount > 0 || live.isNotEmpty(),
                     ) { close(onRandom) }
-                },
-                options = {
-                    ConfigToggle(
-                        R.drawable.how_to_reg,
-                        stringResource(R.string.menu_followed_only),
-                        followedOnly,
-                        onToggle = onToggleFollowedOnly,
-                    )
                 },
             )
         },
@@ -205,11 +205,11 @@ private fun HomeArtistsPreview() = PreviewTheme {
         live = previewArtists(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
         origins = OriginChoice(),
-        followedOnly = false,
+        followed = Requirement.NEUTRAL,
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
-        onToggleFollowedOnly = {},
+        onToggleFollowed = {},
         onOpen = {},
         onRandom = {},
         onSearch = {},

@@ -20,6 +20,7 @@ package me.knighthat.kreate3.database.repository
 
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.Song
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.paging.PlaylistSort
@@ -38,13 +39,13 @@ interface PlaylistRepository {
      *
      * @param origins only the playlists from these, every playlist when empty
      * @param excluded never the playlists from these, even when in [origins]
-     * @param monthlyOnly only the monthly playlists
+     * @param monthly whether the playlists show by being monthly ones
      * @param query only the playlists whose name contains it, every one when blank
      */
     fun all(
         order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
         origins: Set<Origin> = emptySet(),
-        monthlyOnly: Boolean = false,
+        monthly: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): Flow<PagingData<UserPlaylist>>
@@ -66,12 +67,12 @@ interface PlaylistRepository {
      *
      * @param origins only the playlists from these, every playlist when empty
      * @param excluded never the playlists from these, even when in [origins]
-     * @param monthlyOnly only the monthly playlists
+     * @param monthly whether the playlists show by being monthly ones
      * @param query only the playlists whose name contains it, every one when blank
      */
     suspend fun count(
         origins: Set<Origin> = emptySet(),
-        monthlyOnly: Boolean = false,
+        monthly: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): Int
@@ -86,12 +87,12 @@ interface PlaylistRepository {
      *
      * @param origins only the playlists from these, every playlist when empty
      * @param excluded never the playlists from these, even when in [origins]
-     * @param monthlyOnly only the monthly playlists
+     * @param monthly whether the playlists show by being monthly ones
      * @param query only the playlists whose name contains it, every one when blank
      */
     suspend fun random(
         origins: Set<Origin> = emptySet(),
-        monthlyOnly: Boolean = false,
+        monthly: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): UserPlaylist?

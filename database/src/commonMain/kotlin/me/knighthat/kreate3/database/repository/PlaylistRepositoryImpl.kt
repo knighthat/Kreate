@@ -30,6 +30,7 @@ import me.knighthat.kreate3.database.entity.SongEntity
 import me.knighthat.kreate3.database.entity.SongPlaylistMapEntity
 import me.knighthat.kreate3.database.entity.UserPlaylistEntity
 import me.knighthat.kreate3.database.inTransaction
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.Song
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.paging.PlaylistSort
@@ -55,7 +56,7 @@ internal class PlaylistRepositoryImpl(
     override fun all(
         order: SortOrder<PlaylistSort>,
         origins: Set<Origin>,
-        monthlyOnly: Boolean,
+        monthly: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): Flow<PagingData<UserPlaylist>> =
@@ -71,7 +72,7 @@ internal class PlaylistRepositoryImpl(
                     RoomRawQuery(
                         sql = """
                             SELECT *, $COVERS FROM user_playlist
-                            WHERE user_id = ? ${filter(origins, excluded, monthlyOnly, query)}
+                            WHERE user_id = ? ${filter(origins, excluded, monthly, query)}
                             ${order.toOrderBy("playlist_id", first = "is_pinned DESC")}
                         """.trimIndent(),
                         onBindStatement = {
@@ -105,7 +106,7 @@ internal class PlaylistRepositoryImpl(
 
     override suspend fun count(
         origins: Set<Origin>,
-        monthlyOnly: Boolean,
+        monthly: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): Int {
@@ -114,7 +115,7 @@ internal class PlaylistRepositoryImpl(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_playlist WHERE user_id = ?
-                    ${filter(origins, excluded, monthlyOnly, query)}
+                    ${filter(origins, excluded, monthly, query)}
                 """.trimIndent(),
                 onBindStatement = {
                     it.bindText(1, userId)
@@ -126,7 +127,7 @@ internal class PlaylistRepositoryImpl(
 
     override suspend fun random(
         origins: Set<Origin>,
-        monthlyOnly: Boolean,
+        monthly: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): UserPlaylist? {
@@ -135,7 +136,7 @@ internal class PlaylistRepositoryImpl(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_playlist WHERE user_id = ?
-                    ${filter(origins, excluded, monthlyOnly, query)}
+                    ${filter(origins, excluded, monthly, query)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
                 onBindStatement = {
@@ -270,10 +271,14 @@ internal class PlaylistRepositoryImpl(
         fun filter(
             origins: Set<Origin>,
             excluded: Set<Origin>,
-            monthlyOnly: Boolean,
+            monthly: Requirement,
             query: String = "",
         ) = originFilter(origins, excluded) +
-                (if (monthlyOnly) " AND is_monthly = 1" else "") +
+                when (monthly) {
+                    Requirement.NEUTRAL -> ""
+                    Requirement.MUST_HAVE -> " AND is_monthly = 1"
+                    Requirement.MUST_NOT_HAVE -> " AND is_monthly = 0"
+                } +
                 if (query.isBlank()) "" else " AND name LIKE ?2 ESCAPE '\\'"
 
         /**

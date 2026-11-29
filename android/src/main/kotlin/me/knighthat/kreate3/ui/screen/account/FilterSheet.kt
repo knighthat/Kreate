@@ -23,15 +23,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -44,15 +43,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
-import me.knighthat.kreate3.ui.component.FilterIconButton
-import me.knighthat.kreate3.ui.component.LocalIconOnly
+import me.knighthat.kreate3.ui.component.FilterChips
+import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
@@ -67,6 +64,9 @@ data class RangePreset(@StringRes val label: Int, val range: HistoryRange?)
 /** Height of the calendar in a [DateRangeFilter], a few weeks of a month and its headline. */
 private val DATE_PICKER_HEIGHT = 480.dp
 
+/** Room under a sheet's chips, which sets them apart from what follows. */
+private val SPACE_BELOW_CHIPS = 8.dp
+
 /** Names a part of a filter sheet, e.g. History's or Statistics'. */
 @Composable
 internal fun SheetHeader(title: String) =
@@ -78,12 +78,33 @@ internal fun SheetHeader(title: String) =
     )
 
 /**
- * The Source part of a filter sheet: a chip per origin of [choices], icon buttons while Icon only,
- * selected for those [choice] shows, in red (the error color) for those it excludes (a chip's icon
- * an X). A tap moves a chip to its next state, see [OriginChoice.next]. Nothing while there are
- * no [choices].
+ * A chip per origin of [choices] ([RequirementChip]), selected for those [choice] shows and in
+ * red for those it excludes. A tap moves a chip to its next state, see [OriginChoice.next].
  */
-@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OriginChips(
+    choices: List<Origin>,
+    choice: OriginChoice,
+    onToggle: (Origin) -> Unit,
+) {
+    choices.forEach {
+        RequirementChip(
+            icon = it.icon,
+            label = stringResource(it.sourceRes),
+            requirement = when (it) {
+                in choice.shown -> Requirement.MUST_HAVE
+                in choice.excluded -> Requirement.MUST_NOT_HAVE
+                else -> Requirement.NEUTRAL
+            },
+            onClick = { onToggle(it) },
+        )
+    }
+}
+
+/**
+ * The Source part of a filter sheet with other parts: a header over the [OriginChips]. Nothing
+ * while there are no [choices].
+ */
 @Composable
 internal fun OriginFilter(
     choices: List<Origin>,
@@ -92,65 +113,31 @@ internal fun OriginFilter(
 ) {
     if (choices.isEmpty()) return
 
-    val iconOnly = LocalIconOnly.current
-    val excludedState = stringResource(R.string.semantic_excluded)
     SheetHeader(stringResource(R.string.section_header_source))
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(horizontal = 16.dp),
-    ) {
-        choices.forEach {
-            val left = it in choice.excluded
-            if (iconOnly) {
-                FilterIconButton(
-                    it.icon,
-                    stringResource(it.sourceRes),
-                    selected = it in choice.shown,
-                    onToggle = { onToggle(it) },
-                    excluded = left,
-                )
-            } else {
-                FilterChip(
-                    selected = it in choice.shown || left,
-                    onClick = { onToggle(it) },
-                    label = { Text(stringResource(it.sourceRes)) },
-                    leadingIcon = {
-                        // The label and the state say the same, nothing more for screen readers
-                        Icon(
-                            painter = painterResource(if (left) R.drawable.close else it.icon),
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                        )
-                    },
-                    colors = if (left)
-                        FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.error,
-                            selectedLabelColor = MaterialTheme.colorScheme.onError,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onError,
-                        )
-                    else
-                        FilterChipDefaults.filterChipColors(),
-                    modifier = if (left)
-                        Modifier.semantics { stateDescription = excludedState }
-                    else
-                        Modifier,
-                )
-            }
-        }
-    }
+    FilterChips { OriginChips(choices, choice, onToggle) }
 }
 
 /**
- * [OriginFilter] as a [me.knighthat.kreate3.ui.component.ConfigSheet]'s `filters`, `null` while
- * there are no [choices], so the sheet leaves no room for it.
+ * The chips of a [me.knighthat.kreate3.ui.component.ConfigSheet]'s `filters`, without headers:
+ * the [OriginChips], then [others] right after them, with a space below them all. `null` while
+ * there is neither, so the sheet leaves no room for them.
+ *
+ * @param others the chips narrowing the list by something else than its items' origin
  */
-internal fun originFilters(
+internal fun sheetFilters(
     choices: List<Origin>,
     choice: OriginChoice,
     onToggle: (Origin) -> Unit,
+    others: (@Composable FlowRowScope.() -> Unit)? = null,
 ): (@Composable ColumnScope.() -> Unit)? =
-    if (choices.isEmpty()) null else {
-        { OriginFilter(choices, choice, onToggle) }
+    if (choices.isEmpty() && others == null) null else {
+        {
+            FilterChips {
+                OriginChips(choices, choice, onToggle)
+                others?.invoke(this)
+            }
+            Spacer(Modifier.height(SPACE_BELOW_CHIPS))
+        }
     }
 
 /**

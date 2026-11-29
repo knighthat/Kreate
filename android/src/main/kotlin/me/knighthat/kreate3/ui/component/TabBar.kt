@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -33,7 +32,6 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.ui.navigation.Tab
 import org.jetbrains.compose.resources.stringResource
@@ -67,6 +65,7 @@ fun tabNavigationColors() = NavigationSuiteDefaults.colors(
  * [LocalIconOnly], only the icons show.
  *
  * @param itemModifier added to a tab's button, like a hold gesture
+ * @param heldTab the tab [itemModifier] gives a hold of its own, which gets no [Tooltip]
  * @param iconOverlay drawn in a tab's icon, for a popup anchored to it
  */
 @Composable
@@ -75,6 +74,7 @@ fun TabNavigationItems(
     onSelect: (Tab) -> Unit,
     type: NavigationSuiteType,
     itemModifier: (Tab) -> Modifier = { Modifier },
+    heldTab: Tab? = null,
     iconOverlay: @Composable (Tab) -> Unit = {},
 ) {
     val iconOnly = LocalIconOnly.current
@@ -83,11 +83,7 @@ fun TabNavigationItems(
             selected = it == selected,
             onClick = { onSelect(it) },
             icon = {
-                // Without the text, the icon has to name the tab
-                Icon(
-                    painterResource(it.icon),
-                    contentDescription = if (iconOnly) stringResource(it.title) else null,
-                )
+                NavigationIcon(it.icon, stringResource(it.title), hasTooltip = it != heldTab)
                 iconOverlay(it)
             },
             label = if (iconOnly) null else ({ Text(stringResource(it.title)) }),

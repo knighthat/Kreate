@@ -43,18 +43,19 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.constant.QueueAction
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.AlbumItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.rememberQueueActions
-import me.knighthat.kreate3.ui.screen.account.originFilters
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -78,7 +79,7 @@ fun HomeAlbumsScreen(
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
-    val bookmarkedOnly by viewModel.bookmarkedOnly.collectAsStateWithLifecycle()
+    val bookmarked by viewModel.bookmarked.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
     val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_albums)
@@ -92,11 +93,11 @@ fun HomeAlbumsScreen(
         live = live,
         choices = choices,
         origins = origins,
-        bookmarkedOnly = bookmarkedOnly,
+        bookmarked = bookmarked,
         onToggleOrigin = viewModel.filter::toggle,
         query = query,
         onQueryChange = viewModel.search::type,
-        onToggleBookmarkedOnly = viewModel::toggleBookmarkedOnly,
+        onToggleBookmarked = viewModel::toggleBookmarked,
         onOpen = onOpen,
         onRandom = {
             scope.launch {
@@ -127,11 +128,11 @@ private fun HomeAlbumsContent(
     live: List<MediaItem>,
     choices: List<Origin>,
     origins: OriginChoice,
-    bookmarkedOnly: Boolean,
+    bookmarked: Requirement,
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
-    onToggleBookmarkedOnly: () -> Unit,
+    onToggleBookmarked: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
     onPlayRandom: () -> Unit,
@@ -164,7 +165,14 @@ private fun HomeAlbumsContent(
             val any = albums.itemCount > 0 || live.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
-                filters = originFilters(choices, origins, onToggleOrigin),
+                filters = sheetFilters(choices, origins, onToggleOrigin) {
+                    RequirementChip(
+                        R.drawable.bookmark_filled,
+                        stringResource(R.string.menu_bookmarked),
+                        bookmarked,
+                        onToggleBookmarked,
+                    )
+                },
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
@@ -178,14 +186,6 @@ private fun HomeAlbumsContent(
                         description = stringResource(R.string.semantic_play_random_album),
                         enabled = any,
                     ) { close(onPlayRandom) }
-                },
-                options = {
-                    ConfigToggle(
-                        R.drawable.bookmark_filled,
-                        stringResource(R.string.menu_bookmarked_only),
-                        bookmarkedOnly,
-                        onToggle = onToggleBookmarkedOnly,
-                    )
                 },
             )
         },
@@ -217,11 +217,11 @@ private fun HomeAlbumsPreview() = PreviewTheme {
         live = previewAlbums(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
         origins = OriginChoice(),
-        bookmarkedOnly = false,
+        bookmarked = Requirement.NEUTRAL,
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
-        onToggleBookmarkedOnly = {},
+        onToggleBookmarked = {},
         onOpen = {},
         onRandom = {},
         onPlayRandom = {},

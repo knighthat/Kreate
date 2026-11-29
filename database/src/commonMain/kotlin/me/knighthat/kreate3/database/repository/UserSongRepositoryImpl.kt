@@ -33,6 +33,7 @@ import me.knighthat.kreate3.database.dao.UserSongDao
 import me.knighthat.kreate3.database.inTransaction
 import me.knighthat.kreate3.database.model.DislikedSong
 import me.knighthat.kreate3.database.model.DownloadedSong
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.UserSong
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.paging.SortOrder
@@ -59,32 +60,32 @@ internal class UserSongRepositoryImpl(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
         excluded: Set<Origin>,
-        withDisliked: Boolean,
+        disliked: Requirement,
         query: String,
     ): Flow<PagingData<UserSongView>> =
         paged(
             order.toOrderBy(),
             filter = librarySearch(origins, excluded, query),
-            includeDisliked = withDisliked,
+            disliked = disliked,
         ) { it.bindSearch(query) }
 
     override suspend fun list(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
         excluded: Set<Origin>,
-        withDisliked: Boolean,
+        disliked: Requirement,
         query: String,
     ) = listed(
         order.toOrderBy(),
         filter = librarySearch(origins, excluded, query),
-        includeDisliked = withDisliked,
+        disliked = disliked,
     ) { it.bindSearch(query) }
 
     override fun observeList(
         order: SortOrder<UserSongSort>,
         origins: Set<Origin>,
         excluded: Set<Origin>,
-        withDisliked: Boolean,
+        disliked: Requirement,
         query: String,
     ): Flow<List<UserSongView>> =
         scope.observe(emptyList()) { userId ->
@@ -94,7 +95,7 @@ internal class UserSongRepositoryImpl(
                     order.toOrderBy(),
                     filter = librarySearch(origins, excluded, query),
                     bind = { it.bindSearch(query) },
-                    includeDisliked = withDisliked,
+                    disliked = disliked,
                 )
             ).map { rows -> rows.map(UserSongViewEntity::toModel) }
         }
@@ -238,7 +239,7 @@ internal class UserSongRepositoryImpl(
         listed(
             orderBy = "",
             filter = withSearch("AND liked_at < 0 ${originFilter(origins, excluded)}", query),
-            includeDisliked = true,
+            disliked = Requirement.NEUTRAL,
         ) { it.bindSearch(query) }
 
     /**
@@ -254,12 +255,12 @@ internal class UserSongRepositoryImpl(
         orderBy: String,
         filter: String,
         tables: Array<String> = arrayOf("user_song_view"),
-        includeDisliked: Boolean = false,
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
         bind: (SQLiteStatement) -> Unit = {},
     ): Flow<PagingData<UserSongView>> =
         scope.observe(PagingData.empty()) { userId ->
             database.pagedFlow(UserSongViewEntity::toModel, *tables) {
-                userSongDao.paged(query(userId, orderBy, filter, bind, includeDisliked))
+                userSongDao.paged(query(userId, orderBy, filter, bind, disliked))
             }
         }
 
@@ -267,29 +268,35 @@ internal class UserSongRepositoryImpl(
     private suspend fun listed(
         orderBy: String,
         filter: String,
-        includeDisliked: Boolean = false,
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
         bind: (SQLiteStatement) -> Unit = {},
     ): List<UserSongView> =
-        userSongDao.list(query(scope.awaitId(), orderBy, filter, bind, includeDisliked))
+        userSongDao.list(query(scope.awaitId(), orderBy, filter, bind, disliked))
             .map(UserSongViewEntity::toModel)
 
-    /** @param includeDisliked keeps the disliked songs, which no list shows */
+    /** @param disliked whether the disliked songs show, which no list does unless asked */
     private fun query(
         userId: String,
         orderBy: String,
         filter: String,
         bind: (SQLiteStatement) -> Unit,
-        includeDisliked: Boolean = false,
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
     ) = RoomRawQuery(
         sql = """
             SELECT * FROM user_song_view WHERE user_id = ?
-            ${if (includeDisliked) "" else NOT_DISLIKED} $filter $orderBy
+            ${dislikedFilter(disliked)} $filter $orderBy
         """.trimIndent(),
         onBindStatement = {
             it.bindText(1, userId)
             bind(it)
         },
     )
+
+    private fun dislikedFilter(disliked: Requirement) = when (disliked) {
+        Requirement.NEUTRAL -> ""
+        Requirement.MUST_HAVE -> ONLY_DISLIKED
+        Requirement.MUST_NOT_HAVE -> NOT_DISLIKED
+    }
 
     override fun find(songId: String): Flow<UserSongView?> =
         scope.observe(null) { userId ->
@@ -410,7 +417,7 @@ internal class UserSongRepositoryImpl(
                     SortOrder(UserSongSort.ALBUM_POSITION).toOrderBy(),
                     OF_ALBUM,
                     bind = { it.bindText(2, albumId) },
-                    includeDisliked = true,
+                    disliked = Requirement.NEUTRAL,
                 )
             ).map { it.songId }.toMutableList()
             val from = order.indexOf(songId)
@@ -494,6 +501,7 @@ internal class UserSongRepositoryImpl(
 
         // A like is a time, a dislike its time made negative
         const val NOT_DISLIKED = "AND (liked_at IS NULL OR liked_at >= 0)"
+        const val ONLY_DISLIKED = "AND liked_at < 0"
 
         // ?1 user; a dislike is the time it was made, made negative
         const val DISLIKED = """

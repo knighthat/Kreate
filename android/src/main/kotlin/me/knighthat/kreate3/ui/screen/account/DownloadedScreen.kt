@@ -48,16 +48,17 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.screen_title_downloaded
 import me.knighthat.kreate3.constant.QueueAction
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.SongItem
@@ -94,8 +95,8 @@ fun DownloadedScreen(
     val selected by viewModel.origins.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
-    val showDisliked by viewModel.showDisliked.collectAsStateWithLifecycle()
-    val hidesDisliked by viewModel.hidesDisliked.collectAsStateWithLifecycle()
+    val disliked by viewModel.disliked.collectAsStateWithLifecycle()
+    val hiddenByDisliked by viewModel.hiddenByDisliked.collectAsStateWithLifecycle()
     val storage by viewModel.storage.collectAsStateWithLifecycle()
     val unfinished by viewModel.unfinished.collectAsStateWithLifecycle()
     val waitingFor by viewModel.waitingFor.collectAsStateWithLifecycle()
@@ -108,8 +109,8 @@ fun DownloadedScreen(
         choices = choices,
         selected = selected,
         newestFirst = newestFirst,
-        showDisliked = showDisliked,
-        hidesDisliked = hidesDisliked,
+        disliked = disliked,
+        hiddenByDisliked = hiddenByDisliked,
         storage = storage,
         unfinished = unfinished,
         waitingFor = waitingFor,
@@ -135,8 +136,8 @@ private fun DownloadedContent(
     choices: List<Origin>,
     selected: OriginChoice,
     newestFirst: Boolean,
-    showDisliked: Boolean,
-    hidesDisliked: Boolean,
+    disliked: Requirement,
+    hiddenByDisliked: Boolean,
     storage: StorageUse?,
     unfinished: List<UnfinishedRow>,
     waitingFor: DownloadWait?,
@@ -155,11 +156,11 @@ private fun DownloadedContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     // Delete all and the empty text speak of what's shown while some songs are hidden
-    val filtered = !selected.isEmpty || hidesDisliked || query.isNotBlank()
+    val filtered = !selected.isEmpty || hiddenByDisliked || query.isNotBlank()
     val listState = rememberLazyListState()
 
     // Another order or filter starts at the top, coming back to the page keeps the place
-    val shownFilter = "$newestFirst $selected $showDisliked ${query.trim()}"
+    val shownFilter = "$newestFirst $selected $disliked ${query.trim()}"
     var shownQuery by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(shownFilter) {
         if (shownQuery != null && shownQuery != shownFilter) listState.scrollToItem(0)
@@ -267,7 +268,7 @@ private fun DownloadedContent(
             choices = choices,
             origins = selected,
             onToggleOrigin = onToggleOrigin,
-            showDisliked = showDisliked,
+            disliked = disliked,
             onQueue = onQueue,
             onDeleteAll = { confirmDelete = true },
             onToggleDisliked = onToggleDisliked,
@@ -276,8 +277,8 @@ private fun DownloadedContent(
 }
 
 /**
- * The quick actions on the songs shown, the sources shown, Delete all as a row, then whether
- * disliked songs show.
+ * The quick actions on the songs shown, the sources shown and the Disliked chip, then Delete all
+ * as a row.
  */
 @Composable
 private fun DownloadedSheet(
@@ -285,14 +286,21 @@ private fun DownloadedSheet(
     choices: List<Origin>,
     origins: OriginChoice,
     onToggleOrigin: (Origin) -> Unit,
-    showDisliked: Boolean,
+    disliked: Requirement,
     onQueue: (QueueAction) -> Unit,
     onDeleteAll: () -> Unit,
     onToggleDisliked: () -> Unit,
     onDismiss: () -> Unit,
 ) = ConfigSheet(
     onDismiss = onDismiss,
-    filters = originFilters(choices, origins, onToggleOrigin),
+    filters = sheetFilters(choices, origins, onToggleOrigin) {
+        RequirementChip(
+            R.drawable.thumb_down,
+            stringResource(R.string.menu_disliked),
+            disliked,
+            onToggleDisliked,
+        )
+    },
     actions = { close ->
         @Composable
         fun Queue(
@@ -330,14 +338,6 @@ private fun DownloadedSheet(
             R.string.menu_shortcut_add_last,
             R.string.semantic_add_songs_to_end_of_queue,
             QueueAction.ENQUEUE,
-        )
-    },
-    options = {
-        ConfigToggle(
-            R.drawable.thumb_down,
-            stringResource(R.string.menu_show_disliked),
-            showDisliked,
-            onToggle = onToggleDisliked,
         )
     },
     lastEntries = { close ->
@@ -426,8 +426,8 @@ private fun DownloadedSample(storage: StorageUse) {
         choices = listOf(Origin.OPEN_SUBSONIC, Origin.YOUTUBE),
         selected = OriginChoice(),
         newestFirst = true,
-        showDisliked = true,
-        hidesDisliked = false,
+        disliked = Requirement.NEUTRAL,
+        hiddenByDisliked = false,
         storage = storage,
         unfinished = previewUnfinished().take(3),
         waitingFor = null,

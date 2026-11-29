@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import me.knighthat.kreate3.database.model.DownloadedSong
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.DownloadedFile
 import me.knighthat.kreate3.download.SongDownloads
@@ -57,8 +58,8 @@ import org.jetbrains.compose.resources.getString
 /**
  * A whole download: its [item], and [file] saying its size and quality.
  *
- * @property disliked whether the user disliked the song, which only shows with
- * [DownloadedViewModel.showDisliked]
+ * @property disliked whether the user disliked the song, which only shows if
+ * [DownloadedViewModel.disliked] lets it
  */
 @Immutable
 class DownloadedRow(val item: MediaItem, val file: String, val disliked: Boolean)
@@ -66,7 +67,7 @@ class DownloadedRow(val item: MediaItem, val file: String, val disliked: Boolean
 /**
  * The songs the active user downloaded whole, most recently downloaded first, with the room they
  * take and the downloads not whole yet ([DownloadQueueViewModel]). Nothing is kept: the page
- * opens on every origin, newest first, disliked songs hidden.
+ * opens on every origin, newest first, disliked songs left out.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DownloadedViewModel(
@@ -77,7 +78,7 @@ class DownloadedViewModel(
 
     private val _newestFirst = MutableStateFlow(true)
     private val _origins = MutableStateFlow(OriginChoice())
-    private val _showDisliked = MutableStateFlow(false)
+    private val _disliked = MutableStateFlow(Requirement.MUST_NOT_HAVE)
 
     /** Every whole download in the order picked, disliked ones too, `null` until known. */
     private val downloaded: StateFlow<List<DownloadedRow>?> =
@@ -102,13 +103,13 @@ class DownloadedViewModel(
      */
     val search = SearchText()
 
-    /** Whether the songs the user disliked show, which every other list hides. */
-    val showDisliked: StateFlow<Boolean> = _showDisliked.asStateFlow()
+    /** Whether the downloads show by the user's dislike, left out at first like on every list. */
+    val disliked: StateFlow<Requirement> = _disliked.asStateFlow()
 
-    /** Whether some downloads are hidden for being disliked, see [showDisliked]. */
-    val hidesDisliked: StateFlow<Boolean> =
-        combine(downloaded, _showDisliked) { rows, show ->
-            !show && rows.orEmpty().any { it.disliked }
+    /** Whether [disliked] hides some downloads. */
+    val hiddenByDisliked: StateFlow<Boolean> =
+        combine(downloaded, _disliked) { rows, picked ->
+            rows.orEmpty().any { !picked.keeps(it.disliked) }
         }.stateIn(viewModelScope, WHILE_SHOWN, false)
 
     /** The origins to offer a chip for, of downloaded songs, see [OriginChoice.choices]. */
@@ -118,19 +119,19 @@ class DownloadedViewModel(
         }.stateIn(viewModelScope, WHILE_SHOWN, emptyList())
 
     /**
-     * The whole downloads of the origins shown that match the search, and disliked ones if shown,
+     * The whole downloads of the origins shown that match the search and [disliked] keeps,
      * `null` until known.
      */
     val songs: StateFlow<List<DownloadedRow>?> =
         combine(
             downloaded,
             _origins,
-            _showDisliked,
+            _disliked,
             search.query,
-        ) { rows, picked, showDisliked, query ->
+        ) { rows, picked, disliked, query ->
             rows?.filter {
                 picked.keeps(it.item.origin) &&
-                        (showDisliked || !it.disliked) &&
+                        disliked.keeps(it.disliked) &&
                         it.item.matches(query)
             }
         }.flowOn(Dispatchers.Default)
@@ -158,9 +159,8 @@ class DownloadedViewModel(
         _newestFirst.value = !_newestFirst.value
     }
 
-    fun toggleDisliked() {
-        _showDisliked.value = !_showDisliked.value
-    }
+    /** Moves [disliked]'s chip to its next state, see [Requirement.next]. */
+    fun toggleDisliked() = _disliked.update { it.next() }
 
     /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
     fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }

@@ -64,6 +64,7 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.Thumbnail
+import me.knighthat.kreate3.ui.component.Tooltip
 import org.koin.androidx.compose.koinViewModel
 
 /** Changes the title, artists and picture of a song of the library or of a source. */
@@ -293,13 +294,14 @@ private fun EditItemContent(
 
 /** The button that puts a field's original value back. */
 @Composable
-private fun UseOriginal(enabled: Boolean, onClick: () -> Unit) =
-    IconButton(onClick = onClick, enabled = enabled) {
-        Icon(
-            painter = painterResource(R.drawable.restart_alt),
-            contentDescription = stringResource(R.string.action_use_original),
-        )
+private fun UseOriginal(enabled: Boolean, onClick: () -> Unit) {
+    val description = stringResource(R.string.action_use_original)
+    Tooltip(description) {
+        IconButton(onClick = onClick, enabled = enabled) {
+            Icon(painterResource(R.drawable.restart_alt), contentDescription = description)
+        }
     }
+}
 
 /**
  * A picture with a pencil on its corner that picks another one, on a background that lets the
@@ -322,21 +324,26 @@ internal fun EditablePicture(
         )
         // Without [onPick] the picture can't be changed, it only shows
         if (onPick != null) {
-            // On the corner, over the picture, it picks another one
-            FilledIconButton(
-                onClick = onPick,
-                enabled = enabled,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-                ),
-                modifier = Modifier
+            val description = stringResource(R.string.action_choose_image)
+            // On the corner, over the picture, it picks another one. The box places it, a
+            // tooltip takes no place of its own
+            Box(
+                Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(8.dp),
+                    .padding(8.dp)
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.edit),
-                    contentDescription = stringResource(R.string.action_choose_image),
-                )
+                Tooltip(description) {
+                    FilledIconButton(
+                        onClick = onPick,
+                        enabled = enabled,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                                .copy(alpha = 0.6f),
+                        ),
+                    ) {
+                        Icon(painterResource(R.drawable.edit), contentDescription = description)
+                    }
+                }
             }
         }
     }

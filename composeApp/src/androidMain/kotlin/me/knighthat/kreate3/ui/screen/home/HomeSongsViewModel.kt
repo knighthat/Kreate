@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.download.SongDownloads
@@ -54,31 +55,56 @@ import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
 
 /**
- * What the Songs tab shows on top of its origins, all off at first. They live with the view
- * model, as long as the tab is in the back stack.
+ * What the Songs tab shows on top of its origins, disliked songs left out at first, the rest
+ * neutral. They live with the view model, as long as the tab is in the back stack.
  *
- * @property withDisliked shows the songs the user disliked too
- * @property cachedOnly only the songs with a whole copy in the cache
- * @property downloadedOnly only the songs the user downloaded; the sheet never turns it on with
- * [cachedOnly]
+ * @property disliked whether the songs show by the user's dislike
+ * @property cached whether they show by having a whole copy in the cache
+ * @property downloaded whether they show by being downloaded; never [Requirement.MUST_HAVE]
+ * together with [cached], no song is both
  */
 data class SongFilters(
-    val withDisliked: Boolean = false,
-    val cachedOnly: Boolean = false,
-    val downloadedOnly: Boolean = false,
+    val disliked: Requirement = Requirement.MUST_NOT_HAVE,
+    val cached: Requirement = Requirement.NEUTRAL,
+    val downloaded: Requirement = Requirement.NEUTRAL,
 ) {
 
-    /** Whether only the songs kept on the device show. */
-    val keptOnly: Boolean
-        get() = cachedOnly || downloadedOnly
+    /** Whether the songs shown depend on where each is kept on the device. */
+    val readsStorage: Boolean
+        get() = cached != Requirement.NEUTRAL || downloaded != Requirement.NEUTRAL
 
     /** Whether [song] shows, where [storage] says each song is kept ([KeptSongs.songs]). */
     fun keeps(song: MediaItem, storage: Map<String, SongStorage>): Boolean {
-        if (!keptOnly) return true
+        if (!readsStorage) return true
         val kept = song.origin?.let { storage[SongDownloads.key(it, song.mediaId)] }
-        return (cachedOnly && kept == SongStorage.CACHED)
-                || (downloadedOnly && kept == SongStorage.DOWNLOADED)
+        return cached.keeps(kept == SongStorage.CACHED)
+                && downloaded.keeps(kept == SongStorage.DOWNLOADED)
     }
+
+    /** After a tap on the Disliked chip, see [Requirement.next]. */
+    fun nextDisliked(): SongFilters = copy(disliked = disliked.next())
+
+    /**
+     * After a tap on the Cached chip, see [Requirement.next]. One that starts asking for cached
+     * songs stops [downloaded] asking for downloaded ones.
+     */
+    fun nextCached(): SongFilters {
+        val next = cached.next()
+        return copy(cached = next, downloaded = downloaded.besides(next))
+    }
+
+    /** [nextCached] of the Downloaded chip. */
+    fun nextDownloaded(): SongFilters {
+        val next = downloaded.next()
+        return copy(downloaded = next, cached = cached.besides(next))
+    }
+
+    // Two that must both be had would leave no song, the older one turns neutral
+    private fun Requirement.besides(other: Requirement): Requirement =
+        if (this == Requirement.MUST_HAVE && other == Requirement.MUST_HAVE)
+            Requirement.NEUTRAL
+        else
+            this
 }
 
 /**
@@ -116,23 +142,23 @@ class HomeSongsViewModel(
     /** Whether the user's pull to refresh is waiting for the libraries, see [pull]. */
     val pulling: StateFlow<Boolean> = _pulling.asStateFlow()
 
-    /** What the library is read by: the origins picked, disliked songs or not, the search. */
+    /** What the library is read by: the origins picked, the Disliked chip, the search. */
     private val picks =
         combine(
             filter.choice,
-            _filters.map { it.withDisliked }.distinctUntilChanged(),
+            _filters.map { it.disliked }.distinctUntilChanged(),
             search.query,
             ::Triple,
         )
 
-    /** The library's songs a page at a time, shown unless [keptOnlySongs] holds a list. */
+    /** The library's songs a page at a time, shown unless [storageSongs] holds a list. */
     val songs: Flow<PagingData<MediaItem>> =
         picks
-            .flatMapLatest { (picked, withDisliked, query) ->
+            .flatMapLatest { (picked, disliked, query) ->
                 songRepository.all(
                     origins = picked.shown,
                     excluded = picked.excluded,
-                    withDisliked = withDisliked,
+                    disliked = disliked,
                     query = query,
                 )
             }
@@ -140,16 +166,16 @@ class HomeSongsViewModel(
             .cachedIn(viewModelScope)
 
     /**
-     * The songs shown while Cached only or Downloaded only is on, all at once; `null` while
-     * neither is, and until they are read. Where a song is kept isn't in the database, so it
+     * The songs shown while the Cached or Downloaded chip isn't neutral, all at once; `null`
+     * while both are, and until they are read. Where a song is kept isn't in the database, so it
      * can't be paged by it. Picked from the pages instead, the list would collapse when the
      * library changes, as a download makes it: only a stretch of it is loaded again, and few
      * of those songs may be kept.
      */
-    val keptOnlySongs: StateFlow<List<MediaItem>?> =
-        _filters.map { it.keptOnly }
+    val storageSongs: StateFlow<List<MediaItem>?> =
+        _filters.map { it.readsStorage }
             .distinctUntilChanged()
-            .flatMapLatest { keptOnly -> if (keptOnly) pickKept() else flowOf(null) }
+            .flatMapLatest { reads -> if (reads) pickByStorage() else flowOf(null) }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, WHILE_SHOWN, null)
 
@@ -191,7 +217,7 @@ class HomeSongsViewModel(
                 .list(
                     origins = filter.choice.value.shown,
                     excluded = filter.choice.value.excluded,
-                    withDisliked = filters.withDisliked,
+                    disliked = filters.disliked,
                     query = search.current,
                 )
                 .mapNotNull { it.toMediaItem() }
@@ -199,13 +225,13 @@ class HomeSongsViewModel(
         }
 
     /** The songs of [picks] the filters keep, again as the library or what is kept changes. */
-    private fun pickKept(): Flow<List<MediaItem>> {
+    private fun pickByStorage(): Flow<List<MediaItem>> {
         val library = picks
-            .flatMapLatest { (picked, withDisliked, query) ->
+            .flatMapLatest { (picked, disliked, query) ->
                 songRepository.observeList(
                     origins = picked.shown,
                     excluded = picked.excluded,
-                    withDisliked = withDisliked,
+                    disliked = disliked,
                     query = query,
                 )
             }

@@ -424,6 +424,7 @@ fun KreateApp(
                             onSelect = topLevel::switchTab,
                             type = tabNavigation,
                             itemModifier = { if (it == Tab.SONGS) holdSongs else Modifier },
+                            heldTab = Tab.SONGS,
                             iconOverlay = {
                                 if (it == Tab.SONGS) recognition?.let { r -> ListenOverlay(r) }
                             },

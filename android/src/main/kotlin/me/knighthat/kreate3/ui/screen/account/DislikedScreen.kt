@@ -230,7 +230,7 @@ private fun DislikedContent(
     if (configuring)
         ConfigSheet(
             onDismiss = { configuring = false },
-            filters = originFilters(choices, selected, onToggleOrigin),
+            filters = sheetFilters(choices, selected, onToggleOrigin),
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_down_outline,

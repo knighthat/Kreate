@@ -27,6 +27,7 @@ import me.knighthat.kreate3.database.ActiveUser
 import me.knighthat.kreate3.database.AppDatabase
 import me.knighthat.kreate3.database.dao.UserAlbumDao
 import me.knighthat.kreate3.database.inTransaction
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.UserAlbum
 import me.knighthat.kreate3.database.model.UserAlbumView
 import me.knighthat.kreate3.database.paging.SortOrder
@@ -52,11 +53,11 @@ internal class UserAlbumRepositoryImpl(
     override fun all(
         order: SortOrder<UserAlbumSort>,
         origins: Set<Origin>,
-        bookmarkedOnly: Boolean,
+        bookmarked: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): Flow<PagingData<UserAlbumView>> =
-        paged(order, filter = filter(origins, excluded, bookmarkedOnly, query)) {
+        paged(order, filter = filter(origins, excluded, bookmarked, query)) {
             it.bindSearch(query)
         }
 
@@ -83,7 +84,7 @@ internal class UserAlbumRepositoryImpl(
 
     override suspend fun count(
         origins: Set<Origin>,
-        bookmarkedOnly: Boolean,
+        bookmarked: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): Int {
@@ -92,7 +93,7 @@ internal class UserAlbumRepositoryImpl(
             RoomRawQuery(
                 sql = """
                     SELECT COUNT(*) FROM user_album_view WHERE user_id = ?
-                    ${filter(origins, excluded, bookmarkedOnly, query)}
+                    ${filter(origins, excluded, bookmarked, query)}
                 """.trimIndent(),
                 onBindStatement = {
                     it.bindText(1, userId)
@@ -104,7 +105,7 @@ internal class UserAlbumRepositoryImpl(
 
     override suspend fun random(
         origins: Set<Origin>,
-        bookmarkedOnly: Boolean,
+        bookmarked: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): UserAlbumView? {
@@ -113,7 +114,7 @@ internal class UserAlbumRepositoryImpl(
             RoomRawQuery(
                 sql = """
                     SELECT * FROM user_album_view WHERE user_id = ?
-                    ${filter(origins, excluded, bookmarkedOnly, query)}
+                    ${filter(origins, excluded, bookmarked, query)}
                     ORDER BY RANDOM() LIMIT 1
                 """.trimIndent(),
                 onBindStatement = {
@@ -263,15 +264,20 @@ internal class UserAlbumRepositoryImpl(
 
         // A bookmark is a time, -1 is a dislike
         const val BOOKMARKED = "AND bookmarked_at >= 0"
+        const val NOT_BOOKMARKED = "AND (bookmarked_at IS NULL OR bookmarked_at < 0)"
 
         /** @param query adds [SEARCH] unless blank, see [bindSearch] */
         fun filter(
             origins: Set<Origin>,
             excluded: Set<Origin>,
-            bookmarkedOnly: Boolean,
+            bookmarked: Requirement,
             query: String = "",
         ) = originFilter(origins, excluded) +
-                (if (bookmarkedOnly) " $BOOKMARKED" else "") +
+                when (bookmarked) {
+                    Requirement.NEUTRAL -> ""
+                    Requirement.MUST_HAVE -> " $BOOKMARKED"
+                    Requirement.MUST_NOT_HAVE -> " $NOT_BOOKMARKED"
+                } +
                 if (query.isBlank()) "" else " $SEARCH"
     }
 }

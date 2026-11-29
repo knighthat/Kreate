@@ -69,6 +69,7 @@ import me.knighthat.kreate3.composeapp.resources.action_search
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.QueueAction
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playlist.CreatedPlaylist
 import me.knighthat.kreate3.playlist.ImportStep
@@ -78,7 +79,6 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.source.youtube.searchTime
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.CreatePlaylistButton
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.ImportingPlaylistItem
@@ -87,10 +87,11 @@ import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PendingPlaylistItem
 import me.knighthat.kreate3.ui.component.PlaylistItem
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewPlaylists
 import me.knighthat.kreate3.ui.component.rememberQueueActions
-import me.knighthat.kreate3.ui.screen.account.originFilters
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -124,7 +125,7 @@ fun HomePlaylistsScreen(
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val offersMonthly by viewModel.offersMonthly.collectAsStateWithLifecycle()
-    val monthlyOnly by viewModel.monthlyOnly.collectAsStateWithLifecycle()
+    val monthly by viewModel.monthly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
     val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_playlists)
@@ -164,12 +165,12 @@ fun HomePlaylistsScreen(
         live = live,
         choices = choices,
         origins = origins,
-        monthlyOnly = monthlyOnly,
+        monthly = monthly,
         offersMonthly = offersMonthly,
         onToggleOrigin = viewModel.filter::toggle,
         query = query,
         onQueryChange = viewModel.search::type,
-        onToggleMonthlyOnly = viewModel::toggleMonthlyOnly,
+        onToggleMonthly = viewModel::toggleMonthly,
         onOpen = onOpen,
         onRandom = {
             scope.launch {
@@ -324,8 +325,8 @@ private fun Resources.roughLength(length: Duration): String {
  * @param importing the playlists of files not made yet, above all the others
  * @param created the playlists just made on YouTube that it doesn't list yet, under [importing]
  * @param live the playlists of the external sources, after the ones of the database
- * @param monthlyOnly whether only the monthly playlists show
- * @param offersMonthly whether [monthlyOnly] can be changed: the app's own playlists show
+ * @param monthly whether the playlists show by being monthly ones
+ * @param offersMonthly whether [monthly] can be changed: the app's own playlists show
  * @param onImport asks for a playlist file to make local playlists of
  */
 @Composable
@@ -336,12 +337,12 @@ private fun HomePlaylistsContent(
     live: List<MediaItem>,
     choices: List<Origin>,
     origins: OriginChoice,
-    monthlyOnly: Boolean,
+    monthly: Requirement,
     offersMonthly: Boolean,
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
-    onToggleMonthlyOnly: () -> Unit,
+    onToggleMonthly: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
     onPlayRandom: () -> Unit,
@@ -376,7 +377,15 @@ private fun HomePlaylistsContent(
             val any = playlists.itemCount > 0 || live.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
-                filters = originFilters(choices, origins, onToggleOrigin),
+                filters = sheetFilters(choices, origins, onToggleOrigin) {
+                    RequirementChip(
+                        R.drawable.date_range,
+                        stringResource(R.string.menu_monthly),
+                        monthly,
+                        onToggleMonthly,
+                        enabled = offersMonthly,
+                    )
+                },
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
@@ -396,15 +405,6 @@ private fun HomePlaylistsContent(
                         R.drawable.upload,
                         stringResource(R.string.menu_import_from_file),
                     ) { close(onImport) }
-                },
-                options = {
-                    ConfigToggle(
-                        R.drawable.date_range,
-                        stringResource(R.string.menu_monthly_only),
-                        monthlyOnly,
-                        enabled = offersMonthly,
-                        onToggle = onToggleMonthlyOnly,
-                    )
                 },
             )
         },
@@ -465,12 +465,12 @@ private fun HomePlaylistsPreview() = PreviewTheme {
         live = previewPlaylists(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
         origins = OriginChoice(),
-        monthlyOnly = false,
+        monthly = Requirement.NEUTRAL,
         offersMonthly = true,
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
-        onToggleMonthlyOnly = {},
+        onToggleMonthly = {},
         onOpen = {},
         onRandom = {},
         onPlayRandom = {},

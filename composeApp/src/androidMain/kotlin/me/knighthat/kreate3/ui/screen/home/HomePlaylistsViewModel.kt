@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Notifier
@@ -89,11 +90,11 @@ class HomePlaylistsViewModel(
         liveItems = remote.items,
     )
 
-    private val _monthlyOnly = MutableStateFlow(false)
+    private val _monthly = MutableStateFlow(Requirement.NEUTRAL)
 
     /**
-     * Whether the monthly playlists can be picked alone: they are the app's own, only while the
-     * user has some and the origin filter shows them.
+     * Whether playlists can be picked by being monthly ones: those are the app's own, only while
+     * the user has some of its own and the origin filter shows them.
      */
     val offersMonthly: StateFlow<Boolean> =
         combine(playlistRepository.origins(), filter.choice) { stored, picked ->
@@ -101,15 +102,17 @@ class HomePlaylistsViewModel(
         }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /**
-     * Whether the tab shows only the monthly playlists, off at first. It lives with the view model,
-     * as long as the tab is in the back stack; it is kept while [offersMonthly] is off, and applies
-     * again once it is on.
+     * Whether the tab's playlists show by being monthly ones, neutral at first. It lives with the
+     * view model, as long as the tab is in the back stack; it is kept while [offersMonthly] is off,
+     * and applies again once it is on.
      */
-    val monthlyOnly: StateFlow<Boolean> = _monthlyOnly.asStateFlow()
+    val monthly: StateFlow<Requirement> = _monthly.asStateFlow()
 
     // The filter as it applies
-    private val monthly = combine(_monthlyOnly, offersMonthly) { only, offered -> only && offered }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val appliedMonthly =
+        combine(_monthly, offersMonthly) { picked, offered ->
+            if (offered) picked else Requirement.NEUTRAL
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, Requirement.NEUTRAL)
 
     /**
      * What the search bar holds: the tab shows only the playlists whose name contains it, every
@@ -117,11 +120,11 @@ class HomePlaylistsViewModel(
      */
     val search = SearchText()
 
-    val playlists = combine(filter.choice, monthly, search.query, ::Triple)
+    val playlists = combine(filter.choice, appliedMonthly, search.query, ::Triple)
         .flatMapLatest { (picked, only, query) ->
             playlistRepository.all(
                 origins = picked.shown,
-                monthlyOnly = only,
+                monthly = only,
                 excluded = picked.excluded,
                 query = query,
             )
@@ -132,8 +135,8 @@ class HomePlaylistsViewModel(
     /** The playlists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
         // None of them is monthly
-        combine(filter.live, monthly, search.query) { list, only, query ->
-            if (only) emptyList() else list.filter { it.matches(query) }
+        combine(filter.live, appliedMonthly, search.query) { list, only, query ->
+            if (only.keeps(false)) list.filter { it.matches(query) } else emptyList()
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /**
@@ -150,10 +153,10 @@ class HomePlaylistsViewModel(
         combine(
             createdPlaylists.waiting,
             filter.choice,
-            monthly,
+            appliedMonthly,
             search.query,
         ) { list, picked, only, query ->
-            if (only || !picked.keeps(Origin.YOUTUBE))
+            if (!only.keeps(false) || !picked.keeps(Origin.YOUTUBE))
                 emptyList()
             else
                 list.filter { query.isEmpty() || it.name.contains(query, ignoreCase = true) }
@@ -188,13 +191,13 @@ class HomePlaylistsViewModel(
     /** Fetches them again because the user pulled the list down. */
     fun pull() = remote.pull()
 
-    /** Turns [monthlyOnly] around. */
-    fun toggleMonthlyOnly() = _monthlyOnly.update { !it }
+    /** Moves [monthly]'s chip to its next state, see [Requirement.next]. */
+    fun toggleMonthly() = _monthly.update { it.next() }
 
     /** One playlist of the list at random, `null` when the list is empty. */
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
-        val only = monthly.value
+        val only = appliedMonthly.value
         val query = search.current
         val stored = playlistRepository.count(picked.shown, only, picked.excluded, query)
         return pickRandom(stored, live.value) {

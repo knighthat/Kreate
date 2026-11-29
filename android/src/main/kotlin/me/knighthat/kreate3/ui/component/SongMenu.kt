@@ -978,7 +978,7 @@ internal fun MenuRow(
 
 /**
  * A [LabeledIconButton] that is on or off: [setIcon] in the primary color while [isSet],
- * [unsetIcon] otherwise.
+ * [unsetIcon] otherwise. Like it, its [Tooltip] shows the [description].
  */
 @Composable
 internal fun LabeledIconToggle(
@@ -991,8 +991,13 @@ internal fun LabeledIconToggle(
     showLabel: Boolean = !LocalIconOnly.current,
     onClick: () -> Unit,
 ) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    IconToggleButton(checked = isSet, onCheckedChange = { onClick() }, enabled = enabled) {
-        Icon(painterResource(if (isSet) setIcon else unsetIcon), contentDescription = description)
+    Tooltip(description) {
+        IconToggleButton(checked = isSet, onCheckedChange = { onClick() }, enabled = enabled) {
+            Icon(
+                painterResource(if (isSet) setIcon else unsetIcon),
+                contentDescription = description
+            )
+        }
     }
     if (showLabel) ButtonLabel(label, enabled)
 }
@@ -1004,7 +1009,7 @@ internal fun LabeledIconToggle(
  * @param label a word or two, shown under the icon unless [showLabel] is off (while
  * [LocalIconOnly])
  * @param description what the button does, read by screen readers in place of [label] and shown
- * in the [Tooltip] of a button without its label
+ * in the [Tooltip]
  */
 @Composable
 internal fun LabeledIconButton(
@@ -1016,7 +1021,7 @@ internal fun LabeledIconButton(
     loading: Boolean = false,
     onClick: () -> Unit,
 ) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    val button = @Composable {
+    Tooltip(description) {
         IconButton(onClick = onClick, enabled = enabled) {
             if (loading)
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -1024,13 +1029,7 @@ internal fun LabeledIconButton(
                 Icon(painterResource(icon), contentDescription = description)
         }
     }
-    // The label under it names it already
-    if (showLabel) {
-        button()
-        ButtonLabel(label, enabled)
-    } else {
-        Tooltip(description, content = button)
-    }
+    if (showLabel) ButtonLabel(label, enabled)
 }
 
 @Composable

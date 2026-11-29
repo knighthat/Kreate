@@ -17,7 +17,10 @@ ui/component/ (shared composables; each file that draws something ends with its 
   `BookmarkButton`/`FollowButton` (filled in the primary color while set), `MoreSheetButton` (⋮ that
   opens a `ConfigSheet`, the artist pages'), `TileButton` (
   big icon+title+subtitle tile with busy spinner; wizard restore, Backup
-  settings) (`.claude/rules/ui.md`).
+  settings), `NavigationIcon` (a bar's or rail's button icon, named in a tooltip), `Tooltip` +
+  `rememberTooltipPlacement` (`TooltipPlacement`: a bubble near a window's side lines up with its
+  button's edge, so the pointer is on the button)
+  (`.claude/rules/ui.md`).
 - `SongItem.kt`, `AlbumItem.kt`, `ArtistItem.kt`, `PlaylistItem.kt` — list/grid items. `SongItem`
   long-press opens the song menu (`hasMenu = false` in QueuePage, `menuActions` for list-specific
   rows, `trailing` in place of the length, like History's play times); `SongRow` draws both the row
@@ -35,7 +38,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   software's name from `OpenSubsonicServer`, else `source_opensubsonic`); `Resources` variant for
   messages, composable one (reads `Preferences`) for screens to pass to their content.
 - `ConfigSheet.kt` — `ConfigSheet` (a screen's options: a row of `LabeledIconButton` actions given
-  `close`, at most 4, then `filters` (source chips), then `entries` and `lastEntries` under a
+  `close`, at most 4, then `filters` (filter chips), then `entries` and `lastEntries` under a
   divider, options (toggles) last
   under another; opens halfway when taller than half the screen), `ConfigToggle` (row with a
   trailing `Switch`),
@@ -169,8 +172,11 @@ ui/component/ (shared composables; each file that draws something ends with its 
   changes go out through `onTextChange`),
   home toolbars' `search` slot; `SearchBarToggle` (the sheets' switch for a bar hidden at first:
   playlist pages, "Songs by").
+- `RequirementChip.kt` — `RequirementChip` (filter chip of a `Requirement`: neutral, must have
+  (selected), must not have (error color, X icon); a `FilterIconButton` while Icon only),
+  `FilterChips` (the wrapping row of them).
 - `IconOnly.kt` — `LocalIconOnly` (provided in `KreateApp` from `Preferences.ICON_ONLY`, false in
-  previews): bottom bar drops its text, sheets' source chips become `FilterIconButton`s (primary
+  previews): bottom bar drops its text, sheets' filter chips become `FilterIconButton`s (primary
   on / error excluded / 38% onSurface off), `QueuePlayButton` becomes a FilledIconButton;
   icons carry the content description.
 - `PreviewSamples.kt` (sample data, `previewItem` with album/media type/reaction for badges,

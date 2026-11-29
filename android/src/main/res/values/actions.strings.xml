@@ -108,16 +108,22 @@
     <string name="menu_shortcut_shuffle">Shuffle</string>
     <!-- Label under a button, one short word: opens an album, artist or playlist picked at random -->
     <string name="menu_shortcut_random">Random</string>
-    <string name="menu_show_disliked">Show disliked</string>
-    <string name="menu_cached_only">Cached only</string>
-    <string name="menu_downloaded_only">Downloaded only</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <string name="menu_disliked">Disliked</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <string name="menu_cached">Cached</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <string name="menu_downloaded">Downloaded</string>
     <!-- A switch in a playlist's menu: puts a download button over each song's cover -->
     <string name="menu_download">Download</string>
     <!-- Switch in a page's menu that shows a search bar on the page, to narrow the songs it lists -->
     <string name="menu_search_bar">Search bar</string>
-    <string name="menu_bookmarked_only">Bookmarked only</string>
-    <string name="menu_followed_only">Followed only</string>
-    <string name="menu_monthly_only">Monthly only</string>
+    <!-- Filter chip in the albums' menu. Tapped, it goes from every album, to only the bookmarked ones, to leaving them out (an X) -->
+    <string name="menu_bookmarked">Bookmarked</string>
+    <!-- Filter chip in the artists' menu. Tapped, it goes from every artist, to only the followed ones, to leaving them out (an X) -->
+    <string name="menu_followed">Followed</string>
+    <!-- Filter chip in the playlists' menu, about the playlists the app makes for each month. Tapped, it goes from every playlist, to only the monthly ones, to leaving them out (an X) -->
+    <string name="menu_monthly">Monthly</string>
     <string name="menu_delete_all">Delete all</string>
     <!-- Label under a button, one short word: takes the dislike from every song listed -->
     <string name="menu_shortcut_undislike">Undislike</string>

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -68,13 +69,13 @@ class HomeAlbumsViewModel(
         liveItems = remote.items,
     )
 
-    private val _bookmarkedOnly = MutableStateFlow(false)
+    private val _bookmarked = MutableStateFlow(Requirement.NEUTRAL)
 
     /**
-     * Whether the tab shows only the albums the user bookmarked, off at first. It lives with the
+     * Whether the tab's albums show by the user's bookmark, neutral at first. It lives with the
      * view model, as long as the tab is in the back stack.
      */
-    val bookmarkedOnly: StateFlow<Boolean> = _bookmarkedOnly.asStateFlow()
+    val bookmarked: StateFlow<Requirement> = _bookmarked.asStateFlow()
 
     /**
      * What the search bar holds: the tab shows only the albums whose title or artists contain it, every
@@ -82,11 +83,11 @@ class HomeAlbumsViewModel(
      */
     val search = SearchText()
 
-    val albums = combine(filter.choice, _bookmarkedOnly, search.query, ::Triple)
+    val albums = combine(filter.choice, _bookmarked, search.query, ::Triple)
         .flatMapLatest { (picked, only, query) ->
             albumRepository.all(
                 origins = picked.shown,
-                bookmarkedOnly = only,
+                bookmarked = only,
                 excluded = picked.excluded,
                 query = query,
             )
@@ -96,8 +97,8 @@ class HomeAlbumsViewModel(
 
     /** The albums of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
-        combine(filter.live, _bookmarkedOnly, search.query) { list, only, query ->
-            list.filter { (!only || it.isBookmarked) && it.matches(query) }
+        combine(filter.live, _bookmarked, search.query) { list, only, query ->
+            list.filter { only.keeps(it.isBookmarked) && it.matches(query) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /** Whether the user's pull to refresh is waiting for the items of the external sources. */
@@ -112,13 +113,13 @@ class HomeAlbumsViewModel(
     /** Fetches them again because the user pulled the list down. */
     fun pull() = remote.pull()
 
-    /** Turns [bookmarkedOnly] around. */
-    fun toggleBookmarkedOnly() = _bookmarkedOnly.update { !it }
+    /** Moves [bookmarked]'s chip to its next state, see [Requirement.next]. */
+    fun toggleBookmarked() = _bookmarked.update { it.next() }
 
     /** One album of the list at random, `null` when the list is empty. */
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
-        val only = _bookmarkedOnly.value
+        val only = _bookmarked.value
         val query = search.current
         return pickRandom(
             albumRepository.count(picked.shown, only, picked.excluded, query),

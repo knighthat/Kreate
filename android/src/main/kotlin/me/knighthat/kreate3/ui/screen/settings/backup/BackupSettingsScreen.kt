@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
@@ -44,13 +43,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.MessageHost
+import me.knighthat.kreate3.ui.component.NavigationIcon
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.TileButton
@@ -132,13 +131,7 @@ private fun BackupSettingsContent(
                             selected = it == shown,
                             onClick = { picked = it },
                             enabled = it != BackupTab.REMOTE || remoteActive,
-                            icon = {
-                                Icon(
-                                    painter = painterResource(it.icon),
-                                    // Without the text, the icon has to name the tab
-                                    contentDescription = if (iconOnly) label else null,
-                                )
-                            },
+                            icon = { NavigationIcon(it.icon, label) },
                             label = if (iconOnly) null else ({ Text(label) }),
                         )
                     }

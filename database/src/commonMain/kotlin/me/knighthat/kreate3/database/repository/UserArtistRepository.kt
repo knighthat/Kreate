@@ -21,6 +21,7 @@ package me.knighthat.kreate3.database.repository
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 import me.knighthat.kreate3.database.model.Artist
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.UserArtist
 import me.knighthat.kreate3.database.model.UserArtistView
 import me.knighthat.kreate3.database.paging.SortDirection
@@ -41,13 +42,13 @@ interface UserArtistRepository {
      *
      * @param origins only the artists from these, every artist when empty
      * @param excluded never the artists from these, even when in [origins]
-     * @param followedOnly only the artists the user follows
+     * @param followed whether the artists show by the user following them
      * @param query only the artists whose name contains it, every one when blank
      */
     fun all(
         order: SortOrder<UserArtistSort> = SortOrder(UserArtistSort.NAME),
         origins: Set<Origin> = emptySet(),
-        followedOnly: Boolean = false,
+        followed: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): Flow<PagingData<UserArtistView>>
@@ -69,12 +70,12 @@ interface UserArtistRepository {
      *
      * @param origins only the artists from these, every artist when empty
      * @param excluded never the artists from these, even when in [origins]
-     * @param followedOnly only the artists the user follows
+     * @param followed whether the artists show by the user following them
      * @param query only the artists whose name contains it, every one when blank
      */
     suspend fun count(
         origins: Set<Origin> = emptySet(),
-        followedOnly: Boolean = false,
+        followed: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): Int
@@ -89,12 +90,12 @@ interface UserArtistRepository {
      *
      * @param origins only the artists from these, every artist when empty
      * @param excluded never the artists from these, even when in [origins]
-     * @param followedOnly only the artists the user follows
+     * @param followed whether the artists show by the user following them
      * @param query only the artists whose name contains it, every one when blank
      */
     suspend fun random(
         origins: Set<Origin> = emptySet(),
-        followedOnly: Boolean = false,
+        followed: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): UserArtistView?

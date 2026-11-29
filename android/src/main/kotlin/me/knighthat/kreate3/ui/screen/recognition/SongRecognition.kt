@@ -52,9 +52,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,7 +96,9 @@ import me.knighthat.kreate3.ui.component.ExplicitBadge
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ThemedTooltip
 import me.knighthat.kreate3.ui.component.Thumbnail
+import me.knighthat.kreate3.ui.component.TooltipSide
 import me.knighthat.kreate3.ui.component.rememberOpenLink
+import me.knighthat.kreate3.ui.component.rememberTooltipPlacement
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.utils.hasMicrophonePermission
 import kotlin.time.Duration
@@ -252,10 +252,7 @@ fun ListenOverlay(viewModel: SongRecognitionViewModel) {
         if (listening != null) tooltip.show() else tooltip.dismiss()
     }
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-            TooltipAnchorPosition.Above,
-            spacingBetweenTooltipAndAnchor = BUBBLE_GAP,
-        ),
+        positionProvider = rememberTooltipPlacement(TooltipSide.ABOVE, BUBBLE_GAP),
         tooltip = {
             ThemedTooltip {
                 // Keeps the last value while the bubble fades out

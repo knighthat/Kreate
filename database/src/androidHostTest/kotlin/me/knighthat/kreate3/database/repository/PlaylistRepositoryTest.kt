@@ -26,6 +26,7 @@ import me.knighthat.kreate3.database.asList
 import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.UserPlaylistEntity
 import me.knighthat.kreate3.database.entity.UserSongEntity
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.paging.SongSort
 import me.knighthat.kreate3.database.paging.SortOrder
@@ -263,16 +264,22 @@ internal class PlaylistRepositoryTest : DatabaseTest() {
     }
 
     @Test
-    fun theMonthlyPlaylistsCanShowAlone() = runBlocking {
+    fun theMonthlyPlaylistsCanShowAloneOrBeLeftOut() = runBlocking {
         repository.save(playlist("Mine"))
         repository.save(playlist("2026-10").copy(isMonthly = true))
 
-        val monthly = repository.all(monthlyOnly = true).asList().map { it.name }
+        val only = Requirement.MUST_HAVE
+        val monthly = repository.all(monthly = only).asList().map { it.name }
         assertEquals(listOf("2026-10"), monthly)
-        assertEquals(1, repository.count(monthlyOnly = true))
-        assertEquals("2026-10", repository.random(monthlyOnly = true)?.name)
-        assertEquals(0, repository.count(setOf(Origin.YOUTUBE), monthlyOnly = true))
+        assertEquals(1, repository.count(monthly = only))
+        assertEquals("2026-10", repository.random(monthly = only)?.name)
+        assertEquals(0, repository.count(setOf(Origin.YOUTUBE), monthly = only))
         assertEquals(2, repository.count())
+
+        val none = Requirement.MUST_NOT_HAVE
+        assertEquals(listOf("Mine"), repository.all(monthly = none).asList().map { it.name })
+        assertEquals(1, repository.count(monthly = none))
+        assertEquals("Mine", repository.random(monthly = none)?.name)
     }
 
     @Test

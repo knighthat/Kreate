@@ -23,6 +23,7 @@ import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
 import me.knighthat.kreate3.database.model.DislikedSong
 import me.knighthat.kreate3.database.model.DownloadedSong
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.Song
 import me.knighthat.kreate3.database.model.UserSong
 import me.knighthat.kreate3.database.model.UserSongView
@@ -37,7 +38,7 @@ import me.knighthat.kreate3.model.Origin
  * the shared song lives in [SongRepository].
  *
  * Every list leaves out the songs the user disliked, [dislikedIds] are their ids, unless it is
- * asked to keep them ([all]). [find] still gives them, so a dislike can be taken back.
+ * asked otherwise ([all]). [find] still gives them, so a dislike can be taken back.
  */
 interface UserSongRepository {
 
@@ -47,7 +48,7 @@ interface UserSongRepository {
      *
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
-     * @param withDisliked keeps the songs the user disliked
+     * @param disliked whether the songs the user disliked show, none of them by default
      * @param query only the songs whose title, artists or album contain it, as [search] matches;
      * every song when blank
      */
@@ -55,7 +56,7 @@ interface UserSongRepository {
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
-        withDisliked: Boolean = false,
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
         query: String = "",
     ): Flow<PagingData<UserSongView>>
 
@@ -64,14 +65,14 @@ interface UserSongRepository {
      *
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
-     * @param withDisliked keeps the songs the user disliked
+     * @param disliked whether the songs the user disliked show, none of them by default
      * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     suspend fun list(
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
-        withDisliked: Boolean = false,
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
         query: String = "",
     ): List<UserSongView>
 
@@ -80,7 +81,7 @@ interface UserSongRepository {
         order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
-        withDisliked: Boolean = false,
+        disliked: Requirement = Requirement.MUST_NOT_HAVE,
         query: String = "",
     ): Flow<List<UserSongView>>
 

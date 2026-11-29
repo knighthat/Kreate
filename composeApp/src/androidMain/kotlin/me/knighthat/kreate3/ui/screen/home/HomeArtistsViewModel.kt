@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -63,13 +64,13 @@ class HomeArtistsViewModel(
         liveItems = remote.items,
     )
 
-    private val _followedOnly = MutableStateFlow(false)
+    private val _followed = MutableStateFlow(Requirement.NEUTRAL)
 
     /**
-     * Whether the tab shows only the artists the user follows, off at first. It lives with the view
-     * model, as long as the tab is in the back stack.
+     * Whether the tab's artists show by the user following them, neutral at first. It lives with
+     * the view model, as long as the tab is in the back stack.
      */
-    val followedOnly: StateFlow<Boolean> = _followedOnly.asStateFlow()
+    val followed: StateFlow<Requirement> = _followed.asStateFlow()
 
     /**
      * What the search bar holds: the tab shows only the artists whose name contain it, every
@@ -77,11 +78,11 @@ class HomeArtistsViewModel(
      */
     val search = SearchText()
 
-    val artists = combine(filter.choice, _followedOnly, search.query, ::Triple)
+    val artists = combine(filter.choice, _followed, search.query, ::Triple)
         .flatMapLatest { (picked, only, query) ->
             artistRepository.all(
                 origins = picked.shown,
-                followedOnly = only,
+                followed = only,
                 excluded = picked.excluded,
                 query = query,
             )
@@ -91,8 +92,8 @@ class HomeArtistsViewModel(
 
     /** The artists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
-        combine(filter.live, _followedOnly, search.query) { list, only, query ->
-            list.filter { (!only || it.isFollowed) && it.matches(query) }
+        combine(filter.live, _followed, search.query) { list, only, query ->
+            list.filter { only.keeps(it.isFollowed) && it.matches(query) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /** Whether the user's pull to refresh is waiting for the items of the external sources. */
@@ -107,13 +108,13 @@ class HomeArtistsViewModel(
     /** Fetches them again because the user pulled the list down. */
     fun pull() = remote.pull()
 
-    /** Turns [followedOnly] around. */
-    fun toggleFollowedOnly() = _followedOnly.update { !it }
+    /** Moves [followed]'s chip to its next state, see [Requirement.next]. */
+    fun toggleFollowed() = _followed.update { it.next() }
 
     /** One artist of the list at random, `null` when the list is empty. */
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
-        val only = _followedOnly.value
+        val only = _followed.value
         val query = search.current
         return pickRandom(
             artistRepository.count(picked.shown, only, picked.excluded, query),

@@ -55,19 +55,19 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
+import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
-import me.knighthat.kreate3.ui.screen.account.originFilters
+import me.knighthat.kreate3.ui.screen.account.sheetFilters
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -91,7 +91,7 @@ fun HomeSongsScreen(
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
-    val keptOnlySongs by viewModel.keptOnlySongs.collectAsStateWithLifecycle()
+    val storageSongs by viewModel.storageSongs.collectAsStateWithLifecycle()
     val recognitionEnabled by Preferences.SHAZAM_ENABLED.state.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the songs liked on YouTube are brought up to date
@@ -99,7 +99,7 @@ fun HomeSongsScreen(
 
     HomeSongsContent(
         songs = viewModel.songs.collectAsLazyPagingItems(),
-        keptOnlySongs = keptOnlySongs,
+        storageSongs = storageSongs,
         choices = choices,
         origins = origins,
         filters = filters,
@@ -126,13 +126,13 @@ fun HomeSongsScreen(
 
 /**
  * @param songs the library, a page at a time
- * @param keptOnlySongs shown instead of [songs] unless `null`, see
- * [HomeSongsViewModel.keptOnlySongs]
+ * @param storageSongs shown instead of [songs] unless `null`, see
+ * [HomeSongsViewModel.storageSongs]
  */
 @Composable
 private fun HomeSongsContent(
     songs: LazyPagingItems<MediaItem>,
-    keptOnlySongs: List<MediaItem>?,
+    storageSongs: List<MediaItem>?,
     choices: List<Origin>,
     origins: OriginChoice,
     filters: SongFilters,
@@ -155,7 +155,7 @@ private fun HomeSongsContent(
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     // Spaces around the words don't change the list
-    ScrollToTopOnFilter(listState, songs, keptOnlySongs, Triple(origins, filters, query.trim()))
+    ScrollToTopOnFilter(listState, songs, storageSongs, Triple(origins, filters, query.trim()))
 
     ProvideDownloadProgress(downloadButtons) {
         HomeScaffold(
@@ -169,7 +169,7 @@ private fun HomeSongsContent(
             onRefresh = onRefresh,
             sheet = { onDismiss ->
                 SongsSheet(
-                    keptOnlySongs?.isNotEmpty() ?: (songs.itemCount > 0),
+                    storageSongs?.isNotEmpty() ?: (songs.itemCount > 0),
                     choices,
                     origins,
                     onToggleOrigin,
@@ -197,7 +197,7 @@ private fun HomeSongsContent(
                 contentPadding = padding,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                if (keptOnlySongs == null) {
+                if (storageSongs == null) {
                     items(
                         count = songs.itemCount,
                         key = songs.itemKey { it.mediaId }
@@ -207,7 +207,7 @@ private fun HomeSongsContent(
                         }
                     }
                 } else {
-                    items(keptOnlySongs, key = { it.mediaId }) { song ->
+                    items(storageSongs, key = { it.mediaId }) { song ->
                         LibrarySong(song, downloadButtons) { onSongClick(song) }
                     }
                 }
@@ -217,7 +217,7 @@ private fun HomeSongsContent(
 }
 
 /**
- * A row of the list. One leaving it (Cached only / Downloaded only) fades out and the rows below
+ * A row of the list. One leaving it (a Cached or Downloaded chip) fades out and the rows below
  * slide up, as in the queue.
  *
  * @param downloadButtons whether its cover is a download button ([DownloadCoverOverlay])
@@ -241,23 +241,23 @@ private fun LazyItemScope.LibrarySong(
  * shows again with the same one (coming back from a page, rotation).
  *
  * The list keeps showing the item it showed when its items change, so it jumps again once the
- * filtered songs arrive ([keptOnlySongs], or [songs] while that is `null`), unless the user
+ * filtered songs arrive ([storageSongs], or [songs] while that is `null`), unless the user
  * scrolls first or the filter changes again.
  */
 @Composable
 private fun ScrollToTopOnFilter(
     listState: LazyListState,
     songs: LazyPagingItems<MediaItem>,
-    keptOnlySongs: List<MediaItem>?,
+    storageSongs: List<MediaItem>?,
     filter: Any,
 ) {
     val current by rememberUpdatedState(filter)
-    val currentKept by rememberUpdatedState(keptOnlySongs)
+    val currentStorage by rememberUpdatedState(storageSongs)
     LaunchedEffect(listState, songs) {
         snapshotFlow { current }.drop(1).collectLatest {
             listState.scrollToItem(0)
             val arrived = merge(
-                snapshotFlow { currentKept ?: songs.itemSnapshotList }.drop(1).map { true },
+                snapshotFlow { currentStorage ?: songs.itemSnapshotList }.drop(1).map { true },
                 snapshotFlow { listState.isScrollInProgress }.filter { it }.map { false },
             ).first()
             if (arrived) listState.requestScrollToItem(0)
@@ -266,9 +266,9 @@ private fun ScrollToTopOnFilter(
 }
 
 /**
- * The quick actions on every song shown, the sources the tab shows, recognizing a song (unless
- * [onRecognize] is `null`), then what else the tab shows. Cached only and Downloaded only exclude
- * each other, turning one on turns the other off.
+ * The quick actions on every song shown, the chips of the sources and of what else narrows the
+ * tab ([SongFilters]), recognizing a song (unless [onRecognize] is `null`), then the download
+ * buttons' switch.
  *
  * @param hasSongs whether the tab shows any song; the quick actions are grayed out without one
  * @param choices the sources to offer a chip for, none while there's only one
@@ -328,7 +328,26 @@ private fun SongsSheet(
             close { onAction(QueueAction.ENQUEUE) }
         }
     },
-    filters = originFilters(choices, origins, onToggleOrigin),
+    filters = sheetFilters(choices, origins, onToggleOrigin) {
+        RequirementChip(
+            R.drawable.thumb_down,
+            stringResource(R.string.menu_disliked),
+            filters.disliked,
+            onClick = { onFilter { it.nextDisliked() } },
+        )
+        RequirementChip(
+            R.drawable.cloud_done,
+            stringResource(R.string.menu_cached),
+            filters.cached,
+            onClick = { onFilter { it.nextCached() } },
+        )
+        RequirementChip(
+            R.drawable.downloaded,
+            stringResource(R.string.menu_downloaded),
+            filters.downloaded,
+            onClick = { onFilter { it.nextDownloaded() } },
+        )
+    },
     entries = if (onRecognize == null) {
         null
     } else {
@@ -345,21 +364,6 @@ private fun SongsSheet(
         }
     },
     options = {
-        ConfigToggle(
-            R.drawable.thumb_down,
-            stringResource(R.string.menu_show_disliked),
-            filters.withDisliked,
-        ) { onFilter { it.copy(withDisliked = !it.withDisliked) } }
-        ConfigToggle(
-            R.drawable.cloud_done,
-            stringResource(R.string.menu_cached_only),
-            filters.cachedOnly,
-        ) { onFilter { it.copy(cachedOnly = !it.cachedOnly, downloadedOnly = false) } }
-        ConfigToggle(
-            R.drawable.downloaded,
-            stringResource(R.string.menu_downloaded_only),
-            filters.downloadedOnly,
-        ) { onFilter { it.copy(downloadedOnly = !it.downloadedOnly, cachedOnly = false) } }
         DownloadButtonsToggle(downloadButtons, enabled = downloadButtons || hasSongs) {
             onDownloadButtonsChange(!downloadButtons)
         }
@@ -372,7 +376,7 @@ private fun HomeSongsPreview() = PreviewTheme {
     HomeSongsContent(
         songs = flowOf(PagingData.from(previewSongs() + previewSongs(Origin.YOUTUBE)))
             .collectAsLazyPagingItems(),
-        keptOnlySongs = null,
+        storageSongs = null,
         choices = Origin.entries,
         origins = OriginChoice(shown = setOf(Origin.LOCAL), excluded = setOf(Origin.YOUTUBE)),
         filters = SongFilters(),

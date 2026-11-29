@@ -52,7 +52,7 @@ a settings panel, playback and the player screen are built.
   phone's `Home*ViewModel`s (refresh on each visit like the phone's tabs) through the `internal`
   `LibraryPage` (search results reuse it): `LibraryCard`s in an
   adaptive grid (160 dp min), stored items then live ones, origin `FilterChip`s above while
-  there's a choice. No config sheet (random, play, import, the "… only" filters); an album,
+  there's a choice. No config sheet (random, play, import, the filter chips); an album,
   artist or playlist card opens its detail page (`detailRoute`), a song card plays the library from
   it (a radio while `HOME_SONGS_TAP_RADIO` is on) and opens the player.
 - `ui/component/LibraryCard.kt` — square cover (own picture, a playlist's first song cover, else

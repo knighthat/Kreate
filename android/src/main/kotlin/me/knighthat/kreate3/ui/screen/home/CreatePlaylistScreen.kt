@@ -31,7 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -66,6 +64,7 @@ import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.MessageHost
+import me.knighthat.kreate3.ui.component.NavigationIcon
 import me.knighthat.kreate3.ui.component.PlaybackMiniPlayer
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -227,13 +226,7 @@ private fun CreatePlaylistContent(
                                 selected = it == shown,
                                 onClick = { picked = it },
                                 enabled = !creating,
-                                icon = {
-                                    Icon(
-                                        painter = painterResource(it.icon),
-                                        // Without the text, the icon has to name the place
-                                        contentDescription = if (iconOnly) label else null,
-                                    )
-                                },
+                                icon = { NavigationIcon(it.icon, label) },
                                 label = if (iconOnly) null else ({ Text(label) }),
                             )
                         }

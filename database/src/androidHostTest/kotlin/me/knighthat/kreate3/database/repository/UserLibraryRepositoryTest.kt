@@ -26,6 +26,7 @@ import me.knighthat.kreate3.database.asList
 import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.SongPlaylistMapEntity
 import me.knighthat.kreate3.database.entity.UserPlaylistEntity
+import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.UserAlbum
 import me.knighthat.kreate3.database.model.UserArtist
 import me.knighthat.kreate3.database.model.UserSong
@@ -264,9 +265,18 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         librarySong("kept")
 
         val all = listOf("disliked", "kept")
-        assertEquals(all, songs.all(withDisliked = true).asList().map { it.songId })
-        assertEquals(all, songs.list(withDisliked = true).map { it.songId })
+        val any = Requirement.NEUTRAL
+        assertEquals(all, songs.all(disliked = any).asList().map { it.songId })
+        assertEquals(all, songs.list(disliked = any).map { it.songId })
         assertEquals(listOf("kept"), songs.list().map { it.songId })
+
+        val only = Requirement.MUST_HAVE
+        assertEquals(listOf("disliked"), songs.all(disliked = only).asList().map { it.songId })
+        assertEquals(listOf("disliked"), songs.list(disliked = only).map { it.songId })
+        assertEquals(
+            listOf("disliked"),
+            songs.observeList(disliked = only).first().map { it.songId },
+        )
     }
 
     @Test
@@ -899,15 +909,26 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         artists.save(UserArtist("r1", followSince = liked))
         artists.save(UserArtist("r2"))
 
-        val bookmarked = albums.all(bookmarkedOnly = true).asList().map { it.albumId }
+        val only = Requirement.MUST_HAVE
+        val bookmarked = albums.all(bookmarked = only).asList().map { it.albumId }
         assertEquals(listOf("a1"), bookmarked)
-        assertEquals(1, albums.count(bookmarkedOnly = true))
-        assertEquals("a1", albums.random(bookmarkedOnly = true)?.albumId)
-        assertEquals(0, albums.count(setOf(Origin.LOCAL), bookmarkedOnly = true))
-        assertEquals(listOf("r1"), artists.all(followedOnly = true).asList().map { it.artistId })
-        assertEquals(1, artists.count(followedOnly = true))
-        assertEquals("r1", artists.random(followedOnly = true)?.artistId)
+        assertEquals(1, albums.count(bookmarked = only))
+        assertEquals("a1", albums.random(bookmarked = only)?.albumId)
+        assertEquals(0, albums.count(setOf(Origin.LOCAL), bookmarked = only))
+        assertEquals(listOf("r1"), artists.all(followed = only).asList().map { it.artistId })
+        assertEquals(1, artists.count(followed = only))
+        assertEquals("r1", artists.random(followed = only)?.artistId)
         assertEquals(3, albums.count())
+
+        // A dislike is no bookmark and no follow, like none at all
+        val none = Requirement.MUST_NOT_HAVE
+        assertEquals(
+            listOf("a2", "a3"),
+            albums.all(bookmarked = none).asList().map { it.albumId },
+        )
+        assertEquals(2, albums.count(bookmarked = none))
+        assertEquals(listOf("r2"), artists.all(followed = none).asList().map { it.artistId })
+        assertEquals("r2", artists.random(followed = none)?.artistId)
     }
 
     @Test

@@ -51,12 +51,13 @@ ui/screen/
   of this user's and all users' bytes against `MEDIA3_DOWNLOAD_SIZE`; In progress section shows the
   running downloads and the next in line (else the first one), its See more opens the rest; the
   bar's `ConfigButton` opens
-  `DownloadedSheet` (`ConfigSheet`): Play, Shuffle, Add next, Add last, source chips
-  (`originFilters`), a Delete all row at the end (confirm, only what's shown), then Show disliked; a
+  `DownloadedSheet` (`ConfigSheet`): Play, Shuffle, Add next, Add last, source chips and a
+  Disliked chip (`sheetFilters`), a Delete all row at the end (confirm, only what's shown); a
   `FilterField` item above the songs (where
   the chips were, in memory by `MediaItem.matches`, Play and Delete all take only what it
   finds) (`UserSongRepository.downloaded` includes
-  disliked songs, hidden by default, marked with a thumb when shown); the newest/oldest button stays
+  disliked songs, left out by default, marked with a thumb when shown); the newest/oldest button
+  stays
   in the bar; tap plays the list from the song;
   nothing kept). `DownloadQueueScreen.kt` + `DownloadQueueViewModel.kt`
   (every unfinished download in the order asked for, failed last: state over the darkened cover
@@ -67,7 +68,7 @@ ui/screen/
   extends this one; flows stop 5 s after the screen, `WHILE_SHOWN`).
   `LikedScreen.kt` + `LikedViewModel.kt` (paged `UserSongRepository.liked` by `liked_at`, trailing
   time, newest/oldest button, tap plays the song alone; the bar's
-  `ConfigButton` opens a sheet with Unlike (all shown) and source chips (`originFilters`); a
+  `ConfigButton` opens a sheet with Unlike (all shown) and source chips (`sheetFilters`); a
   `FilterField`
   under the bar (where the chips were, hidden while nothing is liked) narrows the list, Unlike all
   and the empty text (`LikedViewModel.search`); confirm dialog
@@ -118,11 +119,11 @@ ui/screen/
   when it changes; no Clear history (Data settings has one); paused banner with Resume),
   `HistoryGroups.kt` (`HistoryBuckets`: Today, Yesterday, days to 6, weeks to a month, months to a
   year, years up to 50; `spans()` gives each bucket's time span; `HistoryRange` as picker UTC days,
-  presets). `FilterSheet.kt` (filter sheet parts History and Statistics share: `SheetHeader`,
-  `OriginFilter` chips of an `OriginChoice` (`FilterIconButton`s while Icon only; excluded ones red
-  (error color) with an X icon), `originFilters` (the same as a `ConfigSheet`'s `filters`, `null`
-  without choices: the home tabs, Liked, Disliked, Downloaded),
-  `DateRangeFilter` with `RangePreset` chips and an inline `DateRangePicker` up to today).
+  presets). `FilterSheet.kt` (the sheets' filter parts: History's and Statistics' `SheetHeader`,
+  `OriginFilter` (a Source header over the chips of an `OriginChoice`) and `DateRangeFilter` with
+  `RangePreset` chips and an inline `DateRangePicker` up to today; `sheetFilters` (a
+  `ConfigSheet`'s `filters` without headers: the source chips and the other chips in one row, a
+  space below, `null` with neither: the home tabs, Liked, Disliked, Downloaded)).
 - home/ — `HomeScaffold.kt` (collapsing title/toolbar, `contentPadding` added to its bars'; the
   toolbar's `ConfigButton` opens the tab's `sheet`, `actions` sit before it, a `search` bar
   (`FilterField`) fills the room left of them; no chips, every tab's are in its sheet),
@@ -132,19 +133,18 @@ ui/screen/
   off), a `FilterField` in every tab's toolbar (`search`: a `SearchText` in each view model, passed
   as `query` to the repository's `all`/`count`/`random` and matched against the live items with
   `MediaItem.matches`; Playlists also filters the placeholders of just-made YouTube playlists, not
-  the ones being imported), source chips above the entries in every tab's sheet (`originFilters`,
-  only with 2+ sources:
+  the ones being imported), filter chips above the entries in every tab's sheet (`sheetFilters`:
+  source chips, only with 2+ sources:
   off → shown → excluded → off, `HOME_*_EXCLUDED_ORIGINS`, Auto's tabs follow them; Songs: a filter
   change jumps the list to the top, `ScrollToTopOnFilter`); Songs' search bar narrows the list
   and its quick actions to title/artists/album matches (`HomeSongsViewModel.query`,
-  `UserSongRepository.all/list(query)`, kept while the tab is in the back stack); toggles show
-  disliked,
-  cached only, downloaded only (`SongFilters`,
-  cache/download from `SongDownloads.songs`; while either is on the tab shows the whole list
-  `HomeSongsViewModel.keptOnlySongs`, from `UserSongRepository.observeList`, instead of the
-  pages), Download (`DownloadCoverOverlay`, page state); Albums
+  `UserSongRepository.all/list(query)`, kept while the tab is in the back stack); chips Disliked
+  (must not have at first), Cached, Downloaded (`SongFilters`, never must have on both of the last;
+  cache/download from `SongDownloads.songs`; while either isn't neutral the tab shows the whole list
+  `HomeSongsViewModel.storageSongs`, from `UserSongRepository.observeList`, instead of the
+  pages), Download toggle (`DownloadCoverOverlay`, page state); Albums
   open random, play random (songs via
-  `AutoLibrary.songsOf`) + bookmarked only; Artists open random + followed only (live items by their
+  `AutoLibrary.songsOf`) + Bookmarked chip; Artists open random + Followed chip (live items by their
   `isBookmarked`/`isFollowed`); Playlists open random, play random (new playlist is a
   `CreatePlaylistButton` in the toolbar,
   `actions`); list entries
@@ -153,7 +153,7 @@ ui/screen/
   songs?" (playlist name field, Search/Cancel stacked; `answerSearch`) when it is an Exportify file
   (`pendingImport`, both with a
   `searchTime` estimate),
-  `PlaylistImporter` on the app scope, result as a message); + monthly only
+  `PlaylistImporter` on the app scope, result as a message); + Monthly chip
   (grayed out unless local playlists exist and show); filters live in the view model, kept while the
   tab is in the back stack),
   `CreatePlaylistScreen/ViewModel.kt` (route `CreatePlaylist`, from the Playlists tab and the song

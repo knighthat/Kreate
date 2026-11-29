@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.model.Requirement
 
 /**
  * The options of a screen in a sheet: [actions] as a row of buttons, an icon
@@ -67,8 +68,8 @@ import me.knighthat.kreate3.R
  * and then runs what it is given; an action calls it, an option applies at once and leaves the sheet
  * open
  * @param options what applies at once ([ConfigToggle]s, filters), last in the sheet
- * @param filters filters that apply at once and come before the rows, e.g. the Songs tab's source
- * chips; `null` while there's nothing to show
+ * @param filters filter chips, which apply at once and come before the rows, e.g. the Songs tab's
+ * sources; `null` while there's nothing to show
  * @param entries actions less used as rows ([ConfigEntry]), which get `close` like [actions]
  * @param lastEntries rows like [entries] after them, above [options] (Delete all)
  */
@@ -214,9 +215,20 @@ private fun ConfigSheetPreview() = PreviewTheme {
                     LabeledIconButton(R.drawable.shuffle, "Shuffle") {}
                     LabeledIconButton(R.drawable.casino, "Random", enabled = false) {}
                 },
+                filters = {
+                    FilterChips {
+                        RequirementChip(
+                            R.drawable.thumb_down,
+                            "Disliked",
+                            Requirement.MUST_NOT_HAVE,
+                            {},
+                        )
+                        RequirementChip(R.drawable.cloud_done, "Cached", Requirement.NEUTRAL, {})
+                    }
+                },
                 options = {
-                    ConfigToggle(R.drawable.thumb_down, "Show disliked", checked = true) {}
-                    ConfigToggle(R.drawable.cloud_done, "Cached only", checked = false) {}
+                    ConfigToggle(R.drawable.search, "Search bar", checked = true) {}
+                    ConfigToggle(R.drawable.download, "Download", checked = false) {}
                     ConfigToggle(R.drawable.date_range, "Off", checked = false, enabled = false) {}
                 },
             )
@@ -271,7 +283,7 @@ private fun ConfigSheetLastEntriesPreview() = PreviewTheme {
                     LabeledIconButton(R.drawable.playlist_add, "Add last") {}
                 },
                 options = {
-                    ConfigToggle(R.drawable.thumb_down, "Show disliked", checked = false) {}
+                    ConfigToggle(R.drawable.download, "Download", checked = false) {}
                 },
                 lastEntries = { ConfigEntry(R.drawable.delete, "Delete all") {} },
             )

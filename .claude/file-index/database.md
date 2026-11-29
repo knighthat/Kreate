@@ -50,7 +50,9 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   playlist + its `covers` JSON, for `PlaylistRepository.all`). `CleanupDao.kt` has no table of its
   own: deletes unused rows of every user for `CleanupRepository` (`EmptyPlaylistRow`).
 - model/ — public models mirroring entities/views (`Origin`/`LyricsSync` now come from `:model`);
-  `ReleaseType.kt` (album/EP/single, read from the source, never stored);
+  `ReleaseType.kt` (album/EP/single, read from the source, never stored); `Requirement.kt` (what a
+  list asks of one trait: neutral, must have, must not have; `next` for a chip's tap, `keeps`; the
+  repositories' disliked/bookmarked/followed/monthly filters);
   `SourceSong.kt` (a song with its credited artists' ids and shared names in credit order
   (`SourceArtist`) and its album's name, year and cover, no user overrides:
   `SongRepository.sourceValues(ids)`, `SongDao.sourceValues`/`sourceArtists`, for playlist export);

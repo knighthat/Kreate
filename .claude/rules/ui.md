@@ -13,18 +13,21 @@ charts: `.claude/docs/charts.md`.
 - Buttons used on more than one screen (search, profile, settings, back, …) live in
   `ui/component/Buttons.kt` as `XButton(onClick, modifier = Modifier)` wrapping the private
   `IconAction`. Don't inline an `IconButton` in a scaffold; a one-off button can stay in its screen.
-- Icon buttons without a visible label show their `semantic_*` description in a `Tooltip`
-  (`Buttons.kt`) on long press; a button with a long press of its own gets none.
-  `LabeledIconButton` shows one, with its `description`, only while its label is hidden
-  (`LocalIconOnly`). Drag handles get
-  none, the long press would fire mid-drag. Top bars provide
+- Buttons show a `Tooltip` (`Buttons.kt`) on long press, labeled ones too, whatever Icon only
+  says (maintainer, 2026-11-29): an icon button its `semantic_*` description; `LabeledIconButton`
+  and `LabeledIconToggle` their `description`; `NavigationIcon` (bar and rail buttons),
+  `RequirementChip` and `QueuePlayButton` what they are labeled. A button with a long press of its
+  own gets none, nor do drag handles, the long press would fire mid-drag. Top bars provide
   `LocalTooltipSide provides TooltipSide.BELOW` (clear of the status bar); elsewhere it's above.
+  A `TooltipBox` places its bubble with `rememberTooltipPlacement`, never a `TooltipDefaults`
+  position provider, whose pointer shows beside a button near a side of the window (material3
+  1.5.0).
 - `ItemRow` (`ItemParts.kt`) already pads rows (16dp × 6dp): never add padding to `SongItem`,
   `PlaylistItem` or other row items, or horizontal `contentPadding` to a list of them. Grid cards
   (`AlbumItem`, `ArtistItem`) have no padding of their own.
 - Every item of a lazy list or grid shown in the UI is animated: keyed, with
   `Modifier.animateItem()` on the item (`ReorderableItem` already has it), so items that leave,
-  arrive or move fade and slide instead of jumping (Songs tab under Cached only, the queue).
+  arrive or move fade and slide instead of jumping (Songs tab under the Cached chip, the queue).
 - Helpers shared across files are `internal` top-level extensions (
   `internal fun Context.restart()`),
   not companion-object functions; companions are for the class's own constants and factories.
@@ -69,9 +72,13 @@ charts: `.claude/docs/charts.md`.
   it open.
 - Toggles (`ConfigToggle`, and other options that apply at once) always go below every other entry
   of a sheet, separated from the rows above by a divider: pass them as `ConfigSheet`'s `options`,
-  never inside `entries`/`lastEntries` (maintainer, 2026-11-26). The exception is source chips,
-  which go above the entries as `filters` (`originFilters`), never on the screen itself (home
+  never inside `entries`/`lastEntries` (maintainer, 2026-11-26). The exception is filter chips,
+  which go above the entries as `filters` (`sheetFilters`), never on the screen itself (home
   tabs, Liked, Disliked, Downloaded; maintainer, 2026-11-26).
+- What narrows a home tab's or Downloaded's list is a chip of three states (`RequirementChip`:
+  neutral → must have → must not have), not a toggle. Those sheets have no section headers:
+  source chips and the other chips share one wrapping row, sources first, with a space only
+  below it (maintainer, 2026-11-29). History and Statistics keep their headers.
 - A sheet's row of quick action buttons (a `ConfigSheet`'s `actions`, the song and collection
   menus' rows) holds at most 4 buttons; the less used ones beyond that go under it as
   `ConfigEntry` rows with `menu_*` labels. A Delete all row goes last of the entries (`ConfigSheet`
@@ -107,9 +114,9 @@ charts: `.claude/docs/charts.md`.
 - Filters live in the screen's view model: kept while the screen is in the back stack (A > B > C,
   back to B keeps them), off when it is opened again. Never reset them from a `LaunchedEffect`, it
   also runs on coming back from a page and on rotation.
-- Filters that can't apply together turn each other off (Songs' Cached only / Downloaded only); one
-  that can't apply right now is grayed out (`enabled = false`), not hidden (Playlists' Monthly
-  only).
+- Filters that can't apply together turn each other neutral (must have on Songs' Cached and
+  Downloaded); one that can't apply right now is grayed out (`enabled = false`), not hidden
+  (Playlists' Monthly).
 
 ## Navigation
 

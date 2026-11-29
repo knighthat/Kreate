@@ -49,7 +49,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TooltipScope
@@ -62,19 +61,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.window.PopupPositionProvider
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.semantic_settings
 import me.knighthat.kreate3.constant.QueueAction
 import org.jetbrains.compose.resources.stringResource
+
+/** Room between a [Tooltip]'s bubble and its button, Material's. */
+private val TOOLTIP_GAP = 4.dp
 
 /** Alpha of a [FilterIconButton] that isn't selected, the disabled one of Material. */
 private const val UNSELECTED_FILTER_ALPHA = .38f
@@ -90,7 +99,8 @@ val LocalTooltipSide = compositionLocalOf { TooltipSide.ABOVE }
 
 /**
  * Shows [text] in a bubble pointing at [content] from [side] while it is long pressed (hovered
- * with a mouse), for icon buttons, which say what they do with their `semantic_*` description.
+ * with a mouse). An icon button says what it does there with its `semantic_*` description, a
+ * labeled one repeats its label.
  * Only for buttons without a long press of their own: the tooltip takes it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,16 +110,61 @@ internal fun Tooltip(
     side: TooltipSide = LocalTooltipSide.current,
     content: @Composable () -> Unit,
 ) = TooltipBox(
-    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-        when (side) {
-            TooltipSide.ABOVE -> TooltipAnchorPosition.Above
-            TooltipSide.BELOW -> TooltipAnchorPosition.Below
-        }
-    ),
+    positionProvider = rememberTooltipPlacement(side),
     tooltip = { ThemedTooltip { Text(text) } },
     state = rememberTooltipState(),
     content = content,
 )
+
+/** The [TooltipPlacement] of a bubble on [side] of its button, [gap] away from it. */
+@Composable
+internal fun rememberTooltipPlacement(
+    side: TooltipSide,
+    gap: Dp = TOOLTIP_GAP,
+): PopupPositionProvider {
+    val window = LocalWindowInfo.current.containerSize
+    val pixels = with(LocalDensity.current) { gap.roundToPx() }
+    return remember(side, pixels, window) { TooltipPlacement(side, pixels, window) }
+}
+
+/**
+ * Where the bubble of a tooltip goes in a [window]: [gap] pixels from its button on [side], on the
+ * other side where there is no room, and centered on it. Where centering would cross a side of the
+ * window, the bubble starts at the button's left edge, or ends at its right edge. Material draws
+ * the pointer for exactly that: with material3 1.5.0's own provider, which only pushes the bubble
+ * back inside, the pointer of a button near a side shows beside it.
+ */
+internal class TooltipPlacement(
+    private val side: TooltipSide,
+    private val gap: Int,
+    private val window: IntSize,
+) : PopupPositionProvider {
+
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val width = popupContentSize.width
+        val centered = anchorBounds.left + (anchorBounds.width - width) / 2
+        val x = when {
+            centered < 0 -> anchorBounds.left
+            centered + width > window.width -> anchorBounds.right - width
+            else -> centered
+        }.coerceIn(0, maxOf(0, window.width - width))
+
+        val above = anchorBounds.top - popupContentSize.height - gap
+        val below = anchorBounds.bottom + gap
+        val y = when (side) {
+            TooltipSide.ABOVE -> if (above < 0) below else above
+            TooltipSide.BELOW ->
+                if (below + popupContentSize.height > window.height) above else below
+        }
+
+        return IntOffset(x, y)
+    }
+}
 
 /**
  * A [PlainTooltip] in the theme's surface colors, like the app's messages, instead of Material's
@@ -123,6 +178,23 @@ internal fun TooltipScope.ThemedTooltip(content: @Composable () -> Unit) = Plain
     contentColor = MaterialTheme.colorScheme.onSurface,
     content = content,
 )
+
+/**
+ * The icon of a navigation bar's or rail's button, with [label] in its [Tooltip]. While
+ * [LocalIconOnly] the button has no text: the icon says [label] to screen readers instead.
+ *
+ * @param hasTooltip `false` for a button with a long press of its own, the tooltip would take it
+ */
+@Composable
+internal fun NavigationIcon(@DrawableRes icon: Int, label: String, hasTooltip: Boolean = true) {
+    // With the button's text shown, that says it
+    val description = if (LocalIconOnly.current) label else null
+    val drawn = @Composable { Icon(painterResource(icon), contentDescription = description) }
+    if (hasTooltip)
+        Tooltip(label, content = drawn)
+    else
+        drawn()
+}
 
 /**
  * An icon button whose only content is [icon], described to screen readers and in its [Tooltip]
@@ -157,7 +229,7 @@ private fun IconAction(
 /**
  * A filter shown as its [icon] alone, like an origin chip while [LocalIconOnly]: in the primary
  * color while [selected], in red (the error color) while [excluded], in the disabled color
- * otherwise. It can be tapped either way.
+ * otherwise. It can be tapped in each of them, unless not [enabled].
  */
 @Composable
 fun FilterIconButton(
@@ -167,11 +239,13 @@ fun FilterIconButton(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     excluded: Boolean = false,
+    enabled: Boolean = true,
 ) = Tooltip(description) {
     val excludedState = stringResource(R.string.semantic_excluded)
     IconToggleButton(
         checked = selected || excluded,
         onCheckedChange = { onToggle() },
+        enabled = enabled,
         modifier = if (excluded)
             modifier.semantics { stateDescription = excludedState }
         else
