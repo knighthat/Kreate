@@ -12,6 +12,10 @@ paths:
   in it goes online too; its database is cleaned up first (`export(cleanUp = true)`, in the copy
   only) to send less. `Backup.export` runs one export at a time (they share the database
   snapshot).
+- A backup's database keeps a `user_song.thumbnail` file only when the zip carries the file:
+  downloaded covers are cleared in the copy (`DatabaseBackup.exportForBackup`; the rows stay). The
+  rollback backup never leaves the device and keeps them. `CoverFiles.forgetMissing` still covers
+  older zips.
 
 - Contents: `manifest.json`, `kreate.db`, global prefs, `profiles/<id>/preferences.preferences_pb`,
   and the pictures users picked, `profiles/<id>/custom_thumbnails/<file>` (`CoverFiles.backupFiles`;

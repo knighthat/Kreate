@@ -25,12 +25,15 @@ import com.eygraber.uri.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.entity.UserPlaylistEntity
+import me.knighthat.kreate3.database.entity.UserSongEntity
 import me.knighthat.kreate3.model.Origin
 import okio.Path
 import okio.Path.Companion.toPath
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import kotlin.time.Instant
@@ -95,6 +98,46 @@ internal class DatabaseBackupTest : DatabaseTest() {
     }
 
     @Test
+    fun backupCopyDropsTheCoversOfFilesItDoesNotCarry() = runBlocking<Unit> {
+        addUser()
+        val covers = mapOf(
+            "carried" to "file:///files/custom_thumbnails/a.jpg",
+            "downloaded" to "file:///files/download_covers/b-1440.jpg",
+            "remote" to "https://example.invalid/c.jpg",
+        ).mapValues { Uri.parse(it.value) }
+        covers.forEach { (id, cover) ->
+            addSong(id)
+            database.userSongDao().upsert(
+                UserSongEntity(USER, id, thumbnail = cover, createdAt = EPOCH, updatedAt = EPOCH)
+            )
+        }
+        val copy = (directory / "copy.db")
+
+        backup.exportForBackup(copy, setOf("/files/custom_thumbnails/a.jpg".toPath()))
+
+        val exported =
+            Room.databaseBuilder<AppDatabase>(RuntimeEnvironment.getApplication(), copy.toString())
+                .setDriver(AndroidSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.IO)
+                .build()
+        try {
+            val dao = exported.userSongDao()
+            assertEquals(covers["carried"], dao.get(USER, "carried")?.thumbnail)
+            assertEquals(covers["remote"], dao.get(USER, "remote")?.thumbnail)
+            // The row stays, only its cover goes
+            val downloaded = dao.get(USER, "downloaded")
+            assertNotNull(downloaded)
+            assertNull(downloaded?.thumbnail)
+        } finally {
+            exported.close()
+        }
+        assertEquals(
+            covers["downloaded"],
+            database.userSongDao().get(USER, "downloaded")?.thumbnail
+        )
+    }
+
+    @Test
     fun cleanedCopyLeavesTheDatabaseInUseAlone() = runBlocking<Unit> {
         addUser()
         val picture = Uri.parse("file:///covers/playlist-1.jpg")
@@ -110,7 +153,10 @@ internal class DatabaseBackupTest : DatabaseTest() {
         )
         val copy = (directory / "copy.db")
 
-        assertEquals(listOf(picture), backup.exportCleaned(copy))
+        assertEquals(
+            listOf(picture),
+            backup.exportForBackup(copy, files = emptySet(), cleanUp = true)
+        )
         assertFalse(("${copy}" + "-journal").toPath().exists())
 
         val cleaned =

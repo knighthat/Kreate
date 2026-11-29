@@ -18,10 +18,10 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   BundledSQLiteDriver (`.claude/rules/database.md`), repositories.
 - `Migrations.kt` — migrations written by hand, added in `DatabaseModule.kt`: `CompressLyrics`
   (6→7).
-- `DatabaseBackup.kt` — `export` (VACUUM INTO), `exportCleaned` (same, then `CleanupRepositoryImpl`
-  on the copy only, returns removed playlists' pictures), `restore` (before the DB opens), `VERSION`
-  (=
-  `DATABASE_VERSION` in DatabaseModule.kt).
+- `DatabaseBackup.kt` — `export` (VACUUM INTO), `exportForBackup` (same, then on the copy only:
+  `user_song` covers of files the zip doesn't carry cleared, with `cleanUp`
+  `CleanupRepositoryImpl`, returns removed playlists' pictures), `restore` (before the DB opens),
+  `VERSION` (= `DATABASE_VERSION` in DatabaseModule.kt).
 - `ActiveUser.kt` — interface the app provides to say whose data to use. `repository/UserScope.kt` —
   restarts queries on user change.
 - `Transaction.kt` — write-transaction helper (no `withTransaction` with SQLite driver).

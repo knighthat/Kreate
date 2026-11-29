@@ -31,6 +31,7 @@ import me.knighthat.kreate3.database.repository.CleanupRepositoryImpl
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
+import kotlin.time.Clock
 
 private const val TAG = "DatabaseBackup"
 
@@ -59,12 +60,19 @@ class DatabaseBackup internal constructor(
     }
 
     /**
-     * Same as [export], then the copy is cleaned up like [CleanupRepository.cleanUp] and compacted,
-     * for a smaller backup. Only the copy: the database in use keeps everything.
+     * Same as [export] for a backup that leaves this device: in the copy, songs lose the covers
+     * that are files the backup doesn't carry, all but [files], like the downloaded ones. The
+     * database in use keeps everything.
      *
+     * @param cleanUp whether the copy is then cleaned up like [CleanupRepository.cleanUp] and
+     *   compacted, for a smaller backup
      * @return the pictures of the playlists the clean up deleted, to leave them out too
      */
-    suspend fun exportCleaned(target: Path): List<Uri> = withContext(Dispatchers.IO) {
+    suspend fun exportForBackup(
+        target: Path,
+        files: Set<Path>,
+        cleanUp: Boolean = false,
+    ): List<Uri> = withContext(Dispatchers.IO) {
         export(target)
         // One file when it's done, with no journal beside it
         val copy = platform.builderOf(target)
@@ -73,6 +81,9 @@ class DatabaseBackup internal constructor(
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
         try {
+            copy.forgetThumbnailsBut(files)
+            if (!cleanUp) return@withContext emptyList()
+
             val result = CleanupRepositoryImpl(copy, copy.cleanupDao()).cleanUp()
             Logger.i(tag = TAG) { "Cleaned up the copy: $result" }
             result.playlists.mapNotNull { it.thumbnail }
@@ -80,6 +91,17 @@ class DatabaseBackup internal constructor(
             copy.close()
             FileSystem.SYSTEM.delete((target.toString() + "-journal").toPath(), mustExist = false)
         }
+    }
+
+    /**
+     * Songs of every user whose cover is a file other than [files] go back to the shared one,
+     * their library rows stay.
+     */
+    private suspend fun AppDatabase.forgetThumbnailsBut(files: Set<Path>) = inTransaction {
+        val now = Clock.System.now()
+        userSongDao().fileThumbnails()
+            .filter { it.toFilePathOrNull() !in files }
+            .forEach { userSongDao().clearThumbnail(it, null, now) }
     }
 
     companion object {

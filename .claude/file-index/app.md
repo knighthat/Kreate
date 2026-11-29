@@ -165,8 +165,9 @@ Root
   other case), `artist` lookup (area, life span and places, aliases, genres, ISNIs, url links); one
   request a second across callers, named User-Agent.
 - `ViewModelModule.kt` — Koin: every `viewModel { }` declaration. Add new ViewModels here.
-- backup/`Backup.kt` — zip export (one at a time, `Mutex`; `cleanUp = true` for the cloud backup:
-  `exportCleaned`, removed playlists' pictures left out; `manifest.json`, `kreate.db` via VACUUM
+- backup/`Backup.kt` — zip export (one at a time, `Mutex`; `exportForBackup` drops the covers of
+  files left out, like downloaded ones, the rollback keeps them; `cleanUp = true` for the cloud
+  backup, removed playlists' pictures left out; `manifest.json`, `kreate.db` via VACUUM
   INTO, preference files;
   no secrets), `stage` (validate + unpack to `noBackupFilesDir/restore`, export current state to
   `cacheDir/rollback.zip`), `applyPendingRestore` (called in `KreateApplication.onCreate` before

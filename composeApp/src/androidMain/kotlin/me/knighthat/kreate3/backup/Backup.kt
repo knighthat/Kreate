@@ -102,25 +102,33 @@ class Backup(
     private val exporting = Mutex()
 
     /**
-     * Writes a backup to [output] and closes it, after an export running already.
+     * Writes a backup to [output] and closes it, after an export running already. Its songs lose
+     * the covers that are files it doesn't carry, like the downloaded ones.
      *
      * @param cleanUp whether the backup's database is cleaned up first, like Clean up database
      *   does, for a smaller file (the cloud backup's); the database in use keeps everything
      */
     suspend fun export(output: OutputStream, cleanUp: Boolean = false) =
-        exporting.withLock { exportNow(output, cleanUp) }
+        exporting.withLock { exportNow(output, cleanUp, rollback = false) }
 
-    private suspend fun exportNow(output: OutputStream, cleanUp: Boolean) =
+    /**
+     * @param rollback whether this is the backup to roll back to: it stays on this device, so
+     *   its database is copied as it is, the downloaded covers too
+     */
+    private suspend fun exportNow(output: OutputStream, cleanUp: Boolean, rollback: Boolean) =
         withContext(Dispatchers.IO) {
             Logger.i(tag = TAG) { "Exporting a backup" }
             val snapshot = context.cacheDir.toOkioPath() / "backup_$DATABASE_ENTRY"
             try {
+                // Pictures the user picked, kept outside of the system's backups
+                val pictures = CoverFiles(context).backupFiles()
                 // The pictures of playlists the clean up deleted go nowhere
-                val removed = if (cleanUp) {
-                    database.exportCleaned(snapshot).mapNotNullTo(mutableSetOf()) { it.path }
-                } else {
+                val removed = if (rollback) {
                     database.export(snapshot)
                     emptySet()
+                } else {
+                    database.exportForBackup(snapshot, pictures.values.toSet(), cleanUp)
+                        .mapNotNullTo(mutableSetOf()) { it.path }
                 }
                 ZipOutputStream(output.buffered()).use { zip ->
                     zip.putNextEntry(ZipEntry(MANIFEST_ENTRY))
@@ -129,9 +137,7 @@ class Backup(
 
                     zip.putFile(DATABASE_ENTRY, snapshot)
                     preferences.files().forEach { (path, file) -> zip.putFile(path, file) }
-                    // Pictures the user picked, kept outside of the system's backups
-                    CoverFiles(context).backupFiles()
-                        .filterValues { it.toString() !in removed }
+                    pictures.filterValues { it.toString() !in removed }
                         .forEach { (path, file) -> zip.putFile(path, file) }
                     // The fonts users picked, kept outside of the system's backups too
                     FontFiles(context).backupFiles()
@@ -166,7 +172,8 @@ class Backup(
         try {
             keep(context) { partial ->
                 fill(partial)
-                export(FileSystem.SYSTEM.sink(rollback).buffer().outputStream())
+                val output = FileSystem.SYSTEM.sink(rollback).buffer().outputStream()
+                exporting.withLock { exportNow(output, cleanUp = false, rollback = true) }
             }
             Logger.i(tag = TAG) { "The backup is staged, it is restored on the next start" }
         } catch (e: Exception) {
