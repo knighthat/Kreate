@@ -21,7 +21,9 @@ package me.knighthat.kreate3.tv.playback
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.annotation.OptIn
+import androidx.core.content.IntentCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -60,6 +62,7 @@ import org.koin.core.parameter.parametersOf
  * Auto library, no voice requests, no sleep timer, no downloads and no playing the saved queue
  * again from a media button while the app is closed. Screens connect to [mediaSession] with a
  * `MediaController`; the service owns the player, created with the session and released with it.
+ * A media button's Stop pauses the song and takes it back to its start, the queue stays.
  *
  * Closing the app ends it, playing or not: the TV app doesn't run in the background.
  */
@@ -206,6 +209,26 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
             } ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
             player.playNext(items)
             return SessionResult(SessionResult.RESULT_SUCCESS)
+        }
+
+        // Left to the session, Stop would leave the player idle where the song was, the queue's
+        // next play going on from there
+        override fun onMediaButtonEvent(
+            session: MediaSession,
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent,
+        ): Boolean {
+            val event = IntentCompat
+                .getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+            if (event?.keyCode != KeyEvent.KEYCODE_MEDIA_STOP)
+                return super.onMediaButtonEvent(session, controllerInfo, intent)
+
+            // Its release is taken too, a held key stops once
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                player.pause()
+                player.seekTo(0)
+            }
+            return true
         }
 
         override fun onAddMediaItems(
