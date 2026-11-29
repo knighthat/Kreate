@@ -97,7 +97,13 @@ a settings panel, playback and the player screen are built.
   stops the music and empties the queue unless `TV_BACKGROUND_PLAYBACK`; the screen closes itself
   (`onEmpty`) once the queue it showed is gone. `LyricsPanel`
   (phone's `loadLyrics`, no source buttons): timed lines follow the song a third down, Up/Down
-  mark a line, OK plays from it; plain text scrolls; status texts and "From …".
+  mark a line, OK plays from it; plain text scrolls; status texts and "From …". With 5 s left of
+  a song (`NEXT_UP_LEAD`) a `NextUpPill` for the one after it slides in at the top end and takes
+  the cursor: OK skips to it, Back closes it until the song nears its end again; none while one
+  song repeats or nothing follows, and it waits while Queue or Lyrics are open.
+- `ui/component/NextUpPill.kt` — `NextUpPill(item, millisLeft, lead, onClick)`: round cover dimmed
+  under the seconds left, in a ring filling over the lead, title over artists (a line each);
+  outlined with the cursor, which it keeps (D-pad keys are consumed).
 - `ui/component/PageSlide.kt` — `verticalPageSlide(forward)` (library pages, `HomeScreen`'s
   `AnimatedContent`) and `horizontalPageSlide(forward)` (top tabs, `KreateApp`'s `NavDisplay`;
   other pushes fade): 500 ms, `EaseInOutCubic`.
@@ -201,7 +207,8 @@ a settings panel, playback and the player screen are built.
   `semantic_fast_forward`, `semantic_now_playing` (`semantics.strings.xml`), `tab_*` and
   `screen_discover_failed` (`screens.strings.xml`), `action_backspace`, `action_see_more`
   (`actions.strings.xml`), `setting_description_sign_in_no_webview`,
-  `*_trust_self_signed_certificate*`, `*_background_playback*` (`settings.strings.xml`)
+  `*_trust_self_signed_certificate*`, `*_background_playback*` (`settings.strings.xml`),
+  `seconds_short` (`common.strings.xml`)
   (the other texts, the account
   icons,
   `search` and `settings` are `:composeApp`'s); `Theme.Kreate` (dark window background; `ic_splash`

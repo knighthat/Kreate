@@ -147,6 +147,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.tv.R
+import me.knighthat.kreate3.tv.ui.component.NextUpPill
 import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
 import me.knighthat.kreate3.tv.ui.component.cardCover
 import me.knighthat.kreate3.tv.ui.component.horizontalPageSlide
@@ -162,6 +163,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import me.knighthat.kreate3.composeapp.R as AppR
 
@@ -172,6 +174,12 @@ private const val SEEK_STEP_MS = 10_000L
 
 /** How long the controls stay after the last key while the music plays. */
 private val CONTROLS_TIMEOUT = 5.seconds
+
+/** How much of a song is left when the one after it is announced. */
+private val NEXT_UP_LEAD = 5.seconds
+
+/** How often the time left of the song is read while the next one isn't announced yet. */
+private val NEXT_UP_CHECK = 250.milliseconds
 
 /** How much black lies over the blurred cover behind everything. */
 private const val BACKDROP_DIM = 0.6f
@@ -217,6 +225,11 @@ private enum class PlayerPanel { QUEUE, LYRICS }
  * button. Unless background playback is on ([Preferences.TV_BACKGROUND_PLAYBACK]), leaving it
  * stops the music and empties the queue.
  *
+ * With [NEXT_UP_LEAD] left of a song, the one after it is announced in a [NextUpPill] at the top
+ * end, which takes the cursor: OK skips to that song, Back closes the pill until the song nears its
+ * end again. It waits while the queue or the lyrics are open, and doesn't come while one song
+ * repeats.
+ *
  * @param safePadding the screen's overscan: the background runs under it, the contents keep clear
  * @param onEmpty closes the screen once the queue it showed is emptied, like leaving the app
  * stopped it
@@ -241,17 +254,59 @@ fun PlayerScreen(
 
     val rootFocus = remember { FocusRequester() }
     val playFocus = remember { FocusRequester() }
+    val nextUpFocus = remember { FocusRequester() }
     val seekFocus = remember { FocusRequester() }
     // Left or Right showed the controls: the cursor goes to the seek bar
     var revealedSideways by remember { mutableStateOf(false) }
     val panelFocus = remember { PlayerPanel.entries.associateWith { FocusRequester() } }
 
-    LaunchedEffect(areControlsShown, panel) {
-        // The controls and panels are laid out a frame after they are composed
+    // Where the song is in the order the queue plays, for the buttons, the slide's direction and
+    // the song up next
+    val queue by playback.queue.collectAsStateWithLifecycle()
+    val order by playback.shuffledOrder.collectAsStateWithLifecycle()
+    val playedAt = order?.indexOf(state.index) ?: state.index
+    val repeatsAll = state.repeatMode == RepeatMode.ALL && queue.isNotEmpty()
+    val hasPrevious = repeatsAll || playedAt > 0
+    val hasNext = repeatsAll || playedAt in 0 until queue.lastIndex
+
+    // The song that follows by itself, none while one repeats or the queue is a single song
+    val upNext = when {
+        state.repeatMode == RepeatMode.ONE -> null
+        playedAt in 0 until queue.lastIndex -> playedAt + 1
+        repeatsAll && queue.lastIndex > 0 -> 0
+        else -> null
+    }?.let { queue.getOrNull(order?.getOrNull(it) ?: it) }
+    val songKey = item?.mediaId to state.index
+    // Only kept up to date while the song is ending
+    var millisLeft by remember { mutableLongStateOf(0L) }
+    var isEnding by remember(songKey) { mutableStateOf(false) }
+    var isNextUpClosed by remember(songKey) { mutableStateOf(false) }
+    LaunchedEffect(songKey) {
+        while (true) {
+            val left = playback.duration()?.let { it - playback.position() }
+            if (left != null && left <= NEXT_UP_LEAD.inWholeMilliseconds) {
+                millisLeft = left
+                isEnding = true
+                withFrameMillis {}
+            } else {
+                isEnding = false
+                // Taken back from the end, the pill may come again
+                if (left != null) isNextUpClosed = false
+                delay(NEXT_UP_CHECK)
+            }
+        }
+    }
+    // The panel keeps the cursor until Back, the pill waits for it
+    val nextUp = upNext.takeIf { isEnding && !isNextUpClosed && panel == null }
+    val isNextUpShown = nextUp != null
+
+    LaunchedEffect(areControlsShown, panel, isNextUpShown) {
+        // The controls, panels and pill are laid out a frame after they are composed
         withFrameNanos {}
         when {
             // The panel gives the cursor to what it shows
             panel != null -> Unit
+            isNextUpShown -> nextUpFocus.requestFocus()
             areControlsShown -> {
                 val target = closedPanel?.let(panelFocus::getValue)
                     ?: if (revealedSideways) seekFocus else playFocus
@@ -282,9 +337,11 @@ fun PlayerScreen(
             onEmpty()
     }
 
-    BackHandler(enabled = panel != null || areControlsShown) {
+    BackHandler(enabled = isNextUpShown || panel != null || areControlsShown) {
         val open = panel
-        if (open != null) {
+        if (isNextUpShown) {
+            isNextUpClosed = true
+        } else if (open != null) {
             closedPanel = open
             panel = null
             areControlsShown = true
@@ -296,14 +353,6 @@ fun PlayerScreen(
     val cover = remember(item) { item?.let { coverOf(it, providers) } }
     val direction = LocalLayoutDirection.current
 
-    // Where the song is in the order the queue plays, for the buttons and the slide's direction
-    val queue by playback.queue.collectAsStateWithLifecycle()
-    val order by playback.shuffledOrder.collectAsStateWithLifecycle()
-    val playedAt = order?.indexOf(state.index) ?: state.index
-    val repeatsAll = state.repeatMode == RepeatMode.ALL && queue.isNotEmpty()
-    val hasPrevious = repeatsAll || playedAt > 0
-    val hasNext = repeatsAll || playedAt in 0 until queue.lastIndex
-
     Box(
         modifier
             .fillMaxSize()
@@ -311,8 +360,9 @@ fun PlayerScreen(
             .onPreviewKeyEvent {
                 if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 presses++
-                // The first press shows the controls and does nothing else
-                if (areControlsShown || panel != null || it.key !in REVEAL_KEYS)
+                // The first press shows the controls and does nothing else, unless the pill
+                // has the cursor
+                if (areControlsShown || panel != null || isNextUpShown || it.key !in REVEAL_KEYS)
                     return@onPreviewKeyEvent false
                 revealedSideways = it.key == Key.DirectionLeft || it.key == Key.DirectionRight
                 areControlsShown = true
@@ -419,6 +469,31 @@ fun PlayerScreen(
                         bottom = safePadding.calculateBottomPadding()
                     )
             )
+        }
+
+        AnimatedVisibility(
+            visible = isNextUpShown,
+            enter = fadeIn() + slideInHorizontally { it / 2 },
+            exit = fadeOut() + slideOutHorizontally { it / 2 },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(
+                    top = safePadding.calculateTopPadding(),
+                    end = safePadding.calculateEndPadding(direction)
+                )
+        ) {
+            // Kept while it leaves, after nextUp is already null or the song after it
+            var shown by remember { mutableStateOf(nextUp) }
+            nextUp?.let { shown = it }
+            shown?.let {
+                NextUpPill(
+                    item = it,
+                    millisLeft = { millisLeft },
+                    lead = NEXT_UP_LEAD,
+                    onClick = playback::next,
+                    modifier = Modifier.focusRequester(nextUpFocus)
+                )
+            }
         }
     }
 }

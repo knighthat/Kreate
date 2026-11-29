@@ -44,7 +44,7 @@ has no such API.
   `BuildConfig.kt` with the two addresses.
 - App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`); `:tv`
   (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has its
-  own `KreateApplication` (its own Koin list: no `providerModule`, playback or downloads) and
+  own `KreateApplication` (its own Koin list: no `providerModule` or downloads) and
   `KreateActivity`
   (leanback launcher, system splash held until the preferences load, `KreateTheme`), no flavors
   (always foss: `verify<Variant>Dependencies` checks every variant, versionName ends `+foss`) and
