@@ -80,6 +80,25 @@ internal class UserSongRepositoryImpl(
         includeDisliked = withDisliked,
     ) { it.bindSearch(query) }
 
+    override fun observeList(
+        order: SortOrder<UserSongSort>,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+        withDisliked: Boolean,
+        query: String,
+    ): Flow<List<UserSongView>> =
+        scope.observe(emptyList()) { userId ->
+            userSongDao.observeList(
+                query(
+                    userId,
+                    order.toOrderBy(),
+                    filter = librarySearch(origins, excluded, query),
+                    bind = { it.bindSearch(query) },
+                    includeDisliked = withDisliked,
+                )
+            ).map { rows -> rows.map(UserSongViewEntity::toModel) }
+        }
+
     /** The origins' condition, then [withSearch]'s. */
     private fun librarySearch(origins: Set<Origin>, excluded: Set<Origin>, query: String) =
         withSearch(originFilter(origins, excluded), query)

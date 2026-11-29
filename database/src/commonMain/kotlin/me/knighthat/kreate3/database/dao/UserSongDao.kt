@@ -61,6 +61,10 @@ internal interface UserSongDao {
     @RawQuery
     suspend fun list(query: RoomRawQuery): List<UserSongViewEntity>
 
+    /** [list], again each time the database changes. */
+    @RawQuery(observedEntities = [UserSongViewEntity::class])
+    fun observeList(query: RoomRawQuery): Flow<List<UserSongViewEntity>>
+
     @Query("SELECT * FROM user_song_view WHERE user_id = :userId AND song_id = :songId")
     fun find(userId: String, songId: String): Flow<UserSongViewEntity?>
 

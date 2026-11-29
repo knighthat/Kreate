@@ -75,6 +75,15 @@ interface UserSongRepository {
         query: String = "",
     ): List<UserSongView>
 
+    /** [list], again each time the library changes. */
+    fun observeList(
+        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
+        origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
+        withDisliked: Boolean = false,
+        query: String = "",
+    ): Flow<List<UserSongView>>
+
     /**
      * Songs the user liked, a page at a time. Newest like first unless [order] says otherwise.
      *

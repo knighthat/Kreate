@@ -138,7 +138,9 @@ ui/screen/
   `UserSongRepository.all/list(query)`, kept while the tab is in the back stack); toggles show
   disliked,
   cached only, downloaded only (`SongFilters`,
-  cache/download from `SongDownloads.songs`), Download (`DownloadCoverOverlay`, page state); Albums
+  cache/download from `SongDownloads.songs`; while either is on the tab shows the whole list
+  `HomeSongsViewModel.keptOnlySongs`, from `UserSongRepository.observeList`, instead of the
+  pages), Download (`DownloadCoverOverlay`, page state); Albums
   open random, play random (songs via
   `AutoLibrary.songsOf`) + bookmarked only; Artists open random + followed only (live items by their
   `isBookmarked`/`isFollowed`); Playlists open random, play random (new playlist is a

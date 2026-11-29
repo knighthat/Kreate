@@ -22,7 +22,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,6 +91,7 @@ fun HomeSongsScreen(
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val keptOnlySongs by viewModel.keptOnlySongs.collectAsStateWithLifecycle()
     val recognitionEnabled by Preferences.SHAZAM_ENABLED.state.collectAsStateWithLifecycle()
 
     // Each visit to the tab, the songs liked on YouTube are brought up to date
@@ -96,6 +99,7 @@ fun HomeSongsScreen(
 
     HomeSongsContent(
         songs = viewModel.songs.collectAsLazyPagingItems(),
+        keptOnlySongs = keptOnlySongs,
         choices = choices,
         origins = origins,
         filters = filters,
@@ -120,9 +124,15 @@ fun HomeSongsScreen(
     )
 }
 
+/**
+ * @param songs the library, a page at a time
+ * @param keptOnlySongs shown instead of [songs] unless `null`, see
+ * [HomeSongsViewModel.keptOnlySongs]
+ */
 @Composable
 private fun HomeSongsContent(
     songs: LazyPagingItems<MediaItem>,
+    keptOnlySongs: List<MediaItem>?,
     choices: List<Origin>,
     origins: OriginChoice,
     filters: SongFilters,
@@ -145,7 +155,7 @@ private fun HomeSongsContent(
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     // Spaces around the words don't change the list
-    ScrollToTopOnFilter(listState, songs, Triple(origins, filters, query.trim()))
+    ScrollToTopOnFilter(listState, songs, keptOnlySongs, Triple(origins, filters, query.trim()))
 
     ProvideDownloadProgress(downloadButtons) {
         HomeScaffold(
@@ -159,7 +169,7 @@ private fun HomeSongsContent(
             onRefresh = onRefresh,
             sheet = { onDismiss ->
                 SongsSheet(
-                    songs.itemCount > 0,
+                    keptOnlySongs?.isNotEmpty() ?: (songs.itemCount > 0),
                     choices,
                     origins,
                     onToggleOrigin,
@@ -187,21 +197,18 @@ private fun HomeSongsContent(
                 contentPadding = padding,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(
-                    count = songs.itemCount,
-                    key = songs.itemKey { it.mediaId }
-                ) { index ->
-                    // A song leaving the list (Cached only / Downloaded only) fades out and the
-                    // rows below slide up, as in the queue
-                    songs[index]?.let { song ->
-                        SongItem(
-                            song,
-                            onClick = { onSongClick(song) },
-                            modifier = Modifier.animateItem(),
-                            thumbnailOverlay = {
-                                DownloadCoverOverlay(song, shown = downloadButtons)
-                            },
-                        )
+                if (keptOnlySongs == null) {
+                    items(
+                        count = songs.itemCount,
+                        key = songs.itemKey { it.mediaId }
+                    ) { index ->
+                        songs[index]?.let { song ->
+                            LibrarySong(song, downloadButtons) { onSongClick(song) }
+                        }
+                    }
+                } else {
+                    items(keptOnlySongs, key = { it.mediaId }) { song ->
+                        LibrarySong(song, downloadButtons) { onSongClick(song) }
                     }
                 }
             }
@@ -210,24 +217,47 @@ private fun HomeSongsContent(
 }
 
 /**
+ * A row of the list. One leaving it (Cached only / Downloaded only) fades out and the rows below
+ * slide up, as in the queue.
+ *
+ * @param downloadButtons whether its cover is a download button ([DownloadCoverOverlay])
+ */
+@Composable
+private fun LazyItemScope.LibrarySong(
+    song: MediaItem,
+    downloadButtons: Boolean,
+    onClick: () -> Unit,
+) = SongItem(
+    song,
+    onClick = onClick,
+    modifier = Modifier.animateItem(),
+    thumbnailOverlay = {
+        DownloadCoverOverlay(song, shown = downloadButtons)
+    },
+)
+
+/**
  * Jumps [listState] to the top, without animating, each time [filter] changes; not when the screen
  * shows again with the same one (coming back from a page, rotation).
  *
  * The list keeps showing the item it showed when its items change, so it jumps again once the
- * filtered [songs] arrive, unless the user scrolls first or the filter changes again.
+ * filtered songs arrive ([keptOnlySongs], or [songs] while that is `null`), unless the user
+ * scrolls first or the filter changes again.
  */
 @Composable
 private fun ScrollToTopOnFilter(
     listState: LazyListState,
     songs: LazyPagingItems<MediaItem>,
+    keptOnlySongs: List<MediaItem>?,
     filter: Any,
 ) {
     val current by rememberUpdatedState(filter)
+    val currentKept by rememberUpdatedState(keptOnlySongs)
     LaunchedEffect(listState, songs) {
         snapshotFlow { current }.drop(1).collectLatest {
             listState.scrollToItem(0)
             val arrived = merge(
-                snapshotFlow { songs.itemSnapshotList }.drop(1).map { true },
+                snapshotFlow { currentKept ?: songs.itemSnapshotList }.drop(1).map { true },
                 snapshotFlow { listState.isScrollInProgress }.filter { it }.map { false },
             ).first()
             if (arrived) listState.requestScrollToItem(0)
@@ -338,6 +368,7 @@ private fun HomeSongsPreview() = PreviewTheme {
     HomeSongsContent(
         songs = flowOf(PagingData.from(previewSongs() + previewSongs(Origin.YOUTUBE)))
             .collectAsLazyPagingItems(),
+        keptOnlySongs = null,
         choices = Origin.entries,
         origins = OriginChoice(shown = setOf(Origin.LOCAL), excluded = setOf(Origin.YOUTUBE)),
         filters = SongFilters(),
