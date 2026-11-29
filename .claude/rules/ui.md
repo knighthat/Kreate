@@ -72,7 +72,10 @@ charts: `.claude/docs/charts.md`.
   it open.
 - Toggles (`ConfigToggle`, and other options that apply at once) always go below every other entry
   of a sheet, separated from the rows above by a divider: pass them as `ConfigSheet`'s `options`,
-  never inside `entries`/`lastEntries` (maintainer, 2026-11-26). The exception is filter chips,
+  never inside `entries`/`lastEntries` (maintainer, 2026-11-26). Modes that edit a list (moving
+  and removing a playlist's songs, reordering an album) are such toggles too: the sheet stays open,
+  one waiting for its source shows a spinner (maintainer, 2026-11-29). The exception is filter
+  chips,
   which go above the entries as `filters` (`sheetFilters`), never on the screen itself (home
   tabs, Liked, Disliked, Downloaded, playlist pages; maintainer, 2026-11-26).
 - What narrows a home tab's, Downloaded's or a playlist page's list is a chip of three states

@@ -65,7 +65,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -106,6 +105,7 @@ import me.knighthat.kreate3.ui.component.Blur
 import me.knighthat.kreate3.ui.component.BlurredCover
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
+import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverGrid
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
@@ -835,9 +835,10 @@ private fun FramedTopBar(
  * @param onAction runs a [QueueAction] with the playlist's songs, `null` while there are none
  * @param share gives a link to the playlist, `null` turns Share off
  * @param canShare `false` hides Share
- * @param mode what the songs' covers do, `null` for a playlist that can't be edited: no rows
- * @param canEdit whether the switches can be used
- * @param canRemove whether songs can be taken out, `false` for a monthly playlist: no such row
+ * @param mode what the songs' covers do, `null` for a playlist that can't be edited: no switches
+ * and no rows of editing
+ * @param canEdit whether the switches that move and take out songs can be used
+ * @param canRemove whether songs can be taken out, `false` for a monthly playlist: no such switch
  * @param onDelete asks to delete the playlist, `null` for a playlist that can't be: no row
  * @param exportId the database id of the app's playlist to export to a CSV file, `null` for no
  * row (playlists of a source aren't exported); the sheet stays with a spinner on the row while
@@ -852,9 +853,8 @@ private fun FramedTopBar(
  * @param searching whether the page shows its search bar ([SearchBarToggle]), `null` for no
  * switch. Off and grayed out while [mode] reorders the songs, which moves the whole playlist
  * @param busy for a playlist of a server, whose edits are sent when the user turns the mode off:
- * whether the page waits for the server. The row that was tapped is a spinner then and the other
- * rows are off. The sheet stays until the mode changed, tapping a row can take a while there;
- * `null` for a playlist that applies the modes at once
+ * whether the page waits for the server. The switch that was tapped shows a spinner then and the
+ * rows that edit are off; `null` for a playlist that applies the modes at once
  */
 @Composable
 fun PlaylistMenu(
@@ -925,10 +925,12 @@ fun PlaylistMenu(
                     // A link of the server can take a moment, the sheet stays until it is there
                 ) { linkShare.share { close {} } }
         },
-        options = if (downloadButtons == null && searching == null) {
+        options = if (mode == null && downloadButtons == null && searching == null) {
             null
         } else {
             {
+                if (mode != null)
+                    PlaylistModeToggles(mode, canEdit, canRemove, busy, onModeChange)
                 searching?.let {
                     SearchBarToggle(it, enabled = mode != CoverEditMode.REORDER) {
                         onToggleSearching()
@@ -946,11 +948,12 @@ fun PlaylistMenu(
             }
         },
         entries = if (!hasEntries) null else { close ->
-            if (mode != null)
-                PlaylistEditEntries(
-                    close, mode, canEdit, canRemove, onEdit, busy = busy,
-                    onModeChange = onModeChange,
-                )
+            if (mode != null && onEdit != null)
+                ConfigEntry(
+                    icon = R.drawable.edit,
+                    label = stringResource(R.string.semantic_edit_playlist),
+                    enabled = busy != true,
+                ) { close { onEdit() } }
             if (exportId != null) {
                 val exporting = rememberPlaylistExport(
                     playlistId = exportId,
@@ -974,63 +977,40 @@ fun PlaylistMenu(
     )
 }
 
-/** The rows of [PlaylistMenu] that edit the playlist, see its parameters. */
+/** The switches of [PlaylistMenu] that move and take out songs, see its parameters. */
 @Composable
-private fun PlaylistEditEntries(
-    close: (then: () -> Unit) -> Unit,
+private fun PlaylistModeToggles(
     mode: CoverEditMode,
     canEdit: Boolean,
     canRemove: Boolean,
-    onEdit: (() -> Unit)?,
-    onModeChange: (CoverEditMode) -> Unit,
     busy: Boolean?,
+    onModeChange: (CoverEditMode) -> Unit,
 ) {
     val unlocked = mode == CoverEditMode.REORDER
     val removing = mode == CoverEditMode.REMOVE
     val waiting = busy == true
-    if (onEdit != null)
-        ConfigEntry(
-            icon = R.drawable.edit,
-            label = stringResource(R.string.semantic_edit_playlist),
-            enabled = !waiting,
-        ) { close { onEdit() } }
-    // The row tapped last, it shows the spinner while the page waits
+    // The switch tapped last, it shows the spinner while the page waits
     var tapped by remember { mutableStateOf<CoverEditMode?>(null) }
-    if (busy != null) {
-        // A mode on or off is the end of what the tap asked for
-        var shown by remember { mutableStateOf(mode) }
-        LaunchedEffect(mode) {
-            if (shown != mode) close {}
-            shown = mode
-        }
-    }
-    ConfigEntry(
+    ConfigToggle(
         icon = if (unlocked) R.drawable.lock_open else R.drawable.lock,
-        label = if (unlocked)
-            stringResource(R.string.semantic_lock_the_order)
-        else
-            stringResource(R.string.semantic_unlock_to_move_songs),
+        label = stringResource(R.string.semantic_unlock_to_move_songs),
+        checked = unlocked,
         enabled = canEdit && !waiting,
         loading = waiting && tapped == CoverEditMode.REORDER,
     ) {
-        val target = if (unlocked) CoverEditMode.NONE else CoverEditMode.REORDER
         tapped = CoverEditMode.REORDER
-        // The edits of a server's playlist are sent or fetched first, the sheet waits
-        if (busy != null) onModeChange(target) else close { onModeChange(target) }
+        onModeChange(if (unlocked) CoverEditMode.NONE else CoverEditMode.REORDER)
     }
     if (canRemove)
-        ConfigEntry(
+        ConfigToggle(
             icon = R.drawable.playlist_remove,
-            label = if (removing)
-                stringResource(R.string.semantic_stop_removing_songs)
-            else
-                stringResource(R.string.semantic_remove_songs),
+            label = stringResource(R.string.semantic_remove_songs),
+            checked = removing,
             enabled = canEdit && !waiting,
             loading = waiting && tapped == CoverEditMode.REMOVE,
         ) {
-            val target = if (removing) CoverEditMode.NONE else CoverEditMode.REMOVE
             tapped = CoverEditMode.REMOVE
-            if (busy != null) onModeChange(target) else close { onModeChange(target) }
+            onModeChange(if (removing) CoverEditMode.NONE else CoverEditMode.REMOVE)
         }
 }
 

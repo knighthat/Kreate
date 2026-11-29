@@ -182,8 +182,8 @@ ui/screen/
   Play / Bookmark / Share buttons, Shuffle /
   Play
   next / Add to
-  queue / Go to artist / Statistics rows, Reorder (long press: reset) for device albums, a Download
-  toggle (`DownloadCoverOverlay` in the track numbers' place; not for device albums).
+  queue / Go to artist / Statistics rows, then toggles: Reorder (long press: reset) for device
+  albums, Download (`DownloadCoverOverlay` in the track numbers' place; not for device albums).
   `albumArtistRoute`: the credited artist the album names, else the first song's first. Used by the
   three album screens; tracks numbered by position.),
   `PlaylistDetail.kt` (`PlaylistDetailScaffold`: the playlist's picture (moving in from its row,
@@ -200,7 +200,8 @@ ui/screen/
   under; pages wrapped in `CoverTheme` (picture, else first song cover); the app's playlist counts
   every song again when its paging refreshes (`totals`). `PlaylistMenu`: Add next / Add last /
   Save / Share
-  buttons, move / remove switches (remove not for monthly playlists), Search bar toggle
+  buttons, move / remove toggles (remove not for monthly playlists; the sheet stays open, a spinner
+  on the one a server playlist waits for), Search bar toggle
   (`searching`, the app's playlists only: `LocalPlaylistDetailViewModel.searching`/`search`, a
   `FilterField` item under the header's buttons, off at first and never stored, emptied when hidden,
   hidden and grayed while reordering; the header keeps the whole playlist's count and covers),

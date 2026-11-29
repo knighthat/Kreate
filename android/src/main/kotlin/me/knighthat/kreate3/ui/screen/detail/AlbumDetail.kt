@@ -102,6 +102,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLinks
 import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
+import me.knighthat.kreate3.ui.component.ConfigToggle
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.EXTRA_ARTIST_IDS
@@ -841,7 +842,8 @@ internal fun List<MediaItem>.albumArtistRoute(names: List<String>?): Route? {
 
 /**
  * The sheet of an album's ⋮ button: Play, Bookmark and Share as buttons, then Shuffle, Play next,
- * Add to queue, the artist, Statistics and, for an album that can be, Reorder as rows.
+ * Add to queue, the artist and Statistics as rows, and its switches last: Reorder, for an album
+ * that can be, and Download.
  *
  * Opened from a wide page, which has the queue's actions as buttons of its bar
  * ([LocalQueueButtonsInBar]), it leaves them out.
@@ -853,7 +855,8 @@ internal fun List<MediaItem>.albumArtistRoute(names: List<String>?): Route? {
  * @param share gives a link to the album, `null` turns Share off
  * @param onOpenArtist opens the album's artist, `null` hides the row
  * @param isReordering whether the songs are being moved, `null` hides Reorder
- * @param onResetOrder what a long press on Reorder does, asking to put back the album's order
+ * @param onResetOrder what a long press on Reorder does, asking to put back the album's order;
+ * the sheet closes for it
  * @param downloadButtons whether the tracks' numbers are download buttons
  * ([DownloadCoverOverlay]), `null` for no toggle (an album of the device). Off without songs
  * ([canShowDownloads]) and while reordering; Reorder turns it off
@@ -938,28 +941,31 @@ fun AlbumMenu(
             }
             if (onEdit != null)
                 ConfigEntry(R.drawable.edit, stringResource(R.string.menu_edit)) { close(onEdit) }
-            if (isReordering != null)
-                ConfigEntry(
-                    icon = if (isReordering) R.drawable.lock_open else R.drawable.lock,
-                    label = if (isReordering)
-                        stringResource(R.string.semantic_lock_the_order)
-                    else
-                        stringResource(R.string.semantic_reorder),
-                    // Stays on with fewer songs, so it can be turned off
-                    enabled = isReordering || canReorder,
-                    onLongClick = { close(onResetOrder) },
-                ) {
-                    if (!isReordering) onDownloadButtonsChange(false)
-                    close(onReorder)
-                }
         },
-        options = downloadButtons?.let { shown ->
-            {
-                DownloadButtonsToggle(
-                    checked = shown,
-                    // Stays on to be turned off when the last song goes
-                    enabled = shown || (canShowDownloads && isReordering != true),
-                ) { onDownloadButtonsChange(!shown) }
+        options = if (isReordering == null && downloadButtons == null) {
+            null
+        } else {
+            { close ->
+                if (isReordering != null)
+                    ConfigToggle(
+                        icon = if (isReordering) R.drawable.lock_open else R.drawable.lock,
+                        label = stringResource(R.string.semantic_reorder),
+                        checked = isReordering,
+                        // Stays on with fewer songs, so it can be turned off
+                        enabled = isReordering || canReorder,
+                        // Not a switch of the sheet: it goes for the dialog that asks
+                        onLongClick = { close(onResetOrder) },
+                    ) {
+                        if (!isReordering) onDownloadButtonsChange(false)
+                        onReorder()
+                    }
+                downloadButtons?.let { shown ->
+                    DownloadButtonsToggle(
+                        checked = shown,
+                        // Stays on to be turned off when the last song goes
+                        enabled = shown || (canShowDownloads && isReordering != true),
+                    ) { onDownloadButtonsChange(!shown) }
+                }
             }
         },
     )

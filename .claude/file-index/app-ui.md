@@ -41,7 +41,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   `close`, at most 4, then `filters` (filter chips), then `entries` and `lastEntries` under a
   divider, options (toggles) last
   under another; opens halfway when taller than half the screen), `ConfigToggle` (row with a
-  trailing `Switch`),
+  trailing `Switch`, optional spinner and long press),
   `ConfigEntry` (an action,
   optional long press and `summary` line,
   as a row, given `close` like the buttons; the artist menu's). Used by the home tabs.

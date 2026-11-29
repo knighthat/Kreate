@@ -54,6 +54,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
@@ -67,7 +70,8 @@ import me.knighthat.kreate3.database.model.Requirement
  * @param actions at most 4 buttons, more go in [entries]; gets `close`, which slides the sheet away
  * and then runs what it is given; an action calls it, an option applies at once and leaves the sheet
  * open
- * @param options what applies at once ([ConfigToggle]s, filters), last in the sheet
+ * @param options what applies at once ([ConfigToggle]s, filters), last in the sheet; gets `close`
+ * for what a row does besides, like a long press
  * @param filters filter chips, which apply at once and come before the rows, e.g. the Songs tab's
  * sources; `null` while there's nothing to show
  * @param entries actions less used as rows ([ConfigEntry]), which get `close` like [actions]
@@ -78,7 +82,7 @@ import me.knighthat.kreate3.database.model.Requirement
 fun ConfigSheet(
     onDismiss: () -> Unit,
     actions: (@Composable RowScope.(close: (then: () -> Unit) -> Unit) -> Unit)?,
-    options: (@Composable ColumnScope.() -> Unit)? = null,
+    options: (@Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)? = null,
     entries: (@Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)? = null,
     lastEntries: (@Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)? = null,
     filters: (@Composable ColumnScope.() -> Unit)? = null,
@@ -97,7 +101,7 @@ fun ConfigSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         ConfigSheetContent(
             actions = actions?.let { { it(::close) } },
-            options = options,
+            options = options?.let { { it(::close) } },
             entries = entries?.let { { it(::close) } },
             lastEntries = lastEntries?.let { { it(::close) } },
             filters = filters,
@@ -175,26 +179,51 @@ fun ConfigEntry(
 /**
  * An option of a [ConfigSheet] that is on or off, a tap on the row turns it around. Unless
  * [enabled], the row is grayed out and can't be tapped.
+ *
+ * @param loading a spinner in place of the icon, while what a tap asked for is under way
+ * @param onLongClick what a long press does, nothing when `null`
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ConfigToggle(
     @DrawableRes icon: Int,
     label: String,
     checked: Boolean,
     enabled: Boolean = true,
+    loading: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
     onToggle: () -> Unit,
 ) = ListItem(
     content = { Text(label) },
-    leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+    leadingContent = {
+        if (loading)
+            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+        else
+            Icon(painterResource(icon), contentDescription = null)
+    },
     // The row takes the tap, the switch only shows it
     trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier
-        .toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = { onToggle() },
+        .then(
+            if (onLongClick == null) {
+                Modifier.toggleable(
+                    value = checked,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = { onToggle() },
+                )
+            } else {
+                // toggleable takes no long press, the switch's state is said by hand
+                Modifier
+                    .combinedClickable(
+                        enabled = enabled,
+                        role = Role.Switch,
+                        onLongClick = onLongClick,
+                        onClick = onToggle,
+                    )
+                    .semantics { toggleableState = ToggleableState(checked) }
+            }
         )
         // The look of a disabled button
         .alpha(if (enabled) 1f else 0.38f),
@@ -229,6 +258,7 @@ private fun ConfigSheetPreview() = PreviewTheme {
                 options = {
                     ConfigToggle(R.drawable.search, "Search bar", checked = true) {}
                     ConfigToggle(R.drawable.download, "Download", checked = false) {}
+                    ConfigToggle(R.drawable.lock, "Loading", checked = false, loading = true) {}
                     ConfigToggle(R.drawable.date_range, "Off", checked = false, enabled = false) {}
                 },
             )
