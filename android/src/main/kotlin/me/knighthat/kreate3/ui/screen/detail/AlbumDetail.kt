@@ -890,6 +890,7 @@ fun AlbumMenu(
                 LabeledIconButton(
                     icon = R.drawable.play_arrow,
                     label = stringResource(R.string.menu_shortcut_play),
+                    description = stringResource(R.string.semantic_play_songs),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.PLAY) } }
             LabeledIconToggle(

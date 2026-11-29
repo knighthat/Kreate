@@ -15,7 +15,8 @@ charts: `.claude/docs/charts.md`.
   `IconAction`. Don't inline an `IconButton` in a scaffold; a one-off button can stay in its screen.
 - Icon buttons without a visible label show their `semantic_*` description in a `Tooltip`
   (`Buttons.kt`) on long press; a button with a long press of its own gets none.
-  `LabeledIconButton` shows one only while its label is hidden (`LocalIconOnly`). Drag handles get
+  `LabeledIconButton` shows one, with its `description`, only while its label is hidden
+  (`LocalIconOnly`). Drag handles get
   none, the long press would fire mid-drag. Top bars provide
   `LocalTooltipSide provides TooltipSide.BELOW` (clear of the status bar); elsewhere it's above.
 - `ItemRow` (`ItemParts.kt`) already pads rows (16dp × 6dp): never add padding to `SongItem`,
@@ -76,6 +77,10 @@ charts: `.claude/docs/charts.md`.
   `ConfigEntry` rows with `menu_*` labels. A Delete all row goes last of the entries (`ConfigSheet`
   's `lastEntries`), still above the toggles (maintainer, 2026-11-16, toggles moved
   under it 2026-11-26).
+- A quick action button's label is a single word ("Play", "Shuffle"), two only where one wouldn't
+  be clear ("Add next", "Add last"); what it does goes in its `description`, a `semantic_*` string
+  read by screen readers ("Add songs to end of queue"), left out only when the label says it all
+  (maintainer, 2026-11-29).
 - Sort controls stay in the bar, never in the sheet (maintainer, 2026-10-30).
 - Menu sheets (every `ConfigSheet`, the song and collection menu) open halfway when taller than
   half the screen, the rest a drag up; never `skipPartiallyExpanded` (maintainer, 2026-11-16).

@@ -234,7 +234,8 @@ private fun DislikedContent(
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_down_outline,
-                    stringResource(R.string.menu_shortcut_undislike_all),
+                    stringResource(R.string.menu_shortcut_undislike),
+                    description = stringResource(R.string.semantic_undislike_displayed_songs),
                     enabled = !empty,
                 ) { close { confirmUndislike = true } }
             },

@@ -85,27 +85,29 @@
     <string name="menu_shortcut_downloaded">Downloaded</string>
     <string name="menu_shortcut_paused">Paused</string>
     <string name="menu_play_next">Play next</string>
-    <string name="menu_shortcut_play_next">Play next</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <string name="menu_shortcut_add_next">Add next</string>
     <string name="menu_add_to_queue">Add to queue</string>
-    <string name="menu_shortcut_add_to_queue">Add to queue</string>
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_shortcut_add_last">Add last</string>
     <string name="menu_add_to_playlist">Add to playlist</string>
     <string name="menu_start_radio">Start radio</string>
     <string name="menu_details">Details</string>
     <string name="menu_shortcut_play">Play</string>
     <string name="menu_shortcut_follow">Follow</string>
     <string name="menu_shortcut_bookmark">Bookmark</string>
-    <string name="menu_shortcut_add_to_library">Add to library</string>
+    <!-- Label under a button, one short word: adds a playlist to the user's library, or takes it out again -->
+    <string name="menu_shortcut_save">Save</string>
     <string name="menu_statistics">Statistics</string>
     <string name="menu_go_to_album">Go to album</string>
     <string name="menu_title_artists">Artists</string>
     <string name="menu_title_add_to_playlist">Add to playlist</string>
     <string name="menu_remove_from_playlist">Remove from playlist</string>
     <string name="menu_delete_from_history">Delete from history</string>
-    <string name="menu_shortcut_play_all">Play all</string>
     <string name="menu_shuffle">Shuffle</string>
     <string name="menu_shortcut_shuffle">Shuffle</string>
-    <string name="menu_shortcut_open_random">Open random</string>
-    <string name="menu_shortcut_play_random">Play random</string>
+    <!-- Label under a button, one short word: opens an album, artist or playlist picked at random -->
+    <string name="menu_shortcut_random">Random</string>
     <string name="menu_show_disliked">Show disliked</string>
     <string name="menu_cached_only">Cached only</string>
     <string name="menu_downloaded_only">Downloaded only</string>
@@ -117,8 +119,10 @@
     <string name="menu_followed_only">Followed only</string>
     <string name="menu_monthly_only">Monthly only</string>
     <string name="menu_delete_all">Delete all</string>
-    <string name="menu_shortcut_undislike_all">Undislike all</string>
-    <string name="menu_shortcut_unlike_all">Unlike all</string>
+    <!-- Label under a button, one short word: takes the dislike from every song listed -->
+    <string name="menu_shortcut_undislike">Undislike</string>
+    <!-- Label under a button, one short word: takes the like from every song listed -->
+    <string name="menu_shortcut_unlike">Unlike</string>
     <string name="menu_off">Off</string>
     <string name="menu_end_of_song">End of song</string>
     <string name="action_copy">Copy</string>

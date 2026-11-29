@@ -401,21 +401,38 @@ private fun HistorySheet(
         onDismiss = onDismiss,
         actions = { close ->
             @Composable
-            fun Action(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit) =
-                LabeledIconButton(icon, stringResource(label), onClick = onClick)
+            fun Action(
+                @DrawableRes icon: Int,
+                @StringRes label: Int,
+                @StringRes description: Int,
+                onClick: () -> Unit,
+            ) = LabeledIconButton(
+                icon,
+                stringResource(label),
+                description = stringResource(description),
+                onClick = onClick,
+            )
 
-            Action(R.drawable.play_arrow, R.string.menu_shortcut_play_all) {
-                close { onQueue(QueueAction.PLAY) }
-            }
-            Action(R.drawable.queue_play_next, R.string.menu_shortcut_play_next) {
-                close { onQueue(QueueAction.PLAY_NEXT) }
-            }
-            Action(R.drawable.playlist_add, R.string.menu_shortcut_add_to_queue) {
-                close { onQueue(QueueAction.ENQUEUE) }
-            }
-            Action(R.drawable.shuffle, R.string.menu_shortcut_shuffle) {
-                close { onQueue(QueueAction.SHUFFLE) }
-            }
+            Action(
+                R.drawable.play_arrow,
+                R.string.menu_shortcut_play,
+                R.string.semantic_play_displayed_songs,
+            ) { close { onQueue(QueueAction.PLAY) } }
+            Action(
+                R.drawable.queue_play_next,
+                R.string.menu_shortcut_add_next,
+                R.string.semantic_add_songs_to_play_next,
+            ) { close { onQueue(QueueAction.PLAY_NEXT) } }
+            Action(
+                R.drawable.playlist_add,
+                R.string.menu_shortcut_add_last,
+                R.string.semantic_add_songs_to_end_of_queue,
+            ) { close { onQueue(QueueAction.ENQUEUE) } }
+            Action(
+                R.drawable.shuffle,
+                R.string.menu_shortcut_shuffle,
+                R.string.semantic_shuffle_displayed_songs,
+            ) { close { onQueue(QueueAction.SHUFFLE) } }
         },
         options = {
             OriginFilter(choices, selected, onToggleOrigin)

@@ -72,7 +72,8 @@ sync settings:
   first
   and, once it took it, apply `syncBookmark`/`syncFollow` to the item's row if one exists (never
   adding one). All by the maintainer's spec (2026-11-06).
-- YouTube playlists: the menu's "Add to library" (`YouTubePlaylistDetailViewModel.bookmark`, the
+- YouTube playlists: the menu's Save button (read out as "Add to library",
+  `YouTubePlaylistDetailViewModel.bookmark`, the
   same `like/like` as albums, `YouTubeProvider.savePlaylist`) shows the account's own state live;
   nothing is stored, so there's no signed-out mode and no sync. Hidden while signed out, for the
   user's own playlists and when the page has no library button (`YouTubePlaylistPage.saved` is

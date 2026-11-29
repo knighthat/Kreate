@@ -238,7 +238,8 @@ private fun LikedContent(
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_up_outline,
-                    stringResource(R.string.menu_shortcut_unlike_all),
+                    stringResource(R.string.menu_shortcut_unlike),
+                    description = stringResource(R.string.semantic_unlike_displayed_songs),
                     enabled = !empty,
                 ) { close { confirmUnlike = true } }
             },

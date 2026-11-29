@@ -87,6 +87,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -985,24 +987,30 @@ internal fun LabeledIconToggle(
     @DrawableRes setIcon: Int,
     @DrawableRes unsetIcon: Int,
     label: String,
+    description: String = label,
     showLabel: Boolean = !LocalIconOnly.current,
     onClick: () -> Unit,
 ) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     IconToggleButton(checked = isSet, onCheckedChange = { onClick() }, enabled = enabled) {
-        Icon(painterResource(if (isSet) setIcon else unsetIcon), contentDescription = label)
+        Icon(painterResource(if (isSet) setIcon else unsetIcon), contentDescription = description)
     }
     if (showLabel) ButtonLabel(label, enabled)
 }
 
 /**
  * A button of the row at the top of a menu sheet: [icon] over [label], dimmed and off unless
- * [enabled]; while [loading] a spinner takes the icon's place. Without [showLabel] (off while [LocalIconOnly]) the label only describes the icon, to
- * screen readers and in its [Tooltip].
+ * [enabled]; while [loading] a spinner takes the icon's place.
+ *
+ * @param label a word or two, shown under the icon unless [showLabel] is off (while
+ * [LocalIconOnly])
+ * @param description what the button does, read by screen readers in place of [label] and shown
+ * in the [Tooltip] of a button without its label
  */
 @Composable
 internal fun LabeledIconButton(
     @DrawableRes icon: Int,
     label: String,
+    description: String = label,
     enabled: Boolean = true,
     showLabel: Boolean = !LocalIconOnly.current,
     loading: Boolean = false,
@@ -1013,15 +1021,15 @@ internal fun LabeledIconButton(
             if (loading)
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             else
-                Icon(painterResource(icon), contentDescription = label)
+                Icon(painterResource(icon), contentDescription = description)
         }
     }
-    // The label under it says what it does already
+    // The label under it names it already
     if (showLabel) {
         button()
         ButtonLabel(label, enabled)
     } else {
-        Tooltip(label, content = button)
+        Tooltip(description, content = button)
     }
 }
 
@@ -1029,7 +1037,10 @@ internal fun LabeledIconButton(
 private fun ButtonLabel(text: String, enabled: Boolean) = Text(
     text = text,
     style = MaterialTheme.typography.labelMedium,
-    modifier = Modifier.alpha(if (enabled) 1f else 0.38f),
+    modifier = Modifier
+        .alpha(if (enabled) 1f else 0.38f)
+        // The button over it is read out already, by its description
+        .semantics { hideFromAccessibility() },
 )
 
 //<editor-fold defaultstate="collapsed" desc="Previews">

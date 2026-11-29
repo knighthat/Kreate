@@ -210,7 +210,7 @@ private fun ConfigSheetPreview() = PreviewTheme {
             BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
             ConfigSheetContent(
                 actions = {
-                    LabeledIconButton(R.drawable.play_arrow, "Play all") {}
+                    LabeledIconButton(R.drawable.play_arrow, "Play") {}
                     LabeledIconButton(R.drawable.shuffle, "Shuffle") {}
                     LabeledIconButton(R.drawable.casino, "Random", enabled = false) {}
                 },
@@ -265,10 +265,10 @@ private fun ConfigSheetLastEntriesPreview() = PreviewTheme {
             BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
             ConfigSheetContent(
                 actions = {
-                    LabeledIconButton(R.drawable.play_arrow, "Play all") {}
+                    LabeledIconButton(R.drawable.play_arrow, "Play") {}
                     LabeledIconButton(R.drawable.shuffle, "Shuffle") {}
-                    LabeledIconButton(R.drawable.queue_play_next, "Play next") {}
-                    LabeledIconButton(R.drawable.playlist_add, "Add to queue") {}
+                    LabeledIconButton(R.drawable.queue_play_next, "Add next") {}
+                    LabeledIconButton(R.drawable.playlist_add, "Add last") {}
                 },
                 options = {
                     ConfigToggle(R.drawable.thumb_down, "Show disliked", checked = false) {}
@@ -288,7 +288,7 @@ private fun ConfigSheetActionsPreview() = PreviewTheme {
         Column(modifier = Modifier.width(360.dp)) {
             BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
             ConfigSheetContent(
-                actions = { LabeledIconButton(R.drawable.casino, "Open random") {} },
+                actions = { LabeledIconButton(R.drawable.casino, "Random") {} },
                 options = null,
             )
         }

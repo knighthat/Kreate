@@ -380,12 +380,14 @@ private fun HomePlaylistsContent(
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
-                        stringResource(R.string.menu_shortcut_open_random),
+                        stringResource(R.string.menu_shortcut_random),
+                        description = stringResource(R.string.semantic_open_random_playlist),
                         enabled = any,
                     ) { close(onRandom) }
                     LabeledIconButton(
                         R.drawable.play_arrow,
-                        stringResource(R.string.menu_shortcut_play_random),
+                        stringResource(R.string.menu_shortcut_play),
+                        description = stringResource(R.string.semantic_play_random_playlist),
                         enabled = any,
                     ) { close(onPlayRandom) }
                 },

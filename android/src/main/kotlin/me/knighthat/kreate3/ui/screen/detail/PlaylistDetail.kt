@@ -890,12 +890,14 @@ fun PlaylistMenu(
             if (!inBar) {
                 LabeledIconButton(
                     icon = R.drawable.queue_play_next,
-                    label = stringResource(R.string.menu_shortcut_play_next),
+                    label = stringResource(R.string.menu_shortcut_add_next),
+                    description = stringResource(R.string.semantic_add_songs_to_play_next),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.PLAY_NEXT) } }
                 LabeledIconButton(
                     icon = R.drawable.playlist_add,
-                    label = stringResource(R.string.menu_shortcut_add_to_queue),
+                    label = stringResource(R.string.menu_shortcut_add_last),
+                    description = stringResource(R.string.semantic_add_songs_to_end_of_queue),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.ENQUEUE) } }
             }
@@ -905,7 +907,8 @@ fun PlaylistMenu(
                     enabled = true,
                     setIcon = R.drawable.bookmark_filled,
                     unsetIcon = R.drawable.bookmark_outline,
-                    label = stringResource(R.string.menu_shortcut_add_to_library),
+                    label = stringResource(R.string.menu_shortcut_save),
+                    description = stringResource(R.string.semantic_add_to_library),
                     onClick = onToggleSaved,
                 )
             if (canShare)

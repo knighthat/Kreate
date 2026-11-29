@@ -295,15 +295,42 @@ private fun DownloadedSheet(
     filters = originFilters(choices, origins, onToggleOrigin),
     actions = { close ->
         @Composable
-        fun Queue(@DrawableRes icon: Int, @StringRes label: Int, action: QueueAction) =
-            LabeledIconButton(icon, stringResource(label), enabled = hasSongs) {
-                close { onQueue(action) }
-            }
+        fun Queue(
+            @DrawableRes icon: Int,
+            @StringRes label: Int,
+            @StringRes description: Int,
+            action: QueueAction,
+        ) = LabeledIconButton(
+            icon,
+            stringResource(label),
+            description = stringResource(description),
+            enabled = hasSongs,
+        ) { close { onQueue(action) } }
 
-        Queue(R.drawable.play_arrow, R.string.menu_shortcut_play_all, QueueAction.PLAY)
-        Queue(R.drawable.shuffle, R.string.menu_shortcut_shuffle, QueueAction.SHUFFLE)
-        Queue(R.drawable.queue_play_next, R.string.menu_shortcut_play_next, QueueAction.PLAY_NEXT)
-        Queue(R.drawable.playlist_add, R.string.menu_shortcut_add_to_queue, QueueAction.ENQUEUE)
+        Queue(
+            R.drawable.play_arrow,
+            R.string.menu_shortcut_play,
+            R.string.semantic_play_displayed_songs,
+            QueueAction.PLAY,
+        )
+        Queue(
+            R.drawable.shuffle,
+            R.string.menu_shortcut_shuffle,
+            R.string.semantic_shuffle_displayed_songs,
+            QueueAction.SHUFFLE,
+        )
+        Queue(
+            R.drawable.queue_play_next,
+            R.string.menu_shortcut_add_next,
+            R.string.semantic_add_songs_to_play_next,
+            QueueAction.PLAY_NEXT,
+        )
+        Queue(
+            R.drawable.playlist_add,
+            R.string.menu_shortcut_add_last,
+            R.string.semantic_add_songs_to_end_of_queue,
+            QueueAction.ENQUEUE,
+        )
     },
     options = {
         ConfigToggle(

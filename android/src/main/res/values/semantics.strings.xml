@@ -60,7 +60,6 @@
     <string name="semantic_like">Like</string>
     <string name="semantic_skip_next">Next</string>
     <string name="semantic_on_this_device">On this device</string>
-    <string name="semantic_open_one_at_random">Open one at random</string>
     <string name="semantic_pause">Pause</string>
     <string name="semantic_pause_the_sleep_timer">Pause the sleep timer</string>
     <string name="semantic_play">Play</string>
@@ -72,7 +71,6 @@
     <string name="semantic_reversed_order">Reversed order</string>
     <string name="semantic_remove_bookmark">Remove bookmark</string>
     <string name="semantic_remove_dislike">Remove dislike</string>
-    <string name="semantic_undislike_all">Undislike all</string>
     <string name="semantic_delete_all_downloads">Delete all downloads</string>
     <string name="semantic_cancel_download">Cancel the download</string>
     <!-- Over a song's cover in a list: downloads the song -->
@@ -107,4 +105,20 @@
     <string name="semantic_selected">Selected</string>
     <!-- A button that listens to the song playing nearby while held -->
     <string name="semantic_recognize_song">Hold to recognize the song</string>
+    <!-- semantic_*_displayed_songs: buttons of a list's menu, for the songs the list shows under its filters and search -->
+    <string name="semantic_play_displayed_songs">Play all displayed songs</string>
+    <string name="semantic_shuffle_displayed_songs">Play displayed songs shuffled</string>
+    <string name="semantic_unlike_displayed_songs">Unlike all displayed songs</string>
+    <string name="semantic_undislike_displayed_songs">Undislike all displayed songs</string>
+    <!-- Plays the songs of the album, artist or playlist whose menu is open -->
+    <string name="semantic_play_songs">Play songs</string>
+    <string name="semantic_shuffle_songs">Play songs shuffled</string>
+    <string name="semantic_add_songs_to_play_next">Add songs to play next</string>
+    <string name="semantic_add_songs_to_end_of_queue">Add songs to end of queue</string>
+    <string name="semantic_add_to_library">Add to library</string>
+    <string name="semantic_open_random_album">Open a random album</string>
+    <string name="semantic_open_random_artist">Open a random artist</string>
+    <string name="semantic_open_random_playlist">Open a random playlist</string>
+    <string name="semantic_play_random_album">Play a random album</string>
+    <string name="semantic_play_random_playlist">Play a random playlist</string>
 </resources>

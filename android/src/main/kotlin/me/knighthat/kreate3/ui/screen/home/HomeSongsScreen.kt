@@ -297,7 +297,8 @@ private fun SongsSheet(
     actions = { close ->
         LabeledIconButton(
             R.drawable.play_arrow,
-            stringResource(R.string.menu_shortcut_play_all),
+            stringResource(R.string.menu_shortcut_play),
+            description = stringResource(R.string.semantic_play_displayed_songs),
             enabled = hasSongs,
         ) {
             close { onAction(QueueAction.PLAY) }
@@ -305,20 +306,23 @@ private fun SongsSheet(
         LabeledIconButton(
             R.drawable.shuffle,
             stringResource(R.string.menu_shortcut_shuffle),
+            description = stringResource(R.string.semantic_shuffle_displayed_songs),
             enabled = hasSongs,
         ) {
             close { onAction(QueueAction.SHUFFLE) }
         }
         LabeledIconButton(
             R.drawable.queue_play_next,
-            stringResource(R.string.menu_shortcut_play_next),
+            stringResource(R.string.menu_shortcut_add_next),
+            description = stringResource(R.string.semantic_add_songs_to_play_next),
             enabled = hasSongs,
         ) {
             close { onAction(QueueAction.PLAY_NEXT) }
         }
         LabeledIconButton(
             R.drawable.playlist_add,
-            stringResource(R.string.menu_shortcut_add_to_queue),
+            stringResource(R.string.menu_shortcut_add_last),
+            description = stringResource(R.string.semantic_add_songs_to_end_of_queue),
             enabled = hasSongs,
         ) {
             close { onAction(QueueAction.ENQUEUE) }

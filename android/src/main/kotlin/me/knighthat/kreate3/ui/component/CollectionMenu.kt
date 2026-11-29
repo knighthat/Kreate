@@ -457,12 +457,14 @@ internal fun CollectionMenuContent(
         LabeledIconButton(
             icon = R.drawable.play_arrow,
             label = stringResource(R.string.menu_shortcut_play),
+            description = stringResource(R.string.semantic_play_songs),
             loading = waiting == QueueAction.PLAY,
             enabled = waiting == null,
         ) { queue(QueueAction.PLAY) }
         LabeledIconButton(
             icon = R.drawable.shuffle,
             label = stringResource(R.string.menu_shortcut_shuffle),
+            description = stringResource(R.string.semantic_shuffle_songs),
             loading = waiting == QueueAction.SHUFFLE,
             enabled = waiting == null,
         ) { queue(QueueAction.SHUFFLE) }

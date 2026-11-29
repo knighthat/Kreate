@@ -466,16 +466,6 @@ fun PlaylistOrderButton(
     }
 }
 
-/** Takes back the dislike of every song shown. */
-@Composable
-fun UndislikeAllButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(
-        R.drawable.thumb_down_outline,
-        stringResource(R.string.semantic_undislike_all),
-        onClick,
-        modifier,
-    )
-
 /** Deletes the download of every song shown. */
 @Composable
 fun DeleteAllDownloadsButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
@@ -568,17 +558,6 @@ fun QueueActionButton(
 @Composable
 fun CreatePlaylistButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
     IconAction(R.drawable.add, stringResource(R.string.semantic_create_playlist), onClick, modifier)
-
-/** Opens one item of a list picked at random, off while [enabled] is `false`. */
-@Composable
-fun RandomButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) =
-    IconAction(
-        R.drawable.casino,
-        stringResource(R.string.semantic_open_one_at_random),
-        onClick,
-        modifier,
-        enabled,
-    )
 
 /**
  * Opens a sheet of the actions of a screen, like an artist's: [ConfigSheet] by a ⋮ button, for
@@ -673,7 +652,6 @@ private fun IconButtonsPreview() = PreviewTheme {
                 PlayNextButton({})
                 AddToQueueButton({})
                 CreatePlaylistButton({})
-                RandomButton({}, enabled = true)
                 SkipNextButton({})
                 MoreButton { close ->
                     DropdownMenuItem(text = { Text("Item") }, onClick = close)

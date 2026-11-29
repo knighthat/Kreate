@@ -51,10 +51,10 @@ ui/screen/
   of this user's and all users' bytes against `MEDIA3_DOWNLOAD_SIZE`; In progress section shows the
   running downloads and the next in line (else the first one), its See more opens the rest; the
   bar's `ConfigButton` opens
-  `DownloadedSheet` (`ConfigSheet`): Play all, Shuffle, Play next, Add to queue, source chips
+  `DownloadedSheet` (`ConfigSheet`): Play, Shuffle, Add next, Add last, source chips
   (`originFilters`), a Delete all row at the end (confirm, only what's shown), then Show disliked; a
   `FilterField` item above the songs (where
-  the chips were, in memory by `MediaItem.matches`, Play all and Delete all take only what it
+  the chips were, in memory by `MediaItem.matches`, Play and Delete all take only what it
   finds) (`UserSongRepository.downloaded` includes
   disliked songs, hidden by default, marked with a thumb when shown); the newest/oldest button stays
   in the bar; tap plays the list from the song;
@@ -67,7 +67,8 @@ ui/screen/
   extends this one; flows stop 5 s after the screen, `WHILE_SHOWN`).
   `LikedScreen.kt` + `LikedViewModel.kt` (paged `UserSongRepository.liked` by `liked_at`, trailing
   time, newest/oldest button, tap plays the song alone; the bar's
-  `ConfigButton` opens a sheet with Unlike all and source chips (`originFilters`); a `FilterField`
+  `ConfigButton` opens a sheet with Unlike (all shown) and source chips (`originFilters`); a
+  `FilterField`
   under the bar (where the chips were, hidden while nothing is liked) narrows the list, Unlike all
   and the empty text (`LikedViewModel.search`); confirm dialog
   with a line per YouTube/OpenSubsonic
@@ -78,7 +79,8 @@ ui/screen/
   `UserSongRepository.disliked`, each row's `trailing` says how long ago it was disliked; a
   `FilterField` under the bar like Liked's (`search`, also for Undislike all); the bar's
   `ConfigButton` opens a `ConfigSheet` with source chips (only sources with dislikes) and
-  Undislike all (confirm dialog, only what's shown while filtered, one song at a time, then one
+  Undislike (all shown; confirm dialog, only what's shown while filtered, one song at a time, then
+  one
   message from
   `undislikedMessage`: done, the reason, or counts with failures; the song menu's Dislike takes one
   back); the newest/oldest button stays in the bar; tap plays the song alone; undislikes go through
@@ -106,8 +108,8 @@ ui/screen/
   summary from `periodSummaries` and Play/Play next/Add to queue, none while a range is picked; tap
   plays from
   that play on in its group (`songsFrom`); menu adds Delete from history (that play); top bar:
-  newest/oldest toggle and Config, which opens `HistorySheet` (a `ModalBottomSheet`: Play all,
-  Play next, Add to queue, Shuffle as a row of `LabeledIconButton`s (labels hidden
+  newest/oldest toggle and Config, which opens `HistorySheet` (a `ModalBottomSheet`: Play,
+  Add next, Add last, Shuffle as a row of `LabeledIconButton`s (labels hidden
   while Icon only), origin chips and date presets with an inline
   `DateRangePicker` from
   `FilterSheet.kt`, each applied at once); nothing is kept, the
@@ -196,8 +198,9 @@ ui/screen/
   too); bar
   see-through, then the blurred cover under a scrim with name + count · length once the name scrolls
   under; pages wrapped in `CoverTheme` (picture, else first song cover); the app's playlist counts
-  every song again when its paging refreshes (`totals`). `PlaylistMenu`: Play next / Add to queue /
-  Share buttons, move / remove switches (remove not for monthly playlists), Search bar toggle
+  every song again when its paging refreshes (`totals`). `PlaylistMenu`: Add next / Add last /
+  Save / Share
+  buttons, move / remove switches (remove not for monthly playlists), Search bar toggle
   (`searching`, the app's playlists only: `LocalPlaylistDetailViewModel.searching`/`search`, a
   `FilterField` item under the header's buttons, off at first and never stored, emptied when hidden,
   hidden and grayed while reordering; the header keeps the whole playlist's count and covers),

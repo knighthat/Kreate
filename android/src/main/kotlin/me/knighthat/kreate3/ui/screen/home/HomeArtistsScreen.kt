@@ -162,7 +162,8 @@ private fun HomeArtistsContent(
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
-                        stringResource(R.string.menu_shortcut_open_random),
+                        stringResource(R.string.menu_shortcut_random),
+                        description = stringResource(R.string.semantic_open_random_artist),
                         enabled = artists.itemCount > 0 || live.isNotEmpty(),
                     ) { close(onRandom) }
                 },
