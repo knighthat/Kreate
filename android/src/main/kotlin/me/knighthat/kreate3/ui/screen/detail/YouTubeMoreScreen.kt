@@ -150,9 +150,17 @@ private fun YouTubeMoreContent(
                 ) { index ->
                     items[index]?.let { (tab, item) ->
                         if (tab == Tab.ARTISTS)
-                            ArtistItem(item, onClick = { onOpen(tab, item) })
+                            ArtistItem(
+                                item,
+                                onClick = { onOpen(tab, item) },
+                                modifier = Modifier.animateItem(),
+                            )
                         else
-                            AlbumItem(item, onClick = { onOpen(tab, item) })
+                            AlbumItem(
+                                item,
+                                onClick = { onOpen(tab, item) },
+                                modifier = Modifier.animateItem(),
+                            )
                     }
                 }
             }

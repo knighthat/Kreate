@@ -97,7 +97,7 @@ private fun ResultsGrid(
     items: LazyPagingItems<MediaItem>,
     minSize: Int,
     padding: PaddingValues,
-    item: @Composable (MediaItem) -> Unit,
+    item: @Composable (MediaItem, Modifier) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = minSize.dp),
@@ -109,7 +109,7 @@ private fun ResultsGrid(
             .padding(horizontal = 12.dp),
     ) {
         items(count = items.itemCount, key = items.itemKey { it.mediaId }) { index ->
-            items[index]?.let { item(it) }
+            items[index]?.let { item(it, Modifier.animateItem()) }
         }
     }
 }
@@ -260,20 +260,30 @@ private fun SearchResultsContent(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(songs.itemCount, key = songs.itemKey { it.mediaId }) { index ->
-                        songs[index]?.let { SongItem(it, onClick = { onSongClick(it) }) }
+                        songs[index]?.let {
+                            SongItem(
+                                it,
+                                onClick = { onSongClick(it) },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
                     }
                 }
 
-                Tab.ALBUMS -> ResultsGrid(albums, ALBUM_ITEM_SIZE, padding) {
-                    AlbumItem(it, onClick = { onOpenAlbum(it) })
+                Tab.ALBUMS -> ResultsGrid(albums, ALBUM_ITEM_SIZE, padding) { item, modifier ->
+                    AlbumItem(item, onClick = { onOpenAlbum(item) }, modifier = modifier)
                 }
 
-                Tab.ARTISTS -> ResultsGrid(artists, ARTIST_ITEM_SIZE, padding) {
-                    ArtistItem(it, onClick = { onOpenArtist(it) })
+                Tab.ARTISTS -> ResultsGrid(artists, ARTIST_ITEM_SIZE, padding) { item, modifier ->
+                    ArtistItem(item, onClick = { onOpenArtist(item) }, modifier = modifier)
                 }
 
-                Tab.PLAYLISTS -> ResultsGrid(playlists, PLAYLIST_ITEM_SIZE, padding) {
-                    PlaylistItem(it, onClick = { onOpenPlaylist(it) })
+                Tab.PLAYLISTS -> ResultsGrid(
+                    playlists,
+                    PLAYLIST_ITEM_SIZE,
+                    padding
+                ) { item, modifier ->
+                    PlaylistItem(item, onClick = { onOpenPlaylist(item) }, modifier = modifier)
                 }
             }
         }
