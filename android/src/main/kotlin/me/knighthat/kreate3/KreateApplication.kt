@@ -228,6 +228,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                             context = androidContext(),
                             notifier = get(),
                             service = R.string.listenbrainz,
+                            rejectedReason = R.string.error_reason_token_rejected,
                         )
                     }
                     single<AppRestarter> { androidApplication() as KreateApplication }

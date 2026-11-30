@@ -18,12 +18,17 @@
 
 package me.knighthat.kreate3
 
+import me.knighthat.kreate3.scrobble.LastFmOff
 import me.knighthat.kreate3.update.AppUpdater
 import me.knighthat.kreate3.update.GitHubUpdater
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-/** What only the github build has: updating itself from GitHub's releases. */
+/**
+ * What only the github build has: updating itself from GitHub's releases. It has no Last.fm,
+ * which is kept off.
+ */
 val platformModule = module {
     single<AppUpdater> { GitHubUpdater(androidContext(), get(), get()) }
+    single(createdAtStart = true) { LastFmOff(get(), get()) }
 }

@@ -18,8 +18,15 @@
 
 package me.knighthat.kreate3
 
+import me.knighthat.kreate3.scrobble.LastFmOff
 import me.knighthat.kreate3.update.AutoUpdateOff
 import org.koin.dsl.module
 
-/** What only the foss build has: no updating itself, its Auto update mode kept off. */
-val platformModule = module { single(createdAtStart = true) { AutoUpdateOff(get()) } }
+/**
+ * What only the foss build has: no updating itself, its Auto update mode kept off, and no
+ * Last.fm, kept off too.
+ */
+val platformModule = module {
+    single(createdAtStart = true) { AutoUpdateOff(get()) }
+    single(createdAtStart = true) { LastFmOff(get(), get()) }
+}

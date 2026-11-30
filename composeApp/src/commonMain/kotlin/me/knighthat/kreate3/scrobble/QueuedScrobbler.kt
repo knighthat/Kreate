@@ -128,7 +128,8 @@ class QueuedScrobbler(
         if (account.token == _rejectedToken.value || !network.isAvailable()) return@launch
 
         // Never sent later, it is only true now
-        when (service.nowPlaying(account.token, track)) {
+        val playing = track.copy(artist = service.artistOf(track))
+        when (service.nowPlaying(account.token, playing)) {
             SendResult.SignInRejected -> reject(account.token, isReply = false)
             SendResult.EmailNotVerified ->
                 fail(FlushResult.EMAIL_NOT_VERIFIED, isReply = false)
@@ -147,7 +148,7 @@ class QueuedScrobbler(
                 user = account.user,
                 listenedAt = startedAt.epochSeconds,
                 track = track.title,
-                artist = track.artist,
+                artist = service.artistOf(track),
                 album = track.album,
                 durationMs = track.duration?.inWholeMilliseconds,
                 songId = track.songId.ifEmpty { null },

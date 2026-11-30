@@ -32,21 +32,24 @@ import me.knighthat.kreate3.scrobble.ListenFailureReporter
 import org.jetbrains.compose.resources.getString
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Where the user verifies the email address of the account ListenBrainz signs in with. */
+/** Where the user verifies the email address of the account ListenBrainz signs in with; no other
+ * service asks for one. */
 private const val PROFILE_PAGE = "https://metabrainz.org/profile"
 
 /**
  * Tells the user why listens couldn't be sent to one service: a snackbar while the app is on
- * screen, else a notification of [AppChannel.SCROBBLER]. A missing verified email, which every
- * song would fail on, is told once, with a button to verify it, and not again until the app
- * restarts; a user asking to send is answered every time, on screen only.
+ * screen, else a notification of [AppChannel.SCROBBLER]. A missing verified email, which every song would fail
+ * on, is told once, with a button to verify it, and not again until the app restarts; a user
+ * asking to send is answered every time, on screen only.
  *
  * @param service the service's name
+ * @param rejectedReason why, once the service rejects the sign in; takes the service's name
  */
 class ListenFailureMessages(
     private val context: Context,
     private val notifier: Notifier,
     @param:StringRes private val service: Int,
+    @param:StringRes private val rejectedReason: Int,
 ) : ListenFailureReporter {
 
     private val toldAboutEmail = AtomicBoolean()
@@ -73,9 +76,7 @@ class ListenFailureMessages(
     private suspend fun reasonOf(failure: FlushResult): String {
         val service = context.getString(service)
         return when (failure) {
-            FlushResult.SIGN_IN_REJECTED ->
-                context.getString(R.string.error_reason_token_rejected, service)
-
+            FlushResult.SIGN_IN_REJECTED -> context.getString(rejectedReason, service)
             FlushResult.EMAIL_NOT_VERIFIED ->
                 context.getString(R.string.error_reason_email_not_verified)
 

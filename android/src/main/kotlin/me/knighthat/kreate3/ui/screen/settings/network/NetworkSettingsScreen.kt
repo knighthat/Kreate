@@ -56,6 +56,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SliderIcon
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.navigation.DiscordSettings
+import me.knighthat.kreate3.ui.navigation.LastFmSettings
 import me.knighthat.kreate3.ui.navigation.ListenBrainzSettings
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicSettings
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
@@ -172,6 +173,17 @@ private fun CheckState.serverName(server: String): String = when (this) {
     }
 }
 
+/** What the Last.fm row says: its state, or that the build doesn't have it. */
+@Composable
+private fun lastFmSummary(): String {
+    if (!BuildConfig.HAS_LASTFM)
+        return stringResource(R.string.status_not_available_in, BuildConfig.FLAVOR.uppercase())
+
+    val enabled by Preferences.LASTFM_ENABLED.collectAsStateWithLifecycle()
+    val user by Secrets.LASTFM_USER.collectAsStateWithLifecycle()
+    return scrobblerSummary(enabled, user)
+}
+
 /**
  * How requests are sent, with a page for each source to set up.
  *
@@ -214,6 +226,7 @@ fun NetworkSettingsScreen(
         serverName = openSubsonicName(),
         discord = discordSummary(),
         listenBrainz = listenBrainzSummary(),
+        lastFm = lastFmSummary(),
         patreon = patreonSummary(patreonToken, patreonProfile),
         // The Patreon account belongs to the device, like a backup
         patreonAllowed = activeId == Profile.DEFAULT_ID,
@@ -243,6 +256,8 @@ fun NetworkSettingsScreen(
  * @param serverName what the server is called, see [openSubsonicName]
  * @param discord the status of Discord's presence, see [discordSummary]
  * @param listenBrainz the status of ListenBrainz, see [listenBrainzSummary]
+ * @param lastFm the status of Last.fm, see [lastFmSummary]
+ * @param hasLastFm whether the build has Last.fm, its row is grayed out otherwise
  * @param patreon the Patreon account, see [patreonSummary]
  * @param patreonAllowed whether the profile may open the Patreon page; the row is grayed out
  * otherwise, naming [defaultProfileName] (`null` while it loads, the note stays hidden)
@@ -262,6 +277,7 @@ private fun NetworkSettingsContent(
     serverName: String,
     discord: String,
     listenBrainz: String,
+    lastFm: String,
     patreon: String,
     patreonAllowed: Boolean,
     defaultProfileName: String?,
@@ -271,6 +287,7 @@ private fun NetworkSettingsContent(
     onOpen: (Route) -> Unit,
     modifier: Modifier = Modifier,
     proxy: @Composable () -> Unit,
+    hasLastFm: Boolean = BuildConfig.HAS_LASTFM,
 ) {
     SettingsPage(
         stringResource(Res.string.screen_title_network),
@@ -348,6 +365,16 @@ private fun NetworkSettingsContent(
             onClick = { onOpen(ListenBrainzSettings) },
         )
         // Only the patreon build has it, the others' row says so
+        SettingsItem(
+            title = stringResource(
+                R.string.setting_title_configure_source,
+                stringResource(R.string.lastfm)
+            ),
+            modifier = if (hasLastFm) Modifier else Modifier.alpha(DISABLED_ALPHA),
+            summary = lastFm,
+            onClick = if (hasLastFm) ({ onOpen(LastFmSettings) }) else null,
+        )
+        // Only the patreon build has it, the others' row says so
         val canOpenPatreon = IS_PATREON && patreonAllowed
         SettingsItem(
             title = stringResource(
@@ -412,6 +439,7 @@ private fun NetworkSettingsPreview() = PreviewTheme {
         serverName = "Navidrome",
         discord = "Signed in as neoncoast",
         listenBrainz = "Signed in as neoncoast",
+        lastFm = "Signed in as neoncoast",
         patreon = "Signed in as Neon Coast",
         patreonAllowed = true,
         defaultProfileName = "Neon Coast",

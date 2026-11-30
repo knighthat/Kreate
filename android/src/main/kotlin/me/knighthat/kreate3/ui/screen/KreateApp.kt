@@ -123,6 +123,7 @@ import me.knighthat.kreate3.ui.navigation.FontPreview
 import me.knighthat.kreate3.ui.navigation.GeneralSettings
 import me.knighthat.kreate3.ui.navigation.History
 import me.knighthat.kreate3.ui.navigation.LanguageSettings
+import me.knighthat.kreate3.ui.navigation.LastFmSettings
 import me.knighthat.kreate3.ui.navigation.LegacyDownloadsSelect
 import me.knighthat.kreate3.ui.navigation.Liked
 import me.knighthat.kreate3.ui.navigation.ListenBrainzSettings
@@ -258,7 +259,7 @@ private val Route.hasMiniPlayer: Boolean
     get() = when (this) {
         Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, LanguageSettings, NetworkSettings, YouTubeSettings,
         OpenSubsonicSettings, OpenSubsonicSignIn, DiscordSettings, ListenBrainzSettings,
-        PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
+        LastFmSettings, PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
         Search -> false
 
         is SearchResults, is ProxyEditor, is FontPreview, is CreatePlaylist -> false

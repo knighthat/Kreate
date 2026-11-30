@@ -47,6 +47,7 @@ class ListenFailureMessagesTest {
             context = RuntimeEnvironment.getApplication(),
             notifier = notifier,
             service = R.string.listenbrainz,
+            rejectedReason = R.string.error_reason_token_rejected,
         )
 
         repeat(2) { failures.report(FlushResult.EMAIL_NOT_VERIFIED, isReply = false) }

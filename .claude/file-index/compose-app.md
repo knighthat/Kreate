@@ -27,21 +27,22 @@ export/ (a downloaded song written to a file; bound in `:android`'s `DownloadMod
   `cacheDir/song_export/`, copy to the picked document, deleted when that fails.
 - `OggRemux.kt` (`androidMain`) — `remuxToOgg` (`MediaExtractor` + `MediaMuxer`, no re-encoding).
 
-scrobble/ (what is listened to, told to ListenBrainz and the OpenSubsonic server)
+scrobble/ (what is listened to, told to ListenBrainz, the OpenSubsonic server and, in patreon,
+Last.fm)
 
 - `Scrobbler.kt` (`commonMain`) — `ScrobbleTrack` and the interface the playback service tells
   (`nowPlaying`, `listened`), every one Koin has.
 - `PlayTracker.kt` (`commonMain`) — `listenThreshold` (half the song or 4 minutes) and
   `PlayTracker`, the played time of one play in the song's time.
-- `ScrobbleService.kt` (`commonMain`) — what one service differs in (`batchSize`, `accepts`,
-  `nowPlaying`, `submit` → `SendResult`).
+- `ScrobbleService.kt` (`commonMain`) — what one service differs in (`batchSize`, `artistOf`,
+  `accepts`, `nowPlaying`, `submit` → `SendResult`).
 - `QueuedScrobbler.kt` (`commonMain`) — one per service: queues then sends, sign in and out,
   `FlushResult`, a rejected sign in isn't tried again until a sign in or `sendNow`;
   `ListenRetryScheduler`, `ListenFailureReporter` (`:android`'s `ListenFailureMessages`),
   `NetworkStatus` (nothing is sent offline).
 - `ListenQueue.kt` (`commonMain`) — `QueuedListen`s waiting to be sent, one JSON file per service
   and profile in `noBackupFilesDir/profiles/<id>/` (`listenbrainz_queue.json`,
-  `opensubsonic_queue.json`), 10,000 at most.
+  `lastfm_queue.json`, `opensubsonic_queue.json`), 10,000 at most.
 - `ScrobblerSettings.kt` (`commonMain`) — interface over a service's switches and account, and
   `PreferencesScrobblerSettings`.
 - `ListenBrainz.kt` (`commonMain`) — `ListenBrainzService` (through `:listenbrainz`, batches of
@@ -49,6 +50,8 @@ scrobble/ (what is listened to, told to ListenBrainz and the OpenSubsonic server
 - `OpenSubsonicScrobble.kt` (`commonMain`) — `OpenSubsonicScrobbleService` (plays reported by
   song id, one a request, error mapping) and `OpenSubsonicScrobblerSettings`
   (`OPEN_SUBSONIC_REPORT_PLAYS`; the account is the server's address and user).
+- `FirstArtist.kt` (`commonMain`) — the one artist Last.fm gets: the user's own first, else the
+  first credit (`SongRepository.sourceValues`, credit order) under the user's name for it.
 - `ScrobbleRecorder.kt` (`androidMain`) — `Player.Listener` telling the scrobblers; made by
   `SessionListeners` when there is any.
 - `ScrobbleWorker.kt` (`androidMain`) — the retry of one `QueuedScrobbler` once there is a

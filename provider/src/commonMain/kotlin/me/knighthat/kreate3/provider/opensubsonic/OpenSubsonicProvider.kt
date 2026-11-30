@@ -653,7 +653,7 @@ class OpenSubsonicProvider internal constructor(
 
     /**
      * Tells the server that [songId] is playing now, or with [playedAt] that it was played then,
-     * which counts a play of it. A server that forwards plays, like Navidrome to
+     * which counts a play of it. A server that forwards plays, like Navidrome to Last.fm or
      * ListenBrainz, passes it on.
      *
      * @param playedAt when playback of it began, `null` while it is the song playing now

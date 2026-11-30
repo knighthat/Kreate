@@ -22,6 +22,7 @@ import com.android.build.api.variant.DeviceTestBuilder
 import com.android.build.api.variant.FilterConfiguration
 import com.android.build.api.variant.HostTestBuilder
 import com.android.build.api.variant.impl.VariantOutputImpl
+import java.util.Properties
 
 // The APKs of each CPU architecture a release build makes, by the name in the APK's file name, and
 // the digit their version code ends with: catalog versionCode × 10 + digit. Stores like F-Droid
@@ -34,6 +35,26 @@ val abis = listOf(
     "x86_64" to "x86_64",
 )
 val baseVersionCode = libs.versions.versionCode.get().toInt() * 10
+
+// A value that never sits in the repo: the environment's (CI), else the same key in
+// local.properties (local builds), else empty
+fun secretOf(key: String): String {
+    val localProperties = rootProject.layout.projectDirectory.file("local.properties")
+    return providers.environmentVariable(key)
+        .orElse(
+            providers.fileContents(localProperties)
+                .asText
+                .map { text ->
+                    Properties()
+                        .apply { load(text.reader()) }
+                        .getProperty(key)
+                        .orEmpty()
+                }
+        )
+        .orNull
+        .orEmpty()
+        .trim()
+}
 
 plugins {
     alias(libs.plugins.android.application)
@@ -86,6 +107,8 @@ android {
         // The redirect is set on the portal too, and in the manifest's DiscordCallbackActivity
         buildConfigField("String", "DISCORD_APP_ID", "\"1370148610158759966\"")
         buildConfigField("String", "DISCORD_REDIRECT_URI", "\"kreate3://discord/callback\"")
+        // Whether the build can scrobble to Last.fm, see the patreon platform
+        buildConfigField("boolean", "HAS_LASTFM", "false")
         // Where Discord's "Get Kreate" button leads, the Patreon build has its own
         buildConfigField("String", "HOMEPAGE_URL", "\"https://github.com/knighthat/Kreate\"")
         // The APK names' architectures by the digit the installed version code ends with, the
@@ -149,6 +172,16 @@ android {
             versionNameSuffix = "+$name"
             buildConfigField("String", "HOMEPAGE_URL", "\"https://patreon.com/knighthat\"")
             buildConfigField("boolean", "NON_FREE_NET", "true")
+            // The Last.fm API account (last.fm/api), which only this platform uses. A build
+            // without both has no Last.fm
+            val lastFm = listOf("LASTFM_API_KEY", "LASTFM_SECRET").map { key ->
+                val value = secretOf(key)
+                // The value stays out of the message, build logs are read by others
+                require(value.matches(Regex("[0-9a-f]*"))) { "$key must be hexadecimal" }
+                buildConfigField("String", key, "\"$value\"")
+                value
+            }
+            buildConfigField("boolean", "HAS_LASTFM", "${lastFm.all { it.isNotEmpty() }}")
         }
     }
 
@@ -292,6 +325,8 @@ dependencies {
     "githubImplementation"(projects.shazam)
     "patreonImplementation"(projects.discord)
     "patreonImplementation"(projects.shazam)
+    // Last.fm scrobbling, see src/patreon
+    "patreonImplementation"(projects.lastfm)
     // The project's own API: the Patreon sign in, see src/patreon
     "patreonImplementation"(projects.api)
 

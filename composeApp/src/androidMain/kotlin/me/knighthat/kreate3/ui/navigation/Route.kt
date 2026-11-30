@@ -129,6 +129,10 @@ data object DiscordSettings : Route
 @Serializable
 data object ListenBrainzSettings : Route
 
+/** Scrobbling to Last.fm, opened from [NetworkSettings]; patreon build only. */
+@Serializable
+data object LastFmSettings : Route
+
 /** The Patreon account and cloud backup, opened from [NetworkSettings]; patreon build only. */
 @Serializable
 data object PatreonSettings : Route

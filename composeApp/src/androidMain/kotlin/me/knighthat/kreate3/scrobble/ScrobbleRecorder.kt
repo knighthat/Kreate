@@ -151,6 +151,7 @@ class ScrobbleRecorder(
             duration = duration?.milliseconds,
             origin = origin,
             songId = mediaId,
+            firstArtist = mediaMetadata.albumArtist?.toString(),
         )
     }
 }

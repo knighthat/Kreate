@@ -27,11 +27,15 @@ import me.knighthat.kreate3.patreon.PatreonAccount
 import me.knighthat.kreate3.patreon.PatreonSession
 import me.knighthat.kreate3.patreon.PatreonUpdater
 import me.knighthat.kreate3.patreon.RemoteBackups
+import me.knighthat.kreate3.patreon.lastfm.lastFmModule
+import me.knighthat.kreate3.scrobble.LastFmOff
+import me.knighthat.kreate3.ui.navigation.LastFmSettings
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
 import me.knighthat.kreate3.ui.navigation.PlatformEntries
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupPage
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsPage
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsViewModel
+import me.knighthat.kreate3.ui.screen.settings.network.lastfm.LastFmSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.patreon.PatreonSettingsScreen
 import me.knighthat.kreate3.update.AppUpdater
 import org.koin.android.ext.koin.androidContext
@@ -40,7 +44,8 @@ import org.koin.dsl.module
 
 /**
  * What only the patreon build has: its Patreon sign in, what it tells, its page, the backups
- * kept online and its updates from Kreate's API.
+ * kept online and its updates from Kreate's API. Scrobbling to Last.fm in a build with the API
+ * account, kept off in one without.
  */
 val platformModule = module {
     single { PatreonAuth(get(), PATREON_REDIRECT) }
@@ -59,7 +64,14 @@ val platformModule = module {
     }
     single { PatreonUpdates(get()) }
     single<AppUpdater> { PatreonUpdater(androidContext(), get(), get(), get(), get()) }
+    if (BuildConfig.HAS_LASTFM)
+        includes(lastFmModule)
+    else
+        single(createdAtStart = true) { LastFmOff(get(), get()) }
     single<PlatformEntries> {
-        PlatformEntries { onBack -> entry<PatreonSettings> { PatreonSettingsScreen(onBack) } }
+        PlatformEntries { onBack ->
+            entry<PatreonSettings> { PatreonSettingsScreen(onBack) }
+            entry<LastFmSettings> { LastFmSettingsScreen(onBack) }
+        }
     }
 }

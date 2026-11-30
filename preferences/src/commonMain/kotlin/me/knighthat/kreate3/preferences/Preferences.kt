@@ -779,6 +779,24 @@ object Preferences : KoinComponent {
     val LISTENBRAINZ_LOCAL by lazy { boolean("listenbrainz_local", true) }
     //</editor-fold>
 
+    //<editor-fold defaultstate="collapsed" desc="Last.fm">
+    /**
+     * Whether what the user listens to is scrobbled to Last.fm, once they signed in
+     * (`Secrets.LASTFM_SESSION_KEY`). Off by default. Only the patreon build has Last.fm, the
+     * others turn it off in each profile (`LastFmOff`).
+     */
+    val LASTFM_ENABLED by lazy { boolean("lastfm_enabled", false) }
+
+    /** Whether songs of YouTube Music are scrobbled to Last.fm. On by default. */
+    val LASTFM_YOUTUBE by lazy { boolean("lastfm_youtube", true) }
+
+    /** Like [LISTENBRAINZ_OPEN_SUBSONIC], for Last.fm. Off by default. */
+    val LASTFM_OPEN_SUBSONIC by lazy { boolean("lastfm_open_subsonic", false) }
+
+    /** Whether the music on the device is scrobbled to Last.fm. On by default. */
+    val LASTFM_LOCAL by lazy { boolean("lastfm_local", true) }
+    //</editor-fold>
+
     /**
      * Suspends until the active profile's settings, and [GlobalPreferences], are loaded for the first
      * time.

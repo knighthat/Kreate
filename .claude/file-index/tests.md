@@ -60,8 +60,10 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 - listenbrainz: `ListenBrainzClientTest` (MockEngine: token check, payloads, refusals, rate
   limit). composeApp: scrobble/ `PlayTrackerTest`, `ListenBrainzScrobblerTest` (`QueuedScrobbler`:
   queue, retries, offline, rejected token, sign in and out), `OpenSubsonicScrobblerTest` (one
-  play a request, dropped and kept refusals),
+  play a request, dropped and kept refusals), `FirstArtistTest`,
   `ScrobbleRecorderTest` (Robolectric, a `SimpleBasePlayer`).
+- lastfm: `LastFmClientTest` (MockEngine: sign in page, signed requests, scrobble numbering,
+  errors). The patreon code around it has no tests.
 - app: notification/`ListenFailureMessagesTest` (an unverified email told once, answers to a tap
   always).
 - shazam: `ShazamTest` (signature equal to Metrolist's reference, silence has no peaks and isn't

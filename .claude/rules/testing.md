@@ -8,7 +8,7 @@ paths:
 # Tests
 
 - The Kotlin Multiplatform modules (`:model`, `:database`, `:preferences`, `:provider`, `:lyrics`,
-  `:shazam`, `:discord`, `:listenbrainz`, `:api`) keep their tests in
+  `:shazam`, `:discord`, `:listenbrainz`, `:lastfm`, `:api`) keep their tests in
   `src/androidHostTest/`
   (JUnit on the JVM, run
   by `./gradlew :<module>:testAndroidHostTest`); no module has common tests yet, so the JVM
