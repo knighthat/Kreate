@@ -18,8 +18,17 @@
 
 # Scrobbling services
 
-How ListenBrainz (`:listenbrainz`) behaves, as tried on 2026-11-30. Test accounts never go in the
-repo or in tests.
+How ListenBrainz (`:listenbrainz`) and an OpenSubsonic server behave, as tried on 2026-11-30.
+Test accounts never go in the repo or in tests.
+
+## OpenSubsonic (Navidrome 0.64.2)
+
+- `scrobble` takes `id`, `time` (ms) and `submission`: `false` is "playing now", `true` counts a
+  play. `getSong` shows `playCount` and `played` (the `time` sent); `getNowPlaying` names the
+  client.
+- **An unknown song id is answered `ok`**, so a play of a removed song just leaves the queue.
+  Other servers may answer error 70, which drops it too.
+- There's no call that takes a counted play back.
 
 ## ListenBrainz
 

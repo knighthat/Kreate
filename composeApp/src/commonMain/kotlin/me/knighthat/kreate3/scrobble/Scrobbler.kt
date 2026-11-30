@@ -29,6 +29,7 @@ import kotlin.time.Instant
  * @property artist everyone credited, as one text
  * @property album `null` when not known
  * @property duration `null` when not known
+ * @property songId id of the song at its [origin]
  */
 data class ScrobbleTrack(
     val title: String,
@@ -36,6 +37,7 @@ data class ScrobbleTrack(
     val album: String?,
     val duration: Duration?,
     val origin: Origin,
+    val songId: String = "",
 )
 
 /**

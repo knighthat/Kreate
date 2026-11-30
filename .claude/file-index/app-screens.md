@@ -452,7 +452,9 @@ ui/screen/
     cover `PixelSetting` filled from 1024, Wi-Fi / mobile size `SliderSetting`s on
     `DiscordCovers.sizes`), `network/ScrobblerSettings.kt` (what the scrobbling pages share:
     `scrobblerSummary`, `ScrobblerSettingsContent` (main switch, account slot, "Unsent listens",
-    per-source switches), `ScrobblerSignOutDialog`), `network/listenbrainz/`
+    per-source switches; turning OpenSubsonic on while plays are reported to the server
+    (`reportingServer()`) asks first: Enable anyway / Use this instead (stops reporting) / Close),
+    `ScrobblerSignOutDialog`), `network/listenbrainz/`
     (`ListenBrainzSettingsScreen.kt`: `listenBrainzSummary()`, account row → token dialog / sign
     out dialog, "Token rejected" row; `ListenBrainzSettingsViewModel.kt`: sign in, sign out, send
     now),
@@ -463,7 +465,8 @@ ui/screen/
     reuses it), `YouTubeChannelPicker.kt`), `network/opensubsonic/` (
     `OpenSubsonicSettingsScreen.kt` + `OpenSubsonicSettingsViewModel.kt`: server, cert trust, "Sign
     in" row with the check's status, direct play (disabled while the song cache is Off, value kept),
-    quality sliders, ReplayGain reference (LUFS), library; `OpenSubsonicSignInScreen.kt`: a
+    quality sliders, ReplayGain reference (LUFS), "Report plays to the server", library;
+    `OpenSubsonicSignInScreen.kt`: a
     segmented button per sign-in way (fields are `CredentialField`), Sign out / Save in the top
     bar), `backup/` (
   `BackupSettingsScreen.kt` +

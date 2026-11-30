@@ -24,6 +24,10 @@
     <string name="action_save_changes">Save changes</string>
     <string name="action_discard_changes">Discard changes</string>
     <string name="action_cancel">Cancel</string>
+    <!-- On a warning about turning a switch on: turns it on despite the warning -->
+    <string name="action_enable_anyway">Enable anyway</string>
+    <!-- On a warning that songs may be sent to a service twice, by the music server and by the app: sends them from the app and stops telling the server what plays -->
+    <string name="action_use_this_instead">Use this instead</string>
     <!-- Button of dialog_title_load_playlist: loads the rest of the playlist's songs -->
     <string name="action_load">Load</string>
     <string name="action_ok">OK</string>

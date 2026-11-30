@@ -150,6 +150,7 @@ class QueuedScrobbler(
                 artist = track.artist,
                 album = track.album,
                 durationMs = track.duration?.inWholeMilliseconds,
+                songId = track.songId.ifEmpty { null },
             )
         )
         send()

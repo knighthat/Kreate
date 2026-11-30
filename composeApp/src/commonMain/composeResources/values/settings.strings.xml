@@ -29,4 +29,10 @@
     <string name="setting_description_sign_in_proxy_incomplete">Set the host and port of the proxy first</string>
     <string name="setting_description_sign_in_proxy_unsupported">This device's WebView can't use a proxy, the sign in page would skip it</string>
     <string name="setting_description_sign_in_proxy_socks_username">The sign in page can't sign in to a SOCKS5 proxy. Sign in through an HTTP proxy, or a SOCKS5 one without a username</string>
+    <!-- Switch of the OpenSubsonic settings: whether the server is told what plays and counts the plays -->
+    <string name="setting_title_report_plays">Report plays to the server</string>
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <string name="setting_description_report_plays_on">%1$s counts your plays and shows what is playing</string>
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <string name="setting_description_report_plays_off">%1$s isn't told what you play</string>
 </resources>

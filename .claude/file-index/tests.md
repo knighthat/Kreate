@@ -55,7 +55,8 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 - discord: `DiscordActivityTest` (text limits, gateway JSON of buttons and assets).
 - listenbrainz: `ListenBrainzClientTest` (MockEngine: token check, payloads, refusals, rate
   limit). composeApp: scrobble/ `PlayTrackerTest`, `ListenBrainzScrobblerTest` (`QueuedScrobbler`:
-  queue, retries, offline, rejected token, sign in and out),
+  queue, retries, offline, rejected token, sign in and out), `OpenSubsonicScrobblerTest` (one
+  play a request, dropped and kept refusals),
   `ScrobbleRecorderTest` (Robolectric, a `SimpleBasePlayer`).
 - app: notification/`ListenFailureMessagesTest` (an unverified email told once, answers to a tap
   always).

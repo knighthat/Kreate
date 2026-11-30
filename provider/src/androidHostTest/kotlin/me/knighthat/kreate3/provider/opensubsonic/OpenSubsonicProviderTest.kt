@@ -595,6 +595,28 @@ class OpenSubsonicProviderTest {
     }
 
     @Test
+    fun theSongPlayingNowIsToldWithoutCountingAPlay() = runBlocking {
+        assertTrue(provider().scrobble("s1", playedAt = null))
+
+        val request = requests.single()
+        assertTrue(request.url.encodedPath.endsWith("scrobble"))
+        val form = request.form()
+        assertEquals("s1", form["id"])
+        assertEquals("false", form["submission"])
+        assertNull(form["time"])
+    }
+
+    @Test
+    fun aPlayIsCountedAtTheTimeItBegan() = runBlocking {
+        assertTrue(provider().scrobble("s1", Instant.fromEpochSeconds(1_700_000_000)))
+
+        val form = requests.single().form()
+        assertEquals("s1", form["id"])
+        assertEquals("true", form["submission"])
+        assertEquals("1700000000000", form["time"])
+    }
+
+    @Test
     fun aSongComesWithItsAlbumAndArtists() = runBlocking {
         val song = provider {
             """{"subsonic-response":{"status":"ok","version":"1.16.1","song":{
@@ -668,6 +690,7 @@ class OpenSubsonicProviderTest {
         assertFalse(server.setStarred("s1", true))
         assertFalse(server.setAlbumStarred("al1", true))
         assertFalse(server.setArtistStarred("ar1", true))
+        assertFalse(server.scrobble("s1", playedAt = null))
         assertNull(server.similarSongs("s1", 20))
         assertNull(server.songDetails("s1"))
         assertNull(server.albumNotes("al1"))

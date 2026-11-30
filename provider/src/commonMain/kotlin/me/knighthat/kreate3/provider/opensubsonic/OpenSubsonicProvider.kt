@@ -67,14 +67,14 @@ import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Provider
 import me.knighthat.kreate3.provider.SearchResults
-import kotlin.concurrent.Volatile
 import me.knighthat.kreate3.provider.StreamClient
 import me.knighthat.kreate3.provider.isTlsFailure
 import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString
-import kotlin.uuid.Uuid
+import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 private const val API_VERSION = "1.16.1"
 private const val CLIENT_NAME = "kreate"
@@ -648,6 +648,27 @@ class OpenSubsonicProvider internal constructor(
         serverUrl ?: return false
 
         call(if (starred) "star" else "unstar", item)
+        return true
+    }
+
+    /**
+     * Tells the server that [songId] is playing now, or with [playedAt] that it was played then,
+     * which counts a play of it. A server that forwards plays, like Navidrome to
+     * ListenBrainz, passes it on.
+     *
+     * @param playedAt when playback of it began, `null` while it is the song playing now
+     * @return `false` while the server is off or not set up, nothing is sent then
+     * @throws ServerException when the server can't be used or refuses, like for an id it doesn't have
+     */
+    suspend fun scrobble(songId: String, playedAt: Instant?): Boolean {
+        serverUrl ?: return false
+
+        val params = buildList {
+            add("id" to songId)
+            add("submission" to (playedAt != null).toString())
+            playedAt?.let { add("time" to it.toEpochMilliseconds().toString()) }
+        }
+        call("scrobble", *params.toTypedArray())
         return true
     }
 

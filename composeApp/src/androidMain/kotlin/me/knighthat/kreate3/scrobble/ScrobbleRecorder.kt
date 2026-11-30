@@ -148,6 +148,7 @@ class ScrobbleRecorder(
             album = mediaMetadata.albumTitle?.toString()?.takeIf { it.isNotBlank() },
             duration = duration?.milliseconds,
             origin = origin,
+            songId = mediaId,
         )
     }
 }

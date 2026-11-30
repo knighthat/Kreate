@@ -356,6 +356,12 @@ object Preferences : KoinComponent {
     /** Like [YOUTUBE_SYNC_ALBUMS], for the playlists on the OpenSubsonic server. */
     val OPEN_SUBSONIC_SYNC_PLAYLISTS by lazy { boolean("open_subsonic_sync_playlists", true) }
 
+    /**
+     * Whether the OpenSubsonic server is told which of its songs is playing and which were played
+     * long enough to count, which raises its play counts. On by default.
+     */
+    val OPEN_SUBSONIC_REPORT_PLAYS by lazy { boolean("open_subsonic_report_plays", true) }
+
     /** Host the remembered certificate belongs to, empty when none is remembered. */
     val OPEN_SUBSONIC_CERTIFICATE_HOST by lazy { string("open_subsonic_certificate_host", "") }
 

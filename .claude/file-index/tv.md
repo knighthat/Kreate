@@ -174,7 +174,9 @@ a settings panel, playback and the player screen are built.
 - `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
   scrim; Back or a tap outside slides it out. Entries (title over Signed in / Not signed in,
   outline on focus, cursor starts on the first): YouTube Music and the OpenSubsonic server's name;
-  one slides the panel out, then opens its route (`onOpen`). Under them `SettingsSwitch`
+  one slides the panel out, then opens its route (`onOpen`). Between and under them
+  `SettingsSwitch`es: Report plays to the server (`OPEN_SUBSONIC_REPORT_PLAYS`, only while the
+  server is used) and
   Background playback (`TV_BACKGROUND_PLAYBACK`, summary says on/off behavior), flips in place.
 - `ui/component/MiniPlayer.kt` — the song playing as a top bar button, shown by `KreateApp` while
   background playback is on and the queue has a song: round cover turning (8 s a turn) while

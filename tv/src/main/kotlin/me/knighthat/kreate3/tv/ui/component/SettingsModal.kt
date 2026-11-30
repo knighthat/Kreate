@@ -71,6 +71,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.semantic_settings
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
+import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
@@ -120,6 +123,7 @@ fun SettingsModal(onDismiss: () -> Unit, onOpen: (Route) -> Unit) {
     val password by Secrets.OPEN_SUBSONIC_PASSWORD.collectAsStateWithLifecycle()
     val apiKey by Secrets.OPEN_SUBSONIC_API_KEY.collectAsStateWithLifecycle()
     val backgroundPlayback by Preferences.TV_BACKGROUND_PLAYBACK.collectAsStateWithLifecycle()
+    val reportPlays by Preferences.OPEN_SUBSONIC_REPORT_PLAYS.collectAsStateWithLifecycle()
 
     // Signed in = the source is in use with a session or every credential of the way chosen
     val youTubeSignedIn = youTubeEnabled && isYouTubeSession(cookies)
@@ -186,6 +190,19 @@ fun SettingsModal(onDismiss: () -> Unit, onOpen: (Route) -> Unit) {
                             title = openSubsonicName().asString(),
                             summary = signInStatus(serverSignedIn),
                             onClick = { open(OpenSubsonicSignIn) }
+                        )
+                        // Means nothing while the server isn't used
+                        if (serverEnabled) SettingsSwitch(
+                            title = stringResource(Res.string.setting_title_report_plays),
+                            summary = stringResource(
+                                if (reportPlays)
+                                    Res.string.setting_description_report_plays_on
+                                else
+                                    Res.string.setting_description_report_plays_off,
+                                openSubsonicName().asString()
+                            ),
+                            checked = reportPlays,
+                            onCheckedChange = Preferences.OPEN_SUBSONIC_REPORT_PLAYS::update
                         )
                         SettingsSwitch(
                             title = androidx.compose.ui.res.stringResource(

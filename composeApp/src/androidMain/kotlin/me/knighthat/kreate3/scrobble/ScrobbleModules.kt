@@ -19,12 +19,16 @@
 
 package me.knighthat.kreate3.scrobble
 
+import android.content.Context
+import android.net.ConnectivityManager
+import androidx.core.content.getSystemService
 import me.knighthat.kreate3.ServiceSignOut
 import me.knighthat.kreate3.listenbrainz.ListenBrainzClient
 import me.knighthat.kreate3.playback.isOnline
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
+import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -34,9 +38,11 @@ import org.koin.dsl.module
 /** Names what belongs to ListenBrainz where each service has its own, in Koin. */
 val LISTENBRAINZ = named("listenbrainz")
 
-/** What every scrobbling service shares, for an app that includes any. */
+/** Like [LISTENBRAINZ], for the plays reported to the OpenSubsonic server. */
+val OPEN_SUBSONIC_PLAYS = named("opensubsonic")
+
+/** What the services on the internet share, for an app that includes any. */
 val scrobbleModule: Module = module {
-    single<ListenRetryScheduler> { ScrobbleRetries(androidContext()) }
     single<NetworkStatus> {
         val context = androidContext()
         NetworkStatus { context.isOnline() }
@@ -65,7 +71,7 @@ fun listenBrainzModule(appVersion: String): Module = module {
                 user = Secrets.LISTENBRAINZ_USER,
                 token = Secrets.LISTENBRAINZ_TOKEN,
             ),
-            retries = get(),
+            retries = ScrobbleRetries(androidContext(), LISTENBRAINZ),
             failures = get(LISTENBRAINZ),
             network = get(),
             scope = get(),
@@ -76,4 +82,36 @@ fun listenBrainzModule(appVersion: String): Module = module {
     single<ServiceSignOut>(LISTENBRAINZ) {
         ServiceSignOut { get<QueuedScrobbler>(LISTENBRAINZ).signOut() }
     }
+}
+
+/**
+ * Reporting plays to the OpenSubsonic server, for an app that has a switch for it. It needs no
+ * [scrobbleModule].
+ */
+val openSubsonicScrobbleModule: Module = module {
+    single(OPEN_SUBSONIC_PLAYS) {
+        val context = androidContext()
+        QueuedScrobbler(
+            name = "OpenSubsonic",
+            service = OpenSubsonicScrobbleService(get<OpenSubsonicProvider>()::scrobble),
+            queue = ListenQueue(get<AppDirectories>().noBackupFiles, "opensubsonic_queue.json"),
+            settings = OpenSubsonicScrobblerSettings(get()),
+            retries = ScrobbleRetries(context, OPEN_SUBSONIC_PLAYS),
+            // A server out of reach is ordinary, only the log says it
+            failures = { _, _ -> },
+            // A server at home answers without the internet
+            network = { context.hasNetwork() },
+            scope = get(),
+        )
+    } bind Scrobbler::class
+    // A settings reset forgets what waits to be sent
+    single<ServiceSignOut>(OPEN_SUBSONIC_PLAYS) {
+        ServiceSignOut { get<QueuedScrobbler>(OPEN_SUBSONIC_PLAYS).signOut() }
+    }
+}
+
+/** Whether the device is on any network, with or without the internet. */
+private fun Context.hasNetwork(): Boolean {
+    val connectivity = getSystemService<ConnectivityManager>() ?: return true
+    return connectivity.activeNetwork != null
 }

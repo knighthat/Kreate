@@ -27,7 +27,7 @@ export/ (a downloaded song written to a file; bound in `:android`'s `DownloadMod
   `cacheDir/song_export/`, copy to the picked document, deleted when that fails.
 - `OggRemux.kt` (`androidMain`) — `remuxToOgg` (`MediaExtractor` + `MediaMuxer`, no re-encoding).
 
-scrobble/ (what is listened to, told to ListenBrainz through `:listenbrainz`)
+scrobble/ (what is listened to, told to ListenBrainz and the OpenSubsonic server)
 
 - `Scrobbler.kt` (`commonMain`) — `ScrobbleTrack` and the interface the playback service tells
   (`nowPlaying`, `listened`), every one Koin has.
@@ -40,18 +40,23 @@ scrobble/ (what is listened to, told to ListenBrainz through `:listenbrainz`)
   `ListenRetryScheduler`, `ListenFailureReporter` (`:android`'s `ListenFailureMessages`),
   `NetworkStatus` (nothing is sent offline).
 - `ListenQueue.kt` (`commonMain`) — `QueuedListen`s waiting to be sent, one JSON file per service
-  and profile in `noBackupFilesDir/profiles/<id>/` (`listenbrainz_queue.json`), 10,000 at most.
+  and profile in `noBackupFilesDir/profiles/<id>/` (`listenbrainz_queue.json`,
+  `opensubsonic_queue.json`), 10,000 at most.
 - `ScrobblerSettings.kt` (`commonMain`) — interface over a service's switches and account, and
   `PreferencesScrobblerSettings`.
 - `ListenBrainz.kt` (`commonMain`) — `ListenBrainzService` (through `:listenbrainz`, batches of
   100) and `ListenBrainz` (token sign in).
+- `OpenSubsonicScrobble.kt` (`commonMain`) — `OpenSubsonicScrobbleService` (plays reported by
+  song id, one a request, error mapping) and `OpenSubsonicScrobblerSettings`
+  (`OPEN_SUBSONIC_REPORT_PLAYS`; the account is the server's address and user).
 - `ScrobbleRecorder.kt` (`androidMain`) — `Player.Listener` telling the scrobblers; made by
   `SessionListeners` when there is any.
-- `ScrobbleWorker.kt` (`androidMain`) — the retry of every `QueuedScrobbler` once there is a
-  network, and its scheduler.
-- `ScrobbleModules.kt` (`androidMain`) — `scrobbleModule` (shared) and
-  `listenBrainzModule(appVersion)` (`LISTENBRAINZ` qualifier), only `:android` includes them; the
-  `ServiceSignOut` lets a settings reset sign out.
+- `ScrobbleWorker.kt` (`androidMain`) — the retry of one `QueuedScrobbler` once there is a
+  network, and its scheduler `ScrobbleRetries` (own unique work per service).
+- `ScrobbleModules.kt` (`androidMain`) — `scrobbleModule` (what the internet services share),
+  `listenBrainzModule(appVersion)` (`LISTENBRAINZ` qualifier), only `:android` includes both;
+  `openSubsonicScrobbleModule` (`OPEN_SUBSONIC_PLAYS`, silent on failures, sends on any network),
+  in `:android` and `:tv`; each `ServiceSignOut` lets a settings reset forget its own.
 
 recognition/ (`commonMain`)
 

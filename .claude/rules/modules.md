@@ -33,7 +33,8 @@ so `main` never names them; UI checks `BuildConfig.FLAVOR == "patreon"`);
 `KREATE_FILES_URL`
 (environment, else `local.properties`) at build time, never literals in code; a build without one
 has no such API.
-How ListenBrainz behaves (errors, limits): `.claude/docs/scrobbling.md`.
+How ListenBrainz and an OpenSubsonic server's `scrobble` behave (errors, limits):
+`.claude/docs/scrobbling.md`.
 
 - Every module but `:android` is Kotlin Multiplatform (`kotlin.multiplatform` + the AGP plugin
   `com.android.kotlin.multiplatform.library`) with an `android` and a `jvm()` target; iOS

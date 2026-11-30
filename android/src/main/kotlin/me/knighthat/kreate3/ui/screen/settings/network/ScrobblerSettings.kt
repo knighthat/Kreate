@@ -19,12 +19,19 @@
 
 package me.knighthat.kreate3.ui.screen.settings.network
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +43,11 @@ import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.ui.component.ComponentPreviews
+import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.screen.settings.MainSwitch
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
@@ -57,12 +69,25 @@ internal fun scrobblerSummary(enabled: Boolean, user: String): String = when {
 }
 
 /**
+ * What the OpenSubsonic server Kreate reports plays to is called (see [openSubsonicName]), `null`
+ * while no server is told.
+ */
+@Composable
+internal fun reportingServer(): String? {
+    val enabled by Preferences.OPEN_SUBSONIC_ENABLED.collectAsStateWithLifecycle()
+    val reports by Preferences.OPEN_SUBSONIC_REPORT_PLAYS.collectAsStateWithLifecycle()
+    return if (enabled && reports) openSubsonicName() else null
+}
+
+/**
  * The page of a service listens are sent to: its switch, the [account] rows, the listens waiting
  * to be sent and which sources are sent. Everything under the switch hides while it is off.
  *
  * @param service the service's name
  * @param waiting how many listens haven't been sent
  * @param sending whether they are being sent
+ * @param reportingServer see [reportingServer], turning the OpenSubsonic source on warns while
+ * there is one
  * @param account the rows under the Account header
  */
 @Composable
@@ -77,12 +102,15 @@ internal fun ScrobblerSettingsContent(
     onYouTubeChange: (Boolean) -> Unit,
     openSubsonic: Boolean,
     onOpenSubsonicChange: (Boolean) -> Unit,
+    reportingServer: String?,
     local: Boolean,
     onLocalChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     account: @Composable () -> Unit,
 ) {
+    var warnTwice by rememberSaveable { mutableStateOf(false) }
+
     SettingsPage(service, onBack, modifier) {
         MainSwitch(
             title = stringResource(R.string.setting_title_scrobbler_enabled, service),
@@ -129,7 +157,12 @@ internal fun ScrobblerSettingsContent(
         SwitchSetting(
             title = stringResource(Res.string.source_opensubsonic),
             checked = openSubsonic,
-            onCheckedChange = onOpenSubsonicChange,
+            onCheckedChange = {
+                if (it && reportingServer != null)
+                    warnTwice = true
+                else
+                    onOpenSubsonicChange(it)
+            },
             summary = stringResource(
                 R.string.setting_description_scrobbler_source_opensubsonic,
                 service
@@ -142,7 +175,52 @@ internal fun ScrobblerSettingsContent(
             summary = sourceSummary,
         )
     }
+
+    if (warnTwice && reportingServer != null)
+        SentTwiceDialog(
+            server = reportingServer,
+            service = service,
+            onEnable = {
+                warnTwice = false
+                onOpenSubsonicChange(true)
+            },
+            onStopReporting = {
+                warnTwice = false
+                Preferences.OPEN_SUBSONIC_REPORT_PLAYS.update(false)
+                onOpenSubsonicChange(true)
+            },
+            onClose = { warnTwice = false },
+        )
 }
+
+/**
+ * Warns that [service] may get the songs of [server] twice: from the server, which is told what
+ * plays, and from Kreate.
+ *
+ * @param onStopReporting stops telling the server, then sends the songs to [service]
+ */
+@Composable
+private fun SentTwiceDialog(
+    server: String,
+    service: String,
+    onEnable: () -> Unit,
+    onStopReporting: () -> Unit,
+    onClose: () -> Unit,
+) = AlertDialog(
+    onDismissRequest = onClose,
+    title = { Text(stringResource(R.string.dialog_title_songs_sent_twice)) },
+    text = { Text(stringResource(R.string.dialog_body_songs_sent_twice, server, service)) },
+    confirmButton = {
+        // Stacked at the end, one under the other
+        Column(horizontalAlignment = Alignment.End) {
+            TextButton(onClick = onEnable) { Text(stringResource(R.string.action_enable_anyway)) }
+            TextButton(onClick = onStopReporting) {
+                Text(stringResource(R.string.action_use_this_instead))
+            }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
+        }
+    },
+)
 
 /** Asks whether to sign out of [service], which deletes what it hasn't been sent. */
 @Composable
@@ -161,3 +239,11 @@ internal fun ScrobblerSignOutDialog(service: String, onSignOut: () -> Unit, onDi
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+
+//<editor-fold defaultstate="collapsed" desc="Previews">
+@ComponentPreviews
+@Composable
+private fun SentTwiceDialogPreview() = PreviewTheme {
+    Surface { SentTwiceDialog("Navidrome", "ListenBrainz", {}, {}, {}) }
+}
+//</editor-fold>

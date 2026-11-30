@@ -51,6 +51,7 @@ import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSettingsContent
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSignOutDialog
+import me.knighthat.kreate3.ui.screen.settings.network.reportingServer
 import me.knighthat.kreate3.ui.screen.settings.network.scrobblerSummary
 import me.knighthat.kreate3.ui.screen.settings.rememberSyncedTextFieldState
 import org.jetbrains.compose.resources.stringResource
@@ -105,6 +106,7 @@ fun ListenBrainzSettingsScreen(
         sending = sending,
         youTube = youTube,
         openSubsonic = openSubsonic,
+        reportingServer = reportingServer(),
         local = local,
         signIn = signIn,
         onSignIn = viewModel::signIn,
@@ -131,6 +133,7 @@ private fun ListenBrainzSettingsContent(
     sending: Boolean,
     youTube: Boolean,
     openSubsonic: Boolean,
+    reportingServer: String?,
     local: Boolean,
     signIn: SignInState,
     onSignIn: (String) -> Unit,
@@ -156,6 +159,7 @@ private fun ListenBrainzSettingsContent(
         onYouTubeChange = { Preferences.LISTENBRAINZ_YOUTUBE.update(it) },
         openSubsonic = openSubsonic,
         onOpenSubsonicChange = { Preferences.LISTENBRAINZ_OPEN_SUBSONIC.update(it) },
+        reportingServer = reportingServer,
         local = local,
         onLocalChange = { Preferences.LISTENBRAINZ_LOCAL.update(it) },
         onBack = onBack,
@@ -288,6 +292,7 @@ private fun ListenBrainzSettingsPreview() = PreviewTheme {
         sending = false,
         youTube = true,
         openSubsonic = false,
+        reportingServer = "Navidrome",
         local = true,
         signIn = SignInState.Idle,
         onSignIn = {},

@@ -41,6 +41,7 @@ private const val TAG = "ListenQueue"
  *
  * @property user the account it is for, it is never sent to another one
  * @property listenedAt when playback began, in seconds since the epoch
+ * @property songId id of the song at its source, for a service that knows it by that
  */
 @Serializable
 data class QueuedListen(
@@ -50,6 +51,7 @@ data class QueuedListen(
     val artist: String,
     val album: String? = null,
     val durationMs: Long? = null,
+    val songId: String? = null,
 )
 
 /**

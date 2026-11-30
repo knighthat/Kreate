@@ -38,6 +38,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
+import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
@@ -343,6 +346,7 @@ fun OpenSubsonicSettingsScreen(
     val serverCheck by viewModel.server.collectFlowAsState()
     val allowSelfSigned by Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.collectAsStateWithLifecycle()
     val directPlay by Preferences.OPEN_SUBSONIC_DIRECT_PLAY.collectAsStateWithLifecycle()
+    val reportPlays by Preferences.OPEN_SUBSONIC_REPORT_PLAYS.collectAsStateWithLifecycle()
     val songCacheSize by GlobalPreferences.MEDIA3_CACHE_SIZE.collectAsStateWithLifecycle()
     val replayGainLufs by Preferences.OPEN_SUBSONIC_REPLAY_GAIN_LUFS.collectAsStateWithLifecycle()
     val certificateHost by Preferences.OPEN_SUBSONIC_CERTIFICATE_HOST.collectAsStateWithLifecycle()
@@ -374,6 +378,7 @@ fun OpenSubsonicSettingsScreen(
         apiKey = apiKey,
         credentialsCheck = credentialsCheck,
         directPlay = directPlay,
+        reportPlays = reportPlays,
         songCacheOff = songCacheSize <= 0,
         replayGainLufs = replayGainLufs,
         syncSongs = syncSongs,
@@ -436,6 +441,7 @@ private fun OpenSubsonicSettingsContent(
     apiKey: String,
     credentialsCheck: CheckState,
     directPlay: Boolean,
+    reportPlays: Boolean,
     songCacheOff: Boolean,
     replayGainLufs: Int,
     syncSongs: Boolean,
@@ -607,6 +613,18 @@ private fun OpenSubsonicSettingsContent(
                 )
             },
         )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_report_plays),
+            summary = stringResource(
+                if (reportPlays)
+                    Res.string.setting_description_report_plays_on
+                else
+                    Res.string.setting_description_report_plays_off,
+                server,
+            ),
+            checked = reportPlays,
+            onCheckedChange = { Preferences.OPEN_SUBSONIC_REPORT_PLAYS.update(it) },
+        )
 
         SettingsSection(stringResource(R.string.setting_header_server_library))
         SwitchSetting(
@@ -696,6 +714,7 @@ private fun OpenSubsonicSettingsSample(
         apiKey = "",
         credentialsCheck = online,
         directPlay = false,
+        reportPlays = true,
         songCacheOff = songCacheOff,
         replayGainLufs = -18,
         syncSongs = true,

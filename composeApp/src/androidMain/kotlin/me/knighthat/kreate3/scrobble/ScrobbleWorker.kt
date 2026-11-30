@@ -28,38 +28,54 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import me.knighthat.kreate3.logging.logged
 import org.koin.core.component.KoinComponent
+import org.koin.core.qualifier.Qualifier
+import org.koin.core.qualifier.named
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "ScrobbleWorker"
 
-private const val WORK_NAME = "scrobble_listens"
+private const val WORK_PREFIX = "scrobble_listens"
+
+/** Input of [ScrobbleWorker]: the name of the [QueuedScrobbler] it sends for, in Koin. */
+private const val SERVICE = "service"
 
 /** The first wait before trying again, doubled by each failed try. */
 private const val BACKOFF_MINUTES = 1L
 
-/** Sends the listens every service couldn't be sent, see [QueuedScrobbler.flush]. */
+/** Sends the listens one service couldn't be sent, see [QueuedScrobbler.flush]. */
 class ScrobbleWorker(
     context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params), KoinComponent {
 
     override suspend fun doWork(): Result = logged(TAG) {
-        // Each one is tried, a service that is down doesn't hold back another
-        val results = getKoin().getAll<QueuedScrobbler>().map { it.flush() }
-        if (results.any { it.isRetryable })
+        // Nothing to do for a service this build no longer has
+        val scrobbler = inputData.getString(SERVICE)
+            ?.let { getKoin().getOrNull<QueuedScrobbler>(named(it)) }
+        if (scrobbler?.flush()?.isRetryable == true)
             Result.retry()
         else
             Result.success()
     }
 }
 
-/** Runs [ScrobbleWorker] once there is a network. A try already planned keeps its wait. */
-class ScrobbleRetries(private val context: Context) : ListenRetryScheduler {
+/**
+ * Runs [ScrobbleWorker] for [service] once there is a network. A try already planned keeps its
+ * wait. Each service has its own tries: one out of reach for long doesn't make the others wait.
+ *
+ * @param service the name its [QueuedScrobbler] has in Koin
+ */
+class ScrobbleRetries(
+    private val context: Context,
+    private val service: Qualifier,
+) : ListenRetryScheduler {
 
     override fun schedule() {
         val request = OneTimeWorkRequestBuilder<ScrobbleWorker>()
+            .setInputData(workDataOf(SERVICE to service.value))
             .setConstraints(
                 Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             )
@@ -67,6 +83,10 @@ class ScrobbleRetries(private val context: Context) : ListenRetryScheduler {
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context)
-            .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, request)
+            .enqueueUniqueWork(
+                "${WORK_PREFIX}_${service.value}",
+                ExistingWorkPolicy.KEEP,
+                request,
+            )
     }
 }

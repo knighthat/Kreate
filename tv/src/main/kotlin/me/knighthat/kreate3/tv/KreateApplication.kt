@@ -60,6 +60,7 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.webPoTokens
+import me.knighthat.kreate3.scrobble.openSubsonicScrobbleModule
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.DeviceReactions
@@ -197,6 +198,8 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     single { YouTubeLyricsSource(get()) } bind LyricsSource::class
                 },
                 lyricsModule,
+                // Plays of server songs are reported to it, TV tells no other service
+                openSubsonicScrobbleModule,
                 // What the library tabs' view models need
                 module {
                     // TV neither downloads nor caches songs
