@@ -19,15 +19,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
-// Requests to the project's own API: signing in with Patreon, keeping the user signed in and their
-// backups online.
+// Requests to the project's own API: signing in with Patreon, keeping the user signed in, their
+// backups online and the app's updates.
 // Knows nothing of the app, which hands it a client and keeps the tokens
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
-// Where the API is (sign in, refresh: KREATE_API_URL) and where the files are (backups:
+// Where the API is (sign in, refresh: KREATE_API_URL) and where the files are (backups, updates:
 // KREATE_FILES_URL): the environment's value (CI), else the same key in local.properties (local
 // builds). A build without one has no such API, its requests fail as if offline
 fun urlOf(key: String): String {

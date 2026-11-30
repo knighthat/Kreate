@@ -175,6 +175,8 @@ android {
     sourceSets {
         listOf("github", "patreon").forEach {
             getByName(it).kotlin.directories.add("src/nonfree/kotlin")
+            // The platforms that update themselves, each from its own releases
+            getByName(it).kotlin.directories.add("src/updater/kotlin")
         }
         // The translations Crowdin merges, in every platform
         getByName("main").res.directories.add("src/crowdin/res")

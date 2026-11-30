@@ -20,6 +20,7 @@ package me.knighthat.kreate3.preferences
 
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.LogLevel
+import me.knighthat.kreate3.constant.UpdateChannel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -118,10 +119,18 @@ object GlobalPreferences : KoinComponent {
     //<editor-fold defaultstate="collapsed" desc="Updates">
     /**
      * What the app does about a new release when it comes on screen, once a day at most, in the
-     * github build only (`GitHubUpdater` reads it). The default is [AutoUpdateMode.ASK].
+     * builds that update themselves (github and patreon, `ApkUpdater` reads it). The default is
+     * [AutoUpdateMode.ASK].
      * [AutoUpdateMode.AUTOMATIC] is only set once the app may install apps.
      */
     val AUTO_UPDATE_MODE by lazy { enum("auto_update_mode", AutoUpdateMode.ASK) }
+
+    /**
+     * Which releases the patreon build is offered, the only one whose releases have channels
+     * (`PatreonUpdater` reads it at each check). `null` until the user picks one, which stands for
+     * the installed version's: a beta gets betas until a stable release replaces it.
+     */
+    val UPDATE_CHANNEL by lazy { optionalEnum<UpdateChannel>("update_channel") }
     //</editor-fold>
 
     internal val isLoaded: Boolean get() = engine.isLoaded
@@ -138,6 +147,17 @@ object GlobalPreferences : KoinComponent {
 
     private inline fun <reified E : Enum<E>> enum(name: String, default: E) =
         Preference(name, default, enumCodec<E>(), engine)
+
+    /** An enum with no value of its own until one is picked, every pick is stored. */
+    private inline fun <reified E : Enum<E>> optionalEnum(name: String): Preference<E?> {
+        val codec = enumCodec<E>()
+        return Preference(
+            name,
+            null,
+            Codec({ codec.encode(checkNotNull(it)) }, codec.decode),
+            engine
+        )
+    }
 
     private fun long(name: String, default: Long) =
         Preference(name, default, codec<Long, Long>({ it }, { it }), engine)

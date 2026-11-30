@@ -42,7 +42,8 @@
 #   PRODUCTION_PATREON_KEY_PASSWORD    the password of the "kreate" key
 #   KREATE_API_URL                     https://api.knighthat.me, the Patreon sign in (:api reads it
 #                                      when it builds; without it the build has no sign in)
-#   KREATE_FILES_URL                   https://kreate.knighthat.me, the cloud backups (the same)
+#   KREATE_FILES_URL                   https://kreate.knighthat.me, the cloud backups and the app's
+#                                      updates (the same)
 #   GITHUB_DEPLOY_KEY                  type File, the private half of a deploy key with write access
 #                                      (the public half goes in the GitHub repository's
 #                                      Settings > Deploy keys)

@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.update
 
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.constant.UpdateChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -65,6 +66,23 @@ class AppUpdateTest {
         assertTrue(version("3.1.0-beta.10") > version("3.1.0-beta.2"))
         assertEquals(0, version("v3.0.0").compareTo(version("3.0.0+github")))
         assertNull(AppVersion.parse("latest"))
+    }
+
+    @Test
+    fun preReleaseNumbersCountHoweverTheyAreWritten() {
+        assertTrue(version("v3.1.0-beta10") > version("v3.1.0-beta2"))
+        assertTrue(version("3.1.0-beta-10") > version("3.1.0-beta.2"))
+        assertTrue(version("3.1.0-beta1") > version("3.1.0-alpha.2"))
+        assertTrue(version("3.1.0-beta") < version("3.1.0-beta1"))
+        assertTrue(version("3.1.0-Beta.1") > version("3.1.0-alpha.1"))
+        assertEquals(0, version("3.1.0-beta2").compareTo(version("3.1.0-beta.2+patreon")))
+    }
+
+    @Test
+    fun versionsSayTheirChannel() {
+        assertEquals(UpdateChannel.STABLE, version("3.0.0+patreon").channel)
+        assertEquals(UpdateChannel.BETA, version("3.0.0-beta.3+patreon").channel)
+        assertEquals(UpdateChannel.ALPHA, version("v3.0.0-Alpha1").channel)
     }
 
     @Test

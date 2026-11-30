@@ -47,25 +47,30 @@ Root
 - `PlatformModule.kt` — one per platform in `android/src/<platform>/…` (`platformModule`, what only
   that build has; patreon: `PatreonAuth` on the app's `HttpClient` with `PATREON_REDIRECT`,
   `PatreonSession` (at start), `PatreonAccount` (at start), `PatreonFiles`, `RemoteBackups`,
-  `CloudBackups` (at start), `AutoUpdateOff` (at start), `RemoteBackupsViewModel`, the
+  `CloudBackups` (at start), `PatreonUpdates`, `PatreonUpdater` as `AppUpdater`,
+  `RemoteBackupsViewModel`, the
   `RemoteBackupPage`, the Patreon page as `PlatformEntries`; github: `GitHubUpdater` as
   `AppUpdater`; foss: `AutoUpdateOff` (at start));
   `KreateApplication` adds it.
 - update/ — `AppUpdater.kt` (in `main`: the interface a self-updating build registers in Koin,
-  `UpdateState` (Idle, Checking, UpToDate, CheckFailed, Available, Downloading, Installing with the
+  `UpdateState` (Idle, Checking, UpToDate, CheckFailed with an optional `UpdateRefusal` (why the
+  account can't have updates + its button), Available, Downloading, Installing with the
   system's confirmation, Failed with `UpdateFailure`), `AppRelease`, `AppVersion` (tag/versionName
-  parse and order, betas before their release), `parseReleaseNotes` (`### Added`/`Added:` headings
-  into a `Changelog`)); under `android/src/github/`: `GitHubUpdater.kt` (`releases/latest` of
-  knighthat/kreate on screen once a day unless `AUTO_UPDATE_MODE` is OFF, `checkNow` from the
-  settings; deletes `cacheDir/updates/` before each check, downloads `kreate-<abi>.apk` there,
-  checks size + sha256 digest, installs with a `PackageInstaller` session (no prompt on Android 12+
-  once it installed itself); `noBackupFilesDir/update_check_last` (epoch ms of the last answer) and
+  parse, order and `channel`, betas before their release), `parseReleaseNotes` (`### Added`/`Added:`
+  headings
+  into a `Changelog`)); under `android/src/updater/` (github and patreon): `ApkUpdater.kt` (the
+  shared updater: checks on screen once a day unless `AUTO_UPDATE_MODE` is OFF, `checkNow` from the
+  settings; a refusal told once per run on its own; deletes `cacheDir/updates/` before each check,
+  downloads the APK there (a 403 asks `renew` for another link once), checks size + sha256 when
+  given, installs with a `PackageInstaller` session (no prompt on Android 12+ once it installed
+  itself); `noBackupFilesDir/update_check_last` (epoch ms of the last answer) and
   `update_ignored_version`; reopens a confirmation left unanswered, fails when its session is
-  gone), `GitHubRelease.kt` (answer model, `updateFor(versionName, abi)`, `abiOf(versionCode)`),
-  `UpdateInstallReceiver.kt` (session answers → `onInstallStatus`);
-  `android/src/github/AndroidManifest.xml`
-  (REQUEST_INSTALL_PACKAGES, UPDATE_PACKAGES_WITHOUT_USER_ACTION, the receiver); `AutoUpdateOff.kt`
-  (in `main`, registered by foss and patreon: keeps `AUTO_UPDATE_MODE` at OFF once loaded).
+  gone), `ReleaseApk.kt` (`apkName(abi)`, `abiOf(versionCode)`, `UpdateRefusedException`),
+  `UpdateInstallReceiver.kt` (session answers → `onInstallStatus`); under `android/src/github/`:
+  `GitHubUpdater.kt` (`releases/latest` of knighthat/kreate), `GitHubRelease.kt` (answer model,
+  `updateFor(versionName, abi)`); both platforms' `AndroidManifest.xml` have
+  REQUEST_INSTALL_PACKAGES, UPDATE_PACKAGES_WITHOUT_USER_ACTION and the receiver;
+  `AutoUpdateOff.kt` (in `main`, registered by foss: keeps `AUTO_UPDATE_MODE` at OFF once loaded).
 - patreon/ (under `android/src/patreon/`, patreon build only; `:api` does the requests) —
   `PatreonSession.kt` (`member`: `PatreonMember(claims, profile)` decoded from the device
   secrets once per change, `null` signed out; `has(feature)` from the token's `features`),
@@ -93,7 +98,11 @@ Root
   waiting), signs out on the refresh's 401; at start, refreshes a token without the `features`
   claim once; `checkMembership` + `checking` refresh on request, failures told),
   `PatreonCallbackActivity.kt` (exported, `kreate3://patreon/done` in
-  `android/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back).
+  `android/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back),
+  `PatreonUpdater.kt` (the `ApkUpdater` of patreon: `PatreonUpdates.latest` through
+  `withToken`, signed out / not a patron → `UpdateRefusal` (Sign in → Patreon page, Upgrade →
+  `HOMEPAGE_URL`), a refused link asked for again; once resets a mode earlier builds stored as OFF,
+  marked by `noBackupFilesDir/update_mode_restored`).
 - presence/ — Discord's Rich Presence on the app's side (`:discord` does the protocol). Only
   `Doing.kt` and `DiscordCovers.kt` are in `main`; the rest is under `android/src/nonfree/`, left
   out

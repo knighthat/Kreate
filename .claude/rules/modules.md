@@ -7,6 +7,7 @@ paths:
   - "android/src/github/**"
   - "android/src/patreon/**"
   - "android/src/nonfree/**"
+  - "android/src/updater/**"
 ---
 
 # Modules
@@ -25,7 +26,8 @@ the microphone and hands it raw PCM.
 `:listenbrainz` (submitting listens) depends on no module; `:composeApp` queues the listens, keeps
 the
 sign in and hands it a client. It is a free service, so every flavor has it.
-`:api` (the project's own API: Patreon sign in, token refresh) depends on no module either; only
+`:api` (the project's own API: Patreon sign in, token refresh, backups, app updates) depends on no
+module either; only
 `patreon` has it (`patreonImplementation`, app code in `android/src/patreon/`; each platform registers
 its own Koin `platformModule` in `android/src/<platform>/`, with its own screens as `PlatformEntries`
 so `main` never names them; UI checks `BuildConfig.FLAVOR == "patreon"`);
@@ -144,9 +146,13 @@ services need (the Discord callback, `RECORD_AUDIO`). A new non-free service fol
 split. Any feature a build leaves out keeps its settings on screen there, dimmed and doing nothing,
 with `status_not_available_in` (the platform, uppercase) as the summary, never hidden; its stored
 values are written off at start and whenever they come back (after `Preferences.awaitProfile` for
-a profile's, `Preferences.awaitLoaded` for `GlobalPreferences`). Only `github` updates itself
-(`AppUpdater` in Koin; the others keep `AUTO_UPDATE_MODE` at OFF with `AutoUpdateOff`; its install
-permissions are in `android/src/github/AndroidManifest.xml`): F-Droid forbids it in `foss`. Every
+a profile's, `Preferences.awaitLoaded` for `GlobalPreferences`). `github` and `patreon` update
+themselves (`AppUpdater` in Koin; the shared download and install is `android/src/updater/`, a
+source dir of both, each says where releases come from: GitHub's, or Kreate's API for patrons; the
+install permissions and receiver are in each one's `AndroidManifest.xml`). `foss` doesn't, F-Droid
+forbids it: it keeps `AUTO_UPDATE_MODE` at OFF with `AutoUpdateOff`. The Update channel setting is
+the exception to dimming: only `patreon`'s releases have channels (`AppUpdater.installedChannel`),
+and the other builds don't show it at all (maintainer). Every
 platform ships the merged translations of `android/src/crowdin/res/values-*` (a resource dir of `main`),
 patreon's own texts' translations sit in `android/src/patreon/res/values-*`. APKs are
 `android/build/outputs/apk/<platform>/<type>/kreate-<abi>.apk`, foss's `kreate-foss-<abi>.apk`

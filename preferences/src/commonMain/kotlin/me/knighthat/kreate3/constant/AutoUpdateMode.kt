@@ -20,7 +20,7 @@ package me.knighthat.kreate3.constant
 
 /**
  * What the app does about new releases when it comes on screen, at most once a day. Only builds
- * that update themselves (github) read it.
+ * that update themselves (github and patreon) read it.
  */
 enum class AutoUpdateMode {
     /** Never checks on its own, only when asked from the settings. */

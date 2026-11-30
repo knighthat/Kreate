@@ -59,7 +59,7 @@ data class RemoteFile(val name: String, val size: Long, val lastModified: Instan
  * when the refresh is refused too.
  */
 class PatreonTokenRefusedException(error: String?) :
-    IOException("The files API refused the token: ${error.orEmpty()}")
+    IOException("The API refused the token: ${error.orEmpty()}")
 
 /**
  * The tier doesn't have the files (403 `tier_too_low`). The user may have changed the pledge
@@ -69,7 +69,7 @@ class PatreonTokenRefusedException(error: String?) :
  * @property message the server's English text, shown as it is or not at all, never parsed
  */
 class PatreonTierException(val patronStatus: PatronStatus, override val message: String?) :
-    IOException("The tier has no files: $patronStatus")
+    IOException("The tier doesn't allow it: $patronStatus")
 
 /** Storage has no file of that name (404), like one the server deleted after 180 days. */
 class PatreonFileMissingException(name: String) : IOException("No file online named $name")

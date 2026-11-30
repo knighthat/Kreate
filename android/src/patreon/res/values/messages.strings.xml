@@ -31,4 +31,8 @@
     <string name="error_remote_backup_download">Couldn\'t download the backup</string>
     <string name="error_patreon_check_membership">Couldn\'t check your %1$s membership</string>
     <string name="error_patreon_sign_in_again">The %1$s sign in expired, try again</string>
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <string name="error_update_signed_out">Sign in to %1$s to get updates</string>
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
+    <string name="error_update_not_a_patron">Updates need a paid %1$s membership</string>
 </resources>

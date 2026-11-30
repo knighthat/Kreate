@@ -93,4 +93,8 @@
     <string name="constant_auto_update_mode_off">Off</string>
     <string name="constant_auto_update_mode_automatic">Automatic</string>
     <string name="constant_auto_update_mode_ask">Ask</string>
+    <!-- Values of the Update channel setting, which releases the app is offered: finished ones only, betas too, or also alphas (test versions that come before betas) -->
+    <string name="constant_update_channel_stable">Stable</string>
+    <string name="constant_update_channel_beta">Beta</string>
+    <string name="constant_update_channel_alpha">Alpha</string>
 </resources>

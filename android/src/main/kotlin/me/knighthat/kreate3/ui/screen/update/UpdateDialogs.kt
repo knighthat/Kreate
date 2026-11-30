@@ -36,6 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,9 +50,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.ui.component.ComponentPreviews
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.rememberOpenLink
+import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.screen.settings.about.Changelog
 import me.knighthat.kreate3.update.AppRelease
 import me.knighthat.kreate3.update.AppUpdater
@@ -67,21 +71,44 @@ private const val TAG = "UpdateDialogs"
  * confirmation is opened from here, by the screen on top.
  */
 @Composable
-fun UpdateDialogs(updater: AppUpdater, notifier: Notifier) {
+fun UpdateDialogs(updater: AppUpdater, notifier: Notifier, onOpen: (Route) -> Unit) {
     val state by updater.state.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val context = LocalContext.current
+    val openLink = rememberOpenLink()
+    // A message's button may be tapped after the screen changed
+    val open by rememberUpdatedState(onOpen)
 
     when (val current = state) {
-        UpdateState.UpToDate, UpdateState.CheckFailed -> LaunchedEffect(current) {
-            notifier.post(
-                resources.getString(
-                    if (current == UpdateState.UpToDate)
-                        R.string.snackbar_up_to_date
-                    else
-                        R.string.snackbar_update_check_failed
+        UpdateState.UpToDate -> LaunchedEffect(current) {
+            notifier.post(resources.getString(R.string.snackbar_up_to_date))
+            updater.dismiss()
+        }
+
+        is UpdateState.CheckFailed -> LaunchedEffect(current) {
+            // One of a check on opening comes before the screen shows messages
+            notifier.awaitScreen()
+            val refusal = current.refusal
+            if (refusal == null) {
+                notifier.post(resources.getString(R.string.snackbar_update_check_failed))
+            } else {
+                notifier.post(
+                    Message(
+                        text = resources.getString(
+                            refusal.text,
+                            resources.getString(refusal.service)
+                        ),
+                        actionLabel = resources.getString(refusal.action),
+                        onAction = {
+                            val route = refusal.route
+                            if (route != null)
+                                open(route)
+                            else
+                                refusal.link?.let(openLink)
+                        },
+                    )
                 )
-            )
+            }
             updater.dismiss()
         }
 

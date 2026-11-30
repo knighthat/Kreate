@@ -31,7 +31,7 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `UnlikedMessageTest`
   (Undislike all's and Unlike all's message), playlist/`PlaylistCsvTest` (old and new headers,
   durations, quoting, missing headers, grouping, `LocalMatcher`), update/`AppUpdateTest` (version
-  order, `releases/latest` answer → update of an ABI, release note formats).
+  order and channels, `releases/latest` answer → update of an ABI, release note formats).
 - database: `DatabaseTest`, `DatabaseBackupTest` (cleaned copy too), `ConvertersTest`,
   `MigrationsTest` (hand-written ones, on a database made from the exported schema), paging/
   `SortingTest`,
@@ -52,6 +52,9 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   fragment results, refresh rotation, 401 vs other failures, no address, token claims and features,
   profile
   parsing and storing).
+  `PatreonUpdatesTest` (latest release of a channel and its file links, no release yet, refusals
+  told apart,
+  no address).
 - discord: `DiscordActivityTest` (text limits, gateway JSON of buttons and assets).
 - listenbrainz: `ListenBrainzClientTest` (MockEngine: token check, payloads, refusals, rate
   limit). composeApp: scrobble/ `PlayTrackerTest`, `ListenBrainzScrobblerTest` (`QueuedScrobbler`:

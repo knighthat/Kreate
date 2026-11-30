@@ -20,6 +20,10 @@ written in the code.
   `ApiUnavailableException` (no address, an `IOException` so it reads as offline),
   `PatreonSignedOutException` (refresh 401: discard the blob), `ApiException` (status + `error`
   code); `JsonObject.text`/`texts`; `PatreonFeature` (feature ids such as `BACKUPS`).
+- `PatreonUpdates.kt` — `PatreonUpdates(http, filesUrl)`: `latest(token, channel)`
+  (`/api/latest?channel=`) →
+  `PatreonRelease` (tag, notes, APK `files`, `linkTo(file)` = the signed link + `name`, sent
+  without the token; `toString` hides it), `null` on `no_release`; refusals as `PatreonFiles`'.
 - `PatreonProfile.kt` — `PatreonProfile` (id, name, username, avatar, tier, tierTitle,
   features, `PatronStatus`, nextChargeDate; display only, never for access), from the API's
   `profile`

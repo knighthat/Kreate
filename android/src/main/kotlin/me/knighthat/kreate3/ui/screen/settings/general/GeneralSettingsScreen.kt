@@ -50,15 +50,16 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
-import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.second
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.LogLevel
 import me.knighthat.kreate3.constant.PlaylistButton
 import me.knighthat.kreate3.constant.QueueAction
+import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.logging.LogActions
 import me.knighthat.kreate3.notification.Notifier
@@ -89,9 +90,9 @@ import me.knighthat.kreate3.update.AppUpdater
 import me.knighthat.kreate3.utils.AUDIO_PERMISSION
 import me.knighthat.kreate3.utils.IS_ANDROID_11_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
-import org.koin.compose.getKoin
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlow
 
@@ -525,10 +526,12 @@ private fun GeneralSettingsPreview() = PreviewTheme {
         updates = {
             UpdateSettings(
                 mode = AutoUpdateMode.ASK,
+                channel = UpdateChannel.BETA,
                 checking = false,
                 appWide = true,
                 defaultProfileName = "Default",
                 onSelect = {},
+                onSelectChannel = {},
                 onCheck = {},
             )
         },

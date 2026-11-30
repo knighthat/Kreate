@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.constant.AutoUpdateMode
+import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.labelRes
@@ -48,14 +49,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlow
  * Picking Automatic while the app may not install apps opens the system's page for it first, and
  * the mode changes only once that is allowed. The mode is a [GlobalPreferences], only the default
  * profile changes it; every profile may check.
+ * A build whose releases have channels (patreon, [AppUpdater.installedChannel]) also picks one,
+ * shown as the installed version's until then; it's a [GlobalPreferences] too.
  *
- * @param appWide whether the profile may change the mode, shown read-only otherwise
+ * @param appWide whether the profile may change the settings, shown read-only otherwise
  * @param defaultProfileName named in the note of what only the default profile changes, `null`
  * while it loads and the note stays hidden
  */
 @Composable
 fun UpdateSettings(updater: AppUpdater, appWide: Boolean, defaultProfileName: String?) {
     val mode by GlobalPreferences.AUTO_UPDATE_MODE.collectAsStateWithLifecycle()
+    val pickedChannel by GlobalPreferences.UPDATE_CHANNEL.collectAsStateWithLifecycle()
     val state by updater.state.collectFlow()
 
     // Back from the system's page: Automatic only if the app may install apps now
@@ -65,6 +69,7 @@ fun UpdateSettings(updater: AppUpdater, appWide: Boolean, defaultProfileName: St
 
     UpdateSettings(
         mode = mode,
+        channel = updater.installedChannel?.let { pickedChannel ?: it },
         checking = (state as? UpdateState.Checking)?.manual == true,
         appWide = appWide,
         defaultProfileName = defaultProfileName,
@@ -79,6 +84,7 @@ fun UpdateSettings(updater: AppUpdater, appWide: Boolean, defaultProfileName: St
             else
                 GlobalPreferences.AUTO_UPDATE_MODE.update(selected)
         },
+        onSelectChannel = { GlobalPreferences.UPDATE_CHANNEL.update(it) },
         onCheck = updater::checkNow,
     )
 }
@@ -112,16 +118,18 @@ fun UpdatesNotAvailable() {
 }
 
 /**
- * What [UpdateSettings] shows, without the updater: the mode and Check for update, which says
- * Checking… and doesn't take taps while [checking].
+ * What [UpdateSettings] shows, without the updater: the mode, the [channel] unless it's `null`,
+ * and Check for update, which says Checking… and doesn't take taps while [checking].
  */
 @Composable
 internal fun UpdateSettings(
     mode: AutoUpdateMode,
+    channel: UpdateChannel?,
     checking: Boolean,
     appWide: Boolean,
     defaultProfileName: String?,
     onSelect: (AutoUpdateMode) -> Unit,
+    onSelectChannel: (UpdateChannel) -> Unit,
     onCheck: () -> Unit,
 ) {
     SettingsSection(stringResource(R.string.setting_header_updates))
@@ -145,6 +153,16 @@ internal fun UpdateSettings(
         onSelect = onSelect,
         enabled = appWide,
     )
+    if (channel != null)
+        ChoiceSetting(
+            title = stringResource(R.string.setting_title_update_channel),
+            value = channel,
+            options = UpdateChannel.entries,
+            label = labelsOf(UpdateChannel.entries) { it.labelRes },
+            summary = stringResource(channel.descriptionRes),
+            onSelect = onSelectChannel,
+            enabled = appWide,
+        )
     SettingsItem(
         title = stringResource(R.string.setting_title_check_for_update),
         summary = if (checking) {
@@ -166,4 +184,12 @@ private val AutoUpdateMode.descriptionRes: Int
         AutoUpdateMode.OFF -> R.string.setting_description_auto_update_mode_off
         AutoUpdateMode.AUTOMATIC -> R.string.setting_description_auto_update_mode_automatic
         AutoUpdateMode.ASK -> R.string.setting_description_auto_update_mode_ask
+    }
+
+/** Which releases the channel offers, the dialog only names it. */
+private val UpdateChannel.descriptionRes: Int
+    @StringRes get() = when (this) {
+        UpdateChannel.STABLE -> R.string.setting_description_update_channel_stable
+        UpdateChannel.BETA -> R.string.setting_description_update_channel_beta
+        UpdateChannel.ALPHA -> R.string.setting_description_update_channel_alpha
     }

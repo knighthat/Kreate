@@ -33,6 +33,7 @@ import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.constant.ThemeMode
+import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.database.model.ReleaseType
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
@@ -181,6 +182,14 @@ val AutoUpdateMode.labelRes: Int
         AutoUpdateMode.OFF -> R.string.constant_auto_update_mode_off
         AutoUpdateMode.AUTOMATIC -> R.string.constant_auto_update_mode_automatic
         AutoUpdateMode.ASK -> R.string.constant_auto_update_mode_ask
+    }
+
+@get:StringRes
+val UpdateChannel.labelRes: Int
+    get() = when (this) {
+        UpdateChannel.STABLE -> R.string.constant_update_channel_stable
+        UpdateChannel.BETA -> R.string.constant_update_channel_beta
+        UpdateChannel.ALPHA -> R.string.constant_update_channel_alpha
     }
 
 @get:StringRes

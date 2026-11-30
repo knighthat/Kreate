@@ -16,10 +16,20 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Only in the patreon build, the one with the Patreon sign in -->
+<!-- Only in the patreon build, the one with the Patreon sign in. It updates itself -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Installs the downloaded update, see ApkUpdater -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: updates the app without asking once it installed itself -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
     <application>
+        <!-- The system's answers to an update's install session -->
+        <receiver
+            android:name=".update.UpdateInstallReceiver"
+            android:exported="false" />
+
         <!-- Where the API's Patreon login sends its answer, PATREON_REDIRECT. Its own task, so it
              never stays on top of the browser's -->
         <activity

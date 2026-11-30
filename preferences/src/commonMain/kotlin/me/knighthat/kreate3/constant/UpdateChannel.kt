@@ -16,21 +16,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package me.knighthat.kreate3.update
-
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+package me.knighthat.kreate3.constant
 
 /**
- * Takes the system's answers to an update's install session to [GitHubUpdater]: a confirmation
- * to show, a success or a failure. Not exported, only the system's `PendingIntent` reaches it.
+ * Which releases the app is offered, in the builds whose releases have channels (patreon). Each
+ * takes the ones before it too: [ALPHA] is offered every release.
  */
-class UpdateInstallReceiver : BroadcastReceiver(), KoinComponent {
+enum class UpdateChannel {
+    /** Finished releases only. */
+    STABLE,
 
-    override fun onReceive(context: Context, intent: Intent) {
-        (get<AppUpdater>() as? GitHubUpdater)?.onInstallStatus(intent)
-    }
+    /** Betas and stable releases. */
+    BETA,
+
+    /** Alphas, which come before the betas, betas and stable releases. */
+    ALPHA,
 }

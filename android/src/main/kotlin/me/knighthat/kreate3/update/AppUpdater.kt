@@ -19,13 +19,16 @@
 package me.knighthat.kreate3.update
 
 import android.content.Intent
+import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.StateFlow
+import me.knighthat.kreate3.constant.UpdateChannel
+import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.screen.settings.about.Changelog
 
 /**
  * Finds, downloads and installs new releases of the app. Only a build that updates itself
- * registers one in Koin (github, `GitHubUpdater`); the others have none, show the update settings
- * as not available and keep the mode off ([AutoUpdateOff]).
+ * registers one in Koin (github, `GitHubUpdater`; patreon, `PatreonUpdater`); foss has none,
+ * shows the update settings as not available and keeps the mode off ([AutoUpdateOff]).
  */
 interface AppUpdater {
 
@@ -36,6 +39,13 @@ interface AppUpdater {
      * before Android 8, which asks the user in the device's settings instead.
      */
     val canInstall: Boolean
+
+    /**
+     * The installed version's channel, which releases come from until the user picks another
+     * (`GlobalPreferences.UPDATE_CHANNEL`). `null` when the releases have no channels (github),
+     * the setting isn't shown then.
+     */
+    val installedChannel: UpdateChannel? get() = null
 
     /** The system's page where the user lets the app install apps, `null` when there is none. */
     fun installPermissionIntent(): Intent?
@@ -74,8 +84,11 @@ sealed interface UpdateState {
     /** The user asked and there's no newer release. */
     data object UpToDate : UpdateState
 
-    /** The user asked and the latest release couldn't be found. */
-    data object CheckFailed : UpdateState
+    /**
+     * The latest release couldn't be found, which is told when the user asked; or the account
+     * can't have it ([refusal]), which may be told without being asked.
+     */
+    data class CheckFailed(val refusal: UpdateRefusal? = null) : UpdateState
 
     /** A newer release the user picks what to do with. */
     data class Available(val release: AppRelease) : UpdateState
@@ -92,6 +105,19 @@ sealed interface UpdateState {
     /** [release] couldn't be downloaded or installed, for [reason]. */
     data class Failed(val release: AppRelease, val reason: UpdateFailure) : UpdateState
 }
+
+/**
+ * Why the account signed in to [service] can't have updates, said as [text] (`%1$s` is the
+ * service's name), with the button [action] that opens the app's screen [route] or else the web
+ * page [link].
+ */
+data class UpdateRefusal(
+    @StringRes val text: Int,
+    @StringRes val service: Int,
+    @StringRes val action: Int,
+    val route: Route? = null,
+    val link: String? = null,
+)
 
 enum class UpdateFailure {
     /** The file couldn't be downloaded. */
@@ -127,6 +153,9 @@ data class AppRelease(
 /**
  * A version as tags and `versionName` write it: `v3.1.0`, `3.1.0-beta.2`, `3.1.0+github`. The
  * build after `+` is ignored, a pre-release comes before its release. `null` when it isn't one.
+ *
+ * @param preRelease the words and numbers after `-`, lowercase: `beta.2`, `beta2` and `Beta-2` are
+ * all `beta`, `2`
  */
 internal data class AppVersion(
     val major: Int,
@@ -134,6 +163,14 @@ internal data class AppVersion(
     val patch: Int,
     val preRelease: List<String>,
 ) : Comparable<AppVersion> {
+
+    /** [UpdateChannel.ALPHA] or [UpdateChannel.BETA] by the pre-release's word, else stable. */
+    val channel: UpdateChannel
+        get() = when (preRelease.firstOrNull()) {
+            "alpha" -> UpdateChannel.ALPHA
+            "beta" -> UpdateChannel.BETA
+            else -> UpdateChannel.STABLE
+        }
 
     override fun compareTo(other: AppVersion): Int {
         compareValuesBy(this, other, { it.major }, { it.minor }, { it.patch })
@@ -158,6 +195,7 @@ internal data class AppVersion(
 
     companion object {
         private val PATTERN = Regex("""v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?""")
+        private val PRE_RELEASE_PART = Regex("""\d+|[a-z]+""")
 
         fun parse(text: String): AppVersion? {
             val match = PATTERN.matchEntire(text.trim()) ?: return null
@@ -166,7 +204,7 @@ internal data class AppVersion(
                 major.toInt(),
                 minor.toInt(),
                 patch.toInt(),
-                if (pre.isEmpty()) emptyList() else pre.split('.'),
+                PRE_RELEASE_PART.findAll(pre.lowercase()).map { it.value }.toList(),
             )
         }
     }

@@ -20,10 +20,12 @@ package me.knighthat.kreate3
 
 import me.knighthat.kreate3.api.PatreonAuth
 import me.knighthat.kreate3.api.PatreonFiles
+import me.knighthat.kreate3.api.PatreonUpdates
 import me.knighthat.kreate3.patreon.CloudBackups
 import me.knighthat.kreate3.patreon.PATREON_REDIRECT
 import me.knighthat.kreate3.patreon.PatreonAccount
 import me.knighthat.kreate3.patreon.PatreonSession
+import me.knighthat.kreate3.patreon.PatreonUpdater
 import me.knighthat.kreate3.patreon.RemoteBackups
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
 import me.knighthat.kreate3.ui.navigation.PlatformEntries
@@ -31,14 +33,14 @@ import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupPage
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsPage
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsViewModel
 import me.knighthat.kreate3.ui.screen.settings.network.patreon.PatreonSettingsScreen
-import me.knighthat.kreate3.update.AutoUpdateOff
+import me.knighthat.kreate3.update.AppUpdater
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /**
- * What only the patreon build has: its Patreon sign in, what it tells, its page and the backups
- * kept online. It doesn't update itself, its Auto update mode is kept off.
+ * What only the patreon build has: its Patreon sign in, what it tells, its page, the backups
+ * kept online and its updates from Kreate's API.
  */
 val platformModule = module {
     single { PatreonAuth(get(), PATREON_REDIRECT) }
@@ -55,7 +57,8 @@ val platformModule = module {
     single(createdAtStart = true) {
         CloudBackups(androidContext(), get(), get(), get(), get(), get()).also { it.start() }
     }
-    single(createdAtStart = true) { AutoUpdateOff(get()) }
+    single { PatreonUpdates(get()) }
+    single<AppUpdater> { PatreonUpdater(androidContext(), get(), get(), get(), get()) }
     single<PlatformEntries> {
         PlatformEntries { onBack -> entry<PatreonSettings> { PatreonSettingsScreen(onBack) } }
     }

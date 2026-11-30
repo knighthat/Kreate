@@ -49,4 +49,6 @@ atomicfu lock).
   (SKIP/RETRY_THEN_SKIP/RETRY_THEN_STOP/STOP, `retries`/`skips`), `PlaybackLogin`
   (NEVER/ON_FAILURE/ALWAYS, YouTube streams in the session), `QueueAction`
   (PLAY/SHUFFLE/ENQUEUE/PLAY_NEXT, quick actions of lists and the album/artist page button),
-  `LogLevel` (VERBOSE/DEBUG/INFO/WARNING/ERROR), `AutoUpdateMode` (OFF/AUTOMATIC/ASK) enums.
+  `LogLevel` (VERBOSE/DEBUG/INFO/WARNING/ERROR), `AutoUpdateMode` (OFF/AUTOMATIC/ASK),
+  `UpdateChannel`
+  (STABLE/BETA/ALPHA, patreon's releases) enums.

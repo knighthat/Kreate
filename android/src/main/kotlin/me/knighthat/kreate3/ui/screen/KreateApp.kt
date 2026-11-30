@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -50,6 +51,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -392,7 +394,6 @@ fun KreateApp(
                 onSelect = { topLevel.push(LegacyDownloadsSelect) },
                 onSkip = legacyDownloads::dismiss,
             )
-        updater?.let { UpdateDialogs(it, notifier) }
         CompositionLocalProvider(
             LocalPlayerSheet provides playerSheet,
             LocalIconOnly provides iconOnly,
@@ -412,6 +413,14 @@ fun KreateApp(
         ) {
             // Inside, for the notifier of the links they open
             DeviceWarning()
+            updater?.let {
+                val scope = rememberCoroutineScope()
+                UpdateDialogs(it, notifier) { route ->
+                    // The player may be open over the screens
+                    if (playerSheet.isExpanded) scope.launch { playerSheet.collapse() }
+                    navigator.open(route)
+                }
+            }
             recognition?.let {
                 SongRecognitionDialog(it) { query ->
                     topLevel.push(SearchResults(query, Origin.YOUTUBE, Tab.SONGS))
