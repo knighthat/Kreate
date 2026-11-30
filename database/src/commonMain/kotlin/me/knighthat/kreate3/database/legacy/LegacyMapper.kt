@@ -106,6 +106,9 @@ internal class MappedProfile(
  *   others are kept for playlists, history and formats, without a row of the user's.
  * - Texts marked `modified:` were typed by the user. They are the user's own values here and
  *   the shared value too, as the original is not known.
+ * - An album's artists that only repeat its title are left out, the old app often wrote the title
+ *   there. They are kept when the user typed them, or a song of the album is by an artist of
+ *   that name (a self-titled album).
  * - `liked_at` stays as it was, a `-1` is a dislike. Albums and artists keep `bookmarked_at`.
  * - The old text for a song's artists is kept as the user's own only when the user typed it or
  *   the song has no artist rows to show, and only on a song in the user's library.
@@ -156,19 +159,38 @@ internal fun mapLegacyLibrary(
             )
     }
 
+    val songArtists = library.songArtists
+        .filter { it.songId in songIds && it.artistId in artistIds }
+        .map { SongArtistMapEntity(it.songId, it.artistId) }
+    val songsWithArtists = songArtists.mapTo(HashSet()) { it.songId }
+
+    // The names the songs of each album credit
+    val artistNames = artists.associate { it.id to it.name }
+    val artistsOfSong = songArtists.groupBy({ it.songId }, { it.artistId })
+    val namesOnAlbum = library.albumEntries
+        .groupBy({ it.albumId }, { it.songId })
+        .mapValues { (_, songs) ->
+            songs.flatMap { artistsOfSong[it].orEmpty() }.mapNotNullTo(HashSet(), artistNames::get)
+        }
+
     val albums = ArrayList<AlbumEntity>()
     val userAlbums = ArrayList<UserAlbumEntity>()
     for (row in albumRows) {
         val title = row.title.cleaned()
         val thumbnail = row.thumbnail.cleaned()
         val authors = row.artists.cleaned()
+        // Artists repeating the title are a mistake, unless the user typed them or a song of
+        // the album is by an artist of that name, like on a self-titled album
+        val credit = authors.text?.takeIf {
+            authors.isModified || it != title.text || it in namesOnAlbum[row.id].orEmpty()
+        }
         albums += AlbumEntity(
             id = row.id,
             origin = Origin.YOUTUBE,
             name = title.text,
             thumbnail = thumbnail.text?.let(Uri::parse),
             year = row.year?.let { YEAR.find(it)?.value?.toInt() },
-            artists = authors.text?.let(::listOf),
+            artists = credit?.let(::listOf),
             url = row.url?.takeIf(String::isNotBlank),
             createdAt = row.createdAt?.toInstant() ?: now,
             updatedAt = now,
@@ -185,11 +207,6 @@ internal fun mapLegacyLibrary(
                 updatedAt = now,
             )
     }
-
-    val songArtists = library.songArtists
-        .filter { it.songId in songIds && it.artistId in artistIds }
-        .map { SongArtistMapEntity(it.songId, it.artistId) }
-    val songsWithArtists = songArtists.mapTo(HashSet()) { it.songId }
 
     // The first album a song is in
     val albumOfSong = library.albumEntries

@@ -18,11 +18,11 @@
 
 package me.knighthat.kreate3.database.legacy
 
-import me.knighthat.kreate3.database.DatabasePlatform
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.runBlocking
+import me.knighthat.kreate3.database.DatabasePlatform
 import me.knighthat.kreate3.database.TestClock
 import me.knighthat.kreate3.database.deleteRecursively
 import me.knighthat.kreate3.database.exists
@@ -269,6 +269,43 @@ internal class LegacyImportTest {
         assertEquals(
             listOf(listOf("al", null), listOf("al2", "Null")),
             rows("SELECT id, name FROM album ORDER BY id"),
+        )
+    }
+
+    @Test
+    fun albumCreditingItsOwnTitleHasNoArtists() {
+        // The old app often wrote the album's title as its artists. One the user typed is theirs,
+        // and a self-titled album, with a song by an artist of that name, really has it
+        val file = legacy("data.db") {
+            execSQL(
+                """
+                INSERT INTO albums VALUES
+                    ('al1', 'Title', NULL, NULL, 'Title', NULL, NULL, 100, 1),
+                    ('al2', 'Other', NULL, NULL, 'Artist', NULL, NULL, NULL, 1),
+                    ('al3', 'Named', NULL, NULL, 'modified:Named', NULL, NULL, NULL, 1),
+                    ('al4', 'Band', NULL, NULL, 'Band', NULL, NULL, NULL, 1)
+                """
+            )
+            execSQL("INSERT INTO artists VALUES ('UCband', 'Band', NULL, NULL, NULL, 0)")
+            execSQL("INSERT INTO songs (id, title, total_playtime, is_explicit, is_local) VALUES ('song', 'Song', 0, 0, 0)")
+            execSQL("INSERT INTO song_artist_map VALUES ('song', 'UCband')")
+            execSQL("INSERT INTO song_album_map VALUES ('song', 'al4', 1)")
+        }
+
+        import(LegacyProfile("default", "Default", file))
+
+        assertEquals(
+            listOf(
+                listOf("al1", null),
+                listOf("al2", """["Artist"]"""),
+                listOf("al3", """["Named"]"""),
+                listOf("al4", """["Band"]"""),
+            ),
+            rows("SELECT id, artists FROM album ORDER BY id"),
+        )
+        assertEquals(
+            listOf(listOf("al1", null), listOf("al3", """["Named"]""")),
+            rows("SELECT album_id, artists FROM user_album ORDER BY album_id"),
         )
     }
 
