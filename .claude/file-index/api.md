@@ -9,7 +9,7 @@ Kotlin Multiplatform, commonMain only. `build.gradle.kts` generates `BuildConfig
 `FILES_URL`) into `build/generated/apiConfig`. `SecureRandom.kt`: `secureRandomBytes` for the PKCE
 secrets.
 
-Requests to the project's own API (`api.knighthat.me`, files on `kreate.knighthat.me`). Depends only
+Requests to the project's own API (sign in at one address, files at another). Depends only
 on libraries (Ktor core,
 kotlinx serialization JSON, Kermit, coroutines); knows nothing of the app, which hands it a client
 and stores the tokens. The addresses come from `KREATE_API_URL` and `KREATE_FILES_URL`

@@ -40,10 +40,10 @@
 #   PRODUCTION_KEYSTORE                type File, the production.jks keystore
 #   PRODUCTION_STORE_PASSWORD          the keystore's password
 #   PRODUCTION_PATREON_KEY_PASSWORD    the password of the "kreate" key
-#   KREATE_API_URL                     https://api.knighthat.me, the Patreon sign in (:api reads it
-#                                      when it builds; without it the build has no sign in)
-#   KREATE_FILES_URL                   https://kreate.knighthat.me, the cloud backups and the app's
-#                                      updates (the same)
+#   KREATE_API_URL                     the address of the Patreon sign in (:api reads it when it
+#                                      builds; without it the build has no sign in)
+#   KREATE_FILES_URL                   the address of the cloud backups and the app's updates (the
+#                                      same)
 #   GITHUB_DEPLOY_KEY                  type File, the private half of a deploy key with write access
 #                                      (the public half goes in the GitHub repository's
 #                                      Settings > Deploy keys)

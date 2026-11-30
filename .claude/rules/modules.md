@@ -8,6 +8,8 @@ paths:
   - "android/src/patreon/**"
   - "android/src/nonfree/**"
   - "android/src/updater/**"
+  - "api/**"
+  - ".gitlab/ci/release.yml"
 ---
 
 # Modules
@@ -33,8 +35,9 @@ its own Koin `platformModule` in `android/src/<platform>/`, with its own screens
 so `main` never names them; UI checks `BuildConfig.FLAVOR == "patreon"`);
 `:android` hands it a client and stores the tokens. Its addresses are `KREATE_API_URL` and
 `KREATE_FILES_URL`
-(environment, else `local.properties`) at build time, never literals in code; a build without one
-has no such API.
+(environment, else `local.properties`) at build time; a build without one has no such API. Neither
+address is ever written anywhere in the repo, comments and docs included: name the variable instead
+(links to the website's pages are fine).
 How ListenBrainz and an OpenSubsonic server's `scrobble` behave (errors, limits):
 `.claude/docs/scrobbling.md`.
 
