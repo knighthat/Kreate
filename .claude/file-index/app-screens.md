@@ -450,10 +450,12 @@ ui/screen/
     `android/src/foss/…/DiscordSettings.kt`: the FOSS text, no page) (main switch, account
     row: sign in opens Discord's page / tap to sign out with a dialog, per-source switches with "Show private playlists" (`DISCORD_PRIVATE_PLAYLISTS`) under YouTube Music, largest
     cover `PixelSetting` filled from 1024, Wi-Fi / mobile size `SliderSetting`s on
-    `DiscordCovers.sizes`), `network/listenbrainz/` (`ListenBrainzSettingsScreen.kt`:
-    `listenBrainzSummary()`, main switch, account row → token dialog / sign out dialog, "Token
-    rejected" and "Unsent listens" rows when they apply, per-source switches;
-    `ListenBrainzSettingsViewModel.kt`: sign in, sign out, send now),
+    `DiscordCovers.sizes`), `network/ScrobblerSettings.kt` (what the scrobbling pages share:
+    `scrobblerSummary`, `ScrobblerSettingsContent` (main switch, account slot, "Unsent listens",
+    per-source switches), `ScrobblerSignOutDialog`), `network/listenbrainz/`
+    (`ListenBrainzSettingsScreen.kt`: `listenBrainzSummary()`, account row → token dialog / sign
+    out dialog, "Token rejected" row; `ListenBrainzSettingsViewModel.kt`: sign in, sign out, send
+    now),
     `network/youtube/` (`YouTubeSettingsScreen.kt`
     account
     page + always-shown Region choice and Playback quality sliders, `YouTubeAccountViewModel.kt`,

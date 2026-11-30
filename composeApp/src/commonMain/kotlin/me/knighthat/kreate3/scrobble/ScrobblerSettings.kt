@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+
 package me.knighthat.kreate3.scrobble
 
 import kotlinx.coroutines.flow.Flow
@@ -24,20 +25,21 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.ProfileManager
-import me.knighthat.kreate3.preferences.Secrets
+import me.knighthat.kreate3.preferences.Secret
 
 /**
- * The ListenBrainz account a profile is signed in to.
+ * The account a profile is signed in to at a service.
  *
  * @property user the account's name
- * @property token submits listens for it
+ * @property token signs what is sent for it
  */
-class ListenBrainzAccount(val profileId: String, val user: String, val token: String)
+class ScrobblerAccount(val profileId: String, val user: String, val token: String)
 
-/** What the user chose for ListenBrainz in the active profile, and who is signed in. */
-interface ListenBrainzSettings {
+/** What the user chose for a service in the active profile, and who is signed in. */
+interface ScrobblerSettings {
 
     /** Who the active profile is signed in as: profile id and name, `null` while signed out. */
     val signedIn: Flow<Pair<String, String>?>
@@ -51,51 +53,62 @@ interface ListenBrainzSettings {
     suspend fun profileId(): String
 
     /** The account of the active profile, `null` while it is signed out. */
-    suspend fun account(): ListenBrainzAccount?
+    suspend fun account(): ScrobblerAccount?
 
     suspend fun signIn(user: String, token: String)
 
     suspend fun signOut()
 }
 
-/** [ListenBrainzSettings] kept in [Preferences] and [Secrets]. */
-class PreferencesListenBrainzSettings(
+/**
+ * [ScrobblerSettings] kept in [Preferences] and in the secrets [user] and [token].
+ *
+ * @param enabled whether anything is sent
+ * @param youTube like [openSubsonic] and [local], whether that source's songs are sent
+ */
+class PreferencesScrobblerSettings(
     private val profiles: ProfileManager,
-) : ListenBrainzSettings {
+    private val enabled: Preference<Boolean>,
+    private val youTube: Preference<Boolean>,
+    private val openSubsonic: Preference<Boolean>,
+    private val local: Preference<Boolean>,
+    private val user: Secret,
+    private val token: Secret,
+) : ScrobblerSettings {
 
     override val signedIn: Flow<Pair<String, String>?>
-        get() = combine(profiles.activeId, Secrets.LISTENBRAINZ_USER.state) { profile, user ->
-            if (profile == null || user.isEmpty()) null else profile to user
+        get() = combine(profiles.activeId, user.state) { profile, name ->
+            if (profile == null || name.isEmpty()) null else profile to name
         }.distinctUntilChanged()
 
     override suspend fun isEnabled(): Boolean {
         Preferences.awaitLoaded()
-        return Preferences.LISTENBRAINZ_ENABLED.value
+        return enabled.value
     }
 
     override suspend fun allows(origin: Origin): Boolean =
         isEnabled() && when (origin) {
-            Origin.YOUTUBE -> Preferences.LISTENBRAINZ_YOUTUBE
-            Origin.OPEN_SUBSONIC -> Preferences.LISTENBRAINZ_OPEN_SUBSONIC
-            Origin.LOCAL -> Preferences.LISTENBRAINZ_LOCAL
+            Origin.YOUTUBE -> youTube
+            Origin.OPEN_SUBSONIC -> openSubsonic
+            Origin.LOCAL -> local
         }.value
 
     override suspend fun profileId(): String = profiles.activeId.filterNotNull().first()
 
-    override suspend fun account(): ListenBrainzAccount? {
+    override suspend fun account(): ScrobblerAccount? {
         val profile = profileId()
-        val user = Secrets.LISTENBRAINZ_USER.current()
-        val token = Secrets.LISTENBRAINZ_TOKEN.current()
+        val name = user.current()
+        val key = token.current()
         // Switched meanwhile, the two may belong to different profiles
-        if (profile != profiles.activeId.value || user.isEmpty() || token.isEmpty()) return null
-        return ListenBrainzAccount(profile, user, token)
+        if (profile != profiles.activeId.value || name.isEmpty() || key.isEmpty()) return null
+        return ScrobblerAccount(profile, name, key)
     }
 
     override suspend fun signIn(user: String, token: String) {
-        Secrets.LISTENBRAINZ_TOKEN.update(token)
-        Secrets.LISTENBRAINZ_USER.update(user)
+        this.token.update(token)
+        this.user.update(user)
         // Returns once both are saved
-        Secrets.LISTENBRAINZ_USER.current()
+        this.user.current()
     }
 
     override suspend fun signOut() = signIn(user = "", token = "")

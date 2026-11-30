@@ -156,5 +156,5 @@
     <string name="dialog_title_sign_in_to">Sign in to %1$s</string>
     <string name="dialog_body_sign_in_to_listenbrainz">Paste the user token shown on your %1$s settings page.</string>
     <!-- A "listen" is one entry of a listening history: a song the user played -->
-    <string name="dialog_body_sign_out_of_listenbrainz">Listens not sent yet are deleted. You can sign in again any time.</string>
+    <string name="dialog_body_sign_out_of_scrobbler">Listens not sent yet are deleted. You can sign in again any time.</string>
 </resources>

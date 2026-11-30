@@ -33,19 +33,25 @@ scrobble/ (what is listened to, told to ListenBrainz through `:listenbrainz`)
   (`nowPlaying`, `listened`), every one Koin has.
 - `PlayTracker.kt` (`commonMain`) — `listenThreshold` (half the song or 4 minutes) and
   `PlayTracker`, the played time of one play in the song's time.
-- `ListenQueue.kt` (`commonMain`) — `QueuedListen`s waiting to be sent, one JSON file per profile in
-  `noBackupFilesDir/profiles/<id>/listenbrainz_queue.json`, 10,000 at most.
-- `ListenBrainzSettings.kt` (`commonMain`) — interface over the switches and the account, and
-  `PreferencesListenBrainzSettings`.
-- `ListenBrainzScrobbler.kt` (`commonMain`) — queues then sends (batches of 100), sign in and out,
-  `FlushResult`, a rejected token isn't tried again until a sign in or `sendNow`;
+- `ScrobbleService.kt` (`commonMain`) — what one service differs in (`batchSize`, `accepts`,
+  `nowPlaying`, `submit` → `SendResult`).
+- `QueuedScrobbler.kt` (`commonMain`) — one per service: queues then sends, sign in and out,
+  `FlushResult`, a rejected sign in isn't tried again until a sign in or `sendNow`;
   `ListenRetryScheduler`, `ListenFailureReporter` (`:android`'s `ListenFailureMessages`),
   `NetworkStatus` (nothing is sent offline).
+- `ListenQueue.kt` (`commonMain`) — `QueuedListen`s waiting to be sent, one JSON file per service
+  and profile in `noBackupFilesDir/profiles/<id>/` (`listenbrainz_queue.json`), 10,000 at most.
+- `ScrobblerSettings.kt` (`commonMain`) — interface over a service's switches and account, and
+  `PreferencesScrobblerSettings`.
+- `ListenBrainz.kt` (`commonMain`) — `ListenBrainzService` (through `:listenbrainz`, batches of
+  100) and `ListenBrainz` (token sign in).
 - `ScrobbleRecorder.kt` (`androidMain`) — `Player.Listener` telling the scrobblers; made by
   `SessionListeners` when there is any.
-- `ListenBrainzWorker.kt` (`androidMain`) — the retry once there is a network, and its scheduler.
-- `ListenBrainzModule.kt` (`androidMain`) — `listenBrainzModule(appVersion)`, only `:android`
-  includes it; its `ServiceSignOut` lets a settings reset sign out.
+- `ScrobbleWorker.kt` (`androidMain`) — the retry of every `QueuedScrobbler` once there is a
+  network, and its scheduler.
+- `ScrobbleModules.kt` (`androidMain`) — `scrobbleModule` (shared) and
+  `listenBrainzModule(appVersion)` (`LISTENBRAINZ` qualifier), only `:android` includes them; the
+  `ServiceSignOut` lets a settings reset sign out.
 
 recognition/ (`commonMain`)
 

@@ -262,8 +262,9 @@ notification/
   `notificationBuilder(channel)` (icon `ic_splash` like the media one, tap = launch intent),
   `notify(id, n)` (no-op without POST_NOTIFICATIONS); `SystemNotifications.post(Message)` (action
   button dropped unless it opens a web page, `Message.actionLink`).
-- `ListenFailureMessages.kt` — the bound `ListenFailureReporter` (Koin single): "Couldn't send
-  listens: reason" on SCROBBLER (snackbar on screen, else a notification); an unverified email has a
+- `ListenFailureMessages.kt` — a `ListenFailureReporter`, one per scrobbling service: "Couldn't
+  send listens: reason" on SCROBBLER (snackbar on screen, else a notification); an unverified email
+  has a
   Verify button and is told once per app run, and on every send the user asks for (snackbar only).
 
 recognition/

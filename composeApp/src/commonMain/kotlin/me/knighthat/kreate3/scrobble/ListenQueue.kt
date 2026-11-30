@@ -53,14 +53,15 @@ data class QueuedListen(
 )
 
 /**
- * The listens each profile hasn't sent yet, kept in `profiles/<id>/listenbrainz_queue.json` under
- * [root], the app's no-backup folder: they never leave the device through a backup, and go with
- * their profile.
+ * The listens each profile hasn't sent to one service yet, kept in `profiles/<id>/[fileName]`
+ * under [root], the app's no-backup folder: they never leave the device through a backup, and go
+ * with their profile.
  *
  * @param capacity most listens kept for one profile, the oldest make room
  */
 class ListenQueue(
     private val root: Path,
+    private val fileName: String,
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
     private val capacity: Int = 10_000,
 ) {
@@ -106,7 +107,7 @@ class ListenQueue(
         lock.withLock { withContext(Dispatchers.IO) { block() } }
 
     private fun fileOf(profileId: String): Path =
-        Profile.directory(root, profileId) / FILE_NAME
+        Profile.directory(root, profileId) / fileName
 
     private fun read(file: Path): List<QueuedListen> {
         if (!fileSystem.exists(file)) return emptyList()
@@ -126,13 +127,8 @@ class ListenQueue(
         }
         val folder = checkNotNull(file.parent)
         fileSystem.createDirectories(folder)
-        val partial = folder / "$FILE_NAME.partial"
+        val partial = folder / "$fileName.partial"
         fileSystem.write(partial) { writeUtf8(Json.encodeToString(listens)) }
         fileSystem.atomicMove(partial, file)
-    }
-
-    private companion object {
-
-        const val FILE_NAME = "listenbrainz_queue.json"
     }
 }

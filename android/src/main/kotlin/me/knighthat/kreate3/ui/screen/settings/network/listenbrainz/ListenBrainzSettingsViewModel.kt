@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.listenbrainz.TokenCheck
-import me.knighthat.kreate3.scrobble.ListenBrainzScrobbler
+import me.knighthat.kreate3.scrobble.ListenBrainz
 
 /** How far a sign in with a typed token is. */
 sealed interface SignInState {
@@ -47,8 +47,10 @@ sealed interface SignInState {
  * The ListenBrainz page: signing in and out, and the listens waiting to be sent.
  */
 class ListenBrainzSettingsViewModel(
-    private val scrobbler: ListenBrainzScrobbler,
+    private val listenBrainz: ListenBrainz,
 ) : ViewModel() {
+
+    private val scrobbler = listenBrainz.scrobbler
 
     private val _signIn = MutableStateFlow<SignInState>(SignInState.Idle)
     private var signingIn: Job? = null
@@ -71,7 +73,7 @@ class ListenBrainzSettingsViewModel(
         if (signingIn?.isActive == true) return
         _signIn.value = SignInState.Checking
         signingIn = viewModelScope.launch {
-            val check = scrobbler.signIn(token)
+            val check = listenBrainz.signIn(token)
             _signIn.value =
                 if (check is TokenCheck.Valid)
                     SignInState.Done

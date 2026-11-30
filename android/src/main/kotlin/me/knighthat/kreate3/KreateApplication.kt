@@ -70,8 +70,10 @@ import me.knighthat.kreate3.presence.PresenceState
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.providerModule
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.scrobble.LISTENBRAINZ
 import me.knighthat.kreate3.scrobble.ListenFailureReporter
 import me.knighthat.kreate3.scrobble.listenBrainzModule
+import me.knighthat.kreate3.scrobble.scrobbleModule
 import me.knighthat.kreate3.source.ArtistPictures
 import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.DeviceReactions
@@ -219,13 +221,14 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                     // What the picture-in-picture window shows
                     single { PictureInPicture() }
                     single { LocalScanNotifications(androidContext()) } bind LocalScanNotifier::class
-                    // Why listens couldn't be sent
-                    single {
+                    // Why listens couldn't be sent to ListenBrainz
+                    single<ListenFailureReporter>(LISTENBRAINZ) {
                         ListenFailureMessages(
-                            androidContext(),
-                            get()
+                            context = androidContext(),
+                            notifier = get(),
+                            service = R.string.listenbrainz,
                         )
-                    } bind ListenFailureReporter::class
+                    }
                     single<AppRestarter> { androidApplication() as KreateApplication }
                     single<LanguageSelector> {
                         LanguageSelector { scope, languageTag ->
@@ -302,6 +305,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                 networkModule(BuildConfig.DEBUG),
                 playbackModule,
                 downloadModule,
+                scrobbleModule,
                 listenBrainzModule(BuildConfig.VERSION_NAME),
                 viewModelModule
             )

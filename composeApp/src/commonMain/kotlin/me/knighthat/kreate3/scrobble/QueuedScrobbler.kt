@@ -31,18 +31,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import me.knighthat.kreate3.listenbrainz.Listen
-import me.knighthat.kreate3.listenbrainz.ListenBrainzClient
-import me.knighthat.kreate3.listenbrainz.ListenType
-import me.knighthat.kreate3.listenbrainz.SubmitResult
-import me.knighthat.kreate3.listenbrainz.TokenCheck
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
-
-private const val TAG = "ListenBrainz"
-
-/** Most waiting listens sent in one request. */
-private const val BATCH_SIZE = 100
 
 /** Sends the waiting listens once the network allows, even with the app closed. */
 fun interface ListenRetryScheduler {
@@ -61,7 +50,7 @@ enum class FlushResult(
     /** Sending is turned off. */
     OFF,
     SIGNED_OUT,
-    TOKEN_REJECTED,
+    SIGN_IN_REJECTED,
     EMAIL_NOT_VERIFIED,
 
     /** The device is offline, nothing was tried. */
@@ -88,19 +77,21 @@ fun interface NetworkStatus {
 }
 
 /**
- * Tells ListenBrainz what the user listens to. A listen is saved to [queue] first and leaves it
- * once the server takes it, so none is lost while offline. A token the server rejects isn't tried
- * again until the user signs in again, asks to try again ([sendNow]) or the app restarts.
+ * Tells one [service] what the user listens to. A listen is saved to [queue] first and leaves it
+ * once the service takes it, so none is lost while offline. A sign in the service rejects isn't
+ * tried again until the user signs in again, asks to try again ([sendNow]) or the app restarts.
  * Nothing is sent without a network. Failures go to [failures]; the song playing now only reports
  * what is wrong with the account, nothing is lost otherwise, and being offline is only said to a
  * user asking to send.
  *
+ * @param name what the logs call the service
  * @param scope sends on it, must outlive the playback service
  */
-class ListenBrainzScrobbler(
-    private val client: ListenBrainzClient,
+class QueuedScrobbler(
+    private val name: String,
+    private val service: ScrobbleService,
     private val queue: ListenQueue,
-    private val settings: ListenBrainzSettings,
+    private val settings: ScrobblerSettings,
     private val retries: ListenRetryScheduler,
     private val failures: ListenFailureReporter,
     private val network: NetworkStatus,
@@ -111,7 +102,7 @@ class ListenBrainzScrobbler(
     private val _rejectedToken = MutableStateFlow<String?>(null)
     private val _sending = MutableStateFlow(false)
 
-    /** The token the server last refused, `null` when none was. */
+    /** The token the service last refused, `null` when none was. */
     val rejectedToken: StateFlow<String?> = _rejectedToken.asStateFlow()
 
     /** Whether the waiting listens are being sent. */
@@ -136,11 +127,10 @@ class ListenBrainzScrobbler(
         val account = settings.account() ?: return@launch
         if (account.token == _rejectedToken.value || !network.isAvailable()) return@launch
 
-        val listen = Listen(track.artist, track.title, track.album, track.duration)
         // Never sent later, it is only true now
-        when (client.submit(account.token, ListenType.PLAYING_NOW, listOf(listen))) {
-            SubmitResult.InvalidToken -> reject(account.token, isReply = false)
-            SubmitResult.EmailNotVerified ->
+        when (service.nowPlaying(account.token, track)) {
+            SendResult.SignInRejected -> reject(account.token, isReply = false)
+            SendResult.EmailNotVerified ->
                 fail(FlushResult.EMAIL_NOT_VERIFIED, isReply = false)
 
             else -> Unit
@@ -148,10 +138,8 @@ class ListenBrainzScrobbler(
     }
 
     override fun listened(track: ScrobbleTrack, startedAt: Instant) = launch {
-        if (!settings.allows(track.origin)) return@launch
+        if (!settings.allows(track.origin) || !service.accepts(track, startedAt)) return@launch
         val account = settings.account() ?: return@launch
-        // A clock this far off, the server would refuse it
-        if (startedAt < Listen.EARLIEST) return@launch
 
         queue.add(
             account.profileId,
@@ -168,20 +156,15 @@ class ListenBrainzScrobbler(
     }
 
     /**
-     * Signs the active profile in with [token], when the server knows it. Listens waiting for
-     * another account are dropped.
+     * Signs the active profile in as [user], whose requests [token] signs; the service has said
+     * it takes it. Listens waiting for another account are dropped.
      */
-    suspend fun signIn(token: String): TokenCheck {
-        val trimmed = token.trim()
-        val check = client.validateToken(trimmed)
-        if (check is TokenCheck.Valid) {
-            queue.retain(settings.profileId(), check.userName)
-            settings.signIn(check.userName, trimmed)
-            _rejectedToken.value = null
-            Logger.i(tag = TAG) { "Signed in" }
-            launch { send() }
-        }
-        return check
+    suspend fun signIn(user: String, token: String) {
+        queue.retain(settings.profileId(), user)
+        settings.signIn(user, token)
+        _rejectedToken.value = null
+        Logger.i(tag = name) { "Signed in" }
+        launch { send() }
     }
 
     /** Signs the active profile out, its waiting listens are dropped. */
@@ -189,7 +172,7 @@ class ListenBrainzScrobbler(
         queue.clear(settings.profileId())
         settings.signOut()
         _rejectedToken.value = null
-        Logger.i(tag = TAG) { "Signed out" }
+        Logger.i(tag = name) { "Signed out" }
     }
 
     /**
@@ -225,58 +208,49 @@ class ListenBrainzScrobbler(
             val account = settings.account() ?: return FlushResult.SIGNED_OUT
             val batch = queue.list(account.profileId)
                 .filter { it.user == account.user }
-                .take(BATCH_SIZE)
+                .take(service.batchSize)
             if (batch.isEmpty()) return FlushResult.DONE
             // Reported when the server refused it, not again for every listen after
-            if (account.token == _rejectedToken.value) return FlushResult.TOKEN_REJECTED
+            if (account.token == _rejectedToken.value) return FlushResult.SIGN_IN_REJECTED
             if (!network.isAvailable())
                 return if (isReply)
                     fail(FlushResult.NO_NETWORK, isReply = true)
                 else
                     FlushResult.NO_NETWORK
 
-            val type = if (batch.size == 1) ListenType.SINGLE else ListenType.IMPORT
-            when (client.submit(account.token, type, batch.map { it.toListen() })) {
-                SubmitResult.Accepted -> {
+            when (service.submit(account.token, batch)) {
+                SendResult.Accepted -> {
                     queue.remove(account.profileId, batch)
-                    Logger.i(tag = TAG) { "Sent ${batch.size} listens" }
+                    Logger.i(tag = name) { "Sent ${batch.size} listens" }
                 }
 
-                SubmitResult.Rejected -> {
+                SendResult.Rejected -> {
                     // Kept, they would hold back every listen after them for good
                     queue.remove(account.profileId, batch)
-                    Logger.w(tag = TAG) { "The server rejected ${batch.size} listens, dropped" }
+                    Logger.w(tag = name) { "The service rejected ${batch.size} listens, dropped" }
                 }
 
-                SubmitResult.InvalidToken -> return reject(account.token, isReply)
-                SubmitResult.EmailNotVerified ->
+                SendResult.SignInRejected -> return reject(account.token, isReply)
+                SendResult.EmailNotVerified ->
                     return fail(FlushResult.EMAIL_NOT_VERIFIED, isReply)
 
-                is SubmitResult.RateLimited -> return fail(FlushResult.RATE_LIMITED, isReply)
-                SubmitResult.Unreachable -> return fail(FlushResult.UNREACHABLE, isReply)
-                is SubmitResult.Refused -> return fail(FlushResult.REFUSED, isReply)
+                SendResult.RateLimited -> return fail(FlushResult.RATE_LIMITED, isReply)
+                SendResult.Unreachable -> return fail(FlushResult.UNREACHABLE, isReply)
+                SendResult.Refused -> return fail(FlushResult.REFUSED, isReply)
             }
         }
     }
 
     private fun reject(token: String, isReply: Boolean): FlushResult {
         _rejectedToken.value = token
-        return fail(FlushResult.TOKEN_REJECTED, isReply)
+        return fail(FlushResult.SIGN_IN_REJECTED, isReply)
     }
 
     private fun fail(failure: FlushResult, isReply: Boolean): FlushResult {
-        Logger.w(tag = TAG) { "Couldn't send: ${failure.name}" }
+        Logger.w(tag = name) { "Couldn't send: ${failure.name}" }
         failures.report(failure, isReply)
         return failure
     }
-
-    private fun QueuedListen.toListen() = Listen(
-        artist = artist,
-        track = track,
-        release = album,
-        duration = durationMs?.milliseconds,
-        listenedAt = Instant.fromEpochSeconds(listenedAt),
-    )
 
     /** Runs [block] on [scope], a failure like a full disk only ends in the log. */
     private fun launch(block: suspend CoroutineScope.() -> Unit) {
@@ -286,7 +260,7 @@ class ListenBrainzScrobbler(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Logger.w(e, TAG) { "Couldn't handle a listen" }
+                Logger.w(e, name) { "Couldn't handle a listen" }
             }
         }
     }

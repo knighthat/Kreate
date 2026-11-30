@@ -43,6 +43,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
+/** [QueuedScrobbler] as it sends to ListenBrainz. */
 class ListenBrainzScrobblerTest {
 
     @get:Rule
@@ -58,14 +59,18 @@ class ListenBrainzScrobblerTest {
     private var isOnline = true
     private val job = Job()
 
-    private val queue by lazy { ListenQueue(folder.root.toOkioPath()) }
-    private val scrobbler by lazy {
+    private val queue by lazy { ListenQueue(folder.root.toOkioPath(), "queue.json") }
+    private val client by lazy {
         val engine = MockEngine { request ->
             sent += (request.body as? TextContent)?.text.orEmpty()
             respond(answer, status)
         }
-        ListenBrainzScrobbler(
-            client = ListenBrainzClient(HttpClient(engine), "1.0", minInterval = Duration.ZERO),
+        ListenBrainzClient(HttpClient(engine), "1.0", minInterval = Duration.ZERO)
+    }
+    private val scrobbler by lazy {
+        QueuedScrobbler(
+            name = "ListenBrainz",
+            service = ListenBrainzService(client),
             queue = queue,
             settings = settings,
             retries = { retries++ },
@@ -121,7 +126,7 @@ class ListenBrainzScrobblerTest {
         assertEquals(2, queue.list(PROFILE).size)
         assertEquals("token", scrobbler.rejectedToken.value)
         // Told once, not for each listen after
-        assertEquals(listOf(FlushResult.TOKEN_REJECTED), failures)
+        assertEquals(listOf(FlushResult.SIGN_IN_REJECTED), failures)
         assertEquals(0, retries)
     }
 
@@ -155,7 +160,7 @@ class ListenBrainzScrobblerTest {
         status = HttpStatusCode.Unauthorized
         scrobbler.nowPlaying(track)
         settle()
-        assertEquals(listOf(FlushResult.TOKEN_REJECTED), failures)
+        assertEquals(listOf(FlushResult.SIGN_IN_REJECTED), failures)
     }
 
     @Test
@@ -180,7 +185,7 @@ class ListenBrainzScrobblerTest {
         listen()
         repeat(2) { scrobbler.sendNow() }
 
-        assertEquals(List(2) { FlushResult.TOKEN_REJECTED }, replies)
+        assertEquals(List(2) { FlushResult.SIGN_IN_REJECTED }, replies)
     }
 
     @Test
@@ -217,7 +222,7 @@ class ListenBrainzScrobblerTest {
         status = HttpStatusCode.OK
         answer = """{"valid":true,"user_name":"other"}"""
 
-        scrobbler.signIn(" next ")
+        ListenBrainz(client, scrobbler).signIn(" next ")
         settle()
 
         assertEquals("other", settings.user.value)
@@ -235,7 +240,7 @@ class ListenBrainzScrobblerTest {
         assertEquals(null, settings.signedIn.first())
     }
 
-    private class FakeSettings : ListenBrainzSettings {
+    private class FakeSettings : ScrobblerSettings {
 
         val user = MutableStateFlow<String?>("coast")
         var token = "token"
@@ -251,7 +256,7 @@ class ListenBrainzScrobblerTest {
         override suspend fun profileId() = PROFILE
 
         override suspend fun account() =
-            user.value?.let { ListenBrainzAccount(PROFILE, it, token) }
+            user.value?.let { ScrobblerAccount(PROFILE, it, token) }
 
         override suspend fun signIn(user: String, token: String) {
             this.user.value = user.ifEmpty { null }

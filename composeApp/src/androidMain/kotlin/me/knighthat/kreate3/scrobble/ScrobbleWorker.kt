@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+
 package me.knighthat.kreate3.scrobble
 
 import android.content.Context
@@ -29,37 +30,36 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import me.knighthat.kreate3.logging.logged
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
 
-private const val TAG = "ListenBrainzWorker"
+private const val TAG = "ScrobbleWorker"
 
-private const val WORK_NAME = "listenbrainz_listens"
+private const val WORK_NAME = "scrobble_listens"
 
 /** The first wait before trying again, doubled by each failed try. */
 private const val BACKOFF_MINUTES = 1L
 
-/** Sends the listens that couldn't be sent, see [ListenBrainzScrobbler.flush]. */
-class ListenBrainzWorker(
+/** Sends the listens every service couldn't be sent, see [QueuedScrobbler.flush]. */
+class ScrobbleWorker(
     context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params), KoinComponent {
 
-    private val scrobbler: ListenBrainzScrobbler by inject()
-
     override suspend fun doWork(): Result = logged(TAG) {
-        if (scrobbler.flush().isRetryable)
+        // Each one is tried, a service that is down doesn't hold back another
+        val results = getKoin().getAll<QueuedScrobbler>().map { it.flush() }
+        if (results.any { it.isRetryable })
             Result.retry()
         else
             Result.success()
     }
 }
 
-/** Runs [ListenBrainzWorker] once there is a network. A try already planned keeps its wait. */
-class ListenBrainzRetries(private val context: Context) : ListenRetryScheduler {
+/** Runs [ScrobbleWorker] once there is a network. A try already planned keeps its wait. */
+class ScrobbleRetries(private val context: Context) : ListenRetryScheduler {
 
     override fun schedule() {
-        val request = OneTimeWorkRequestBuilder<ListenBrainzWorker>()
+        val request = OneTimeWorkRequestBuilder<ScrobbleWorker>()
             .setConstraints(
                 Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             )

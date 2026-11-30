@@ -756,7 +756,7 @@ object Preferences : KoinComponent {
     //<editor-fold defaultstate="collapsed" desc="ListenBrainz">
     /**
      * Whether what the user listens to is sent to ListenBrainz, once they signed in
-     * (`Secrets.LISTENBRAINZ_TOKEN`). Off by default. Read by `ListenBrainzScrobbler`.
+     * (`Secrets.LISTENBRAINZ_TOKEN`). Off by default. Read by `PreferencesScrobblerSettings`.
      */
     val LISTENBRAINZ_ENABLED by lazy { boolean("listenbrainz_enabled", false) }
 

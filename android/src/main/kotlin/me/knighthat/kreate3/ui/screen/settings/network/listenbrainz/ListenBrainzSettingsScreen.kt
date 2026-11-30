@@ -35,30 +35,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_sign_in
-import me.knighthat.kreate3.composeapp.resources.source_local
-import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
-import me.knighthat.kreate3.composeapp.resources.source_ytm
-import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
-import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.listenbrainz.TokenCheck
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
-import me.knighthat.kreate3.scrobble.ListenBrainzScrobbler
+import me.knighthat.kreate3.scrobble.ListenBrainz
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.rememberOpenLink
-import me.knighthat.kreate3.ui.screen.settings.MainSwitch
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
-import me.knighthat.kreate3.ui.screen.settings.SettingsPage
-import me.knighthat.kreate3.ui.screen.settings.SettingsSection
-import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSettingsContent
+import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSignOutDialog
+import me.knighthat.kreate3.ui.screen.settings.network.scrobblerSummary
 import me.knighthat.kreate3.ui.screen.settings.rememberSyncedTextFieldState
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -70,18 +63,16 @@ private const val TOKEN_PAGE = "https://listenbrainz.org/settings/"
 
 /** What the row of Network settings that opens the ListenBrainz page says. */
 @Composable
-fun listenBrainzSummary(scrobbler: ListenBrainzScrobbler = koinInject()): String {
+fun listenBrainzSummary(listenBrainz: ListenBrainz = koinInject()): String {
     val enabled by Preferences.LISTENBRAINZ_ENABLED.collectAsStateWithLifecycle()
     val name by Secrets.LISTENBRAINZ_USER.collectAsStateWithLifecycle()
     val token by Secrets.LISTENBRAINZ_TOKEN.collectAsStateWithLifecycle()
-    val rejected by scrobbler.rejectedToken.collectFlowAsState()
+    val rejected by listenBrainz.scrobbler.rejectedToken.collectFlowAsState()
 
-    return when {
-        !enabled -> stringResource(Res.string.status_off)
-        name.isEmpty() -> stringResource(Res.string.status_not_signed_in)
-        token == rejected -> stringResource(R.string.status_token_rejected)
-        else -> stringResource(R.string.setting_description_sign_in_status_signed_in_as, name)
-    }
+    return if (enabled && name.isNotEmpty() && token == rejected)
+        stringResource(R.string.status_token_rejected)
+    else
+        scrobblerSummary(enabled, name)
 }
 
 /**
@@ -154,23 +145,22 @@ private fun ListenBrainzSettingsContent(
     var askToken by rememberSaveable { mutableStateOf(false) }
     var askSignOut by remember { mutableStateOf(false) }
 
-    SettingsPage(service, onBack, modifier) {
-        MainSwitch(
-            title = stringResource(R.string.setting_title_listenbrainz_enabled, service),
-            summary = stringResource(
-                if (enabled)
-                    R.string.setting_description_listenbrainz_enabled_on
-                else
-                    R.string.setting_description_listenbrainz_enabled_off,
-                service
-            ),
-            checked = enabled,
-            onCheckedChange = { Preferences.LISTENBRAINZ_ENABLED.update(it) },
-        )
-        // The account and the values stay when hidden
-        if (!enabled) return@SettingsPage
-
-        SettingsSection(stringResource(R.string.setting_title_account))
+    ScrobblerSettingsContent(
+        service = service,
+        enabled = enabled,
+        onEnabledChange = { Preferences.LISTENBRAINZ_ENABLED.update(it) },
+        waiting = waiting,
+        sending = sending,
+        onSend = onSend,
+        youTube = youTube,
+        onYouTubeChange = { Preferences.LISTENBRAINZ_YOUTUBE.update(it) },
+        openSubsonic = openSubsonic,
+        onOpenSubsonicChange = { Preferences.LISTENBRAINZ_OPEN_SUBSONIC.update(it) },
+        local = local,
+        onLocalChange = { Preferences.LISTENBRAINZ_LOCAL.update(it) },
+        onBack = onBack,
+        modifier = modifier,
+    ) {
         if (user == null)
             SettingsItem(
                 title = stringResource(R.string.setting_title_sign_in),
@@ -192,46 +182,6 @@ private fun ListenBrainzSettingsContent(
                 summary = stringResource(R.string.setting_description_token_rejected),
                 onClick = { askToken = true },
             )
-        if (waiting > 0)
-            SettingsItem(
-                title = stringResource(R.string.setting_title_unsent_listens),
-                summary = stringResource(
-                    R.string.setting_description_unsent_listens,
-                    pluralStringResource(R.plurals.listen, waiting, waiting)
-                ),
-                onClick = if (sending) null else onSend,
-                trailing = {
-                    if (sending)
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(20.dp)
-                        )
-                },
-            )
-
-        SettingsSection(stringResource(R.string.setting_header_sources))
-        val sourceSummary = stringResource(R.string.setting_description_listenbrainz_source)
-        SwitchSetting(
-            title = stringResource(Res.string.source_ytm),
-            checked = youTube,
-            onCheckedChange = { Preferences.LISTENBRAINZ_YOUTUBE.update(it) },
-            summary = sourceSummary,
-        )
-        SwitchSetting(
-            title = stringResource(Res.string.source_opensubsonic),
-            checked = openSubsonic,
-            onCheckedChange = { Preferences.LISTENBRAINZ_OPEN_SUBSONIC.update(it) },
-            summary = stringResource(
-                R.string.setting_description_listenbrainz_source_opensubsonic,
-                service
-            ),
-        )
-        SwitchSetting(
-            title = stringResource(Res.string.source_local),
-            checked = local,
-            onCheckedChange = { Preferences.LISTENBRAINZ_LOCAL.update(it) },
-            summary = sourceSummary,
-        )
     }
 
     if (askToken) {
@@ -253,21 +203,10 @@ private fun ListenBrainzSettingsContent(
     }
 
     if (askSignOut)
-        AlertDialog(
-            onDismissRequest = { askSignOut = false },
-            title = { Text(stringResource(R.string.dialog_title_sign_out, service)) },
-            text = { Text(stringResource(R.string.dialog_body_sign_out_of_listenbrainz)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    askSignOut = false
-                    onSignOut()
-                }) { Text(stringResource(R.string.action_sign_out)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { askSignOut = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        ScrobblerSignOutDialog(
+            service = service,
+            onSignOut = onSignOut,
+            onDismiss = { askSignOut = false },
         )
 }
 

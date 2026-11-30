@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import me.knighthat.kreate3.R
 import me.knighthat.kreate3.scrobble.FlushResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -42,18 +43,22 @@ class ListenFailureMessagesTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             notifier.messages.collect { shown += it }
         }
-        val failures = ListenFailureMessages(RuntimeEnvironment.getApplication(), notifier)
+        val failures = ListenFailureMessages(
+            context = RuntimeEnvironment.getApplication(),
+            notifier = notifier,
+            service = R.string.listenbrainz,
+        )
 
         repeat(2) { failures.report(FlushResult.EMAIL_NOT_VERIFIED, isReply = false) }
-        repeat(2) { failures.report(FlushResult.TOKEN_REJECTED, isReply = false) }
+        repeat(2) { failures.report(FlushResult.SIGN_IN_REJECTED, isReply = false) }
         repeat(2) { failures.report(FlushResult.EMAIL_NOT_VERIFIED, isReply = true) }
         runCurrent()
 
         assertEquals(
             listOf(
                 "Couldn't send listens: email not verified",
-                "Couldn't send listens: token rejected",
-                "Couldn't send listens: token rejected",
+                "Couldn't send listens: ListenBrainz rejected the token",
+                "Couldn't send listens: ListenBrainz rejected the token",
                 "Couldn't send listens: email not verified",
                 "Couldn't send listens: email not verified",
             ),
