@@ -1,7 +1,10 @@
 package app.kreate.android.themed.common.screens.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +30,7 @@ import androidx.media3.datasource.cache.Cache
 import app.kreate.android.BuildConfig
 import app.kreate.android.Preferences
 import app.kreate.android.R
+import app.kreate.android.service.DownloadHelper
 import app.kreate.android.themed.common.component.settings.RestartPlayerService
 import app.kreate.android.themed.common.component.settings.SettingComponents
 import app.kreate.android.themed.common.component.settings.SettingEntrySearch
@@ -36,21 +40,29 @@ import app.kreate.android.themed.common.component.settings.data.ImageCacheIndica
 import app.kreate.android.themed.common.component.settings.entry
 import app.kreate.android.themed.common.component.settings.header
 import app.kreate.di.CacheType
+import co.touchlab.kermit.Logger
 import coil3.imageLoader
 import it.fast4x.rimusic.Database
 import it.fast4x.rimusic.colorPalette
 import it.fast4x.rimusic.enums.NavigationBarPosition
 import it.fast4x.rimusic.ui.styling.Dimensions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import me.knighthat.component.dialog.InputDialogConstraints
 import me.knighthat.component.dialog.RestartAppDialog
 import me.knighthat.component.export.ExportDatabaseDialog
 import me.knighthat.component.export.ExportSettingsDialog
+import me.knighthat.component.export.MigrationExporter
 import me.knighthat.component.import.ImportDatabase
 import me.knighthat.component.import.ImportSettings
+import me.knighthat.utils.TimeDateUtils
 import me.knighthat.utils.Toaster
+import org.koin.compose.koinInject
 import org.koin.java.KoinJavaComponent.inject
+import java.io.FileNotFoundException
 import kotlin.math.roundToInt
 
 @Composable
@@ -261,6 +273,43 @@ fun DataSettings( paddingValues: PaddingValues ) {
                     title = stringResource( R.string.save_to_backup ),
                     subtitle = stringResource( R.string.export_the_database ),
                     onClick = exportDbDialog::showDialog
+                )
+            }
+            entry( search, R.string.backup_for_migration ) {
+                val downloadHelper: DownloadHelper = koinInject()
+                // Nothing else is asked, the file picker is all the user sees
+                val launcher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.CreateDocument( MigrationExporter.MIME_TYPE )
+                ) { uri ->
+                    uri ?: return@rememberLauncherForActivityResult
+
+                    CoroutineScope( Dispatchers.IO ).launch {
+                        try {
+                            val output = context.contentResolver.openOutputStream( uri, "wt" )
+                                ?: throw FileNotFoundException()
+                            MigrationExporter( context, downloadHelper ).export( output )
+                            Toaster.s( R.string.backup_for_migration_saved )
+                        } catch( e: CancellationException ) {
+                            throw e
+                        } catch( e: Exception ) {
+                            Logger.e( e, "DataSettings" ) { "Backup for migration failed" }
+                            Toaster.e( R.string.backup_for_migration_failed )
+                        }
+                    }
+                }
+
+                SettingComponents.Text(
+                    title = stringResource( R.string.backup_for_migration ),
+                    subtitle = stringResource( R.string.backup_for_migration_description ),
+                    onClick = {
+                        try {
+                            launcher.launch(
+                                "${BuildConfig.APP_NAME}_migration_${TimeDateUtils.localizedDateNoDelimiter()}_${TimeDateUtils.timeNoDelimiter()}.zip"
+                            )
+                        } catch( _: ActivityNotFoundException ) {
+                            Toaster.e( R.string.info_not_find_app_open_doc )
+                        }
+                    }
                 )
             }
             entry( search, R.string.restore_from_backup ) {

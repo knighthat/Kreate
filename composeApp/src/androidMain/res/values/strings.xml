@@ -270,6 +270,10 @@
     <string name="song_cache_max_size">Song cache max size</string>
     <string name="song_download_max_size">Song download max size</string>
     <string name="save_to_backup">Save to backup</string>
+    <string name="backup_for_migration">Backup for migration</string>
+    <string name="backup_for_migration_description">Save every profile and the list of downloaded songs to move to the new Kreate</string>
+    <string name="backup_for_migration_saved">Backup for migration saved</string>
+    <string name="backup_for_migration_failed">Couldn\'t save the backup for migration</string>
     <string name="restore_from_backup">Restore from backup</string>
     <string name="tab_miscellaneous">Misc</string>
     <string name="swipe_to_action">Swipe for action</string>
