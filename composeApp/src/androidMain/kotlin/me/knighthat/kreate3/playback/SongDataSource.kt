@@ -22,6 +22,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -248,6 +249,11 @@ private class SongDataSource(
  * read: the player keeps a stream open while it doesn't need more (a pause), and the server may
  * have cut it meanwhile (nginx does after a minute or so), or a proxy or router dropped the
  * connection without a word, so the read would hang until the read timeout or the stall limit.
+ *
+ * A server converting a song as it sends it can only guess its length, and takes no ranges
+ * meanwhile. A guess short of the song cuts the stream off just before it: the rest is asked for
+ * at once. Left to the player, its Ogg reader looks for the song's end there and asks from the
+ * middle of a page, which through the cache, kept to the guessed length, fails every retry.
  */
 @OptIn(UnstableApi::class)
 private class StreamDataSource(
@@ -265,6 +271,12 @@ private class StreamDataSource(
     private var bytesRead = 0L
     private var lastReadAt = 0L
 
+    /** Whether the length [current] was opened with is the server's guess. */
+    private var isLengthGuessed = false
+
+    /** [bytesRead] when [current] was last opened. */
+    private var openedAt = 0L
+
     override fun addTransferListener(transferListener: TransferListener) {
         app.addTransferListener(transferListener)
         server.addTransferListener(transferListener)
@@ -280,10 +292,10 @@ private class StreamDataSource(
         }
         current = source
 
+        bytesRead = 0
         val length = open(source, dataSpec, song)
         val scheme = dataSpec.uri.scheme
         reopenable = dataSpec.takeIf { scheme == "http" || scheme == "https" }
-        bytesRead = 0
         lastReadAt = now()
         return length
     }
@@ -296,17 +308,39 @@ private class StreamDataSource(
                 "Opening ${(spec.customData as? QueuedSong)?.id} again at $bytesRead, " +
                         "unread for ${(now() - lastReadAt) / 1000} s"
             }
-            source.close()
-            open(source, spec.subrange(bytesRead), spec.customData as? QueuedSong)
+            openAgain(source, spec)
         }
 
-        val read = source.read(buffer, offset, length)
+        val read = try {
+            source.read(buffer, offset, length)
+        } catch (e: HttpDataSource.HttpDataSourceException) {
+            // Only once for each stream that gave something, the next failure is the player's
+            if (spec == null || !isLengthGuessed || bytesRead == openedAt || bytesRead == spec.length)
+                throw e
+            Logger.i(tag = TAG) {
+                "${(spec.customData as? QueuedSong)?.id} was cut short of its guessed length at " +
+                        "$bytesRead, asking for the rest"
+            }
+            openAgain(source, spec)
+            // Nothing more to send, the failure stands
+            source.read(buffer, offset, length)
+                .takeUnless { it == C.RESULT_END_OF_INPUT }
+                ?: throw e
+        }
         if (read > 0) bytesRead += read
         lastReadAt = now()
         return read
     }
 
+    /** Goes on with the stream of [spec] on [source] from where it is. */
+    private fun openAgain(source: DataSource, spec: DataSpec) {
+        source.close()
+        open(source, spec.subrange(bytesRead), spec.customData as? QueuedSong)
+    }
+
     private fun open(source: DataSource, dataSpec: DataSpec, song: QueuedSong?): Long {
+        openedAt = bytesRead
+        isLengthGuessed = false
         val length = try {
             source.open(dataSpec)
         } catch (e: HttpDataSource.InvalidResponseCodeException) {
@@ -315,13 +349,15 @@ private class StreamDataSource(
             throw e
         }
         if (song?.origin == Origin.OPEN_SUBSONIC) {
-            val contentType = source.responseHeaders.entries
-                .firstOrNull { it.key.equals(CONTENT_TYPE, ignoreCase = true) }
-                ?.value?.firstOrNull()
-            resolver.answered(song, contentType)
+            isLengthGuessed = source.header(ACCEPT_RANGES) == "none"
+            resolver.answered(song, source.header(CONTENT_TYPE))
         }
         return length
     }
+
+    private fun DataSource.header(name: String): String? =
+        responseHeaders.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }
+            ?.value?.firstOrNull()
 
     override fun getUri(): Uri? = current?.uri
 
@@ -346,6 +382,7 @@ private class StreamDataSource(
 
         private const val HTTP_FORBIDDEN = 403
         private const val CONTENT_TYPE = "Content-Type"
+        private const val ACCEPT_RANGES = "Accept-Ranges"
         private const val TAG = "StreamDataSource"
     }
 }

@@ -18,10 +18,12 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
+import me.knighthat.kreate3.database.model.SongClip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 /** What the edit screens count as a change and as something that can be applied. */
 class EditItemStateTest {
@@ -52,6 +54,40 @@ class EditItemStateTest {
         val saved = original.copy(name = "Mine")
         assertFalse(state(saved, saved).dirty)
         assertTrue(state(original, saved).dirty)
+    }
+
+    @Test
+    fun aNewStartOrEndIsAChange() {
+        assertTrue(state(original.copy(clip = SongClip(start = 5.seconds))).dirty)
+        assertTrue(state(original.copy(clip = SongClip(end = 5.seconds))).dirty)
+    }
+
+    @Test
+    fun theEndsOfTheSongAreNoStartAndNoEnd() {
+        assertEquals(SongClip(), clipOf(0f, 200f, length = 200, previousStart = 0))
+        assertEquals(
+            SongClip(12.seconds, 180.seconds),
+            clipOf(11.6f, 180.4f, length = 200, previousStart = 0),
+        )
+    }
+
+    @Test
+    fun aPartIsAtLeastASecond() {
+        // The end dragged onto the start, which stays
+        assertEquals(
+            SongClip(50.seconds, 51.seconds),
+            clipOf(50f, 50f, length = 200, previousStart = 50),
+        )
+        // The start dragged onto the end, which stays
+        assertEquals(
+            SongClip(79.seconds, 80.seconds),
+            clipOf(80f, 80f, length = 200, previousStart = 20),
+        )
+        // At the end of the song
+        assertEquals(
+            SongClip(start = 199.seconds),
+            clipOf(200f, 200f, length = 200, previousStart = 20),
+        )
     }
 
     @Test

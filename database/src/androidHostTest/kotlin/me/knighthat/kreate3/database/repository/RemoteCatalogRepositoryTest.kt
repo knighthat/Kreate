@@ -479,6 +479,28 @@ internal class RemoteCatalogRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun theStartAndEndMoveTogetherUnlessTheNewSongHasItsOwn() = runBlocking {
+        replacedSong("old")
+        val old = database.userSongDao().get(USER, "old")!!
+        database.userSongDao().upsert(old.copy(clipStartMs = 1_000, clipEndMs = 9_000))
+
+        repository.replaceSong("old", youTubeSong("new"))
+        val moved = database.userSongDao().get(USER, "new")!!
+        assertEquals(1_000L, moved.clipStartMs)
+        assertEquals(9_000L, moved.clipEndMs)
+
+        replacedSong("older")
+        val older = database.userSongDao().get(USER, "older")!!
+        database.userSongDao().upsert(older.copy(clipStartMs = 5_000))
+        database.userSongDao().upsert(moved.copy(clipStartMs = null))
+
+        repository.replaceSong("older", youTubeSong("new"))
+        val kept = database.userSongDao().get(USER, "new")!!
+        assertNull(kept.clipStartMs)
+        assertEquals(9_000L, kept.clipEndMs)
+    }
+
+    @Test
     fun aDownloadedSongIsLeftAsItIs() = runBlocking {
         replacedSong("old")
         val row = database.userSongDao().get(USER, "old")!!

@@ -97,6 +97,7 @@ import kotlin.time.Duration.Companion.seconds
 class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
 
     private val playbackLifecycle: PlaybackLifecycle = get()
+    private val songClips: SongClips = get()
 
     private var mediaSession: MediaLibrarySession? = null
     private var listeners: SessionListeners? = null
@@ -233,12 +234,12 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
     }
 
     /**
-     * The song as the player queues it: with the address of its song ([withSongUri]) and its
-     * cover read through the app ([withServedArtwork]), `null` when it doesn't say where it comes
-     * from.
+     * The song as the player queues it: with the address of its song and the part of it to play
+     * ([SongClips.queued]) and its cover read through the app ([withServedArtwork]), `null` when
+     * it doesn't say where it comes from. [SongClips.await] first when nothing may be queued yet.
      */
     private fun MediaItem.queued(): MediaItem? =
-        withSongUri()?.withServedArtwork(this@PlaybackService)
+        songClips.queued(this)?.withServedArtwork(this@PlaybackService)
 
     /**
      * The song with its cover inside and no cover address: the system's media controls can't
@@ -268,6 +269,7 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
      * @return `null` when there is nothing to play
      */
     private suspend fun voiceQueue(query: String, extras: Bundle?): MediaItemsWithStartPosition? {
+        songClips.await()
         fun fromStart(items: List<MediaItem>?) = items?.mapNotNull { it.queued() }
             ?.takeIf { it.isNotEmpty() }
             ?.let { MediaItemsWithStartPosition(it, 0, C.TIME_UNSET) }
@@ -407,7 +409,8 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
         }
 
         /** Adds the songs [args] carries after the current one, see [PlayNextCommand]. */
-        private fun playNext(args: Bundle): SessionResult {
+        private suspend fun playNext(args: Bundle): SessionResult {
+            songClips.await()
             val items = PlayNextCommand.itemsOf(args)?.map {
                 it.queued() ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
             } ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
@@ -421,6 +424,7 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> = scope.future {
             Logger.d(tag = TAG) { "${controller.packageName} adds ${mediaItems.size} songs" }
+            songClips.await()
             mediaItems.map {
                 it.queued() ?: throw IllegalArgumentException("${it.mediaId} has no origin")
             }
@@ -458,6 +462,7 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
                 )
 
             return scope.future {
+                songClips.await()
                 val queue = library.queue(tapped)?.mapNotNull { it.queued() }
                 require(!queue.isNullOrEmpty()) { "Nothing to play for $tapped" }
                 MediaItemsWithStartPosition(queue, 0, C.TIME_UNSET)

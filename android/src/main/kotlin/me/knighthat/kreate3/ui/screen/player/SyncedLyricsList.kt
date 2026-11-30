@@ -86,11 +86,12 @@ internal fun SyncedLyricsList(
         }
     }
 
-    var position by remember { mutableLongStateOf(controller.position()) }
+    // Lyrics are timed against the whole song, the player counts from where it starts it
+    var position by remember { mutableLongStateOf(controller.clipStart() + controller.position()) }
     // Every frame while playing, once when it pauses or the lyrics change
     LaunchedEffect(lyrics, isPlaying) {
         while (true) {
-            position = controller.position()
+            position = controller.clipStart() + controller.position()
             if (!isPlaying) break
             withFrameNanos { }
         }
@@ -139,7 +140,7 @@ internal fun SyncedLyricsList(
                     .fillMaxWidth()
                     .clickable {
                         val start = line.start.inWholeMilliseconds
-                        controller.seekTo(start)
+                        controller.seekTo((start - controller.clipStart()).coerceAtLeast(0))
                         position = start
                     }
                     .padding(horizontal = 24.dp, vertical = if (line.background) 2.dp else 10.dp),

@@ -73,6 +73,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
         )
     }
     single { CacheCopies(get<SongCaches>(), androidContext(), get<YouTubeProvider>()) }
+    single { SongClips(get<UserSongRepository>(), get<CoroutineScope>()) }
 
     single { QueueContinuationState() }
     single { Radio(get<UserSongRepository>(), get<OpenSubsonicProvider>(), get<YouTubeProvider>()) }
@@ -148,9 +149,11 @@ private const val LOADING_CHECK_INTERVAL_BYTES = 128 * 1024
 
 /** Every song is a single file or stream, none is DASH, HLS or another manifest. */
 private fun songMediaSourceFactory(songs: DataSource.Factory): MediaSource.Factory =
-    ProgressiveMediaSource.Factory(songs)
-        .setContinueLoadingCheckIntervalBytes(LOADING_CHECK_INTERVAL_BYTES)
-        .setLoadErrorHandlingPolicy(SongLoadErrorPolicy)
+    ClippingSourceFactory(
+        ProgressiveMediaSource.Factory(songs)
+            .setContinueLoadingCheckIntervalBytes(LOADING_CHECK_INTERVAL_BYTES)
+            .setLoadErrorHandlingPolicy(SongLoadErrorPolicy)
+    )
 
 /**
  * Media3's retries, except for a song its source says is unavailable

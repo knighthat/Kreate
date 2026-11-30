@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.database.repository
 
 import com.eygraber.uri.Uri
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest
@@ -27,6 +28,7 @@ import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.SongPlaylistMapEntity
 import me.knighthat.kreate3.database.entity.UserPlaylistEntity
 import me.knighthat.kreate3.database.model.Requirement
+import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.database.model.UserAlbum
 import me.knighthat.kreate3.database.model.UserArtist
 import me.knighthat.kreate3.database.model.UserSong
@@ -42,6 +44,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -90,6 +93,34 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         // Another cover stays
         assertEquals(other, database.userSongDao().get(USER, "s2")?.thumbnail)
         assertEquals(listOf(other), songs.fileThumbnails())
+    }
+
+    @Test
+    fun clipsAreTheActiveUsersSongsWithAStartOrAnEnd() = runBlocking {
+        addUser("other")
+        addSong("s1")
+        addSong("s2")
+        addSong("whole")
+        songs.save(UserSong("s1", clipStart = 1500.milliseconds))
+        songs.save(UserSong("s2", clipEnd = 90.seconds))
+        songs.save(UserSong("whole"))
+        activeUser.id.value = "other"
+        songs.save(UserSong("whole", clipStart = 2.seconds))
+
+        assertEquals(
+            mapOf("whole" to SongClip(start = 2.seconds)),
+            songs.clips().filterNotNull().first(),
+        )
+        activeUser.id.value = USER
+        assertEquals(
+            mapOf(
+                "s1" to SongClip(start = 1500.milliseconds),
+                "s2" to SongClip(end = 90.seconds),
+            ),
+            songs.clips().filterNotNull().first(),
+        )
+        activeUser.id.value = null
+        assertNull(songs.clips().first())
     }
 
     @Test

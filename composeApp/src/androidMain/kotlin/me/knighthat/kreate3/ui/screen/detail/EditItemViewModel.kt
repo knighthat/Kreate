@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
+import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.database.repository.AlbumRepository
 import me.knighthat.kreate3.database.repository.ArtistRepository
 import me.knighthat.kreate3.database.repository.SongRepository
@@ -47,6 +48,9 @@ import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.songDetails
 import me.knighthat.kreate3.ui.navigation.EDIT_ITEM_ID
 import me.knighthat.kreate3.ui.navigation.EDIT_ITEM_ORIGIN
+import kotlin.math.roundToInt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val TAG = "EditItem"
 
@@ -57,11 +61,14 @@ private const val TAG = "EditItem"
  * @property artists the artists' names, one per line; empty for an artist
  * @property thumbnail the picture: the item's own, or the one picked from the device (a copy of it
  * once applied), `null` for none
+ * @property clip the part of a song to play, both ends `null` for all of it, and for an album or
+ * an artist
  */
 data class ItemDraft(
     val name: String = "",
     val artists: String = "",
     val thumbnail: Uri? = null,
+    val clip: SongClip = SongClip(),
 ) {
 
     /** [artists] as a list, without empty lines. */
@@ -69,8 +76,32 @@ data class ItemDraft(
         get() = artists.lines().map(String::trim).filter(String::isNotEmpty)
 
     /** What applying it would store, so changing nothing that shows is no change. */
-    val result: Triple<String, List<String>, Uri?>
-        get() = Triple(name.trim(), artistList, thumbnail)
+    val result: List<Any?>
+        get() = listOf(name.trim(), artistList, thumbnail, clip)
+}
+
+/**
+ * The part of a song [length] seconds long that picking [start] to [end], both in seconds, plays:
+ * whole seconds, at least one of them. An end of the song picked as an end of the part is no
+ * choice, it stays `null`.
+ *
+ * @param previousStart where the part started before, tells which of the two ends was moved when
+ * they meet: the other one stays
+ */
+fun clipOf(start: Float, end: Float, length: Int, previousStart: Int): SongClip {
+    var from = start.roundToInt().coerceIn(0, length - 1)
+    var to = end.roundToInt().coerceIn(1, length)
+    if (to <= from) {
+        if (from != previousStart)
+            from = to - 1
+        else
+            to = from + 1
+    }
+
+    return SongClip(
+        start = from.takeIf { it > 0 }?.seconds,
+        end = to.takeIf { it < length }?.seconds,
+    )
 }
 
 /**
@@ -78,12 +109,14 @@ data class ItemDraft(
  * @property saved what the user sees now, their own values on top of [original]
  * @property draft what the user made of it, only in memory until applied
  * @property saving whether applying is under way, nothing can change meanwhile
+ * @property length how long the song is, `null` when it isn't known, or for an album or an artist
  */
 data class EditItemState(
     val original: ItemDraft,
     val saved: ItemDraft,
     val draft: ItemDraft,
     val saving: Boolean = false,
+    val length: Duration? = null,
 ) {
     val dirty: Boolean get() = draft.result != saved.result
 
@@ -95,7 +128,8 @@ data class EditItemState(
 /**
  * Edits what the active user keeps of their own about the song, album or artist in the saved state
  * (an id and its [Origin]): title or name, artists and picture. Each is an override of the
- * item's own value, so one that is changed back to the original is no override anymore. The
+ * item's own value, so one that is changed back to the original is no override anymore. A song
+ * also has the part of it to play, see [ItemDraft.clip]. The
  * changes stay in [state] until [apply] stores them. A remote item that isn't stored yet is
  * fetched when the screen opens and stored, into the library, by [apply] and not before.
  * A picture from the device is copied into the profile's folder first, see [PickedCovers].
@@ -125,6 +159,9 @@ abstract class EditItemViewModel(
     /** Id in the media index when this is a song on the device, for the picture it has there. */
     open val localSongId: Long? get() = null
 
+    /** See [EditItemState.length], known once [load] returned. */
+    protected open val length: Duration? get() = null
+
     private val _state = MutableStateFlow<EditItemState?>(null)
 
     /** `null` while the item loads, or when it couldn't be. */
@@ -145,7 +182,12 @@ abstract class EditItemViewModel(
      * Stores the item when it isn't stored yet, then what the user keeps of their own about it.
      * A `null` value is no override of its own: the original shows.
      */
-    protected abstract suspend fun store(name: String?, artists: List<String>?, thumbnail: Uri?)
+    protected abstract suspend fun store(
+        name: String?,
+        artists: List<String>?,
+        thumbnail: Uri?,
+        clip: SongClip,
+    )
 
     protected fun begin() {
         viewModelScope.launch {
@@ -160,7 +202,8 @@ abstract class EditItemViewModel(
             if (loaded == null)
                 _failed.value = true
             else
-                _state.value = EditItemState(loaded.first, loaded.second, loaded.second)
+                _state.value =
+                    EditItemState(loaded.first, loaded.second, loaded.second, length = length)
         }
     }
 
@@ -220,6 +263,7 @@ abstract class EditItemViewModel(
                 name = name.takeIf { it != original.name.trim() },
                 artists = draft.artistList.takeIf { hasArtists && it != original.artistList },
                 thumbnail = picture.takeIf { it != original.thumbnail },
+                clip = draft.clip,
             )
         } catch (e: Exception) {
             if (picture != draft.thumbnail) pictures.discard(owner, picture, null)
@@ -254,6 +298,9 @@ class EditSongViewModel(
 
     override val localSongId: Long? get() = itemId.toLongOrNull()?.takeIf { origin == Origin.LOCAL }
 
+    override var length: Duration? = null
+        private set
+
     init {
         begin()
     }
@@ -261,11 +308,13 @@ class EditSongViewModel(
     override suspend fun load(): Pair<ItemDraft, ItemDraft>? {
         val shared = songs.find(itemId).first()
         val original = if (shared != null) {
+            length = shared.duration
             val artists = songs.artistsOf(itemId).first().mapNotNull { it.name }
             draftOf(shared.name, artists, shared.thumbnail)
         } else {
             // Not stored, so it is fetched, and stored only when applied
             val remote = songDetails(origin, itemId, youTube, openSubsonic) ?: return null
+            length = remote.song.duration
             draftOf(remote.song.name, remote.artists.mapNotNull { it.name }, remote.song.thumbnail)
         }
         val own = userSongs.own(itemId)
@@ -273,12 +322,25 @@ class EditSongViewModel(
             own?.name ?: original.name,
             own?.artists ?: original.artistList,
             own?.thumbnail ?: original.thumbnail,
-        )
+        ).copy(clip = SongClip(own?.clipStart, own?.clipEnd))
     }
 
-    override suspend fun store(name: String?, artists: List<String>?, thumbnail: Uri?) {
+    override suspend fun store(
+        name: String?,
+        artists: List<String>?,
+        thumbnail: Uri?,
+        clip: SongClip,
+    ) {
         songStore.store(itemId, origin)
-        userSongs.update(itemId) { it.copy(name = name, artists = artists, thumbnail = thumbnail) }
+        userSongs.update(itemId) {
+            it.copy(
+                name = name,
+                artists = artists,
+                thumbnail = thumbnail,
+                clipStart = clip.start,
+                clipEnd = clip.end,
+            )
+        }
     }
 }
 
@@ -312,7 +374,12 @@ class EditAlbumViewModel(
         )
     }
 
-    override suspend fun store(name: String?, artists: List<String>?, thumbnail: Uri?) {
+    override suspend fun store(
+        name: String?,
+        artists: List<String>?,
+        thumbnail: Uri?,
+        clip: SongClip,
+    ) {
         fetched?.let { if (albums.find(itemId).first() == null) albums.save(it) }
         userAlbums.update(itemId) { it.copy(name = name, artists = artists, thumbnail = thumbnail) }
     }
@@ -348,7 +415,12 @@ class EditArtistViewModel(
         )
     }
 
-    override suspend fun store(name: String?, artists: List<String>?, thumbnail: Uri?) {
+    override suspend fun store(
+        name: String?,
+        artists: List<String>?,
+        thumbnail: Uri?,
+        clip: SongClip,
+    ) {
         fetched?.let {
             if (artistRepository.find(itemId).first() == null) artistRepository.save(it)
         }

@@ -151,6 +151,9 @@ internal class RemoteCatalogRepositoryImpl(
                         thumbnail = own.thumbnail ?: moved.thumbnail,
                         likedAt = own.likedAt ?: moved.likedAt,
                         musicBrainzId = own.musicBrainzId ?: moved.musicBrainzId,
+                        // The two are one choice, never one from each song
+                        clipStartMs = if (own.isClipped) own.clipStartMs else moved.clipStartMs,
+                        clipEndMs = if (own.isClipped) own.clipEndMs else moved.clipEndMs,
                         createdAt = minOf(own.createdAt, moved.createdAt),
                         updatedAt = now,
                     )
@@ -230,6 +233,9 @@ internal class RemoteCatalogRepositoryImpl(
         flatMap { listOfNotNull(it.song.origin, it.album?.origin) + it.artists.map(Artist::origin) }
 
     /** Whether a reaction column holds a like, not a dislike or nothing. */
+    private val UserSongEntity.isClipped: Boolean
+        get() = clipStartMs != null || clipEndMs != null
+
     private val Instant?.isLike: Boolean
         get() = this != null && toEpochMilliseconds() >= 0
 

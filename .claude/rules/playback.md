@@ -36,6 +36,12 @@ paths:
   ExoPlayer end
   the queue even with items after it. With no next song the player stops first.
 
+- A song with a custom start or end is clipped: the player's `position`, `duration` and `seekTo`
+  count from its start. Anything timed against the whole song (lyrics) adds
+  `PlaybackController.clipStart()`. Items get their clip when queued (`SongClips.queued`, after
+  `SongClips.await()` on a path that may queue first), never in the lists screens build.
+  Scrobblers get the whole song's length (maintainer, 2026-11-30).
+
 ## Sleep timer
 
 - Notification buttons (play/pause, stop, add, remove) act on the **timer**, not the music.

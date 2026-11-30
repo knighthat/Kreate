@@ -30,6 +30,12 @@ they're built (`source/DislikedSongs.kt` helpers; `LiveDetailViewModel` re-filte
 song disliked while shown goes at once; paged lists combine after `cachedIn`). Radio and Android
 Auto use `listDislikedIds`. A new list of songs, local or live, must do the same.
 
+## New `user_song` values
+
+A value the user sets on a song is also named in the queries that delete rows keeping nothing
+(`CleanupDao.deleteUnusedUserSongs`, `UserSongDao.deleteKeepingOnly`/`deleteKeepingOnlyDownload`)
+and carried over by `RemoteCatalogRepository.replaceSong`.
+
 ## What gets stored
 
 - Store a provider's own ids and real URLs as-is. No namespaced ids (`opensubsonic:<host>:<id>`)

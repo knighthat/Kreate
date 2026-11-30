@@ -24,6 +24,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import me.knighthat.kreate3.database.model.SongClip
 
 /**
  * The app's player. Repeating one song and shuffling exclude each other, whoever sets them, the
@@ -107,6 +108,42 @@ class KreatePlayer(
         } finally {
             placement.anchor = C.INDEX_UNSET
         }
+    }
+
+    /**
+     * Gives every queued song the part of it [clips] now has, by song id. The queue stays as it
+     * is, its shuffled order included, and what it goes on with too.
+     *
+     * A song whose part changed is loaded again. The current one goes on where it was, or from
+     * the new start when that place isn't part of it anymore.
+     */
+    fun applyClips(clips: Map<String, SongClip>) {
+        val items = List(mediaItemCount, ::getMediaItemAt)
+        val updated = items.map { it.withClip(clips[it.mediaId]) }
+        val changed = items.indices.filter { items[it] !== updated[it] }
+        if (changed.isEmpty()) return
+
+        val order = player.shuffleOrder
+        val current = currentMediaItemIndex
+        if (current in changed) {
+            val position = clippedPosition(
+                currentPosition,
+                items[current].clippingConfiguration,
+                updated[current].clippingConfiguration,
+            )
+            // Replacing only the current item would move on to another song. Past this class,
+            // so the queue isn't taken for a new one
+            if (playbackState == Player.STATE_ENDED) player.pause()
+            player.setMediaItems(updated, current, position)
+        } else {
+            // Not replaced in place: a source playing a part would take the item and keep it
+            changed.forEach {
+                player.removeMediaItem(it)
+                player.addMediaItem(it, updated[it])
+            }
+        }
+        // The same songs at the same places, in the order they had
+        player.shuffleOrder = order
     }
 
     /** Plays in the order of [positions], the playlist positions of a restored queue. */

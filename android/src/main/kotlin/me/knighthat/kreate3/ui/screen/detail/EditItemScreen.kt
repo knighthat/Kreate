@@ -25,12 +25,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
@@ -53,6 +56,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -60,14 +65,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.Uri
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.ThinRangeSlider
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.Tooltip
+import me.knighthat.kreate3.ui.component.formatDuration
 import org.koin.androidx.compose.koinViewModel
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
-/** Changes the title, artists and picture of a song of the library or of a source. */
+/**
+ * Changes the title, artists, picture and played part of a song of the library or of a source.
+ */
 @Composable
 fun EditSongScreen(
     onBack: () -> Unit,
@@ -288,6 +300,81 @@ private fun EditItemContent(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                 )
+
+            // A song under two seconds, or of unknown length, has no part to pick
+            val seconds = state.length?.inWholeSeconds?.toInt()
+            if (seconds != null && seconds >= 2)
+                PlaybackRange(
+                    clip = draft.clip,
+                    length = seconds,
+                    enabled = enabled,
+                    isChanged = draft.clip != original.clip,
+                    onChange = { clip -> onChange { it.copy(clip = clip) } },
+                    onUseOriginal = { onChange { it.copy(clip = original.clip) } },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                )
+        }
+    }
+}
+
+/**
+ * The part of a song to play, picked on a slider over its [length] in seconds, with the times of
+ * both ends under it.
+ */
+@Composable
+private fun PlaybackRange(
+    clip: SongClip,
+    length: Int,
+    enabled: Boolean,
+    isChanged: Boolean,
+    onChange: (SongClip) -> Unit,
+    onUseOriginal: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // A stored end can be past a song that got shorter since
+    val start = (clip.start?.inWholeSeconds?.toInt() ?: 0).coerceIn(0, length - 1)
+    val end = (clip.end?.inWholeSeconds?.toInt() ?: length).coerceIn(start + 1, length)
+    val label = stringResource(R.string.screen_edit_label_playback_range)
+
+    Column(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            // As tall with the button as without, the slider stays put
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            if (isChanged) UseOriginal(enabled, onUseOriginal)
+        }
+        ThinRangeSlider(
+            value = start.toFloat()..end.toFloat(),
+            onValueChange = {
+                onChange(clipOf(it.start, it.endInclusive, length, previousStart = start))
+            },
+            valueRange = 0f..length.toFloat(),
+            enabled = enabled,
+            // An end at the edge of the song is near the screen's, dragging it isn't going back
+            modifier = Modifier
+                .systemGestureExclusion()
+                .semantics { contentDescription = label },
+        )
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = formatDuration(start * 1000L).orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = formatDuration(end * 1000L).orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
@@ -353,10 +440,14 @@ internal fun EditablePicture(
 @Composable
 private fun EditItemPreview() = PreviewTheme {
     val original = ItemDraft("Afterglow", "Neon Coast\nThe Tides")
+    val draft = original.copy(
+        name = "Afterglow (live)",
+        clip = SongClip(start = 12.seconds, end = 225.seconds),
+    )
     EditItemContent(
         title = stringResource(R.string.screen_title_edit_song),
         nameLabel = stringResource(R.string.title),
-        state = EditItemState(original, original, original.copy(name = "Afterglow (live)")),
+        state = EditItemState(original, original, draft, length = 4.minutes),
         hasArtists = true,
         localSongId = null,
         onChange = {},

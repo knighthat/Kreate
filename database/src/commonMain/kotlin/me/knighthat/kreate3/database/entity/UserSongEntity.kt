@@ -42,6 +42,8 @@ import kotlin.time.Instant
  * shared by every user who did, and kept while one of them does.
  * @property musicBrainzId the MusicBrainz recording the song was last identified as, `null` while
  * it never was
+ * @property clipStartMs where the user has the song start playing, `null` for its beginning
+ * @property clipEndMs where the user has the song stop playing, `null` for its end
  * @property createdAt when the row was first stored
  * @property updatedAt when the row was last changed
  */
@@ -80,6 +82,10 @@ internal data class UserSongEntity(
     val downloadedAt: Instant? = null,
     @ColumnInfo(name = "music_brainz_id")
     val musicBrainzId: String? = null,
+    @ColumnInfo(name = "clip_start_ms")
+    val clipStartMs: Long? = null,
+    @ColumnInfo(name = "clip_end_ms")
+    val clipEndMs: Long? = null,
     @ColumnInfo(name = "created_at")
     val createdAt: Instant,
     @ColumnInfo(name = "updated_at")

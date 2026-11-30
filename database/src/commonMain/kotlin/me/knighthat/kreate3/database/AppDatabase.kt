@@ -99,6 +99,8 @@ internal class DropQueueTail : AutoMigrationSpec
         // `persistent_queue.queue_tail` is gone: what a queue goes on with isn't saved
         AutoMigration(from = 5, to = 6, spec = DropQueueTail::class),
         // From 6 to 7 is written by hand, see CompressLyrics
+        // `user_song.clip_start_ms` and `clip_end_ms`, null for the songs that exist
+        AutoMigration(from = 7, to = 8),
     ],
 )
 @TypeConverters(Converters::class)

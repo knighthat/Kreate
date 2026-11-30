@@ -65,7 +65,7 @@ internal const val DATABASE_FILE_NAME = "kreate.db"
 /**
  * Schema version of [AppDatabase].
  */
-internal const val DATABASE_VERSION = 7
+internal const val DATABASE_VERSION = 8
 
 private const val LOG_TAG = "Database"
 

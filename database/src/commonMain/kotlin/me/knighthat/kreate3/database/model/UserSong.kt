@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.database.model
 
 import com.eygraber.uri.Uri
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -36,6 +37,8 @@ import kotlin.time.Instant
  * @property downloadedAt when the user downloaded the song, `null` if they didn't
  * @property musicBrainzId the MusicBrainz recording the song was last identified as, `null` while
  * it never was
+ * @property clipStart where the user has the song start playing, `null` for its beginning
+ * @property clipEnd where the user has the song stop playing, `null` for its end
  */
 data class UserSong(
     val songId: String,
@@ -46,4 +49,6 @@ data class UserSong(
     val albumPosition: Int? = null,
     val downloadedAt: Instant? = null,
     val musicBrainzId: String? = null,
+    val clipStart: Duration? = null,
+    val clipEnd: Duration? = null,
 )

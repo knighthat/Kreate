@@ -118,6 +118,15 @@ internal interface UserSongDao {
     @RawQuery(observedEntities = [UserSongViewEntity::class])
     fun pagedDisliked(query: RoomRawQuery): PagingSource<Int, DislikedSongRow>
 
+    /** The user's songs that don't play from start to end, see [UserSongEntity.clipStartMs]. */
+    @Query(
+        """
+        SELECT song_id, clip_start_ms, clip_end_ms FROM user_song
+        WHERE user_id = :userId AND (clip_start_ms IS NOT NULL OR clip_end_ms IS NOT NULL)
+        """
+    )
+    fun clips(userId: String): Flow<List<SongClipRow>>
+
     @Upsert
     suspend fun upsert(song: UserSongEntity)
 
@@ -169,8 +178,8 @@ internal interface UserSongDao {
 
     /**
      * Deletes the rows of every user whose cover is [thumbnail], of the song [songId] or of any
-     * when `null`, that keep nothing else: no name, artists, reaction, album position, download
-     * or MusicBrainz id.
+     * when `null`, that keep nothing else: no name, artists, reaction, album position, download,
+     * MusicBrainz id, start or end.
      */
     @Query(
         """
@@ -178,6 +187,7 @@ internal interface UserSongDao {
         AND (:songId IS NULL OR song_id = :songId)
         AND name IS NULL AND artists IS NULL AND liked_at IS NULL
         AND album_position IS NULL AND downloaded_at IS NULL AND music_brainz_id IS NULL
+        AND clip_start_ms IS NULL AND clip_end_ms IS NULL
         """
     )
     suspend fun deleteKeepingOnly(thumbnail: Uri, songId: String?)
@@ -185,7 +195,7 @@ internal interface UserSongDao {
     /**
      * Deletes the rows of the song [songId] downloaded by the user [userId], or by any when
      * `null`, that keep nothing else: no name, artists, reaction, album position, MusicBrainz id,
-     * no cover but [thumbnail], no play of that user and in none of their playlists (their lists
+     * start or end, no cover but [thumbnail], no play of that user and in none of their playlists (their lists
      * read the library).
      */
     @Query(
@@ -194,6 +204,7 @@ internal interface UserSongDao {
         AND (:userId IS NULL OR user_id = :userId)
         AND name IS NULL AND artists IS NULL AND liked_at IS NULL
         AND album_position IS NULL AND music_brainz_id IS NULL
+        AND clip_start_ms IS NULL AND clip_end_ms IS NULL
         AND (thumbnail IS NULL OR thumbnail = :thumbnail)
         AND NOT EXISTS (
             SELECT 1 FROM playback_history h
@@ -287,4 +298,14 @@ internal data class DownloadedSongRow(
     @Embedded val song: UserSongViewEntity,
     @ColumnInfo(name = "downloaded_at")
     val downloadedAt: Long,
+)
+
+/** A song with a start or an end of the user's, see [UserSongEntity.clipStartMs]. */
+internal data class SongClipRow(
+    @ColumnInfo(name = "song_id")
+    val songId: String,
+    @ColumnInfo(name = "clip_start_ms")
+    val startMs: Long?,
+    @ColumnInfo(name = "clip_end_ms")
+    val endMs: Long?,
 )

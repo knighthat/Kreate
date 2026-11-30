@@ -66,6 +66,7 @@ import me.knighthat.kreate3.database.view.UserAlbumViewEntity
 import me.knighthat.kreate3.database.view.UserArtistViewEntity
 import me.knighthat.kreate3.database.view.UserSongViewEntity
 import me.knighthat.kreate3.model.Origin
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -127,7 +128,18 @@ internal fun UserAlbum.toEntity(userId: String, createdAt: Instant, updatedAt: I
     UserAlbumEntity(userId, albumId, name, thumbnail, artists, bookmarkedAt, createdAt, updatedAt)
 
 internal fun UserSongEntity.toModel() =
-    UserSong(songId, name, artists, thumbnail, likedAt, albumPosition, downloadedAt, musicBrainzId)
+    UserSong(
+        songId,
+        name,
+        artists,
+        thumbnail,
+        likedAt,
+        albumPosition,
+        downloadedAt,
+        musicBrainzId,
+        clipStartMs?.milliseconds,
+        clipEndMs?.milliseconds,
+    )
 
 internal fun UserSong.toEntity(userId: String, createdAt: Instant, updatedAt: Instant) =
     UserSongEntity(
@@ -140,6 +152,8 @@ internal fun UserSong.toEntity(userId: String, createdAt: Instant, updatedAt: In
         albumPosition,
         downloadedAt,
         musicBrainzId,
+        clipStart?.inWholeMilliseconds,
+        clipEnd?.inWholeMilliseconds,
         createdAt,
         updatedAt
     )

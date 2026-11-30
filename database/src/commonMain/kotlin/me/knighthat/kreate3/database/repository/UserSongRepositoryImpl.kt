@@ -25,15 +25,18 @@ import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import me.knighthat.kreate3.database.ActiveUser
 import me.knighthat.kreate3.database.AppDatabase
 import me.knighthat.kreate3.database.dao.DislikedSongRow
 import me.knighthat.kreate3.database.dao.DownloadedSongRow
+import me.knighthat.kreate3.database.dao.SongClipRow
 import me.knighthat.kreate3.database.dao.UserSongDao
 import me.knighthat.kreate3.database.inTransaction
 import me.knighthat.kreate3.database.model.DislikedSong
 import me.knighthat.kreate3.database.model.DownloadedSong
 import me.knighthat.kreate3.database.model.Requirement
+import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.database.model.UserSong
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.paging.SortOrder
@@ -43,6 +46,7 @@ import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.database.view.UserSongViewEntity
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Room backed implementation of [UserSongRepository].
@@ -233,6 +237,18 @@ internal class UserSongRepositoryImpl(
 
     override suspend fun listDislikedIds(): Set<String> =
         userSongDao.listDislikedIds(scope.awaitId()).toSet()
+
+    override fun clips(): Flow<Map<String, SongClip>?> =
+        scope.observe<Map<String, SongClip>?>(null) { userId ->
+            userSongDao.clips(userId)
+                .map<List<SongClipRow>, Map<String, SongClip>?> { rows ->
+                    rows.associate {
+                        it.songId to SongClip(it.startMs?.milliseconds, it.endMs?.milliseconds)
+                    }
+                }
+                // Never another user's while this one's are read
+                .onStart { emit(null) }
+        }.distinctUntilChanged()
 
     override fun disliked(
         origins: Set<Origin>,

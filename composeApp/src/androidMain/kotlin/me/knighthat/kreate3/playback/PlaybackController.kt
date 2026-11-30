@@ -175,6 +175,13 @@ interface PlaybackController {
     /** Length of the current item in milliseconds, `null` while it isn't known. */
     fun duration(): Long?
 
+    /**
+     * Where in its song the current item starts, in milliseconds, `0` unless the user has it
+     * start later. [position], [duration] and [seekTo] count from there: add it to get a place
+     * of the song, like one timed lyrics tell.
+     */
+    fun clipStart(): Long
+
     /** Jumps to the next item of the queue, if any. */
     fun next()
 

@@ -21,6 +21,9 @@ package me.knighthat.kreate3.playback
 import android.content.Context
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.preferences.Preferences
@@ -36,8 +39,9 @@ import org.koin.core.component.get
  * What every app's playback service runs beside the player of a session: loudness
  * ([LoudnessNormalizer]), failures ([PlaybackRecovery]), history ([PlaybackHistoryRecorder]), the
  * saved queue ([PersistentQueue]), the queue's next part ([QueueExtender]), the songs stored as
- * they play ([PlayedSongRecorder]) and what the app's [Scrobbler]s are told
- * ([ScrobbleRecorder]). Made with the session, [release] before its player.
+ * they play ([PlayedSongRecorder]), changes to the songs' starts and ends ([SongClips]) and what
+ * the app's [Scrobbler]s are told ([ScrobbleRecorder]). Made with the session, [release] before
+ * its player.
  *
  * @param context the service, failures are told in its language
  * @param scope the session's, on the main thread like the player
@@ -72,6 +76,8 @@ class SessionListeners(
     /** `null` in an app that tells no service what is listened to. */
     private val scrobbles: ScrobbleRecorder?
 
+    private val clipping: Job
+
     init {
         val youTube = get<YouTubeProvider>()
         val catalog = get<RemoteCatalogRepository>()
@@ -82,6 +88,7 @@ class SessionListeners(
         scrobbles = getKoin().getAll<Scrobbler>()
             .takeIf { it.isNotEmpty() }
             ?.let { ScrobbleRecorder(player, it, scope) }
+        val clips = get<SongClips>()
         persistentQueue = PersistentQueue(
             player = player,
             queue = get(),
@@ -89,7 +96,10 @@ class SessionListeners(
             writeScope = writeScope,
             store = get<SongStore>()::storeInCatalog,
             queued = queued,
+            ready = clips::await,
         )
+        // A start or end changed while its song is queued
+        clipping = scope.launch { clips.current.filterNotNull().collect(player::applyClips) }
         // The next part of a radio or a playlist, as playback gets close to it
         val songs = get<UserSongRepository>()
         val radio = get<Radio>()
@@ -120,6 +130,7 @@ class SessionListeners(
 
     /** Stops them all; before the player is released, the saved queue keeps where the song is. */
     fun release() {
+        clipping.cancel()
         normalizer.release()
         recovery.release()
         persistentQueue.release()

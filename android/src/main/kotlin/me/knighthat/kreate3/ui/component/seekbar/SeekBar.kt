@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +55,7 @@ import me.knighthat.kreate3.playback.QueueContinuation
 import me.knighthat.kreate3.playback.SleepTimer
 import me.knighthat.kreate3.playback.SleepTimerAction
 import me.knighthat.kreate3.ui.component.ComponentPreviews
+import me.knighthat.kreate3.ui.component.PinheadThumb
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.previewItem
@@ -111,16 +111,7 @@ fun SeekBar(item: MediaItem, isPlaying: Boolean, controller: PlaybackController)
                 dragged = null
             },
             enabled = total != null,
-            thumb = {
-                Box(
-                    Modifier
-                        .size(16.dp)
-                        .background(
-                            color = SliderDefaults.colors().activeTrackColor,
-                            shape = CircleShape
-                        )
-                )
-            },
+            thumb = { PinheadThumb() },
             track = { sliderState ->
                 Box(
                     Modifier
@@ -192,6 +183,7 @@ private class PreviewController(
     override fun togglePlay() = Unit
     override fun position(): Long = positionMs
     override fun duration(): Long? = durationMs
+    override fun clipStart(): Long = 0
     override fun next() = Unit
     override fun remove(items: List<MediaItem>) = Unit
     override fun remove(index: Int) = Unit

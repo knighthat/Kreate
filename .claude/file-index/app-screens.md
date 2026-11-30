@@ -278,7 +278,8 @@ ui/screen/
   song
   menu and the ⋮ of the six album and artist pages: title/name, artists (one per line) and picture
   as
-  the user's overrides of the shared values, "Use original" per field, Reset/Apply in the top bar,
+  the user's overrides of the shared values, a song's playback range (`ThinRangeSlider` in whole
+  seconds, times under it, `clipOf`), "Use original" per field, Reset/Apply in the top bar,
   leaving asks; a remote item not stored yet is fetched when the screen opens and stored, with the
   override, only on Apply; `EditablePicture` is the pencil-over-picture shared with the playlist
   screen),

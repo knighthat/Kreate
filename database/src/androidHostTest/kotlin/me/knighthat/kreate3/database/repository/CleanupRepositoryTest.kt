@@ -124,6 +124,18 @@ internal class CleanupRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun songsWithAStartOrAnEndStay() = runBlocking {
+        addSong("start", Origin.YOUTUBE)
+        addSong("end", Origin.YOUTUBE)
+        keep("start") { it.copy(clipStartMs = 12_000) }
+        keep("end") { it.copy(clipEndMs = 90_000) }
+
+        repository.cleanUp()
+
+        assertEquals(listOf("end", "start"), ids("SELECT song_id FROM user_song ORDER BY song_id"))
+    }
+
+    @Test
     fun aSongInAnotherUsersPlaylistLeavesOnlyTheLibraryRow() = runBlocking {
         addSong("shared", Origin.YOUTUBE)
         keep("shared")

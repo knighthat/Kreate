@@ -48,6 +48,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.thread
 
 /**
  * Where songs are read from: downloads, then the cache, then their address. Songs are set to
@@ -106,11 +111,13 @@ class SongDataSourceTest {
         caches.downloads.release()
     }
 
-    private fun read(song: QueuedSong): ByteArray {
+    private fun read(song: QueuedSong, position: Long = 0): ByteArray {
         val source = factory.createDataSource()
         val out = ByteArrayOutputStream()
         try {
-            source.open(DataSpec.Builder().setUri(song.uri.toString()).build())
+            source.open(
+                DataSpec.Builder().setUri(song.uri.toString()).setPosition(position).build()
+            )
             val buffer = ByteArray(8 * 1024)
             while (true) {
                 val read = source.read(buffer, 0, buffer.size)
@@ -307,6 +314,132 @@ class SongDataSourceTest {
         address = null
         assertThrows(DataSourceException::class.java) {
             read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"))
+        }
+    }
+
+    /**
+     * A server converting a song as it sends it, like Navidrome does: whatever the first request
+     * asks, it answers from the start, with a guess of the length, takes no ranges and ends the
+     * stream short of the guess. Asked again, the file is whole: it sends the range asked, if
+     * [sendsRest].
+     */
+    private class ConvertingServer(
+        private val file: ByteArray,
+        private val guess: Int,
+        private val sent: Int,
+        private val sendsRest: Boolean = true,
+        private val takesNoRanges: Boolean = true,
+    ) : AutoCloseable {
+
+        private val socket = ServerSocket(0)
+
+        /** The `Range` of each request, `null` for one without. */
+        val ranges = CopyOnWriteArrayList<String?>()
+
+        val address: Uri
+            get() = Uri.parse("http://localhost:${socket.localPort}/song")
+
+        init {
+            thread(isDaemon = true) {
+                while (!socket.isClosed) {
+                    val client = runCatching { socket.accept() }.getOrNull() ?: break
+                    client.use(::answer)
+                }
+            }
+        }
+
+        private fun answer(client: Socket) {
+            val request = client.getInputStream().bufferedReader()
+            val headers = generateSequence { request.readLine() }.takeWhile { it.isNotEmpty() }
+                .toList()
+            val range = headers.firstOrNull { it.startsWith("Range:", ignoreCase = true) }
+                ?.substringAfter(':')?.trim()
+            ranges += range
+            val out = client.getOutputStream()
+            fun head(status: String, vararg lines: String) = out.write(
+                (listOf("HTTP/1.1 $status", "Connection: close", *lines)
+                    .joinToString("\r\n") + "\r\n\r\n").toByteArray()
+            )
+
+            if (ranges.size == 1) {
+                val ranging = if (takesNoRanges) "none" else "bytes"
+                head("200 OK", "Content-Length: $guess", "Accept-Ranges: $ranging")
+                out.write(file, 0, sent)
+            } else {
+                val (from, to) = checkNotNull(range).removePrefix("bytes=").split('-')
+                    .let { it[0].toInt() to (it[1].toIntOrNull() ?: (file.size - 1)) }
+                val length = to - from + 1
+                head(
+                    "206 Partial Content",
+                    "Content-Length: $length",
+                    "Content-Range: bytes $from-$to/${file.size}",
+                )
+                if (sendsRest) out.write(file, from, length)
+            }
+            out.flush()
+        }
+
+        override fun close() = socket.close()
+    }
+
+    @Test
+    fun aConvertedSongCutShortOfItsGuessedLengthGoesOnThroughTheCache() {
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+
+            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"))
+
+            // The reader keeps to the length it was first told
+            assertArrayEquals(audio.copyOf(48 * 1024), read)
+            assertEquals(listOf(null, "bytes=40960-"), it.ranges.toList())
+        }
+    }
+
+    @Test
+    fun aConvertedSongCutShortOfItsGuessedLengthGoesOnWithDirectPlay() {
+        directPlay = true
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+
+            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"))
+
+            assertArrayEquals(audio.copyOf(48 * 1024), read)
+            assertEquals(listOf(null, "bytes=40960-"), it.ranges.toList())
+        }
+    }
+
+    @Test
+    fun aReadNearTheEndOfAConvertedSongGoesOn() {
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+
+            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"), position = 32L * 1024)
+
+            assertArrayEquals(audio.copyOfRange(32 * 1024, 48 * 1024), read)
+            assertEquals(listOf("bytes=32768-", "bytes=40960-"), it.ranges.toList())
+        }
+    }
+
+    @Test
+    fun aCutStreamWithNothingMoreToSendFails() {
+        directPlay = true
+        ConvertingServer(audio, 48 * 1024, 40 * 1024, sendsRest = false).use {
+            address = it.address
+
+            assertThrows(IOException::class.java) { read(QueuedSong(Origin.OPEN_SUBSONIC, "s1")) }
+            // Asked once more, not over and over
+            assertEquals(2, it.ranges.size)
+        }
+    }
+
+    @Test
+    fun aCutStreamOfAFileIsLeftToThePlayer() {
+        directPlay = true
+        ConvertingServer(audio, 48 * 1024, 40 * 1024, takesNoRanges = false).use {
+            address = it.address
+
+            assertThrows(IOException::class.java) { read(QueuedSong(Origin.OPEN_SUBSONIC, "s1")) }
+            assertEquals(1, it.ranges.size)
         }
     }
 }

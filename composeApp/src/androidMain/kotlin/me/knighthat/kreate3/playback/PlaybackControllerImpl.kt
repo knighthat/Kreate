@@ -113,6 +113,9 @@ class PlaybackControllerImpl(
     override fun duration(): Long? =
         controller?.duration?.takeIf { it != C.TIME_UNSET && it > 0 }
 
+    override fun clipStart(): Long =
+        controller?.currentMediaItem?.clippingConfiguration?.startPositionMs ?: 0
+
     override fun next() = run("skip to next") { it.seekToNext() }
 
     override fun remove(items: List<MediaItem>) =

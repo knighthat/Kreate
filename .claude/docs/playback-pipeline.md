@@ -110,11 +110,22 @@ open items are at the end.
 
 ## Navidrome observations
 
-Once a transcode is in its cache the estimated length is exact and ranges give 206. Cold, a range
-gets 200 from the start (Media3 skips ahead) and the estimate was ~4 % too long (song ends early).
+Once a transcode is in its cache the length is exact and ranges give 206. Cold (probed 2026-11-30,
+Opus 73 kbps), the answer is 200 from the start whatever range was asked, `Accept-Ranges: none`,
+and `Content-Length` is a guess: here 7 % short of the file (earlier seen ~4 % off, song ends
+early), the stream cut just before it (HTTP/1.1 unexpected end, HTTP/2 reset `INTERNAL_ERROR`).
+Asked again right after, the rest comes as 206.
+
+Media3's Ogg reader asks for the last page first, near the guessed end. Left to its retries, it
+asked from the middle of a page and through the song cache, which keeps to the first length,
+failed every time. `StreamDataSource` asks for the rest of such a stream itself, once for each
+stream that gave something. With it, cold Opus at Medium starts in about 5 s without an error,
+direct or cached (emulator, 2026-11-30).
 
 ## Open
 
+- A song first played through the cache while the server converts it keeps the guessed length: the
+  copy ends that much early (a 4:53 song at Medium lost its last 12 s, replays too).
 - OpenSubsonic songs without ReplayGain have no gain, and a row stored without gain is never
   re-asked.
 - Chunked (bounded-range) reading, if refusing `rangeSize` clients proves too strict.

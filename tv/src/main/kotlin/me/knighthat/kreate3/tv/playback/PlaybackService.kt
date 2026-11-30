@@ -51,7 +51,7 @@ import me.knighthat.kreate3.playback.PlayerBuild
 import me.knighthat.kreate3.playback.QueueContinuationState
 import me.knighthat.kreate3.playback.SessionListeners
 import me.knighthat.kreate3.playback.SetContinuationCommand
-import me.knighthat.kreate3.playback.withSongUri
+import me.knighthat.kreate3.playback.SongClips
 import me.knighthat.kreate3.tv.KreateActivity
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -70,6 +70,7 @@ import org.koin.core.parameter.parametersOf
 class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
 
     private val playbackLifecycle: PlaybackLifecycle = get()
+    private val songClips: SongClips = get()
 
     private var mediaSession: MediaSession? = null
     private var listeners: SessionListeners? = null
@@ -112,7 +113,7 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
             it.applyTo(player)
             continuationState.set(continuation)
         }
-        listeners = SessionListeners(player, this, scope, writeScope) { it.withSongUri() }
+        listeners = SessionListeners(player, this, scope, writeScope, songClips::queued)
 
         return MediaSession.Builder(this, player)
             .setCallback(SessionCallback(scope, player))
@@ -203,9 +204,10 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
         }
 
         /** Adds the songs [args] carries after the current one, see [PlayNextCommand]. */
-        private fun playNext(args: Bundle): SessionResult {
+        private suspend fun playNext(args: Bundle): SessionResult {
+            songClips.await()
             val items = PlayNextCommand.itemsOf(args)?.map {
-                it.withSongUri() ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
+                songClips.queued(it) ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
             } ?: return SessionResult(SessionError.ERROR_BAD_VALUE)
             player.playNext(items)
             return SessionResult(SessionResult.RESULT_SUCCESS)
@@ -237,8 +239,10 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> = scope.future {
             Logger.d(tag = TAG) { "${controller.packageName} adds ${mediaItems.size} songs" }
+            songClips.await()
             mediaItems.map {
-                it.withSongUri() ?: throw IllegalArgumentException("${it.mediaId} has no origin")
+                songClips.queued(it)
+                    ?: throw IllegalArgumentException("${it.mediaId} has no origin")
             }
         }
     }

@@ -42,6 +42,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
@@ -105,6 +107,9 @@ private val ICON_GAP = 4.dp
 
 /** A small sign over the corner of an icon, like the "+" of [SecondSlider]'s hourglasses. */
 private val ICON_BADGE_SIZE = 12.dp
+
+/** [PinheadThumb] from side to side. */
+private val PINHEAD_SIZE = 16.dp
 
 /** The mark of [LufsSlider]'s middle, across the track. */
 private val MIDDLE_MARK_WIDTH = 2.dp
@@ -471,6 +476,49 @@ private fun WholeSlider(
 )
 
 /**
+ * A slider for a part of [valueRange]: two [PinheadThumb]s on the thin track of the sliders here,
+ * filled between them.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ThinRangeSlider(
+    value: ClosedFloatingPointRange<Float>,
+    onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    // Follows value, the caller keeps it
+    val state = remember(valueRange) {
+        RangeSliderState(value.start, value.endInclusive, trackRange = valueRange)
+    }
+    SideEffect {
+        // Neither end can pass the other, the start goes out of the way first
+        state.startValue = valueRange.start
+        state.endValue = value.endInclusive
+        state.startValue = value.start
+    }
+
+    RangeSlider(
+        state = state,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        startThumb = { PinheadThumb() },
+        endThumb = { PinheadThumb() },
+        track = { ThinTrack(it.trackRange, it.startValue, it.endValue) },
+        modifier = modifier.alpha(if (enabled) 1f else DISABLED_ALPHA),
+    )
+}
+
+/** A small round handle, like the head of a pin: the player's seek bar's and [ThinRangeSlider]'s. */
+@Composable
+fun PinheadThumb() = Box(
+    Modifier
+        .size(PINHEAD_SIZE)
+        .background(MaterialTheme.colorScheme.primary, CircleShape)
+)
+
+/**
  * An icon at an end of a slider, with [badge] small over its bottom corner when given, cut out of
  * the icon by the surface's color.
  */
@@ -591,13 +639,29 @@ private fun BallSlider(
 }
 
 /**
- * The thin track of [BallSlider], round at both ends, filled from its start to the thumb, or from
- * the value [fillFrom] when it's given, with that value marked across it then. The thumb covers the track,
- * so there's no gap around it.
+ * The thin track of [BallSlider], filled from its start to the thumb, or from the value
+ * [fillFrom] when it's given, with that value marked across it then.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ThinTrack(state: SliderState, fillFrom: Float?) {
+private fun ThinTrack(state: SliderState, fillFrom: Float?) = ThinTrack(
+    range = state.trackRange,
+    from = fillFrom ?: state.trackRange.start,
+    to = state.value,
+    isMarked = fillFrom != null,
+)
+
+/**
+ * A thin track over [range], round at both ends, filled between [from] and [to], with [from]
+ * marked across it while [isMarked]. The thumbs cover the track, so there's no gap around them.
+ */
+@Composable
+private fun ThinTrack(
+    range: ClosedFloatingPointRange<Float>,
+    from: Float,
+    to: Float,
+    isMarked: Boolean = false,
+) {
     val active = MaterialTheme.colorScheme.primary
     val inactive = MaterialTheme.colorScheme.secondaryContainer
     val mark = MaterialTheme.colorScheme.onSurfaceVariant
@@ -607,15 +671,13 @@ private fun ThinTrack(state: SliderState, fillFrom: Float?) {
             .fillMaxWidth()
             .height(MIDDLE_MARK_HEIGHT)
     ) {
-        val range = state.trackRange
         val span = range.endInclusive - range.start
-        val fraction = if (span == 0f) 0f else ((state.value - range.start) / span).coerceIn(0f, 1f)
         // The slider lays the track out from the thumb's middle at the start to it at the end
-        val thumbX = fraction * size.width
-        val markX = fillFrom?.let {
-            if (span == 0f) 0f else ((it - range.start) / span).coerceIn(0f, 1f) * size.width
-        }
-        val fromX = markX ?: 0f
+        fun x(value: Float) =
+            if (span == 0f) 0f else ((value - range.start) / span).coerceIn(0f, 1f) * size.width
+
+        val thumbX = x(to)
+        val fromX = x(from)
         val height = THIN_TRACK_HEIGHT.toPx()
         val top = (size.height - height) / 2
         val corner = CornerRadius(height / 2)
@@ -626,11 +688,11 @@ private fun ThinTrack(state: SliderState, fillFrom: Float?) {
             topLeft = Offset(min(fromX, thumbX), top),
             size = Size(abs(thumbX - fromX), height),
         )
-        if (markX == null) return@Canvas
+        if (!isMarked) return@Canvas
         val markWidth = MIDDLE_MARK_WIDTH.toPx()
         drawRoundRect(
             color = mark,
-            topLeft = Offset(markX - markWidth / 2, 0f),
+            topLeft = Offset(fromX - markWidth / 2, 0f),
             size = Size(markWidth, size.height),
             cornerRadius = CornerRadius(markWidth / 2),
         )
@@ -638,6 +700,19 @@ private fun ThinTrack(state: SliderState, fillFrom: Float?) {
 }
 
 //<editor-fold defaultstate="collapsed" desc="Previews">
+@ComponentPreviews
+@Composable
+private fun ThinRangeSliderPreview() = PreviewTheme {
+    Surface {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ThinRangeSlider(value = 12f..225f, onValueChange = {}, valueRange = 0f..240f)
+            ThinRangeSlider(
+                value = 0f..240f, onValueChange = {}, valueRange = 0f..240f, enabled = false
+            )
+        }
+    }
+}
+
 @ComponentPreviews
 @Composable
 private fun LufsSliderPreview() = PreviewTheme {

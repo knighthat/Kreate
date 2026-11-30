@@ -140,7 +140,9 @@ class ScrobbleRecorder(
         val origin = origin ?: return null
         val title = mediaMetadata.title?.toString()?.takeIf { it.isNotBlank() } ?: return null
         val artist = mediaMetadata.artist?.toString()?.takeIf { it.isNotBlank() } ?: return null
-        val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
+        // The song's length, not the length of a part of it, see withClip
+        val isWhole = clippingConfiguration == MediaItem.ClippingConfiguration.UNSET
+        val duration = player.duration.takeIf { isWhole && it != C.TIME_UNSET && it > 0 }
             ?: mediaMetadata.durationMs?.takeIf { it > 0 }
         return ScrobbleTrack(
             title = title,

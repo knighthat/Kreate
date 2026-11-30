@@ -17,7 +17,8 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `DataSourceResolverTest`,
   `CacheCopiesTest` (Robolectric), `SongDataSourceTest` (read order, read-only downloads, the
   downloader's cache move), `LoudnessNormalizerTest`,
-  `PlaybackErrorsTest`, `ShuffledOrderTest`, `KreateShuffleOrderTest`, source/`CoverCacheTest`,
+  `PlaybackErrorsTest`, `ShuffledOrderTest`, `KreateShuffleOrderTest`,
+  `SongClipsTest` (Robolectric, a real `ExoPlayer`), source/`CoverCacheTest`,
   `LoudnessMeterTest`,
   `MediaStoreScannerTest`, `CoverFilesTest`, `PlaylistFilesTest` (CSV writer),
   ui/navigation/`TopLevelBackStackTest`, ui/screen/detail/`LiveDetailViewModelTest`,

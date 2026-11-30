@@ -156,6 +156,7 @@
     <string name="screen_title_edit_album">Edit album</string>
     <string name="screen_title_edit_artist">Edit artist</string>
     <string name="screen_edit_hint_artists">One artist per line</string>
+    <string name="screen_edit_label_playback_range">Playback range</string>
     <string name="screen_title_old_app_downloads">Old downloads</string>
     <!-- %1$d is how many songs were found so far, %2$d how many there are in all -->
     <string name="screen_old_app_downloads_status_loading">Loading songs… %1$d of %2$d</string>

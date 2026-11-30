@@ -25,6 +25,7 @@ import me.knighthat.kreate3.database.model.DislikedSong
 import me.knighthat.kreate3.database.model.DownloadedSong
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.Song
+import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.database.model.UserSong
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.paging.SortDirection
@@ -203,6 +204,13 @@ interface UserSongRepository {
 
     /** [dislikedIds] right now, once a user is active. */
     suspend fun listDislikedIds(): Set<String>
+
+    /**
+     * The songs the user has play only a part of, by song id, see [UserSong.clipStart]. `null`
+     * while they aren't known: with no user active, and until they are read after the user
+     * changes. It follows changes in the database.
+     */
+    fun clips(): Flow<Map<String, SongClip>?>
 
     /**
      * The songs the user disliked, a page at a time, most recently disliked first unless

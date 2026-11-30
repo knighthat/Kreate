@@ -1150,11 +1150,12 @@ private fun PlainText(text: String, focus: FocusRequester) {
 @Composable
 private fun SyncedLines(lyrics: SyncedLyrics, playback: PlaybackController, focus: FocusRequester) {
     val lines = lyrics.lines
-    var position by remember { mutableLongStateOf(playback.position()) }
+    // Lyrics are timed against the whole song, the player counts from where it starts it
+    var position by remember { mutableLongStateOf(playback.clipStart() + playback.position()) }
     LaunchedEffect(Unit) {
         while (true) {
             withFrameMillis {}
-            position = playback.position()
+            position = playback.clipStart() + playback.position()
         }
     }
     // The last main line that started, -1 before the first
@@ -1181,7 +1182,10 @@ private fun SyncedLines(lyrics: SyncedLyrics, playback: PlaybackController, focu
                     Key.DirectionDown -> marked = (kept + 1).coerceAtMost(lines.lastIndex)
                     Key.DirectionUp -> marked = (kept - 1).coerceAtLeast(0)
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                        marked?.let { playback.seekTo(lines[it].start.inWholeMilliseconds) }
+                        marked?.let {
+                            val start = lines[it].start.inWholeMilliseconds
+                            playback.seekTo((start - playback.clipStart()).coerceAtLeast(0))
+                        }
                         marked = null
                     }
 

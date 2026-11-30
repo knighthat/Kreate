@@ -53,6 +53,8 @@ internal interface CleanupDao {
           AND album_position IS NULL
           AND downloaded_at IS NULL
           AND music_brainz_id IS NULL
+          AND clip_start_ms IS NULL
+          AND clip_end_ms IS NULL
           AND song_id NOT IN (SELECT id FROM song WHERE origin = 'LOCAL')
           AND NOT EXISTS (
               SELECT 1 FROM playback_history h

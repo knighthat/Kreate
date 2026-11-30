@@ -205,7 +205,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   and
   `CountSlider` (whole numbers, caller's `unit`, no default icons) and `StopSlider`
   (index of n stops, empty ball, nothing under it), all on a private
-  `WholeSlider`; `SliderIcon` (icon with an optional small badge). Used by `SecondSetting`/
+  `WholeSlider`; `ThinRangeSlider` (two `PinheadThumb`s on the same thin track, the Edit song
+  screen's playback range); `PinheadThumb` (16dp round handle, the seek bar's too); `SliderIcon`
+  (icon with an optional small badge). Used by `SecondSetting`/
   `PercentSetting`/`CountSetting`/`LufsSetting`/`SliderSetting` and the Data size dialog. The thumb
   keeps one
   shape: the maintainer rejected pointed corners at the track ends.

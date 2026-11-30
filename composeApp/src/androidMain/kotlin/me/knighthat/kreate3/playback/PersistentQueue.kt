@@ -58,6 +58,7 @@ import kotlin.time.Duration.Companion.seconds
  * @param store makes sure a remote song is in the catalog, see [QueueWriter]
  * @param queued a saved song as the player queues it, like the session does with the songs added
  * to it; `null` leaves it out
+ * @param ready suspends until [queued] can be asked, see [SongClips.await]
  */
 class PersistentQueue(
     private val player: Player,
@@ -66,6 +67,7 @@ class PersistentQueue(
     writeScope: CoroutineScope,
     store: suspend (songId: String, origin: Origin) -> Unit = { _, _ -> },
     private val queued: (MediaItem) -> MediaItem? = { it.withSongUri() },
+    private val ready: suspend () -> Unit = {},
 ) : Player.Listener {
 
     private val writer = QueueWriter(queue, store, writeScope) {
@@ -197,6 +199,7 @@ class PersistentQueue(
             return null
         }
 
+        ready()
         val items = ArrayList<MediaItem>(if (currentOnly) 1 else saved.size)
         var start = 0
         var position = 0L

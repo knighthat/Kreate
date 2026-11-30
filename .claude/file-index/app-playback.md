@@ -69,6 +69,13 @@ playback/
 - `KreateShuffleOrder.kt` — the player's `ShuffleOrder` (`NextPlacement.anchor` says where added
   items go: right after it, pinned, else random like `DefaultShuffleOrder`); `scrambled` moves the
   pinned ones to random upcoming spots.
+- `SongClips.kt` — the users' custom song starts/ends in memory (Koin singleton, read from the
+  first `get`; `await()` before queueing what may come first, `queued(item)` = `withSongUri` + the
+  clip), `MediaItem.withClip`, `clippedPosition`. `KreatePlayer.applyClips` (collected by
+  `SessionListeners`) gives queued songs a changed clip.
+- `ClippingSourceFactory.kt` — wraps the `ProgressiveMediaSource.Factory`: an item with a clipping
+  plays through a `ClippingMediaSource`, others through a source that refuses an in-place update
+  to a clipped item.
 - `PlayNextCommand.kt` — session command the app's controller queues songs next with (items as a
   `BundleListRetriever`); handled in `SessionCallback.playNext`.
 - `DataSourceResolver.kt` — `QueuedSong` (`kreate://<ORIGIN>/<id>`, `quality`, `cacheKey` = uri
@@ -90,7 +97,9 @@ playback/
 - `SongDataSource.kt` — `songDataSourceFactory`: local → direct, remote → downloads (read-only) →
   cache → ResolvingDataSource → `StreamDataSource` (android/OpenSubsonic OkHttp, 403 → `refused`,
   server
-  Content-Type → `answered`; an http (s) stream unread for `REOPEN_AFTER_MS` 30 s is reopened at
+  Content-Type → `answered`; a converting server's stream (`Accept-Ranges: none`) cut short of its
+  guessed length is asked for the rest at once; an http (s) stream unread for `REOPEN_AFTER_MS` 30 s
+  is reopened at
   its read position before the next read); router sets the `CacheCopies` copy as DataSpec key +
   customData,
   OpenSubsonic direct play skips the cache.
