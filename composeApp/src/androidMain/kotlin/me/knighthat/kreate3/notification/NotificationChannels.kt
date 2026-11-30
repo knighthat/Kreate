@@ -37,6 +37,7 @@ val AppChannel.id: String
         AppChannel.DOWNLOADS -> "downloads"
         AppChannel.PLAYLIST_IMPORT -> "playlist_import"
         AppChannel.BACKUP -> "backup"
+        AppChannel.SCROBBLER -> "scrobbler"
     }
 
 @get:StringRes
@@ -49,10 +50,12 @@ val AppChannel.titleRes: Int
         AppChannel.DOWNLOADS -> R.string.notification_downloads_title_channel
         AppChannel.PLAYLIST_IMPORT -> R.string.notification_playlist_import_title_channel
         AppChannel.BACKUP -> R.string.notification_backup_title_channel
+        AppChannel.SCROBBLER -> R.string.notification_scrobbler_title_channel
     }
 
+/** What the system's settings say under the channel's name, `null` for nothing. */
 @get:StringRes
-val AppChannel.descriptionRes: Int
+val AppChannel.descriptionRes: Int?
     get() = when (this) {
         AppChannel.PLAYBACK -> R.string.notification_playback_subtitle_channel
         AppChannel.OTHER -> R.string.notification_other_subtitle_channel
@@ -61,6 +64,7 @@ val AppChannel.descriptionRes: Int
         AppChannel.DOWNLOADS -> R.string.notification_downloads_subtitle_channel
         AppChannel.PLAYLIST_IMPORT -> R.string.notification_playlist_import_subtitle_channel
         AppChannel.BACKUP -> R.string.notification_backup_subtitle_channel
+        AppChannel.SCROBBLER -> null
     }
 
 /**
@@ -76,6 +80,8 @@ val AppChannel.importance: Int
         AppChannel.DOWNLOADS -> NotificationManagerCompat.IMPORTANCE_LOW
         AppChannel.PLAYLIST_IMPORT -> NotificationManagerCompat.IMPORTANCE_LOW
         AppChannel.BACKUP -> NotificationManagerCompat.IMPORTANCE_DEFAULT
+        // No sound over the music
+        AppChannel.SCROBBLER -> NotificationManagerCompat.IMPORTANCE_LOW
     }
 
 /**
@@ -95,7 +101,7 @@ fun Context.createNotificationChannels() = with(NotificationManagerCompat.from(t
         AppChannel.entries.map {
             NotificationChannelCompat.Builder(it.id, it.importance)
                 .setName(getString(it.titleRes))
-                .setDescription(getString(it.descriptionRes))
+                .setDescription(it.descriptionRes?.let(::getString))
                 .apply {
                     if (it.isSilent) {
                         setSound(null, null)

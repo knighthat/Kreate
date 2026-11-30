@@ -51,6 +51,7 @@ import me.knighthat.kreate3.lyrics.LyricsSource
 import me.knighthat.kreate3.lyrics.lyricsModule
 import me.knighthat.kreate3.musicbrainz.MusicBrainz
 import me.knighthat.kreate3.notification.DownloadNotifications
+import me.knighthat.kreate3.notification.ListenFailureMessages
 import me.knighthat.kreate3.notification.LocalScanNotifications
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.notification.PlaylistImportNotifications
@@ -69,6 +70,8 @@ import me.knighthat.kreate3.presence.PresenceState
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.providerModule
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.scrobble.ListenFailureReporter
+import me.knighthat.kreate3.scrobble.listenBrainzModule
 import me.knighthat.kreate3.source.ArtistPictures
 import me.knighthat.kreate3.source.CoverFiles
 import me.knighthat.kreate3.source.DeviceReactions
@@ -216,6 +219,13 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                     // What the picture-in-picture window shows
                     single { PictureInPicture() }
                     single { LocalScanNotifications(androidContext()) } bind LocalScanNotifier::class
+                    // Why listens couldn't be sent
+                    single {
+                        ListenFailureMessages(
+                            androidContext(),
+                            get()
+                        )
+                    } bind ListenFailureReporter::class
                     single<AppRestarter> { androidApplication() as KreateApplication }
                     single<LanguageSelector> {
                         LanguageSelector { scope, languageTag ->
@@ -292,6 +302,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                 networkModule(BuildConfig.DEBUG),
                 playbackModule,
                 downloadModule,
+                listenBrainzModule(BuildConfig.VERSION_NAME),
                 viewModelModule
             )
             // Discord's presence and Shazam's song recognition, none in the foss build

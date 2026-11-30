@@ -56,6 +56,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SliderIcon
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.navigation.DiscordSettings
+import me.knighthat.kreate3.ui.navigation.ListenBrainzSettings
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicSettings
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
 import me.knighthat.kreate3.ui.navigation.Route
@@ -70,6 +71,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.ui.screen.settings.network.discord.discordSummary
+import me.knighthat.kreate3.ui.screen.settings.network.listenbrainz.listenBrainzSummary
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
@@ -211,6 +213,7 @@ fun NetworkSettingsScreen(
         server = server,
         serverName = openSubsonicName(),
         discord = discordSummary(),
+        listenBrainz = listenBrainzSummary(),
         patreon = patreonSummary(patreonToken, patreonProfile),
         // The Patreon account belongs to the device, like a backup
         patreonAllowed = activeId == Profile.DEFAULT_ID,
@@ -239,6 +242,7 @@ fun NetworkSettingsScreen(
  * @param url the OpenSubsonic server's address, empty while there is none
  * @param serverName what the server is called, see [openSubsonicName]
  * @param discord the status of Discord's presence, see [discordSummary]
+ * @param listenBrainz the status of ListenBrainz, see [listenBrainzSummary]
  * @param patreon the Patreon account, see [patreonSummary]
  * @param patreonAllowed whether the profile may open the Patreon page; the row is grayed out
  * otherwise, naming [defaultProfileName] (`null` while it loads, the note stays hidden)
@@ -257,6 +261,7 @@ private fun NetworkSettingsContent(
     server: CheckState,
     serverName: String,
     discord: String,
+    listenBrainz: String,
     patreon: String,
     patreonAllowed: Boolean,
     defaultProfileName: String?,
@@ -324,7 +329,7 @@ private fun NetworkSettingsContent(
         )
 
         SettingsSection(stringResource(R.string.setting_header_integrations))
-        // The foss build has neither, its rows only say so
+        // The foss build has no Discord, its row only says so
         SettingsItem(
             title = stringResource(
                 R.string.setting_title_configure_source,
@@ -333,6 +338,14 @@ private fun NetworkSettingsContent(
             modifier = if (BuildConfig.NON_FREE_NET) Modifier else Modifier.alpha(DISABLED_ALPHA),
             summary = discord,
             onClick = if (BuildConfig.NON_FREE_NET) ({ onOpen(DiscordSettings) }) else null,
+        )
+        SettingsItem(
+            title = stringResource(
+                R.string.setting_title_configure_source,
+                stringResource(R.string.listenbrainz)
+            ),
+            summary = listenBrainz,
+            onClick = { onOpen(ListenBrainzSettings) },
         )
         // Only the patreon build has it, the others' row says so
         val canOpenPatreon = IS_PATREON && patreonAllowed
@@ -398,6 +411,7 @@ private fun NetworkSettingsPreview() = PreviewTheme {
         ),
         serverName = "Navidrome",
         discord = "Signed in as neoncoast",
+        listenBrainz = "Signed in as neoncoast",
         patreon = "Signed in as Neon Coast",
         patreonAllowed = true,
         defaultProfileName = "Neon Coast",

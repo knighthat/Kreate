@@ -22,6 +22,9 @@ it a
 client and the access token. `:shazam` (naming songs) depends on no module either; `:android`
 records
 the microphone and hands it raw PCM.
+`:listenbrainz` (submitting listens) depends on no module; `:composeApp` queues the listens, keeps
+the
+sign in and hands it a client. It is a free service, so every flavor has it.
 `:api` (the project's own API: Patreon sign in, token refresh) depends on no module either; only
 `patreon` has it (`patreonImplementation`, app code in `android/src/patreon/`; each platform registers
 its own Koin `platformModule` in `android/src/<platform>/`, with its own screens as `PlatformEntries`

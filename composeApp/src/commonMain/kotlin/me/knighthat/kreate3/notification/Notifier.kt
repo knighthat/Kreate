@@ -42,6 +42,8 @@ enum class MessageDuration { SHORT, LONG, INDEFINITE }
  * @param dismissable whether it has a button to close it
  * @param actionLabel the button next to [text], like "Retry", `null` for none; tapping it runs
  * [onAction] and closes the message
+ * @param actionLink the web page [onAction] opens, when that is all it does: a system
+ * notification can offer such a button too
  * @param channel where it shows as a system notification while no screen shows messages, `null`
  * to drop it then, like for a reply to a tap
  */
@@ -52,6 +54,7 @@ data class Message(
     val actionLabel: String? = null,
     val onAction: () -> Unit = {},
     val channel: AppChannel? = null,
+    val actionLink: String? = null,
 )
 
 private const val TAG = "Notifier"

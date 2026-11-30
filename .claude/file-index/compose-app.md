@@ -27,6 +27,26 @@ export/ (a downloaded song written to a file; bound in `:android`'s `DownloadMod
   `cacheDir/song_export/`, copy to the picked document, deleted when that fails.
 - `OggRemux.kt` (`androidMain`) — `remuxToOgg` (`MediaExtractor` + `MediaMuxer`, no re-encoding).
 
+scrobble/ (what is listened to, told to ListenBrainz through `:listenbrainz`)
+
+- `Scrobbler.kt` (`commonMain`) — `ScrobbleTrack` and the interface the playback service tells
+  (`nowPlaying`, `listened`), every one Koin has.
+- `PlayTracker.kt` (`commonMain`) — `listenThreshold` (half the song or 4 minutes) and
+  `PlayTracker`, the played time of one play in the song's time.
+- `ListenQueue.kt` (`commonMain`) — `QueuedListen`s waiting to be sent, one JSON file per profile in
+  `noBackupFilesDir/profiles/<id>/listenbrainz_queue.json`, 10,000 at most.
+- `ListenBrainzSettings.kt` (`commonMain`) — interface over the switches and the account, and
+  `PreferencesListenBrainzSettings`.
+- `ListenBrainzScrobbler.kt` (`commonMain`) — queues then sends (batches of 100), sign in and out,
+  `FlushResult`, a rejected token isn't tried again until a sign in or `sendNow`;
+  `ListenRetryScheduler`, `ListenFailureReporter` (`:android`'s `ListenFailureMessages`),
+  `NetworkStatus` (nothing is sent offline).
+- `ScrobbleRecorder.kt` (`androidMain`) — `Player.Listener` telling the scrobblers; made by
+  `SessionListeners` when there is any.
+- `ListenBrainzWorker.kt` (`androidMain`) — the retry once there is a network, and its scheduler.
+- `ListenBrainzModule.kt` (`androidMain`) — `listenBrainzModule(appVersion)`, only `:android`
+  includes it; its `ServiceSignOut` lets a settings reset sign out.
+
 recognition/ (`commonMain`)
 
 - `SongRecognizer.kt` — `SongRecognizer` (start/cancel/`finish(heard)` → `RecognizedSong?`, Koin
@@ -69,7 +89,7 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   radio, controller, lifecycle, the `KreatePlayer` factory with `SongLoadErrorPolicy`); the app
   binds `SongCaches` (`SongCaches.streamingOnly` keeps nothing, for TV). `SessionListeners.kt` —
   what a service runs beside a session's player (normalizer, recovery, history, persistent
-  queue, queue extender, played-song recorder), `release()` before the player.
+  queue, queue extender, played-song recorder, scrobble recorder), `release()` before the player.
 - `playlist/` whole — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
   `PlaylistToImport`), `PlaylistImporter.kt`, and `PlaylistImportNotifier.kt` (what an import tells
   the user; `PlaylistImportNotifications` implements it).

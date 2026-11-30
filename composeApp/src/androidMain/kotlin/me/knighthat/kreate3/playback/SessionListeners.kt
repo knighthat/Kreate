@@ -25,6 +25,8 @@ import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.scrobble.ScrobbleRecorder
+import me.knighthat.kreate3.scrobble.Scrobbler
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.youtube.queuePart
 import org.koin.core.component.KoinComponent
@@ -33,8 +35,9 @@ import org.koin.core.component.get
 /**
  * What every app's playback service runs beside the player of a session: loudness
  * ([LoudnessNormalizer]), failures ([PlaybackRecovery]), history ([PlaybackHistoryRecorder]), the
- * saved queue ([PersistentQueue]), the queue's next part ([QueueExtender]) and the songs stored as
- * they play ([PlayedSongRecorder]). Made with the session, [release] before its player.
+ * saved queue ([PersistentQueue]), the queue's next part ([QueueExtender]), the songs stored as
+ * they play ([PlayedSongRecorder]) and what the app's [Scrobbler]s are told
+ * ([ScrobbleRecorder]). Made with the session, [release] before its player.
  *
  * @param context the service, failures are told in its language
  * @param scope the session's, on the main thread like the player
@@ -66,6 +69,9 @@ class SessionListeners(
 
     private val queueExtender: QueueExtender
 
+    /** `null` in an app that tells no service what is listened to. */
+    private val scrobbles: ScrobbleRecorder?
+
     init {
         val youTube = get<YouTubeProvider>()
         val catalog = get<RemoteCatalogRepository>()
@@ -73,6 +79,9 @@ class SessionListeners(
             youTube.checkUnavailable(item, queued, catalog::replaceSong)
         }
         PlaybackHistoryRecorder(player, get(), writeScope)
+        scrobbles = getKoin().getAll<Scrobbler>()
+            .takeIf { it.isNotEmpty() }
+            ?.let { ScrobbleRecorder(player, it, scope) }
         persistentQueue = PersistentQueue(
             player = player,
             queue = get(),
@@ -115,5 +124,6 @@ class SessionListeners(
         recovery.release()
         persistentQueue.release()
         queueExtender.release()
+        scrobbles?.release()
     }
 }

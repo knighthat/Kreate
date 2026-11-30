@@ -61,4 +61,6 @@
     <string name="status_none_scheduled">None scheduled</string>
     <!-- An update of the app is being installed -->
     <string name="status_installing">Installing…</string>
+    <!-- The service no longer accepts the saved user token -->
+    <string name="status_token_rejected">Token rejected</string>
 </resources>

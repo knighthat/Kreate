@@ -32,4 +32,6 @@
     <string name="notification_backup_subtitle_channel">Backups that couldn\'t be made, restored or deleted</string>
     <string name="notification_playlist_import_title_channel">Playlist imports</string>
     <string name="notification_playlist_import_subtitle_channel">Progress of importing playlist files, and the songs that couldn\'t be imported</string>
+    <!-- Name of a notification channel. A "scrobbler" sends what the user listens to to a listening history service, like ListenBrainz -->
+    <string name="notification_scrobbler_title_channel">Scrobbler</string>
 </resources>

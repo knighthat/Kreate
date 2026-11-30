@@ -88,6 +88,15 @@ object Secrets : KoinComponent {
     /** When [DISCORD_ACCESS_TOKEN] runs out, in seconds since the epoch, as text. */
     val DISCORD_TOKEN_EXPIRES by lazy { store.secret("discord_token_expires") }
 
+    /**
+     * The user token listens are sent to ListenBrainz with, copied from its settings page. Empty
+     * while nobody is signed in.
+     */
+    val LISTENBRAINZ_TOKEN by lazy { store.secret("listenbrainz_token") }
+
+    /** Name of the ListenBrainz account [LISTENBRAINZ_TOKEN] belongs to; personal, never logged. */
+    val LISTENBRAINZ_USER by lazy { store.secret("listenbrainz_user") }
+
     //<editor-fold defaultstate="collapsed" desc="Device">
     // Belong to the device, not a profile: the same for every profile, kept through resets
 

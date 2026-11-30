@@ -125,6 +125,10 @@ data object OpenSubsonicSettings : Route
 @Serializable
 data object DiscordSettings : Route
 
+/** Sending listens to ListenBrainz, opened from [NetworkSettings]. */
+@Serializable
+data object ListenBrainzSettings : Route
+
 /** The Patreon account and cloud backup, opened from [NetworkSettings]; patreon build only. */
 @Serializable
 data object PatreonSettings : Route

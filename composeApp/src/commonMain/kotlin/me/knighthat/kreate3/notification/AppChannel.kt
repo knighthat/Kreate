@@ -56,7 +56,13 @@ enum class AppChannel {
      * upload that can't be made, a restore or delete from the Remote tab told while no screen
      * shows), later the local ones too.
      */
-    BACKUP;
+    BACKUP,
+
+    /**
+     * What there is to say about the scrobbler, which sends what the user listens to to a
+     * listening history service, while no screen shows.
+     */
+    SCROBBLER;
 
     /** The id of a [Message]'s notification, a new one replaces the one already showing. */
     val notificationId: Int

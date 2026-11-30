@@ -753,6 +753,26 @@ object Preferences : KoinComponent {
     val DISCORD_COVER_BYTES_MOBILE by lazy { int("discord_cover_bytes_mobile", 524_288) }
     //</editor-fold>
 
+    //<editor-fold defaultstate="collapsed" desc="ListenBrainz">
+    /**
+     * Whether what the user listens to is sent to ListenBrainz, once they signed in
+     * (`Secrets.LISTENBRAINZ_TOKEN`). Off by default. Read by `ListenBrainzScrobbler`.
+     */
+    val LISTENBRAINZ_ENABLED by lazy { boolean("listenbrainz_enabled", false) }
+
+    /** Whether songs of YouTube Music are sent to ListenBrainz. On by default. */
+    val LISTENBRAINZ_YOUTUBE by lazy { boolean("listenbrainz_youtube", true) }
+
+    /**
+     * Whether songs of the OpenSubsonic server are sent to ListenBrainz. Off by default: a server
+     * that sends them itself would have each listed twice.
+     */
+    val LISTENBRAINZ_OPEN_SUBSONIC by lazy { boolean("listenbrainz_open_subsonic", false) }
+
+    /** Whether the music on the device is sent to ListenBrainz. On by default. */
+    val LISTENBRAINZ_LOCAL by lazy { boolean("listenbrainz_local", true) }
+    //</editor-fold>
+
     /**
      * Suspends until the active profile's settings, and [GlobalPreferences], are loaded for the first
      * time.

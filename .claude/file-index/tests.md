@@ -53,6 +53,11 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   profile
   parsing and storing).
 - discord: `DiscordActivityTest` (text limits, gateway JSON of buttons and assets).
+- listenbrainz: `ListenBrainzClientTest` (MockEngine: token check, payloads, refusals, rate
+  limit). composeApp: scrobble/ `PlayTrackerTest`, `ListenBrainzScrobblerTest` (queue, retries,
+  rejected token, sign in and out), `ScrobbleRecorderTest` (Robolectric, a `SimpleBasePlayer`).
+- app: notification/`ListenFailureMessagesTest` (an unverified email told once, answers to a tap
+  always).
 - shazam: `ShazamTest` (signature equal to Metrolist's reference, silence has no peaks and isn't
   sent, resampling, MockEngine request/404/429/match parsing).
 - lyrics: `LyricsFinderTest`, `LyricsSourcesTest` (MockEngine), `LyricsParserTest`. app:

@@ -123,6 +123,7 @@ import me.knighthat.kreate3.ui.navigation.History
 import me.knighthat.kreate3.ui.navigation.LanguageSettings
 import me.knighthat.kreate3.ui.navigation.LegacyDownloadsSelect
 import me.knighthat.kreate3.ui.navigation.Liked
+import me.knighthat.kreate3.ui.navigation.ListenBrainzSettings
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import me.knighthat.kreate3.ui.navigation.LocalNavigator
@@ -222,6 +223,7 @@ import me.knighthat.kreate3.ui.screen.settings.data.DataSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.general.GeneralSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.NetworkSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.discord.discordSettingsEntry
+import me.knighthat.kreate3.ui.screen.settings.network.listenbrainz.ListenBrainzSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSignInScreen
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeSettingsScreen
@@ -253,7 +255,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
 private val Route.hasMiniPlayer: Boolean
     get() = when (this) {
         Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, LanguageSettings, NetworkSettings, YouTubeSettings,
-        OpenSubsonicSettings, OpenSubsonicSignIn, DiscordSettings, PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
+        OpenSubsonicSettings, OpenSubsonicSignIn, DiscordSettings, ListenBrainzSettings,
+        PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
         Search -> false
 
         is SearchResults, is ProxyEditor, is FontPreview, is CreatePlaylist -> false
@@ -772,6 +775,9 @@ fun KreateApp(
                                             )
                                         }
                                         discordSettingsEntry(topLevel::pop)
+                                        entry<ListenBrainzSettings> {
+                                            ListenBrainzSettingsScreen(topLevel::pop)
+                                        }
                                         platformEntries.forEach { with(it) { add(topLevel::pop) } }
                                         entry<ProxyEditor> {
                                             ProxyEditorScreen(

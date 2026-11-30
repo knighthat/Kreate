@@ -399,4 +399,18 @@
     <!-- %1$s is the version of the app installed, e.g. 3.1.0 -->
     <string name="setting_description_check_for_update">You\'re currently on version %1$s</string>
     <string name="setting_description_check_for_update_status_checking">Checking…</string>
+    <!-- A "listen" is one entry of a listening history: a song the user played. %1$s is the service, ListenBrainz -->
+    <string name="setting_title_listenbrainz_enabled">Send listens to %1$s</string>
+    <string name="setting_description_listenbrainz_enabled_on">Songs you play are added to your %1$s history</string>
+    <string name="setting_description_listenbrainz_enabled_off">Nothing is sent to %1$s</string>
+    <!-- A user token is the secret code a service gives each account for apps to use. %1$s is ListenBrainz -->
+    <string name="setting_description_sign_in_listenbrainz">Paste your %1$s user token</string>
+    <!-- Under a switch named after a music source (e.g. YouTube Music), on the ListenBrainz page -->
+    <string name="setting_description_listenbrainz_source">Sends the songs you play from it</string>
+    <!-- Under the OpenSubsonic switch of the ListenBrainz page. %1$s is ListenBrainz; the "server" is the user's own music server -->
+    <string name="setting_description_listenbrainz_source_opensubsonic">Leave off if your server already sends to %1$s</string>
+    <string name="setting_description_token_rejected">Tap to enter a new one</string>
+    <string name="setting_title_unsent_listens">Unsent listens</string>
+    <!-- %1$s is a counted plural of listens, e.g. "3 listens" -->
+    <string name="setting_description_unsent_listens">%1$s waiting, tap to send</string>
 </resources>

@@ -70,6 +70,8 @@ kotlin {
             api(projects.preferences)
             api(projects.provider)
             api(projects.lyrics)
+            // Listening histories the apps send to
+            api(projects.listenbrainz)
             // The theme, shared by every frontend that is Compose
             api(libs.compose.runtime)
             api(libs.compose.foundation)

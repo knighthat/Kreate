@@ -228,6 +228,7 @@ notification/
   notices only, e.g. a failed restore — not every backup), LOCAL_SCAN low, PLAYLIST_IMPORT low,
   BACKUP default (every build; for now only the cloud backup's failures and the Remote tab's
   restore/save/delete failures, later the local backup too),
+  SCROBBLER low (messages about the scrobbler),
   SLEEP_TIMER low +
   `isSilent` (no sound/vibration, `notificationBuilder` sets `setSilent`); the brief foreground
   notification of playback resumption goes to OTHER with `setSilent(true)`, the old `resume` channel
@@ -260,7 +261,10 @@ notification/
 - `SystemNotifications.kt` — internal helpers `Context.canPostNotifications()`,
   `notificationBuilder(channel)` (icon `ic_splash` like the media one, tap = launch intent),
   `notify(id, n)` (no-op without POST_NOTIFICATIONS); `SystemNotifications.post(Message)` (action
-  button dropped).
+  button dropped unless it opens a web page, `Message.actionLink`).
+- `ListenFailureMessages.kt` — the bound `ListenFailureReporter` (Koin single): "Couldn't send
+  listens: reason" on SCROBBLER (snackbar on screen, else a notification); an unverified email has a
+  Verify button and is told once per app run, and on every send the user asks for (snackbar only).
 
 recognition/
 

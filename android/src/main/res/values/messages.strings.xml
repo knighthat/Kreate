@@ -156,4 +156,12 @@
     <!-- The user turned down the system's install confirmation -->
     <string name="error_update_canceled">Update canceled</string>
     <string name="error_update_install">Couldn\'t install the update</string>
+    <string name="error_invalid_token">Invalid token</string>
+    <!-- Lowercase fragments, the %1$s of snackbar_send_listens_failed -->
+    <string name="error_reason_token_rejected">token rejected</string>
+    <string name="error_reason_email_not_verified">email not verified</string>
+    <string name="error_reason_no_network">no network</string>
+    <string name="error_reason_too_many_requests">too many requests, try later</string>
+    <!-- A "listen" is one entry of a listening history. %1$s is the reason, a lowercase fragment from the error_reason_* strings -->
+    <string name="snackbar_send_listens_failed">Couldn\'t send listens: %1$s</string>
 </resources>

@@ -57,7 +57,7 @@ suspend fun Context.streamQuality(
 fun Context.isMetered(): Boolean =
     getSystemService<ConnectivityManager>()?.isActiveNetworkMetered ?: false
 
-/** Whether the device has a network that reaches the internet, so songs can be streamed. */
+/** Whether the device has a network that reaches the internet, like to stream songs. */
 fun Context.isOnline(): Boolean {
     val connectivity = getSystemService<ConnectivityManager>() ?: return true
     val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)

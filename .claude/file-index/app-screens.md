@@ -431,7 +431,9 @@ ui/screen/
     `network/NetworkSettingsScreen.kt` (timeout second sliders, retries count slider + "
     Configure YouTube/OpenSubsonic" rows, their status read from `YouTubeAccountStore` and
     `OpenSubsonicServer`, nothing asked there; Integrations: "Configure Discord" with
-    `discordSummary()`, the Shazam switch `SHAZAM_ENABLED`; both dimmed with "Not available in FOSS
+    `discordSummary()`, "Configure ListenBrainz" with `listenBrainzSummary()` (every build), the
+    Shazam
+    switch `SHAZAM_ENABLED`; Discord and Shazam dimmed with "Not available in FOSS
     build" in foss; "Configure Patreon" with `patreonSummary()` (from the device secrets
     `PATREON_TOKEN`/`PATREON_PROFILE`: "Sign in to enable cloud backup" / "Signed in as" name, else
     username), dimmed with "Not available in …
@@ -448,7 +450,11 @@ ui/screen/
     `android/src/foss/…/DiscordSettings.kt`: the FOSS text, no page) (main switch, account
     row: sign in opens Discord's page / tap to sign out with a dialog, per-source switches with "Show private playlists" (`DISCORD_PRIVATE_PLAYLISTS`) under YouTube Music, largest
     cover `PixelSetting` filled from 1024, Wi-Fi / mobile size `SliderSetting`s on
-    `DiscordCovers.sizes`), `network/youtube/` (`YouTubeSettingsScreen.kt`
+    `DiscordCovers.sizes`), `network/listenbrainz/` (`ListenBrainzSettingsScreen.kt`:
+    `listenBrainzSummary()`, main switch, account row → token dialog / sign out dialog, "Token
+    rejected" and "Unsent listens" rows when they apply, per-source switches;
+    `ListenBrainzSettingsViewModel.kt`: sign in, sign out, send now),
+    `network/youtube/` (`YouTubeSettingsScreen.kt`
     account
     page + always-shown Region choice and Playback quality sliders, `YouTubeAccountViewModel.kt`,
     `YouTubeSignInScreen.kt` WebView sign-in (`YouTubeSignInContent` takes callbacks, the wizard

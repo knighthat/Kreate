@@ -32,5 +32,6 @@
     <string name="shazam" translatable="false">Shazam</string>
     <string name="litterbox" translatable="false">litterbox</string>
     <string name="patreon" translatable="false">Patreon</string>
+    <string name="listenbrainz" translatable="false">ListenBrainz</string>
     <string name="pixel_symbol" translatable="false">px</string>
 </resources>

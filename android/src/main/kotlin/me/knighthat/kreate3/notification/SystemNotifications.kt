@@ -22,10 +22,12 @@ import android.Manifest
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
@@ -81,8 +83,9 @@ internal fun Context.notify(tag: String?, id: Int, notification: Notification) {
 
 /**
  * Shows a [Message] as a system notification on its [Message.channel], for when the app isn't on
- * screen. Tapping it opens the app; the message's action button isn't offered, it belongs to a
- * screen. Without the user's permission to notify, nothing shows.
+ * screen. Tapping it opens the app; the message's action button belongs to a screen and is only
+ * offered when it opens a web page ([Message.actionLink]). Without the user's permission to
+ * notify, nothing shows.
  */
 class SystemNotifications(private val context: Context) : SystemMessages {
 
@@ -97,8 +100,22 @@ class SystemNotifications(private val context: Context) : SystemMessages {
                 // A long message wraps once the notification is expanded
                 .setStyle(NotificationCompat.BigTextStyle().bigText(message.text))
                 .setAutoCancel(true)
+                .apply { addLinkAction(message, channel) }
                 .build()
             context.notify(channel.notificationId, notification)
         }
+    }
+
+    private fun NotificationCompat.Builder.addLinkAction(message: Message, channel: AppChannel) {
+        val label = message.actionLabel ?: return
+        val link = message.actionLink ?: return
+
+        val open = PendingIntent.getActivity(
+            context,
+            channel.notificationId,
+            Intent(Intent.ACTION_VIEW, link.toUri()),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        addAction(0, label, open)
     }
 }

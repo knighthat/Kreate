@@ -58,6 +58,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.about.OpenSourceLicensesViewModel
 import me.knighthat.kreate3.ui.screen.settings.backup.BackupViewModel
 import me.knighthat.kreate3.ui.screen.settings.data.DataSettingsViewModel
+import me.knighthat.kreate3.ui.screen.settings.network.listenbrainz.ListenBrainzSettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeAccountViewModel
 import org.koin.android.ext.koin.androidContext
@@ -108,6 +109,7 @@ val viewModelModule = module {
     viewModelOf(::YouTubePlaylistDetailViewModel)
 
     viewModelOf(::OpenSubsonicSettingsViewModel)
+    viewModelOf(::ListenBrainzSettingsViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::LegacyDownloadsViewModel)
     viewModel { OpenSourceLicensesViewModel(androidContext(), R.raw.aboutlibraries) }
