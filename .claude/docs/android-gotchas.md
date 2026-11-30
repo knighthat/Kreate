@@ -281,3 +281,16 @@ SDK: code using it doesn't compile. A user's text file (lyrics, playlists) is re
 mark → UTF-8/UTF-16; else a strict UTF-8 decode (`CodingErrorAction.REPORT`); else the legacy
 encoding of the device's language (`legacyCharset` in `LyricsImport.kt`), else Windows-1252, which
 reads any byte. Guessing from the bytes alone mixes up Chinese, Japanese and Korean.
+
+## Tags and Ogg files of exported songs
+
+Seen on Android 16 with `MediaMetadataRetriever` and the media library (`export/` in
+`:composeApp`).
+
+- Of several separate artist values Android shows one: the first in MP3 and M4A, the last in Ogg
+  Opus and FLAC. Write them as one value (`A, B`).
+- A tagged WebM keeps its tags and cover (TagLib reads them back), Android reads none of them.
+- Moving Opus from WebM into Ogg (`MediaExtractor` + `MediaMuxer`) keeps every audio packet as it
+  is, but not the tags, pictures or WebM's end trimming: the Ogg file plays about 27 ms longer.
+- `MediaMuxer` logs `W OggWriter: failed to read next buffer` for a file that came out whole (every
+  packet there): not a sign of a failed remux.

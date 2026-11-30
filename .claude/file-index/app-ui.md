@@ -78,6 +78,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   while active), `MediaItem.downloadable`, `DownloadButtonsToggle` (the sheets' Download toggle).
   Used by the playlist and album pages (`PlaylistMenu`, `AlbumMenu`), the Songs tab and "Songs by"
   (OpenSubsonic artist songs); `onCover = false` draws it without the scrim, for album tracks.
+- `SongExportRow.kt` — `SongExportRow(item, onDone)`: the song menu's last row, Export (remote
+  songs, grayed out until downloaded): `SongExporter.plan`, the system's file picker, `write` on the
+  app scope, a snackbar after `awaitScreen`.
 - `CollectionMenu.kt` — the long-press menu of an album, artist or playlist item (rides in a
   `SongMenuRequest.collection`, drawn by `SongMenu.kt`'s sheet): `rememberCollectionAnchor` (the
   item's modifier + `onLongClick`, lifted copy: grid cards (albums, artists) stay in the grid and a

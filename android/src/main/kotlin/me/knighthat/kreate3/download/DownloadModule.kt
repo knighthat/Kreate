@@ -25,6 +25,10 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.scheduler.Requirements
 import kotlinx.coroutines.runBlocking
+import me.knighthat.kreate3.export.AudioTagger
+import me.knighthat.kreate3.export.SongExporter
+import me.knighthat.kreate3.export.SongTagsReader
+import me.knighthat.kreate3.export.TagLibTagger
 import me.knighthat.kreate3.notification.DownloadNotifications
 import me.knighthat.kreate3.playback.SongCaches
 import me.knighthat.kreate3.playback.downloadDataSourceFactory
@@ -89,4 +93,27 @@ val downloadModule = module {
         )
     } bind KeptSongs::class
     single { LegacyDownloads(androidContext(), get(), get(), get(), get(), get()) }
+    // Downloaded songs written to files
+    single<AudioTagger> { TagLibTagger() }
+    single {
+        SongTagsReader(
+            context = androidContext(),
+            songs = get(),
+            userSongs = get(),
+            albums = get(),
+            userAlbums = get(),
+            userArtists = get(),
+            covers = get(),
+            downloads = get(),
+            downloaded = get(),
+        )
+    }
+    single {
+        SongExporter(
+            context = androidContext(),
+            caches = get(),
+            tags = get(),
+            tagger = get(),
+        )
+    }
 }

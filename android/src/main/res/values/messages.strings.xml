@@ -42,6 +42,8 @@
     <string name="error_collection_songs">Couldn\'t get the songs of %1$s</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="error_export_playlist">Couldn\'t export %1$s</string>
+    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known -->
+    <string name="error_export_song">Couldn\'t export %1$s</string>
     <string name="error_loudness_failed">Loudness measurement failed</string>
     <string name="error_open_file">Couldn\'t open this file</string>
     <string name="error_open_link">Couldn\'t open this link</string>
@@ -100,6 +102,8 @@
     <string name="snackbar_file_saved">Saved %1$s</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="snackbar_playlist_exported">Exported %1$s</string>
+    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known -->
+    <string name="snackbar_song_exported">Exported %1$s</string>
     <!-- %1$s is the playlist's quoted name, or "this playlist" -->
     <string name="snackbar_playlist_export_empty">%1$s has no songs to export</string>
     <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. "Disliked" is a verb in the past tense: the thumbs-down reaction was given -->

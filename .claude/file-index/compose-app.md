@@ -10,6 +10,23 @@
   `isBackupPath` for the zip), `Sfnt.kt` (reads a font's table directory: is it a font, is it
   variable).
 
+export/ (a downloaded song written to a file; bound in `:android`'s `DownloadModule.kt`)
+
+- `FileTags.kt` (`commonMain`) — `TagKeys` (the tags an export writes; never loudness or the
+  source's
+  address), `TagPicture`, `FileTags`, `SongTags` (edits replace, known values only fill, same for
+  the cover) and `FileTags.with`.
+- `AudioContainer.kt` (`commonMain`) — the kind of file told by its first bytes (`audioContainerOf`,
+  `holdsOpus`).
+- `AudioTagger.kt` (`androidMain`) — interface reading and replacing a file's tags and pictures.
+- `SongTagsReader.kt` (`androidMain`) — a song's stored values as `SongTags` (`songTags`; several
+  artists as one `A, B`), lyrics as LRC or text (`taggedLyrics`; imported file → settings' source →
+  any stored), the user's cover else the downloaded one; asks no source.
+- `SongExporter.kt` (`androidMain`) — `plan` (file kind, suggested `Artists - Title.ext`) and
+  `write`: copy out of the downloads, Opus in WebM/Matroska → Ogg on Android 10+, tag in
+  `cacheDir/song_export/`, copy to the picked document, deleted when that fails.
+- `OggRemux.kt` (`androidMain`) — `remuxToOgg` (`MediaExtractor` + `MediaMuxer`, no re-encoding).
+
 recognition/ (`commonMain`)
 
 - `SongRecognizer.kt` — `SongRecognizer` (start/cancel/`finish(heard)` → `RecognizedSong?`, Koin

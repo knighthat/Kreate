@@ -798,6 +798,8 @@ private fun SongMenuActions(
         MenuRow(R.drawable.edit, stringResource(R.string.menu_edit)) {
             close { openRoute(EditSong(item.mediaId, origin)) }
         }
+    // Stays open until the file's place is picked, the picker's answer comes back to the row
+    SongExportRow(item) { close {} }
 }
 
 /** The details page of the song of [item], searched by what the item says of it. */

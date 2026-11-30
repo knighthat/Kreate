@@ -1,0 +1,18 @@
+{
+  "uniqueId": "org.taglib:taglib",
+  "name": "TagLib",
+  "artifactVersion": "1cbd910",
+  "website": "https://github.com/taglib/taglib/tree/1cbd910c3da4818e835ee6d6e467157366d5f1bb",
+  "developers": [
+    {
+      "name": "Scott Wheeler"
+    },
+    {
+      "name": "TagLib authors"
+    }
+  ],
+  "licenses": [
+    "LGPL-2.1-only",
+    "MPL-1.1"
+  ]
+}

@@ -268,7 +268,8 @@ androidComponents {
 }
 
 aboutLibraries {
-    // Fixes for libraries whose POM lacks details, InnerTubeX's (JitPack) names no SPDX license
+    // Fixes for libraries whose POM lacks details, InnerTubeX's (JitPack) names no SPDX license,
+    // and entries for code no POM names, like the TagLib built into its Android wrapper
     collect.configPath = file("aboutlibraries")
     // Only what the open source licenses page shows goes in the APK
     export.excludeFields.addAll("description", "funding", "scm")
@@ -318,6 +319,8 @@ dependencies {
     implementation(libs.coil.network.ktor)
     implementation(libs.vico.compose)
     implementation(libs.aboutlibraries.core)
+    // The tags of exported songs, only the phone downloads
+    implementation(libs.taglib)
 
     // Networking
     implementation(libs.ktor.client.core)

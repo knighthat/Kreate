@@ -17,3 +17,9 @@ The open source licenses page reads `raw/aboutlibraries`, written at build time 
   `android/build/generated/aboutLibraries/<variant>/res/raw/aboutlibraries.json` for licenses
   without
   `content`.
+- A `libraries/<x>.json` with a `uniqueId` no dependency has adds an entry of its own, to every
+  variant. `taglib.json` is one: TagLib (LGPL-2.1 / MPL-1.1) is built into
+  `io.github.kyant0:taglib`, whose POM names only the wrapper's Apache-2.0. Its `website` is the
+  matching source: on a bump, take the `src/main/cpp/taglib` submodule commit of the wrapper's tag
+  (1.0.6 pins `1cbd910`, not the 2.2.1 tag its release notes name) and put it there and in
+  `artifactVersion`.

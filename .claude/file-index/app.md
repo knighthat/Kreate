@@ -313,7 +313,12 @@ download/
   the battery pause after `onCreate` (Media3 resumes all there), `ACTION_CANCEL` (data = id),
   `leave` for the active user only.
 - `DownloadModule.kt` — Koin: `DownloadNotifications`, `DownloadManager` (no requirements),
-  `SongDownloads`.
+  `SongDownloads`, and the song export (`AudioTagger`, `SongTagsReader`, `SongExporter`).
+
+export/
+
+- `TagLibTagger.kt` — `AudioTagger` over TagLib (`io.github.kyant0:taglib`, only this app carries
+  it), a duplicated file descriptor for each call.
 
 auto/ (Android Auto, browsed through `PlaybackService`)
 
