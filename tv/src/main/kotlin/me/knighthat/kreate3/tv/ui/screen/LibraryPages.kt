@@ -35,11 +35,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,6 +63,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.tv.ui.component.LibraryCard
@@ -239,6 +252,10 @@ internal fun LibraryPage(
     val gridState = rememberLazyGridState()
     // Cards by key, so the cursor can be handed to one that's on screen
     val cardFocus = remember { mutableMapOf<Any, FocusRequester>() }
+    // The card with the cursor, to know where Right at the end of a row comes from
+    var focusedCard by remember { mutableStateOf<Any?>(null) }
+    val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
 
     LazyVerticalGrid(
         state = gridState,
@@ -259,6 +276,30 @@ internal fun LibraryPage(
                 contentPadding.calculateTopPadding(),
                 contentPadding.calculateStartPadding(layoutDirection)
             )
+            // Right from the last card of a row goes to the first card of the next one
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown || event.key != Key.DirectionRight)
+                    return@onPreviewKeyEvent false
+                val info = gridState.layoutInfo
+                val current = info.visibleItemsInfo.firstOrNull { it.key == focusedCard }
+                    ?: return@onPreviewKeyEvent false
+                val hasRight = info.visibleItemsInfo.any {
+                    it.row == current.row && it.column > current.column && it.key in cardFocus
+                }
+                if (hasRight || current.index + 1 >= info.totalItemsCount)
+                    return@onPreviewKeyEvent false
+                scope.launch {
+                    // Down brings the next row on screen, then the cursor goes to its start
+                    focusManager.moveFocus(FocusDirection.Down)
+                    withFrameNanos {}
+                    val now = gridState.layoutInfo.visibleItemsInfo
+                    val row = now.firstOrNull { it.key == focusedCard }?.row ?: return@launch
+                    now.filter { it.row == row && it.key in cardFocus }
+                        .minByOrNull { it.column }
+                        ?.let { cardFocus.getValue(it.key).requestFocus() }
+                }
+                true
+            }
             // A target for the requester: at the top it gives the cursor to the first item, at
             // the bottom to the first card of the last row, between to the first card of the row
             // in the middle of what's on screen (the first item would scroll the page back up)
@@ -300,6 +341,7 @@ internal fun LibraryPage(
                     onClick = { open(it) },
                     modifier = Modifier
                         .animateItem()
+                        .onFocusChanged { state -> if (state.hasFocus) focusedCard = it.mediaId }
                         .focusRequester(cardFocus.getOrPut(it.mediaId) { FocusRequester() })
                 )
             }
@@ -311,6 +353,7 @@ internal fun LibraryPage(
                 onClick = { open(it) },
                 modifier = Modifier
                     .animateItem()
+                    .onFocusChanged { state -> if (state.hasFocus) focusedCard = it.liveKey }
                     .focusRequester(cardFocus.getOrPut(it.liveKey) { FocusRequester() })
             )
         }
