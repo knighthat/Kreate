@@ -211,6 +211,11 @@ preferences/ (`commonMain`, actuals in `androidMain` and `jvmMain`)
   `expect`,
   Android (phone and TV) uses the lifecycle-aware collector, JVM plain `collectAsState`.
 
+res/xml/ (`androidMain`)
+
+- `network_security_config.xml` — what the phone and TV apps trust: the system's and the user's
+  certificate authorities; both manifests name it.
+
 ui/screen/settings/network/youtube/ (`androidMain`, used by the phone's and TV's sign in screens)
 
 - `SignInProxy.kt` — moved from `:android` (see `app-screens.md`); `Unavailable.reason` is a

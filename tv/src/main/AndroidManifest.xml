@@ -38,6 +38,7 @@
         android:banner="@mipmap/banner"
         android:icon="@mipmap/ic_launcher_black"
         android:label="KreateTV"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_black_round"
         android:theme="@style/Theme.Kreate">
         <activity

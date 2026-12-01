@@ -13,6 +13,10 @@ paths:
   cert per host). While off, nothing of the cert shows; turning it off forgets the pinned cert, so
   allowing again asks again. While allowed, a different cert than the pinned one prompts as changed.
   The server address is edited on the sign-in screen, not the settings page.
+- Certificates from a private authority installed on the device need no self-signed switch: phone
+  and TV trust system and user authorities, for every connection (the maintainer's choice,
+  `composeApp/src/androidMain/res/xml/network_security_config.xml`). Don't narrow it; an app
+  manifest without `android:networkSecurityConfig` trusts the system's only.
 - Volume levelling needs ReplayGain tags on the server; songs without them aren't levelled.
   Measuring server songs in the app was dropped, don't propose it.
 - `getTopSongs` ranks by outside metadata (Last.fm/ListenBrainz on Navidrome) and is uneven: on
