@@ -44,8 +44,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_in
+import me.knighthat.kreate3.composeapp.resources.action_sign_out
 import me.knighthat.kreate3.composeapp.resources.action_update
+import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.composeapp.resources.screen_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_host
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_scheme
@@ -171,7 +174,7 @@ internal fun OpenSubsonicSignInContent(
             title = {
                 Text(
                     stringResource(
-                        R.string.dialog_title_sign_out,
+                        Res.string.dialog_title_sign_out,
                         server
                     )
                 )
@@ -181,11 +184,11 @@ internal fun OpenSubsonicSignInContent(
                 TextButton(onClick = {
                     askSignOut = false
                     onSignOut()
-                }) { Text(stringResource(R.string.action_sign_out)) }
+                }) { Text(stringResource(Res.string.action_sign_out)) }
             },
             dismissButton = {
                 TextButton(onClick = { askSignOut = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         )
@@ -196,7 +199,7 @@ internal fun OpenSubsonicSignInContent(
         modifier = modifier,
         actions = {
             TextButton(onClick = { askSignOut = true }, enabled = anySaved) {
-                Text(stringResource(R.string.action_sign_out))
+                Text(stringResource(Res.string.action_sign_out))
             }
             TextButton(
                 onClick = {

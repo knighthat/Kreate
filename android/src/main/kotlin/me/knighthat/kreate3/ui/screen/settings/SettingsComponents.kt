@@ -69,6 +69,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.AppRestart
 import me.knighthat.kreate3.KreateApplication
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.ui.component.CountSlider
 import me.knighthat.kreate3.ui.component.LufsSlider
 import me.knighthat.kreate3.ui.component.MinuteSlider
@@ -78,6 +80,7 @@ import me.knighthat.kreate3.ui.component.RestartAppButton
 import me.knighthat.kreate3.ui.component.SecondSlider
 import me.knighthat.kreate3.ui.component.StopSlider
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The frame of a settings page: a top bar named [title] with a back button, [actions] and, with
@@ -135,7 +138,7 @@ private fun RestartAppDialog(onRestart: () -> Unit, onDismiss: () -> Unit) =
         title = { Text(stringResource(R.string.dialog_title_restart_the_app)) },
         text = { Text(stringResource(R.string.dialog_body_restart_the_app)) },
         confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(R.string.action_ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 
 /**
@@ -211,7 +214,7 @@ fun ConfirmSetting(
             },
             dismissButton = {
                 TextButton(onClick = { asking = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         )
@@ -821,7 +824,7 @@ fun TextSetting(
             dismissButton = {
                 TextButton(onClick = {
                     open = false
-                }) { Text(stringResource(R.string.action_cancel)) }
+                }) { Text(stringResource(Res.string.action_cancel)) }
             },
         )
     }

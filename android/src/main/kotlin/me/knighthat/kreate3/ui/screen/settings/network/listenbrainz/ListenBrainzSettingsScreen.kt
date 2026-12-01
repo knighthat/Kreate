@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_in
 import me.knighthat.kreate3.listenbrainz.TokenCheck
 import me.knighthat.kreate3.preferences.Preferences
@@ -264,7 +265,7 @@ private fun TokenDialog(
                 }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
         },
     )
 }

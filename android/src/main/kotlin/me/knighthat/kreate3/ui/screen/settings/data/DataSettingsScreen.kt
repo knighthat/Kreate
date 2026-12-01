@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_clear
 import me.knighthat.kreate3.composeapp.resources.gb
 import me.knighthat.kreate3.composeapp.resources.gib
@@ -547,7 +548,7 @@ private fun StorageSetting(
             },
             dismissButton = {
                 TextButton(onClick = { shrinkTo = null }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         )
@@ -582,7 +583,7 @@ private fun StorageSetting(
             },
             dismissButton = {
                 TextButton(onClick = { wiping = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         )
@@ -680,7 +681,7 @@ private fun SizeDialog(
             ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
         },
     )
 }

@@ -30,7 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.playback.isMetered
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Asks before the rest of a playlist that came only in part is loaded, for an action that takes
@@ -68,7 +71,7 @@ private fun LoadPlaylistDialog(
         TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_load)) }
     },
     dismissButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
     },
 )
 

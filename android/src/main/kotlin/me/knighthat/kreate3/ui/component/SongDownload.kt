@@ -62,6 +62,7 @@ import androidx.media3.common.MediaItem
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.download.DownloadPlan
@@ -312,7 +313,7 @@ private fun DialogButtons(onDismiss: () -> Unit, actions: @Composable () -> Unit
     modifier = Modifier.fillMaxWidth(),
 ) {
     actions()
-    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+    TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
 }
 
 /**

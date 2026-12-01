@@ -52,6 +52,7 @@ import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.api.RemoteFile
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -252,7 +253,7 @@ private fun RemoteBackupsContent(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = null }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         )
@@ -291,7 +292,7 @@ private fun RestoreDialog(onRestore: () -> Unit, onDismiss: () -> Unit) = AlertD
         TextButton(onClick = onRestore) { Text(stringResource(R.string.action_restore)) }
     },
     dismissButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
     },
 )
 

@@ -46,6 +46,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.screen_title_downloaded
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.Requirement
@@ -371,7 +372,7 @@ private fun DeleteAllDownloadsDialog(
         TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) }
     },
     dismissButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
     },
 )
 

@@ -48,6 +48,8 @@ import androidx.paging.compose.itemKey
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
@@ -67,6 +69,7 @@ import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.theme.CoverTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -328,7 +331,7 @@ private fun LocalAlbumDetailContent(
             dismissButton = {
                 TextButton(onClick = {
                     confirmReset = false
-                }) { Text(stringResource(R.string.action_cancel)) }
+                }) { Text(stringResource(Res.string.action_cancel)) }
             },
         )
 }

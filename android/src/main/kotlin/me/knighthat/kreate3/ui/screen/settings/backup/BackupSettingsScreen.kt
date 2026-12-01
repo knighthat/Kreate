@@ -47,6 +47,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.MessageHost
 import me.knighthat.kreate3.ui.component.NavigationIcon
@@ -54,6 +56,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.TileButton
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.getKoin
 
@@ -164,7 +167,7 @@ private fun BackupSettingsContent(
             dismissButton = {
                 TextButton(onClick = {
                     confirmRestore = false
-                }) { Text(stringResource(R.string.action_cancel)) }
+                }) { Text(stringResource(Res.string.action_cancel)) }
             },
         )
 }

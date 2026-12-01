@@ -36,6 +36,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_sign_out
+import me.knighthat.kreate3.composeapp.resources.dialog_body_sign_out_of_youtube
+import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.StreamQuality
@@ -253,7 +257,7 @@ private fun YouTubeSettingsContent(
                         onSwitchChannel(it)
                     },
                     onDismiss = { pickChannel = false },
-                    dismissLabel = stringResource(R.string.action_sign_out),
+                    dismissLabel = stringResource(Res.string.action_sign_out),
                     onDismissClick = {
                         pickChannel = false
                         askSignOut = true
@@ -265,7 +269,7 @@ private fun YouTubeSettingsContent(
                     title = {
                         Text(
                             stringResource(
-                                R.string.dialog_title_sign_out,
+                                Res.string.dialog_title_sign_out,
                                 stringResource(Res.string.source_ytm)
                             )
                         )
@@ -273,7 +277,7 @@ private fun YouTubeSettingsContent(
                     text = {
                         Text(
                             stringResource(
-                                R.string.dialog_body_sign_out_of_youtube,
+                                Res.string.dialog_body_sign_out_of_youtube,
                                 stringResource(Res.string.source_ytm)
                             )
                         )
@@ -282,12 +286,12 @@ private fun YouTubeSettingsContent(
                         TextButton(onClick = {
                             askSignOut = false
                             onSignOut()
-                        }) { Text(stringResource(R.string.action_sign_out)) }
+                        }) { Text(stringResource(Res.string.action_sign_out)) }
                     },
                     dismissButton = {
                         TextButton(onClick = {
                             askSignOut = false
-                        }) { Text(stringResource(R.string.action_cancel)) }
+                        }) { Text(stringResource(Res.string.action_cancel)) }
                     },
                 )
         }

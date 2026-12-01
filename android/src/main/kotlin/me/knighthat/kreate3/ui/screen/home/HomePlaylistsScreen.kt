@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_search
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.source_ytm
@@ -231,7 +232,7 @@ private fun LookUpSongsDialog(
             }
             TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.action_skip)) }
             TextButton(onClick = { onAnswer(null) }) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     },
@@ -296,7 +297,7 @@ private fun SearchSongsDialog(
                     Text(stringResource(Res.string.action_search))
                 }
                 TextButton(onClick = { onAnswer(null) }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             }
         },

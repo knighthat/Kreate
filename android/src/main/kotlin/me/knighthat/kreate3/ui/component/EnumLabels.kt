@@ -22,6 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.AppIcon
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_high
+import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_medium
+import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_normal
+import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_skip
+import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_stop
+import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
+import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_stop
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_pitch_black
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.ContrastLevel
@@ -78,25 +90,40 @@ val StatisticsPeriod.labelRes: Int
         StatisticsPeriod.THIS_YEAR -> R.string.constant_statistics_period_this_year
     }
 
-@get:StringRes
-val ThemeMode.labelRes: Int
-    get() = when (this) {
-        ThemeMode.AUTOMATIC -> R.string.constant_theme_mode_automatic
-        ThemeMode.AUTOMATIC_DYNAMIC -> R.string.constant_theme_mode_automatic_dynamic
-        ThemeMode.LIGHT -> R.string.constant_theme_mode_light
-        ThemeMode.LIGHT_DYNAMIC -> R.string.constant_theme_mode_light_dynamic
-        ThemeMode.DARK -> R.string.constant_theme_mode_dark
-        ThemeMode.DARK_DYNAMIC -> R.string.constant_theme_mode_dark_dynamic
-        ThemeMode.PITCH_BLACK -> R.string.constant_theme_mode_pitch_black
-        ThemeMode.THUMBNAIL -> R.string.constant_theme_mode_thumbnail
-    }
+/**
+ * The texts of every [ThemeMode]: the four the TV offers too are shared compose resources, the
+ * dynamic and thumbnail ones are the phone's own.
+ */
+@Composable
+fun themeModeLabels(): (ThemeMode) -> String {
+    val labels = ThemeMode.entries.associateWith {
+        when (it) {
+            ThemeMode.AUTOMATIC ->
+                org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_automatic)
 
-@get:StringRes
-val ContrastLevel.labelRes: Int
+            ThemeMode.AUTOMATIC_DYNAMIC -> stringResource(R.string.constant_theme_mode_automatic_dynamic)
+            ThemeMode.LIGHT ->
+                org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_light)
+
+            ThemeMode.LIGHT_DYNAMIC -> stringResource(R.string.constant_theme_mode_light_dynamic)
+            ThemeMode.DARK ->
+                org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_dark)
+
+            ThemeMode.DARK_DYNAMIC -> stringResource(R.string.constant_theme_mode_dark_dynamic)
+            ThemeMode.PITCH_BLACK ->
+                org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_pitch_black)
+
+            ThemeMode.THUMBNAIL -> stringResource(R.string.constant_theme_mode_thumbnail)
+        }
+    }
+    return { labels.getValue(it) }
+}
+
+val ContrastLevel.labelRes: StringResource
     get() = when (this) {
-        ContrastLevel.NORMAL -> R.string.constant_contrast_level_normal
-        ContrastLevel.MEDIUM -> R.string.constant_contrast_level_medium
-        ContrastLevel.HIGH -> R.string.constant_contrast_level_high
+        ContrastLevel.NORMAL -> Res.string.constant_contrast_level_normal
+        ContrastLevel.MEDIUM -> Res.string.constant_contrast_level_medium
+        ContrastLevel.HIGH -> Res.string.constant_contrast_level_high
     }
 
 @get:StringRes
@@ -167,13 +194,12 @@ val LogLevel.labelRes: Int
         LogLevel.ERROR -> R.string.constant_log_level_error
     }
 
-@get:StringRes
-val PlaybackFailureAction.labelRes: Int
+val PlaybackFailureAction.labelRes: StringResource
     get() = when (this) {
-        PlaybackFailureAction.SKIP -> R.string.constant_playback_failure_action_skip
-        PlaybackFailureAction.RETRY_THEN_SKIP -> R.string.constant_playback_failure_action_retry_then_skip
-        PlaybackFailureAction.RETRY_THEN_STOP -> R.string.constant_playback_failure_action_retry_then_stop
-        PlaybackFailureAction.STOP -> R.string.constant_playback_failure_action_stop
+        PlaybackFailureAction.SKIP -> Res.string.constant_playback_failure_action_skip
+        PlaybackFailureAction.RETRY_THEN_SKIP -> Res.string.constant_playback_failure_action_retry_then_skip
+        PlaybackFailureAction.RETRY_THEN_STOP -> Res.string.constant_playback_failure_action_retry_then_stop
+        PlaybackFailureAction.STOP -> Res.string.constant_playback_failure_action_stop
     }
 
 @get:StringRes

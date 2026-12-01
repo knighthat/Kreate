@@ -53,6 +53,7 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_general
 import me.knighthat.kreate3.composeapp.resources.second
 import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.constant.AutoUpdateMode
@@ -257,7 +258,7 @@ private fun GeneralSettingsContent(
 ) {
     val resources = LocalResources.current
 
-    SettingsPage(stringResource(R.string.screen_title_general), onBack, modifier) {
+    SettingsPage(stringResource(Res.string.screen_title_general), onBack, modifier) {
         updates()
 
         SettingsSection(stringResource(R.string.setting_header_library))

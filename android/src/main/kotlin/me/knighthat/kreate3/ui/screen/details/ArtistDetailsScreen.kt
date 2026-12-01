@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_search
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
@@ -293,7 +294,7 @@ private fun ArtistSearchDialog(
                 enabled = typedName.isNotBlank(),
             ) { Text(stringResource(Res.string.action_search)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
 

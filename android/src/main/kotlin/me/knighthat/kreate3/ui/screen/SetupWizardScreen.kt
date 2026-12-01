@@ -126,6 +126,8 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_next
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
+import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
@@ -151,6 +153,7 @@ import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.openSubsonicLabelRes
+import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.component.youTubeLabelRes
 import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSignInContent
@@ -761,8 +764,9 @@ private fun Settings(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        val themeLabels = themeModeLabels()
         Text(
-            stringResource(R.string.setting_title_theme),
+            stringResource(Res.string.setting_title_theme),
             style = MaterialTheme.typography.titleMedium
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -771,13 +775,13 @@ private fun Settings(
                 FilterChip(
                     selected = it == themeMode,
                     onClick = { onThemeModeChange(it) },
-                    label = { Text(stringResource(it.labelRes)) },
+                    label = { Text(themeLabels(it)) },
                 )
             }
         }
 
         Text(
-            stringResource(R.string.setting_title_contrast),
+            stringResource(Res.string.setting_title_contrast),
             style = MaterialTheme.typography.titleMedium
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

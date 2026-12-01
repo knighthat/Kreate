@@ -54,6 +54,7 @@ import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
@@ -452,7 +453,7 @@ private fun LocalPlaylistDetailContent(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
         )

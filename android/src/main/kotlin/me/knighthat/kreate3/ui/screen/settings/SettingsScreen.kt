@@ -28,7 +28,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_general
 import me.knighthat.kreate3.composeapp.resources.screen_title_network
+import me.knighthat.kreate3.composeapp.resources.screen_title_player
+import me.knighthat.kreate3.composeapp.resources.screen_title_ui
 import me.knighthat.kreate3.composeapp.resources.setting_description_backup_status_default_profile_only
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.repository.UserRepository
@@ -97,7 +100,7 @@ private fun SettingsContent(
 ) {
     SettingsPage(stringResource(R.string.screen_title_settings), onBack, modifier) {
         SettingsItem(
-            title = stringResource(R.string.screen_title_general),
+            title = stringResource(Res.string.screen_title_general),
             summary = stringResource(R.string.setting_description_general),
             onClick = { onOpen(GeneralSettings) },
         )
@@ -107,12 +110,12 @@ private fun SettingsContent(
             onClick = { onOpen(DataSettings) },
         )
         SettingsItem(
-            title = stringResource(R.string.screen_title_player),
+            title = stringResource(Res.string.screen_title_player),
             summary = stringResource(R.string.setting_description_player),
             onClick = { onOpen(PlayerSettings) },
         )
         SettingsItem(
-            title = stringResource(R.string.screen_title_ui),
+            title = stringResource(Res.string.screen_title_ui),
             summary = stringResource(R.string.setting_description_ui),
             onClick = { onOpen(UiSettings) },
         )

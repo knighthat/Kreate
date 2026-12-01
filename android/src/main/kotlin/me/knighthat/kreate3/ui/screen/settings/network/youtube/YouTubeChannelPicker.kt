@@ -35,12 +35,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.dialog_title_choose_a_channel
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.ui.component.Thumbnail
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Lets the user pick which channel of their Google account the app acts as on YouTube.
@@ -56,12 +58,12 @@ fun YouTubeChannelPicker(
     pageId: String,
     onPick: (YouTubeChannel) -> Unit,
     onDismiss: () -> Unit,
-    dismissLabel: String = stringResource(R.string.action_cancel),
+    dismissLabel: String = stringResource(Res.string.action_cancel),
     onDismissClick: () -> Unit = onDismiss,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_choose_a_channel)) },
+        title = { Text(stringResource(Res.string.dialog_title_choose_a_channel)) },
         text = {
             LazyColumn {
                 items(channels, key = { it.pageId.orEmpty() }) { channel ->

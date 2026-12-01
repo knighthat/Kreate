@@ -44,6 +44,16 @@ build can reuse it, as does one that main code uses too.
 | `notifications.strings.xml` | `notification_*`                                     |
 | `constants.strings.xml`     | `constant_*`                                         |
 
+## Reuse before adding
+
+Before a text is added anywhere (phone, TV, shared), look in `composeResources/values/` for one with
+the same purpose and the same text. If it is there, read it (`Res.string.x`) and add no key, in
+`android/…/values/` or `tv/…/values/` either; a copy under `androidMain/res/values/` is only for
+code that can't read compose resources (a notification builder). Same purpose means the same role (a
+Cancel button, the title of one setting), not just equal words: prefixes still never share a key
+(see Key names). A text that differs for a device ("tapped" on the phone, "selected" on the TV) is
+its own string (maintainer, 2026-12-01).
+
 ## Texts of the shared code
 
 The texts the code in `:composeApp` reads (everything of `composeApp`'s `values/*.strings.xml` but

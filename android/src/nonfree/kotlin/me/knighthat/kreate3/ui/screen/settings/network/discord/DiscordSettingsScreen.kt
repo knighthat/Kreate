@@ -37,6 +37,9 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_sign_out
+import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
@@ -271,17 +274,17 @@ private fun DiscordSettingsContent(
         if (askSignOut)
             AlertDialog(
                 onDismissRequest = { askSignOut = false },
-                title = { Text(stringResource(R.string.dialog_title_sign_out, discord)) },
+                title = { Text(stringResource(Res.string.dialog_title_sign_out, discord)) },
                 text = { Text(stringResource(R.string.dialog_body_sign_out_of_discord, discord)) },
                 confirmButton = {
                     TextButton(onClick = {
                         askSignOut = false
                         onSignOut()
-                    }) { Text(stringResource(R.string.action_sign_out)) }
+                    }) { Text(stringResource(Res.string.action_sign_out)) }
                 },
                 dismissButton = {
                     TextButton(onClick = { askSignOut = false }) {
-                        Text(stringResource(R.string.action_cancel))
+                        Text(stringResource(Res.string.action_cancel))
                     }
                 },
             )

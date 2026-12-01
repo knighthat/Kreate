@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
@@ -343,7 +344,7 @@ fun PlaylistDeleteDialog(
     },
     dismissButton = {
         TextButton(onClick = onCancel, enabled = !deleting) {
-            Text(stringResource(R.string.action_cancel))
+            Text(stringResource(Res.string.action_cancel))
         }
     },
 )

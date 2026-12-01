@@ -35,6 +35,9 @@ import me.knighthat.kreate3.composeapp.resources.gb
 import me.knighthat.kreate3.composeapp.resources.gib
 import me.knighthat.kreate3.composeapp.resources.mb
 import me.knighthat.kreate3.composeapp.resources.mib
+import me.knighthat.kreate3.composeapp.resources.screen_title_ui
+import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
+import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.preferences.Preferences
@@ -44,7 +47,9 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
+import me.knighthat.kreate3.ui.component.labelsOfResources
 import me.knighthat.kreate3.ui.component.rememberOpenLink
+import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
@@ -111,20 +116,20 @@ private fun UiSettingsContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SettingsPage(stringResource(R.string.screen_title_ui), onBack, modifier) {
-        SettingsSection(stringResource(R.string.setting_title_theme))
+    SettingsPage(stringResource(Res.string.screen_title_ui), onBack, modifier) {
+        SettingsSection(stringResource(Res.string.setting_title_theme))
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_theme),
+            title = stringResource(Res.string.setting_title_theme),
             value = themeMode,
             options = ThemeMode.entries,
-            label = labelsOf(ThemeMode.entries) { it.labelRes },
+            label = themeModeLabels(),
             onSelect = { Preferences.THEME_MODE.update(it) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_contrast),
+            title = stringResource(Res.string.setting_title_contrast),
             value = contrastLevel,
             options = ContrastLevel.entries,
-            label = labelsOf(ContrastLevel.entries) { it.labelRes },
+            label = labelsOfResources(ContrastLevel.entries) { it.labelRes },
             onSelect = { Preferences.CONTRAST_LEVEL.update(it) },
         )
 

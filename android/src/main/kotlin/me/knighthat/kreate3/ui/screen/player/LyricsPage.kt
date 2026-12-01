@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.player
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +72,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_line
+import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_none
+import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_word
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
@@ -89,6 +91,7 @@ import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.theme.forLyrics
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 
@@ -137,12 +140,11 @@ private const val CHANGE_SOURCE_MARK = "⇄"
 internal val LYRICS_TEXT_SIZES = 80..200 step 10
 
 /** How [LyricsSync] is shown to the user. */
-@get:StringRes
-internal val LyricsSync.labelRes: Int
+internal val LyricsSync.labelRes: StringResource
     get() = when (this) {
-        LyricsSync.WORD -> R.string.constant_lyrics_sync_word
-        LyricsSync.LINE -> R.string.constant_lyrics_sync_line
-        LyricsSync.NONE -> R.string.constant_lyrics_sync_none
+        LyricsSync.WORD -> Res.string.constant_lyrics_sync_word
+        LyricsSync.LINE -> Res.string.constant_lyrics_sync_line
+        LyricsSync.NONE -> Res.string.constant_lyrics_sync_none
     }
 
 /**

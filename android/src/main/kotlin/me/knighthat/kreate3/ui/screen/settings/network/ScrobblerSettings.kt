@@ -38,6 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_sign_out
+import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
@@ -233,16 +236,16 @@ private fun SentTwiceDialog(
 internal fun ScrobblerSignOutDialog(service: String, onSignOut: () -> Unit, onDismiss: () -> Unit) =
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_sign_out, service)) },
+        title = { Text(stringResource(Res.string.dialog_title_sign_out, service)) },
         text = { Text(stringResource(R.string.dialog_body_sign_out_of_scrobbler)) },
         confirmButton = {
             TextButton(onClick = {
                 onDismiss()
                 onSignOut()
-            }) { Text(stringResource(R.string.action_sign_out)) }
+            }) { Text(stringResource(Res.string.action_sign_out)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
         },
     )
 

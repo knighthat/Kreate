@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
 import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
@@ -305,7 +306,7 @@ private fun ForgetCertificateDialog(server: String, onForget: () -> Unit, onDism
         title = { Text(stringResource(R.string.dialog_title_forget_certificate)) },
         text = { Text(stringResource(R.string.dialog_body_forget_certificate, server)) },
         confirmButton = { TextButton(onClick = onForget) { Text(stringResource(R.string.action_forget)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 
 /**

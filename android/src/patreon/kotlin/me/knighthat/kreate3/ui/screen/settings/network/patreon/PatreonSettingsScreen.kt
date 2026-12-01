@@ -36,6 +36,9 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.api.PatreonFeature
 import me.knighthat.kreate3.api.PatreonProfile
 import me.knighthat.kreate3.api.PatronStatus
+import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_sign_out
+import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.patreon.PatreonAccount
 import me.knighthat.kreate3.patreon.PatreonAccountState
 import me.knighthat.kreate3.patreon.PatreonSession
@@ -204,17 +207,17 @@ private fun PatreonSettingsContent(
         if (askSignOut)
             AlertDialog(
                 onDismissRequest = { askSignOut = false },
-                title = { Text(stringResource(R.string.dialog_title_sign_out, patreon)) },
+                title = { Text(stringResource(Res.string.dialog_title_sign_out, patreon)) },
                 text = { Text(stringResource(R.string.dialog_body_sign_out_of_patreon)) },
                 confirmButton = {
                     TextButton(onClick = {
                         askSignOut = false
                         onSignOut()
-                    }) { Text(stringResource(R.string.action_sign_out)) }
+                    }) { Text(stringResource(Res.string.action_sign_out)) }
                 },
                 dismissButton = {
                     TextButton(onClick = { askSignOut = false }) {
-                        Text(stringResource(R.string.action_cancel))
+                        Text(stringResource(Res.string.action_cancel))
                     }
                 },
             )

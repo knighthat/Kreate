@@ -46,8 +46,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.auto.voiceSearchOrigins
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.minute
+import me.knighthat.kreate3.composeapp.resources.screen_title_player
 import me.knighthat.kreate3.composeapp.resources.second
+import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_even_out_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_description_pause_history_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_pause_history_on
+import me.knighthat.kreate3.composeapp.resources.setting_header_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_always_fetch_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_even_out_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_title_lyrics_source
+import me.knighthat.kreate3.composeapp.resources.setting_title_pause_history
+import me.knighthat.kreate3.composeapp.resources.setting_title_preferred_timing
+import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_search
+import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_songs
+import me.knighthat.kreate3.composeapp.resources.setting_title_when_a_song_fails
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.composeapp.resources.unit_song
@@ -70,6 +86,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
+import me.knighthat.kreate3.ui.component.labelsOfResources
 import me.knighthat.kreate3.ui.component.name
 import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.component.sourceRes
@@ -224,14 +241,14 @@ private fun PlayerSettingsContent(
         )
 
     SettingsPage(
-        title = stringResource(R.string.screen_title_player),
+        title = stringResource(Res.string.screen_title_player),
         onBack = onBack,
         modifier = modifier,
         actions = { RestartPlayerButton({ confirmRestart = true }, enabled = restartNeeded) },
     ) {
         SettingsSection(stringResource(R.string.setting_header_queue))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_radio_from_songs),
+            title = stringResource(Res.string.setting_title_radio_from_songs),
             checked = homeTapRadio,
             onCheckedChange = { Preferences.HOME_SONGS_TAP_RADIO.update(it) },
             summary = if (homeTapRadio)
@@ -240,7 +257,7 @@ private fun PlayerSettingsContent(
                 stringResource(R.string.setting_description_radio_from_tap_off),
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_radio_from_search),
+            title = stringResource(Res.string.setting_title_radio_from_search),
             checked = searchTapRadio,
             onCheckedChange = { Preferences.SEARCH_SONGS_TAP_RADIO.update(it) },
             summary = if (searchTapRadio)
@@ -280,10 +297,10 @@ private fun PlayerSettingsContent(
         // Always a line under these titles, so the row keeps its height as the value changes
         val seconds = { it: Int -> resources.getQuantityString(R.plurals.second, it, it) }
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_when_a_song_fails),
+            title = stringResource(Res.string.setting_title_when_a_song_fails),
             value = failureAction,
             options = PlaybackFailureAction.entries,
-            label = labelsOf(PlaybackFailureAction.entries) { it.labelRes },
+            label = labelsOfResources(PlaybackFailureAction.entries) { it.labelRes },
             onSelect = { Preferences.PLAYBACK_FAILURE_ACTION.update(it) },
         )
         SecondSetting(
@@ -303,10 +320,10 @@ private fun PlayerSettingsContent(
 
         SettingsSection(stringResource(R.string.setting_header_sound))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_even_out_loudness),
+            title = stringResource(Res.string.setting_title_even_out_loudness),
             checked = loudnessNormalization,
             onCheckedChange = { Preferences.LOUDNESS_NORMALIZATION.update(it) },
-            summary = stringResource(R.string.setting_description_even_out_loudness),
+            summary = stringResource(Res.string.setting_description_even_out_loudness),
         )
         LufsSetting(
             title = stringResource(R.string.setting_title_target_loudness),
@@ -372,14 +389,14 @@ private fun PlayerSettingsContent(
 
         SettingsSection(stringResource(R.string.setting_header_history))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_pause_history),
+            title = stringResource(Res.string.setting_title_pause_history),
             checked = historyPaused,
             onCheckedChange = { Preferences.PLAYBACK_HISTORY_PAUSED.update(it) },
             summary = stringResource(
                 if (historyPaused)
-                    R.string.setting_description_pause_history_on
+                    Res.string.setting_description_pause_history_on
                 else
-                    R.string.setting_description_pause_history_off
+                    Res.string.setting_description_pause_history_off
             ),
         )
         NumberSetting(
@@ -396,9 +413,9 @@ private fun PlayerSettingsContent(
             },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_lyrics))
+        SettingsSection(stringResource(Res.string.setting_header_lyrics))
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_lyrics_source),
+            title = stringResource(Res.string.setting_title_lyrics_source),
             value = lyricsSource,
             options = lyricsSources.keys.toList(),
             label = { lyricsSources.getValue(it) },
@@ -406,20 +423,20 @@ private fun PlayerSettingsContent(
         )
         val syncLabels = LyricsSync.entries.associateWith { stringResource(it.labelRes) }
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_preferred_timing),
+            title = stringResource(Res.string.setting_title_preferred_timing),
             value = lyricsSync,
             options = LyricsSync.entries.reversed(),
             label = { syncLabels.getValue(it) },
             onSelect = { Preferences.LYRICS_SYNC.update(it) },
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_always_fetch_lyrics),
+            title = stringResource(Res.string.setting_title_always_fetch_lyrics),
             checked = lyricsAlwaysLive,
             onCheckedChange = { Preferences.LYRICS_ALWAYS_LIVE.update(it) },
             summary = if (lyricsAlwaysLive)
-                stringResource(R.string.setting_description_always_fetch_lyrics_on)
+                stringResource(Res.string.setting_description_always_fetch_lyrics_on)
             else
-                stringResource(R.string.setting_description_always_fetch_lyrics_off),
+                stringResource(Res.string.setting_description_always_fetch_lyrics_off),
         )
         PercentSetting(
             title = stringResource(R.string.setting_title_text_size),
@@ -495,7 +512,7 @@ private fun RestartPlayerDialog(
             }
         },
         confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(R.string.action_ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 
 @ScreenPreviews

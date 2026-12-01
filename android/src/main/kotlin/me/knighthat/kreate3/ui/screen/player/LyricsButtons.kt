@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_search
 import me.knighthat.kreate3.composeapp.resources.source_lyrics_file
 import me.knighthat.kreate3.composeapp.resources.unit_artist
@@ -372,6 +373,6 @@ private fun LyricsSearchDialog(
                 enabled = typedTitle.isNotBlank()
             ) { Text(stringResource(Res.string.action_search)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }
