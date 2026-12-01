@@ -147,12 +147,10 @@ internal fun ScrobblerSettingsContent(
             )
 
         SettingsSection(stringResource(R.string.setting_header_sources))
-        val sourceSummary = stringResource(R.string.setting_description_scrobbler_source)
         SwitchSetting(
             title = stringResource(Res.string.source_ytm),
             checked = youTube,
             onCheckedChange = onYouTubeChange,
-            summary = sourceSummary,
         )
         SwitchSetting(
             title = stringResource(Res.string.source_opensubsonic),
@@ -172,7 +170,6 @@ internal fun ScrobblerSettingsContent(
             title = stringResource(Res.string.source_local),
             checked = local,
             onCheckedChange = onLocalChange,
-            summary = sourceSummary,
         )
     }
 
@@ -209,7 +206,16 @@ private fun SentTwiceDialog(
 ) = AlertDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(R.string.dialog_title_songs_sent_twice)) },
-    text = { Text(stringResource(R.string.dialog_body_songs_sent_twice, server, service)) },
+    text = {
+        Text(
+            stringResource(
+                R.string.dialog_body_songs_sent_twice,
+                server,
+                service,
+                stringResource(R.string.app_name)
+            )
+        )
+    },
     confirmButton = {
         // Stacked at the end, one under the other
         Column(horizontalAlignment = Alignment.End) {

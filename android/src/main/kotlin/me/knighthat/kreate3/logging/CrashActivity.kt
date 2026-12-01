@@ -188,7 +188,10 @@ private fun CrashContent(
         ) {
             Icon(
                 painter = painterResource(R.drawable.warning),
-                contentDescription = stringResource(R.string.semantic_app_crashed),
+                contentDescription = stringResource(
+                    R.string.semantic_app_crashed,
+                    stringResource(R.string.app_name)
+                ),
                 // A plain red, the theme's error color is pale in dark mode
                 tint = Color(0xFFE53935),
                 modifier = Modifier

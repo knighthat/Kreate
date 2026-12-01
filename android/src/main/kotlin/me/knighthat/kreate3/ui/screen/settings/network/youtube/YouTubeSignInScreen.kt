@@ -59,7 +59,7 @@ private fun SignInScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) = DetailScaffold(
     stringResource(
-        R.string.screen_title_sign_in_to_youtube,
+        R.string.sign_in_to,
         stringResource(Res.string.source_ytm)
     ), onBack, modifier, content = content
 )

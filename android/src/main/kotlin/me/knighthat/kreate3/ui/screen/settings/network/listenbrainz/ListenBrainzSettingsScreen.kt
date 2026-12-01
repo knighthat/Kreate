@@ -47,7 +47,6 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.scrobble.ListenBrainz
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
-import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSettingsContent
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSignOutDialog
@@ -58,9 +57,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
-
-/** The page of ListenBrainz where a signed in user finds their token. */
-private const val TOKEN_PAGE = "https://listenbrainz.org/settings/"
 
 /** What the row of Network settings that opens the ListenBrainz page says. */
 @Composable
@@ -96,7 +92,6 @@ fun ListenBrainzSettingsScreen(
     val waiting by viewModel.waiting.collectFlowAsState()
     val sending by viewModel.sending.collectFlowAsState()
     val signIn by viewModel.signIn.collectFlowAsState()
-    val openLink = rememberOpenLink()
 
     ListenBrainzSettingsContent(
         enabled = enabled,
@@ -111,7 +106,6 @@ fun ListenBrainzSettingsScreen(
         signIn = signIn,
         onSignIn = viewModel::signIn,
         onResetSignIn = viewModel::resetSignIn,
-        onOpenTokenPage = { openLink(TOKEN_PAGE) },
         onSignOut = viewModel::signOut,
         onSend = viewModel::send,
         onBack = onBack,
@@ -138,7 +132,6 @@ private fun ListenBrainzSettingsContent(
     signIn: SignInState,
     onSignIn: (String) -> Unit,
     onResetSignIn: () -> Unit,
-    onOpenTokenPage: () -> Unit,
     onSignOut: () -> Unit,
     onSend: () -> Unit,
     onBack: () -> Unit,
@@ -201,7 +194,6 @@ private fun ListenBrainzSettingsContent(
             state = signIn,
             onTyped = onResetSignIn,
             onSignIn = onSignIn,
-            onOpenTokenPage = onOpenTokenPage,
             onDismiss = close,
         )
     }
@@ -225,7 +217,6 @@ private fun TokenDialog(
     state: SignInState,
     onTyped: () -> Unit,
     onSignIn: (String) -> Unit,
-    onOpenTokenPage: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     // Not saved with the screen's state, it is a credential
@@ -247,7 +238,7 @@ private fun TokenDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_sign_in_to, service)) },
+        title = { Text(stringResource(R.string.sign_in_to, service)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.dialog_body_sign_in_to_listenbrainz, service))
@@ -262,9 +253,6 @@ private fun TokenDialog(
                     supportingText = error?.let { { Text(it) } },
                     textObfuscationMode = TextObfuscationMode.Hidden,
                 )
-                TextButton(onClick = onOpenTokenPage) {
-                    Text(stringResource(R.string.action_get_token))
-                }
             }
         },
         confirmButton = {
@@ -297,7 +285,6 @@ private fun ListenBrainzSettingsPreview() = PreviewTheme {
         signIn = SignInState.Idle,
         onSignIn = {},
         onResetSignIn = {},
-        onOpenTokenPage = {},
         onSignOut = {},
         onSend = {},
         onBack = {},

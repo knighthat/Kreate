@@ -138,7 +138,7 @@
     <string name="action_copy">Copy</string>
     <string name="action_export">Export</string>
     <!-- Row of a song's menu: writes the downloaded song to a file the user picks the place of -->
-    <string name="menu_export">Export</string>
+    <string name="menu_export">Export to file</string>
     <string name="action_download_all">Download all</string>
     <string name="action_select">Select</string>
     <string name="action_clear_all">Clear all</string>
@@ -149,8 +149,6 @@
     <string name="action_download_and_install">Download &amp; install</string>
     <!-- Never offers this version of the app again on its own -->
     <string name="action_ignore_this_version">Ignore this version</string>
-    <!-- Opens the web page that shows the user token -->
-    <string name="action_get_token">Get token</string>
     <!-- On a message about an unverified email address: opens the account's web page to verify it -->
     <string name="action_verify">Verify</string>
 </resources>

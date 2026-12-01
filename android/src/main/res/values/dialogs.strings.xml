@@ -152,12 +152,10 @@
     <string name="dialog_body_update_available">Version %1$s is out, you have %2$s.</string>
     <!-- Title of the dialog shown while an update downloads and installs. %1$s is the new version, e.g. 3.1.0 -->
     <string name="dialog_title_updating">Updating to %1$s</string>
-    <!-- %1$s is a service, e.g. ListenBrainz -->
-    <string name="dialog_title_sign_in_to">Sign in to %1$s</string>
     <string name="dialog_body_sign_in_to_listenbrainz">Paste the user token shown on your %1$s settings page.</string>
     <!-- A "listen" is one entry of a listening history: a song the user played -->
     <string name="dialog_title_songs_sent_twice">Songs may be sent twice</string>
-    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "ListenBrainz" -->
-    <string name="dialog_body_songs_sent_twice">Kreate reports your plays to %1$s, which can pass them on to %2$s. If Kreate sends them there too, each song may show up twice.</string>
+    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "ListenBrainz"; %3$s is this app's name -->
+    <string name="dialog_body_songs_sent_twice">%3$s reports your plays to %1$s, which can pass them on to %2$s. If %3$s sends them there too, each song may show up twice.</string>
     <string name="dialog_body_sign_out_of_scrobbler">Listens not sent yet are deleted. You can sign in again any time.</string>
 </resources>
