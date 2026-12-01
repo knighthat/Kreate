@@ -246,7 +246,9 @@ fun PlayerScreen(
     val item = state.current
 
     var panel by rememberSaveable { mutableStateOf<PlayerPanel?>(null) }
-    var areControlsShown by remember { mutableStateOf(false) }
+    // Pressed open or closed by the viewer; a paused song keeps the controls up regardless
+    var isRevealed by remember { mutableStateOf(false) }
+    val areControlsShown = isRevealed || !state.isPlaying
     // Counts the keys pressed, each one puts off hiding the controls
     var presses by remember { mutableIntStateOf(0) }
     // The panel just closed, its button gets the cursor back
@@ -318,10 +320,14 @@ fun PlayerScreen(
             else -> rootFocus.requestFocus()
         }
     }
-    LaunchedEffect(areControlsShown, presses, state.isPlaying, panel) {
-        if (!areControlsShown || !state.isPlaying || panel != null) return@LaunchedEffect
+    // Pausing opens the controls for good; they hide again 5 s after playing resumes
+    LaunchedEffect(state.isPlaying) {
+        if (!state.isPlaying) isRevealed = true
+    }
+    LaunchedEffect(isRevealed, presses, state.isPlaying, panel) {
+        if (!isRevealed || !state.isPlaying || panel != null) return@LaunchedEffect
         delay(CONTROLS_TIMEOUT)
-        areControlsShown = false
+        isRevealed = false
     }
 
     // Without background playback, the music and its queue go with the screen
@@ -337,16 +343,16 @@ fun PlayerScreen(
             onEmpty()
     }
 
-    BackHandler(enabled = isNextUpShown || panel != null || areControlsShown) {
+    BackHandler(enabled = isNextUpShown || panel != null || (isRevealed && state.isPlaying)) {
         val open = panel
         if (isNextUpShown) {
             isNextUpClosed = true
         } else if (open != null) {
             closedPanel = open
             panel = null
-            areControlsShown = true
+            isRevealed = true
         } else {
-            areControlsShown = false
+            isRevealed = false
         }
     }
 
@@ -365,7 +371,7 @@ fun PlayerScreen(
                 if (areControlsShown || panel != null || isNextUpShown || it.key !in REVEAL_KEYS)
                     return@onPreviewKeyEvent false
                 revealedSideways = it.key == Key.DirectionLeft || it.key == Key.DirectionRight
-                areControlsShown = true
+                isRevealed = true
                 true
             }
             // Holds the cursor while nothing else is shown, so the keys come here

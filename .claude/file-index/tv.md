@@ -89,7 +89,8 @@ settings, playback and the player screen are built.
   end for a later song in play order (from the start for an earlier one, `horizontalPageSlide`).
   Previous is grayed out without a song before it (unless 3 s in, when it restarts the song),
   next without one after it (repeat-all counts); grayed buttons are skipped by the cursor (one
-  turning off while focused hands it to Play). Controls hidden until a direction or OK key (that
+  turning off while focused hands it to Play). Controls hidden until a direction or OK key, and
+  always shown while paused (that
   press only shows them, on the seek bar for Left/Right, else on Play/Pause), hidden again 5 s after
   the last key while playing or by
   Back: time + `SeekBar` (Up from the buttons; thickens with a knob on focus, Left/Right seek
