@@ -61,7 +61,8 @@ paths:
   Background
   playback (`TV_BACKGROUND_PLAYBACK`, off by default): off, leaving the player screen or the app
   with Home stops the music and empties the queue, so no media button resumes it; on, both keep
-  playing.
+  playing. Off, a start after the app was killed (the TV losing power, a crash) deletes the saved
+  queue instead of restoring it, so nothing is left for a media button either.
 - Sources have no on/off switches on TV: signing in turns the source on.
 - TV-only texts go in `tv/src/main/res/values/`; texts the phone has too belong in `:composeApp`
   (`strings.md`).

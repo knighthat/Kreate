@@ -27,6 +27,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -59,6 +60,12 @@ import kotlin.time.Duration.Companion.seconds
  * @param queued a saved song as the player queues it, like the session does with the songs added
  * to it; `null` leaves it out
  * @param ready suspends until [queued] can be asked, see [SongClips.await]
+ * @param restores whether the saved queue is put back when the player is made empty, asked once
+ * then. When it isn't, the saved queue is deleted instead, so it doesn't wait for a later start:
+ * KreateTV, with background playback off, keeps nothing a media button could play again.
+ * @param isEnabled [Preferences.PERSISTENT_QUEUE_ENABLED], given for a test
+ * @param settings the setting and [Preferences.PERSISTENT_QUEUE_SAVE_INTERVAL] as they change,
+ * given for a test
  */
 class PersistentQueue(
     private val player: Player,
@@ -68,6 +75,15 @@ class PersistentQueue(
     store: suspend (songId: String, origin: Origin) -> Unit = { _, _ -> },
     private val queued: (MediaItem) -> MediaItem? = { it.withSongUri() },
     private val ready: suspend () -> Unit = {},
+    private val restores: suspend () -> Boolean = { true },
+    private val isEnabled: () -> Boolean = { Preferences.PERSISTENT_QUEUE_ENABLED.value },
+    private val settings: () -> Flow<Pair<Boolean, Int>> = {
+        combine(
+            Preferences.PERSISTENT_QUEUE_ENABLED.state,
+            Preferences.PERSISTENT_QUEUE_SAVE_INTERVAL.state,
+            ::Pair,
+        )
+    },
 ) : Player.Listener {
 
     private val writer = QueueWriter(queue, store, writeScope) {
@@ -85,23 +101,23 @@ class PersistentQueue(
     private val restored = CompletableDeferred<Unit>()
 
     private val enabled: Boolean
-        get() = Preferences.PERSISTENT_QUEUE_ENABLED.value
+        get() = isEnabled()
 
     init {
         following = scope.launch {
             try {
-                if (enabled && player.mediaItemCount == 0) restore()
+                if (!restores()) {
+                    forget()
+                } else if (enabled && player.mediaItemCount == 0) {
+                    restore()
+                }
             } finally {
                 restored.complete(Unit)
             }
             known = uids(player.currentTimeline)
             player.addListener(this@PersistentQueue)
 
-            combine(
-                Preferences.PERSISTENT_QUEUE_ENABLED.state,
-                Preferences.PERSISTENT_QUEUE_SAVE_INTERVAL.state,
-                ::Pair,
-            ).collectLatest { (enabled, interval) ->
+            settings().collectLatest { (enabled, interval) ->
                 if (!enabled) return@collectLatest
                 // Catches up with what changed while it was off. The restored queue is saved again
                 // too: songs that couldn't be restored are gone, the places must match the player.
@@ -213,6 +229,18 @@ class PersistentQueue(
             items += item
         }
         return if (items.isEmpty()) null else Saved(items, start, position)
+    }
+
+    /** Deletes the saved queue, what the player has now is saved again when it is changed. */
+    private suspend fun forget() {
+        try {
+            queue.clear()
+            Logger.d(tag = TAG) { "The saved queue isn't wanted, deleted it" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(e, TAG) { "Couldn't delete the saved queue" }
+        }
     }
 
     /** Queues the [saved] songs. Nothing is restored if something was queued meanwhile. */

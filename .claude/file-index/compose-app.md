@@ -102,7 +102,8 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   binds `SongCaches` (`SongCaches.streamingOnly` keeps nothing, for TV). `SessionListeners.kt` —
   what a service runs beside a session's player (normalizer, recovery, history, persistent
   queue, queue extender, played-song recorder, scrobble recorder, changed song clips),
-  `release()` before the player.
+  `release()` before the player; `restoresQueue` (app's call, TV's follows background playback)
+  says whether the saved queue comes back or is deleted at start.
 - `playlist/` whole — `PlaylistCsv.kt`, `CreatedPlaylists.kt`, `PlaylistSong.kt` (`PlaylistSong` and
   `PlaylistToImport`), `PlaylistImporter.kt`, and `PlaylistImportNotifier.kt` (what an import tells
   the user; `PlaylistImportNotifications` implements it).

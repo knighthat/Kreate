@@ -52,6 +52,7 @@ import me.knighthat.kreate3.playback.QueueContinuationState
 import me.knighthat.kreate3.playback.SessionListeners
 import me.knighthat.kreate3.playback.SetContinuationCommand
 import me.knighthat.kreate3.playback.SongClips
+import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.tv.KreateActivity
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -113,7 +114,16 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
             it.applyTo(player)
             continuationState.set(continuation)
         }
-        listeners = SessionListeners(player, this, scope, writeScope, songClips::queued)
+        // Background playback off leaves nothing for a media button to play after a start that
+        // wasn't a close, like the TV losing power: the saved queue is deleted then
+        listeners = SessionListeners(
+            player, this, scope, writeScope,
+            restoresQueue = {
+                Preferences.awaitLoaded()
+                Preferences.TV_BACKGROUND_PLAYBACK.value
+            },
+            queued = songClips::queued
+        )
 
         return MediaSession.Builder(this, player)
             .setCallback(SessionCallback(scope, player))

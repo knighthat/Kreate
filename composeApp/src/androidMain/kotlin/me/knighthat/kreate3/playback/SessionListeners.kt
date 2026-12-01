@@ -46,6 +46,8 @@ import org.koin.core.component.get
  * @param context the service, failures are told in its language
  * @param scope the session's, on the main thread like the player
  * @param writeScope where the writes go, they may come after the player is released
+ * @param restoresQueue whether the saved queue comes back when the session starts, see
+ * [PersistentQueue]; asked once, it may wait for the settings
  * @param queued the item as the player queues it, `null` when it can't be
  */
 class SessionListeners(
@@ -53,6 +55,7 @@ class SessionListeners(
     context: Context,
     scope: CoroutineScope,
     writeScope: CoroutineScope,
+    restoresQueue: suspend () -> Boolean = { true },
     queued: (MediaItem) -> MediaItem?,
 ) : KoinComponent {
 
@@ -97,6 +100,7 @@ class SessionListeners(
             store = get<SongStore>()::storeInCatalog,
             queued = queued,
             ready = clips::await,
+            restores = restoresQueue,
         )
         // A start or end changed while its song is queued
         clipping = scope.launch { clips.current.filterNotNull().collect(player::applyClips) }

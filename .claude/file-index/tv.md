@@ -28,7 +28,9 @@ settings, playback and the player screen are built.
   `SessionListeners` (loudness, recovery, history, saved queue, queue extender, played songs);
   the app's own controller gets `PlayNextCommand` and `SetContinuationCommand`, items queue with
   `withSongUri` (no `ArtworkProvider`). No Auto library, voice, sleep timer, downloads or playback
-  resumption; closing the app (task removed) pauses and stops it.
+  resumption; closing the app (task removed) pauses and stops it. Its session's saved queue is
+  only restored while `TV_BACKGROUND_PLAYBACK` is on (`SessionListeners`' `restoresQueue`), else
+  deleted at start.
 - `KreateActivity.kt` — the only activity (leanback launcher). Shows `SplashScreen` from the first
   frame until `Preferences.awaitLoaded()`, then `KreateApp`. No `core-splashscreen`: the system
   splash didn't show on the TV, and holding the first frame with it left a transparent window.
