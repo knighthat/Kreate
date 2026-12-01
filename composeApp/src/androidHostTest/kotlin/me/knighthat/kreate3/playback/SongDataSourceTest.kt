@@ -42,6 +42,7 @@ import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -111,7 +112,12 @@ class SongDataSourceTest {
         caches.downloads.release()
     }
 
-    private fun read(song: QueuedSong, position: Long = 0): ByteArray {
+    /**
+     * Reads [song] from [position]. With [guess] no read crosses that byte of the song, so one
+     * ends exactly there: one reading past the length a reader was told goes on to the end, which
+     * would depend on how the bytes arrive.
+     */
+    private fun read(song: QueuedSong, position: Long = 0, guess: Int? = null): ByteArray {
         val source = factory.createDataSource()
         val out = ByteArrayOutputStream()
         try {
@@ -120,7 +126,9 @@ class SongDataSourceTest {
             )
             val buffer = ByteArray(8 * 1024)
             while (true) {
-                val read = source.read(buffer, 0, buffer.size)
+                val beforeGuess = guess?.let { it - position.toInt() - out.size() } ?: 0
+                val length = if (beforeGuess > 0) minOf(beforeGuess, buffer.size) else buffer.size
+                val read = source.read(buffer, 0, length)
                 if (read == C.RESULT_END_OF_INPUT) break
                 out.write(buffer, 0, read)
             }
@@ -321,7 +329,7 @@ class SongDataSourceTest {
      * A server converting a song as it sends it, like Navidrome does: whatever the first request
      * asks, it answers from the start, with a guess of the length, takes no ranges and ends the
      * stream short of the guess. Asked again, the file is whole: it sends the range asked, if
-     * [sendsRest].
+     * [sendsRest], or says there is none from the file's end on.
      */
     private class ConvertingServer(
         private val file: ByteArray,
@@ -368,6 +376,14 @@ class SongDataSourceTest {
             } else {
                 val (from, to) = checkNotNull(range).removePrefix("bytes=").split('-')
                     .let { it[0].toInt() to (it[1].toIntOrNull() ?: (file.size - 1)) }
+                if (from >= file.size) {
+                    head(
+                        "416 Range Not Satisfiable",
+                        "Content-Length: 0",
+                        "Content-Range: bytes */${file.size}",
+                    )
+                    return
+                }
                 val length = to - from + 1
                 head(
                     "206 Partial Content",
@@ -387,7 +403,7 @@ class SongDataSourceTest {
         ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
             address = it.address
 
-            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"))
+            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"), guess = 48 * 1024)
 
             // The reader keeps to the length it was first told
             assertArrayEquals(audio.copyOf(48 * 1024), read)
@@ -401,7 +417,7 @@ class SongDataSourceTest {
         ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
             address = it.address
 
-            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"))
+            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"), guess = 48 * 1024)
 
             assertArrayEquals(audio.copyOf(48 * 1024), read)
             assertEquals(listOf(null, "bytes=40960-"), it.ranges.toList())
@@ -413,10 +429,96 @@ class SongDataSourceTest {
         ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
             address = it.address
 
-            val read = read(QueuedSong(Origin.OPEN_SUBSONIC, "s1"), position = 32L * 1024)
+            val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+            val read = read(song, position = 32L * 1024, guess = 48 * 1024)
 
             assertArrayEquals(audio.copyOfRange(32 * 1024, 48 * 1024), read)
             assertEquals(listOf("bytes=32768-", "bytes=40960-"), it.ranges.toList())
+        }
+    }
+
+    @Test
+    fun aSongCutShortWhileConvertedIsWholeTheNextTime() {
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+            val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+            read(song, guess = 48 * 1024)
+
+            // The server has said how long the file really is meanwhile
+            assertNull(caches.cached(song))
+            assertArrayEquals(audio, read(song))
+            assertEquals(StreamQuality.HIGH, caches.cached(song))
+
+            address = null
+            assertArrayEquals(audio, read(song))
+        }
+    }
+
+    /** Reads only the start of [song], like a player that goes on to another part of it. */
+    private fun readStart(song: QueuedSong) {
+        val source = factory.createDataSource()
+        try {
+            source.open(DataSpec.Builder().setUri(song.uri.toString()).build())
+            source.read(ByteArray(8 * 1024), 0, 8 * 1024)
+        } finally {
+            source.close()
+        }
+    }
+
+    @Test
+    fun aCopyLeftAtTheGuessedLengthLearnsTheRealOne() {
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+            val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+            readStart(song)
+
+            // The server says the real length with the first part it is asked for
+            read(song, position = 40L * 1024)
+            assertArrayEquals(audio, read(song))
+        }
+    }
+
+    @Test
+    fun aDownloadOfASongBeingConvertedIsWhole() {
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+            val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+
+            download(song, StreamQuality.HIGH)
+
+            assertEquals(audio.size.toLong(), cachedIn(caches.downloads, song))
+            assertEquals(StreamQuality.HIGH, caches.downloaded(song))
+            assertArrayEquals(audio, read(song))
+            assertEquals(listOf(null, "bytes=40960-"), it.ranges.toList())
+        }
+    }
+
+    @Test
+    fun aDownloadDoesNotEndWhereAPartInTheCacheWasToldItWould() {
+        ConvertingServer(audio, guess = 48 * 1024, sent = 40 * 1024).use {
+            address = it.address
+            val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+            // Left in the cache with the guessed length
+            readStart(song)
+
+            download(song, StreamQuality.HIGH)
+
+            assertEquals(audio.size.toLong(), cachedIn(caches.downloads, song))
+            assertArrayEquals(audio, read(song))
+        }
+    }
+
+    @Test
+    fun aDownloadOfASongShorterThanItsGuessEndsAtItsEnd() {
+        ConvertingServer(audio, guess = 80 * 1024, sent = audio.size).use {
+            address = it.address
+            val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+
+            download(song, StreamQuality.HIGH)
+
+            assertEquals(StreamQuality.HIGH, caches.downloaded(song))
+            assertArrayEquals(audio, read(song))
+            assertEquals(listOf(null, "bytes=65536-"), it.ranges.toList())
         }
     }
 

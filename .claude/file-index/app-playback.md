@@ -98,7 +98,9 @@ playback/
   cache → ResolvingDataSource → `StreamDataSource` (android/OpenSubsonic OkHttp, 403 → `refused`,
   server
   Content-Type → `answered`; a converting server's stream (`Accept-Ranges: none`) cut short of its
-  guessed length is asked for the rest at once; an http (s) stream unread for `REOPEN_AFTER_MS` 30 s
+  guessed length is asked for the rest at once; a `Content-Range` size goes to
+  `SongCaches.lengthen`; the downloader's upstream is told no guessed length (`tellsGuess`,
+  `WholeSizesCache`); an http (s) stream unread for `REOPEN_AFTER_MS` 30 s
   is reopened at
   its read position before the next read); router sets the `CacheCopies` copy as DataSpec key +
   customData,
@@ -106,7 +108,8 @@ playback/
 - `SongCaches.kt` — the two SimpleCaches (streamed cache in cacheDir, downloads in noBackupFilesDir,
   no eviction); `caching` (size 0 = off: the router streams without the cache, what it kept is
   cleared at start), `clear()`; `copies(song)` (quality → whole?), `cached`, `cachedSongs`,
-  `downloaded`, `drop`/`dropAll`, `cachedLength`, `changed` flow (copy whole/dropped, for badges).
+  `downloaded`, `drop`/`dropAll`, `cachedLength`, `lengthen` (raises a copy's kept length to the
+  size the server says, past its guess), `changed` flow (copy whole/dropped, for badges).
   `SongDataSource.kt` also has `downloadDataSourceFactory` (the downloader's upstream).
 - `ReadOnlyCache.kt` — `Cache` delegate whose writes/removals/release throw; playback reads
   `downloads` through it.

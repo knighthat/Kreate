@@ -122,10 +122,26 @@ failed every time. `StreamDataSource` asks for the rest of such a stream itself,
 stream that gave something. With it, cold Opus at Medium starts in about 5 s without an error,
 direct or cached (emulator, 2026-11-30).
 
+The cache keeps the first length it is told, the guess. The 206 that follows says the real size in
+`Content-Range`: `StreamDataSource` passes it to `SongCaches.lengthen`, which only ever raises a
+kept length (without it, a 4:53 song lost its last 12 s, replays too). The play already going
+shows the guessed duration but plays to the end; replays show the real one (emulator,
+2026-11-30: 4:24 shown for 4:27, then 4:27 from the cache with no request). Removing the guess
+instead would leave a half-played copy without a length, which plays unseekable.
+
+A download ends at the first length it is told, so it is told none that may be a guess:
+`StreamDataSource` hides a guessed one (`tellsGuess`), and `WholeSizesCache` the size of a server
+song's cache copy that isn't whole. Its percentage stays unknown until it is done. The guess can
+also be longer than the file: the stream ends short of it, and the 416 to "the rest" is the end.
+On the emulator (2026-11-30) cold downloads at Medium finished whole both ways (one 7 % past the
+guess).
+
 ## Open
 
-- A song first played through the cache while the server converts it keeps the guessed length: the
-  copy ends that much early (a 4:53 song at Medium lost its last 12 s, replays too).
+- Downloads and cache copies that ended at a guess before these fixes, whole up to it, are never
+  asked about again.
+- A server that never takes ranges for converted songs (inferred, e.g. Navidrome's transcode cache
+  off) can't give the rest of a cut stream: a download fails instead of ending short.
 - OpenSubsonic songs without ReplayGain have no gain, and a row stored without gain is never
   re-asked.
 - Chunked (bounded-range) reading, if refusing `rangeSize` clients proves too strict.

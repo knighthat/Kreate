@@ -28,10 +28,14 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.HttpUtil
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.TransferListener
+import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheKeyFactory
+import androidx.media3.datasource.cache.ContentMetadata
+import androidx.media3.datasource.cache.DefaultContentMetadata
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import co.touchlab.kermit.Logger
 import me.knighthat.kreate3.constant.StreamQuality
@@ -70,7 +74,9 @@ fun songDataSourceFactory(
     copies: CacheCopies,
     directPlay: () -> Boolean = { Preferences.OPEN_SUBSONIC_DIRECT_PLAY.value },
 ): DataSource.Factory {
-    val network = streamDataSourceFactory(context, client, openSubsonic, youTube, resolver)
+    val network = streamDataSourceFactory(
+        context, client, openSubsonic, youTube, resolver, caches::lengthen
+    )
 
     // Read only, downloads are written by the downloader: any write would throw
     val downloadsCache = ReadOnlyCache(caches.downloads)
@@ -109,6 +115,10 @@ fun songDataSourceFactory(
  * has whole is read from there without streaming, which moves a cached song to the downloads;
  * what is streamed isn't kept in the cache.
  *
+ * A download ends at the size it is told, so it is told no guess: neither the one a server
+ * converting the song answers with, nor the one a part in the cache may be kept to
+ * ([WholeSizesCache]). Without a size it reads to the end of the song.
+ *
  * The clients are those of [songDataSourceFactory].
  */
 @OptIn(UnstableApi::class)
@@ -121,12 +131,14 @@ fun downloadDataSourceFactory(
     caches: SongCaches,
 ): DataSource.Factory {
     val cached = CacheDataSource.Factory()
-        .setCache(caches.cache)
+        .setCache(WholeSizesCache(caches.cache))
         .setCacheKeyFactory(keys)
         .setCacheWriteDataSinkFactory(null)
         .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         .setUpstreamDataSourceFactory(
-            streamDataSourceFactory(context, client, openSubsonic, youTube, resolver)
+            streamDataSourceFactory(
+                context, client, openSubsonic, youTube, resolver, tellsGuess = false
+            )
         )
     // The resolver streams the quality of the copy it is given
     return ResolvingDataSource.Factory(cached) { dataSpec ->
@@ -136,12 +148,33 @@ fun downloadDataSourceFactory(
     }
 }
 
+/** [cache] saying the size of a server's song only for a copy it has whole. */
+@OptIn(UnstableApi::class)
+private class WholeSizesCache(private val cache: Cache) : Cache by cache {
+
+    override fun getContentMetadata(key: String): ContentMetadata {
+        val metadata = cache.getContentMetadata(key)
+        if (QueuedSong.ofCacheKey(key)?.origin != Origin.OPEN_SUBSONIC) return metadata
+
+        val length = ContentMetadata.getContentLength(metadata)
+        return if (length >= 0 && cache.isCached(key, 0, length))
+            metadata
+        else
+            DefaultContentMetadata.EMPTY
+    }
+}
+
 /** The key of the copy read, set by [SongDataSource] and the downloader. */
 @OptIn(UnstableApi::class)
 private val keys =
     CacheKeyFactory { it.key ?: QueuedSong.of(it.uri)?.cacheKey ?: it.uri.toString() }
 
-/** Streams what [resolver] finds, see [StreamDataSource]. */
+/**
+ * Streams what [resolver] finds, see [StreamDataSource].
+ *
+ * @param sized hears of the size of a whole file the server said, by the key of the copy read
+ * @param tellsGuess whether a length the server only guesses is told to the reader
+ */
 @OptIn(UnstableApi::class)
 private fun streamDataSourceFactory(
     context: Context,
@@ -149,6 +182,8 @@ private fun streamDataSourceFactory(
     openSubsonic: Call.Factory,
     youTube: Call.Factory,
     resolver: DataSourceResolver,
+    sized: (key: String, length: Long) -> Unit = { _, _ -> },
+    tellsGuess: Boolean = true,
 ): DataSource.Factory {
     val app = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(client))
     val server = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(openSubsonic))
@@ -160,6 +195,8 @@ private fun streamDataSourceFactory(
                 server = server.createDataSource(),
                 youTube = youTubeStreams.createDataSource(),
                 resolver = resolver,
+                sized = sized,
+                tellsGuess = tellsGuess,
             )
         },
         resolver,
@@ -251,9 +288,16 @@ private class SongDataSource(
  * connection without a word, so the read would hang until the read timeout or the stall limit.
  *
  * A server converting a song as it sends it can only guess its length, and takes no ranges
- * meanwhile. A guess short of the song cuts the stream off just before it: the rest is asked for
- * at once. Left to the player, its Ogg reader looks for the song's end there and asks from the
- * middle of a page, which through the cache, kept to the guessed length, fails every retry.
+ * meanwhile. A guess short of the song cuts the stream off just before it, a longer one leaves
+ * the stream short of the guess: the rest is asked for at once, and there may be none. Left to
+ * the player, its Ogg reader looks for the song's end near the guess and asks from the middle of
+ * a page, which through the cache, kept to the guessed length, fails every retry.
+ *
+ * Asked for a part once it has the whole song, the server says its real size: [sized] hears of
+ * it, so the cache doesn't go on keeping to the guess.
+ *
+ * A guess is told as the length only with [tellsGuess]: the player needs it to seek, a download
+ * would end there.
  */
 @OptIn(UnstableApi::class)
 private class StreamDataSource(
@@ -261,6 +305,8 @@ private class StreamDataSource(
     private val server: DataSource,
     private val youTube: DataSource,
     private val resolver: DataSourceResolver,
+    private val sized: (key: String, length: Long) -> Unit,
+    private val tellsGuess: Boolean,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) : DataSource {
 
@@ -297,7 +343,8 @@ private class StreamDataSource(
         val scheme = dataSpec.uri.scheme
         reopenable = dataSpec.takeIf { scheme == "http" || scheme == "https" }
         lastReadAt = now()
-        return length
+        val isHidden = !tellsGuess && isLengthGuessed && dataSpec.length == C.LENGTH_UNSET.toLong()
+        return if (isHidden) C.LENGTH_UNSET.toLong() else length
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
@@ -321,21 +368,28 @@ private class StreamDataSource(
                 "${(spec.customData as? QueuedSong)?.id} was cut short of its guessed length at " +
                         "$bytesRead, asking for the rest"
             }
-            openAgain(source, spec)
-            // Nothing more to send, the failure stands
-            source.read(buffer, offset, length)
-                .takeUnless { it == C.RESULT_END_OF_INPUT }
-                ?: throw e
+            if (openAgain(source, spec) == 0L) {
+                // The server says the song ends right there, its guess was longer than the song
+                C.RESULT_END_OF_INPUT
+            } else {
+                // Nothing sent after all, the failure stands
+                source.read(buffer, offset, length)
+                    .takeUnless { it == C.RESULT_END_OF_INPUT }
+                    ?: throw e
+            }
         }
         if (read > 0) bytesRead += read
         lastReadAt = now()
         return read
     }
 
-    /** Goes on with the stream of [spec] on [source] from where it is. */
-    private fun openAgain(source: DataSource, spec: DataSpec) {
+    /**
+     * Goes on with the stream of [spec] on [source] from where it is, and returns the length
+     * [source] opened with.
+     */
+    private fun openAgain(source: DataSource, spec: DataSpec): Long {
         source.close()
-        open(source, spec.subrange(bytesRead), spec.customData as? QueuedSong)
+        return open(source, spec.subrange(bytesRead), spec.customData as? QueuedSong)
     }
 
     private fun open(source: DataSource, dataSpec: DataSpec, song: QueuedSong?): Long {
@@ -351,6 +405,9 @@ private class StreamDataSource(
         if (song?.origin == Origin.OPEN_SUBSONIC) {
             isLengthGuessed = source.header(ACCEPT_RANGES) == "none"
             resolver.answered(song, source.header(CONTENT_TYPE))
+            val size = HttpUtil.getDocumentSize(source.header(CONTENT_RANGE))
+            val key = dataSpec.key
+            if (size != C.LENGTH_UNSET.toLong() && key != null) sized(key, size)
         }
         return length
     }
@@ -382,6 +439,7 @@ private class StreamDataSource(
 
         private const val HTTP_FORBIDDEN = 403
         private const val CONTENT_TYPE = "Content-Type"
+        private const val CONTENT_RANGE = "Content-Range"
         private const val ACCEPT_RANGES = "Accept-Ranges"
         private const val TAG = "StreamDataSource"
     }

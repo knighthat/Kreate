@@ -21,13 +21,16 @@ package me.knighthat.kreate3.playback
 import android.content.Context
 import android.os.Process
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.ContentMetadata
+import androidx.media3.datasource.cache.ContentMetadataMutations
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -57,6 +60,8 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
     )
 
     companion object {
+
+        private const val TAG = "SongCaches"
 
         /**
          * Caches for an app that keeps no songs, like the TV's: what is streamed isn't kept and
@@ -118,6 +123,24 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
     fun cachedLength(song: QueuedSong): Long? =
         ContentMetadata.getContentLength(cache.getContentMetadata(song.cacheKey))
             .takeIf { it >= 0 && cache.getCachedSpans(song.cacheKey).isNotEmpty() }
+
+    /**
+     * Keeps [length] as the size of the file [cache] keeps parts of under [key], if it is longer
+     * than the one kept: a server converting a song can only guess its size, short of it at times,
+     * and a copy kept to the guess ends early. Nothing happens to a copy without a size.
+     */
+    fun lengthen(key: String, length: Long) {
+        try {
+            val kept = ContentMetadata.getContentLength(cache.getContentMetadata(key))
+            if (kept == C.LENGTH_UNSET.toLong() || length <= kept) return
+            val mutations = ContentMetadataMutations()
+            ContentMetadataMutations.setContentLength(mutations, length)
+            cache.applyContentMetadataMutations(key, mutations)
+        } catch (e: Exception) {
+            // The song plays on, the next answer says the size again
+            Logger.w(e, TAG) { "Couldn't keep the length of $key" }
+        }
+    }
 
     /**
      * The copies [cache] keeps of [song], one for each quality it was read in through the cache
