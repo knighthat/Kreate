@@ -63,9 +63,8 @@ same code works). `bump.sh beta` raises N.
 
 ## Platforms
 
-GitHub and Patreon ship the universal APK and the four ABI APKs; the `foss` flavor (F-Droid and
-other
-stores) ships the universal one only.
+Every platform's release has the universal APK and the four ABI APKs: `github` and `foss` on
+GitHub, `patreon` on GitLab.
 
 ## Steps
 

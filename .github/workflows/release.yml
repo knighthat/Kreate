@@ -2,8 +2,8 @@
 # (vX.Y.Z-alpha.N, vX.Y.Z-beta.N, any suffix) start nothing and a manual run refuses them:
 #   tag      picks the tag: the pushed one, or on a manual run the given one or else the latest
 #            stable tag
-#   build    one job per platform, in parallel: github (universal and its four ABIs, ABI splits of
-#            one variant) and foss (its universal APK; the ABI APKs it also makes aren't released)
+#   build    one job per platform, in parallel: github and foss, each its universal APK and the
+#            four ABI APKs (ABI splits of one variant)
 #   release  the release named after the tag, every APK attached, the body from the github
 #            flavor's notes (android/src/github/res/raw/changelog.json, bump.sh writes it); the
 #            fastlane changelog holds foss's notes for F-Droid
@@ -93,20 +93,22 @@ jobs:
       # One failed APK stops the others: no release would be made anyway
       fail-fast: true
       # The platforms of android/build.gradle.kts, capitalized as in the task names, and the APKs each
-      # one releases: github every ABI, foss only the universal APK
+      # one releases
       matrix:
         include:
           - platform: Github
             apks: kreate-universal.apk kreate-armv7.apk kreate-arm64.apk kreate-x86.apk kreate-x86_64.apk
           - platform: Foss
-            apks: kreate-foss-universal.apk
+            apks: >-
+              kreate-foss-universal.apk kreate-foss-armv7.apk kreate-foss-arm64.apk
+              kreate-foss-x86.apk kreate-foss-x86_64.apk
     name: build (${{ matrix.platform }})
     env:
       PRODUCTION_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
       PRODUCTION_KEY_PASSWORD: ${{ secrets.PROD_KEY_PASSWORD }}
     steps:
       # Under nektos/act nothing is built: every step up to the upload is skipped and phony APKs of the
-      # same names stand in, so the release job still finds all six
+      # same names stand in, so the release job still finds all ten
       - uses: actions/checkout@v7
         if: ${{ !env.ACT }}
         with:
@@ -220,7 +222,7 @@ jobs:
       - name: Release notes
         run: |
           ls -l dist
-          test "$(ls dist/*.apk | wc -l)" = 6
+          test "$(ls dist/*.apk | wc -l)" = 10
           # The github flavor's notes, which bump.sh writes for every stable release
           FILE=android/src/github/res/raw/changelog.json
           if [ ! -f "$FILE" ] || [ "$(jq -r .version "$FILE")" != "${TAG#v}" ]; then

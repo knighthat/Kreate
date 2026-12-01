@@ -159,4 +159,4 @@ and the other builds don't show it at all (maintainer). Every
 platform ships the merged translations of `android/src/crowdin/res/values-*` (a resource dir of `main`),
 patreon's own texts' translations sit in `android/src/patreon/res/values-*`. APKs are
 `android/build/outputs/apk/<platform>/<type>/kreate-<abi>.apk`, foss's `kreate-foss-<abi>.apk`
-(`<abi>` is `universal` or an architecture; foss releases only its universal APK).
+(`<abi>` is `universal` or an architecture; every one is released).
