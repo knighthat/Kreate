@@ -123,11 +123,6 @@ ui/component/ (shared composables; each file that draws something ends with its 
   cover-less rows: device albums; `ItemRow` draws `thumbnailOverlay` alone without the cover);
   `CoverIcon`/`CoverScrim` (the darkened cover with something white over it, also for
   `DownloadCoverOverlay`).
-- `CenteredPicker` (now in `ui/screen/search/SearchScreen.kt`) — generic LazyRow picker, each value
-  once (no looping — the maintainer rejected a pseudo-infinite list): selected item centered (snap),
-  neighbours scaled 0.75 / faded, ends have one side empty, tap slides an item to the middle; used
-  for the search origin in `SearchScreen` ConfigSheet. `Origin.label` (Local/YouTube/OpenSubsonic)
-  lives in `ItemParts.kt`.
 - `MiniPlayer.kt` (`PlaybackMiniPlayer`: own vertical `draggable` — up drives
   `PlayerSheetState.dragBy`/`settle`, down from a closed sheet slides+fades it, past half height or
   a fling calls `PlaybackController.stop()` = stop + clear queue; `MiniPlayerSpace`/

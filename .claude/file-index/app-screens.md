@@ -367,7 +367,9 @@ ui/screen/
   Close). Wired in
   `KreateApp` through `TabBar`'s `itemModifier`/`iconOverlay`; in foss (`BuildConfig.NON_FREE_NET`
   off) there is no view model, a hold only posts `status_not_available_in`.
-- search/ — `SearchScreen.kt` + `SearchViewModel.kt` (input, history, YouTube/server suggestions;
+- search/ — `SearchScreen.kt` + `SearchViewModel.kt` (one swiping row of source chips with faded
+  ends, the server's under its name, and input in the bottom bar, no mini player; history,
+  YouTube/server suggestions of every kind;
   the screen restores and saves `Preferences.SEARCH_ORIGIN`, falling back to LOCAL while the server
   is off), `SearchResultsScreen.kt` + `SearchResultsViewModel.kt`.
 - settings/ — one subpackage per page; shared bits stay at the root: `SettingsScreen.kt` (page

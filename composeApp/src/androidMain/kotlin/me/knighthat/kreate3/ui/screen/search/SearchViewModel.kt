@@ -42,7 +42,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.database.model.SearchHistory
 import me.knighthat.kreate3.database.repository.HistoryRepository
@@ -76,8 +75,8 @@ data class LiveSuggestions(val queries: List<String>, val items: List<Pair<Tab, 
 
 /**
  * Suggestions for the [text] being typed: the library items that match it and the earlier
- * searches that start with it, or what YouTube or the server suggests. The [origin], chosen in the
- * config, says where to look.
+ * searches that start with it, or what YouTube or the server suggests. The [origin], chosen on
+ * the screen, says where to look.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModel(
@@ -91,7 +90,6 @@ class SearchViewModel(
 ) : ViewModel() {
 
     private val _text = MutableStateFlow("")
-    private val _categories = MutableStateFlow(Tab.entries.toSet())
     private val _origin = MutableStateFlow(Origin.LOCAL)
 
     /** What the user typed so far. */
@@ -107,9 +105,6 @@ class SearchViewModel(
 
     /** Where the search looks. */
     val origin: StateFlow<Origin> = _origin.asStateFlow()
-
-    /** What the results show, each [Tab] stands for the kind of item it lists. */
-    val categories: StateFlow<Set<Tab>> = _categories.asStateFlow()
 
     val songs = results { songRepository.search(it).toMediaItems() }
 
@@ -188,9 +183,6 @@ class SearchViewModel(
     fun setOrigin(origin: Origin) {
         _origin.value = origin
     }
-
-    fun setCategory(category: Tab, enabled: Boolean) =
-        _categories.update { if (enabled) it + category else it - category }
 
     private fun <T : Any> results(search: (String) -> Flow<PagingData<T>>): Flow<PagingData<T>> =
         combine(query, _origin, ::Pair)

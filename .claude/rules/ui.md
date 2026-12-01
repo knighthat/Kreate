@@ -42,7 +42,10 @@ charts: `.claude/docs/charts.md`.
   draws the mini player **on top of that bar**, like the home screens: its scaffold's `bottomBar` is
   `Column { PlaybackMiniPlayer(rememberMiniPlayerSpace()); bar }`, its route is `false` in
   `Route.hasMiniPlayer` and `showsMessages` (`KreateApp.kt`) and it has its own `MessageHost` as
-  `snackbarHost`. Never lift the bar above the mini player.
+  `snackbarHost`. Never lift the bar above the mini player. Search is the exception: no mini
+  player, its source chips are there (one selected at a time, in one row that swipes sideways and
+  fades at an end with more past it, and scrolls the selected one into view), and no config sheet;
+  its search button is the text box's trailing icon (maintainer, 2026-11-30).
 - Flows are collected with `collectAsStateWithLifecycle()`, never `collectAsState()`, except the
   lifecycle's own `currentStateFlow` (`KreateApp.kt`, `Messages.kt`), which must keep collecting.
 - A composable reads strings from `LocalResources.current` (`resources.getString`, or a helper

@@ -52,7 +52,6 @@ import me.knighthat.kreate3.database.repository.HistoryRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
-import me.knighthat.kreate3.ui.navigation.Tab
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -269,17 +268,6 @@ class SearchViewModelTest {
 
         assertEquals(listOf("queen", "quiet riot"), viewModel.recentSearches.value.map { it.query })
         assertEquals("qu", history.prefixes.last())
-    }
-
-    @Test
-    fun categoriesAreTurnedOnAndOff() {
-        assertEquals(Tab.entries.toSet(), viewModel.categories.value)
-
-        viewModel.setCategory(Tab.ALBUMS, false)
-        viewModel.setCategory(Tab.ARTISTS, false)
-        viewModel.setCategory(Tab.ALBUMS, true)
-
-        assertEquals(setOf(Tab.SONGS, Tab.ALBUMS, Tab.PLAYLISTS), viewModel.categories.value)
     }
 
     private companion object {

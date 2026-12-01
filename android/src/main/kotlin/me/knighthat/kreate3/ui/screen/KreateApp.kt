@@ -251,8 +251,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
 
 /**
  * Whether the screen gets the [MiniPlayer] at the bottom of the window while something plays.
- * Settings pages don't, they aren't about the music. Search places it above its search bar, and
- * search results and the new playlist screen above their own bars.
+ * Settings pages don't, they aren't about the music, nor does Search, whose source chips are
+ * where it would be. Search results and the new playlist screen place it above their own bars.
  */
 private val Route.hasMiniPlayer: Boolean
     get() = when (this) {
@@ -562,8 +562,10 @@ fun KreateApp(
                                                 onOpenAlbum = { topLevel.push(albumRoute(it)) },
                                                 onOpenArtist = { topLevel.push(artistRoute(it)) },
                                                 onOpenPlaylist = { topLevel.push(playlistRoute(it)) },
-                                                onSearch = { query, origin, tab ->
-                                                    topLevel.push(SearchResults(query, origin, tab))
+                                                onSearch = { query, origin ->
+                                                    topLevel.push(
+                                                        SearchResults(query, origin, Tab.SONGS)
+                                                    )
                                                 },
                                             )
                                         }

@@ -71,7 +71,6 @@
     <string name="section_header_changelog_changed">Changed</string>
     <string name="section_header_changelog_fixed">Fixed</string>
     <string name="section_header_source">Source</string>
-    <string name="section_header_look_for">Look for</string>
     <string name="section_header_today">Today</string>
     <string name="section_header_yesterday">Yesterday</string>
     <string name="section_header_date_range">Date range</string>
