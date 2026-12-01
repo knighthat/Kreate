@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -102,9 +103,9 @@ fun NextUpPill(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .widthIn(max = 320.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(10.dp))
             .background(Color.Black.copy(alpha = 0.6f))
-            .border(2.dp, outline, CircleShape)
+            .border(2.dp, outline, RoundedCornerShape(10.dp))
             .onPreviewKeyEvent { it.key in DIRECTION_KEYS }
             .clickable(
                 interactionSource = interactionSource,
