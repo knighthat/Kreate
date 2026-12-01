@@ -18,18 +18,10 @@
 
 package me.knighthat.kreate3.tv.ui.component
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,15 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-
-// How strong the fill of the selected value is, over the panel
-private const val SELECTED_FILL_ALPHA = 0.15f
 
 /**
  * A setting with one of several values: a [SettingsEntry] showing the [selected] one under its
@@ -113,49 +99,13 @@ fun <T> SettingsChoice(
     }
 }
 
-/**
- * One value of a [SettingsChoice]: the whole row is filled while selected, and outlined while it
- * has the cursor.
- */
+/** One value of a [SettingsChoice]. */
 @Composable
 private fun Option(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    val colors = MaterialTheme.colorScheme
-    val content by animateColorAsState(
-        if (isSelected || isFocused)
-            colors.onSurface
-        else
-            colors.onSurface.copy(alpha = UNSELECTED_ALPHA)
-    )
-    val fill by animateColorAsState(
-        if (isSelected) colors.onSurface.copy(alpha = SELECTED_FILL_ALPHA) else Color.Transparent
-    )
-    val outline by animateColorAsState(if (isFocused) colors.onSurface else Color.Transparent)
-    val shape = RoundedCornerShape(12.dp)
-
-    Text(
-        text = label,
-        color = content,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(fill)
-            .border(2.dp, outline, shape)
-            .selectable(
-                selected = isSelected,
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.RadioButton,
-                onClick = onClick
-            )
-            .padding(horizontal = 16.dp, vertical = 16.dp)
-    )
+) = SelectableRow(isSelected, onClick, modifier) { color ->
+    Text(label, color = color, style = MaterialTheme.typography.titleMedium)
 }

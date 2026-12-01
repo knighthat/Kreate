@@ -21,4 +21,6 @@
     <string name="action_search">Search</string>
     <string name="action_clear">Clear</string>
     <string name="action_sign_in">Sign in</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_sign_out">Sign out</string>
 </resources>

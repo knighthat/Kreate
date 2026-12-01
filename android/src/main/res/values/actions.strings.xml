@@ -23,7 +23,6 @@
     <string name="action_save">Save</string>
     <string name="action_save_changes">Save changes</string>
     <string name="action_discard_changes">Discard changes</string>
-    <string name="action_cancel">Cancel</string>
     <!-- On a warning about turning a switch on: turns it on despite the warning -->
     <string name="action_enable_anyway">Enable anyway</string>
     <!-- On a warning that songs may be sent to a service twice, by the music server and by the app: sends them from the app and stops telling the server what plays -->
@@ -35,7 +34,6 @@
     <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
     <string name="action_look_up">Look up</string>
     <string name="action_forget">Forget</string>
-    <string name="action_sign_out">Sign out</string>
     <string name="action_pick_backup">Pick backup</string>
     <string name="action_trust_new_certificate">Trust new certificate</string>
     <string name="action_not_now">Not now</string>

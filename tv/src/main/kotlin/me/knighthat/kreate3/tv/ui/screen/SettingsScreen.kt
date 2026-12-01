@@ -120,6 +120,7 @@ import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.provider.youtube.YouTubeAccountState
 import me.knighthat.kreate3.provider.youtube.isYouTubeSession
 import me.knighthat.kreate3.tv.R
 import me.knighthat.kreate3.tv.ui.component.EdgeClearBringIntoViewSpec
@@ -128,6 +129,7 @@ import me.knighthat.kreate3.tv.ui.component.SettingsChoice
 import me.knighthat.kreate3.tv.ui.component.SettingsEntry
 import me.knighthat.kreate3.tv.ui.component.SettingsSwitch
 import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
+import me.knighthat.kreate3.tv.ui.component.YouTubeAccountModal
 import me.knighthat.kreate3.tv.ui.component.verticalFadingEdges
 import me.knighthat.kreate3.tv.ui.component.verticalPageSlide
 import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
@@ -136,9 +138,12 @@ import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
 import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.component.sourceRes
+import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeAccountViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
 
 // How much of the screen the navigation takes, the page has the rest
 private const val NAVIGATION_WIDTH = 0.3f
@@ -386,6 +391,7 @@ private fun AccountsPage(
     onOpen: (SignInRow) -> Unit,
     rowModifier: (SignInRow) -> Modifier,
     firstRow: Modifier,
+    viewModel: YouTubeAccountViewModel = koinViewModel(),
 ) {
     val cookies by Secrets.YOUTUBE_COOKIES.collectAsStateWithLifecycle()
     val youTubeEnabled by Preferences.YOUTUBE_ACCOUNT_ENABLED.collectAsStateWithLifecycle()
@@ -395,20 +401,39 @@ private fun AccountsPage(
     val password by Secrets.OPEN_SUBSONIC_PASSWORD.collectAsStateWithLifecycle()
     val apiKey by Secrets.OPEN_SUBSONIC_API_KEY.collectAsStateWithLifecycle()
     val reportPlays by Preferences.OPEN_SUBSONIC_REPORT_PLAYS.collectAsStateWithLifecycle()
+    val account by viewModel.account.collectFlowAsState()
+    val channels by viewModel.channels.collectFlowAsState()
+    val pageId by viewModel.pageId.collectFlowAsState()
+    var isAccountOpen by rememberSaveable { mutableStateOf(false) }
 
-    // Signed in = the source is in use with a session or every credential of the way chosen
-    val youTubeSignedIn = youTubeEnabled && isYouTubeSession(cookies)
+    // Signed in = the source is in use with a session or every credential of the way chosen. A
+    // session YouTube ended needs signing in again
+    val youTubeSignedIn = youTubeEnabled && isYouTubeSession(cookies) &&
+            account != YouTubeAccountState.Ended
     val serverSignedIn = serverEnabled && when (auth) {
         OpenSubsonicAuth.PASSWORD -> username.isNotEmpty() && password.isNotEmpty()
         OpenSubsonicAuth.API_KEY -> apiKey.isNotEmpty()
     }
 
+    // Signed in, the row shows whose account it is and opens its channels and Sign out
     SettingsEntry(
         title = stringResource(Res.string.source_ytm),
-        summary = signInStatus(youTubeSignedIn),
-        onClick = { onOpen(SignInRow.YOUTUBE) },
+        summary = (account as? YouTubeAccountState.SignedIn)?.account?.name
+            ?.takeIf { youTubeSignedIn }
+            ?: signInStatus(youTubeSignedIn),
+        onClick = {
+            if (youTubeSignedIn) isAccountOpen = true else onOpen(SignInRow.YOUTUBE)
+        },
         modifier = firstRow.then(rowModifier(SignInRow.YOUTUBE))
     )
+    if (isAccountOpen && youTubeSignedIn)
+        YouTubeAccountModal(
+            channels = channels,
+            pageId = pageId,
+            onPick = viewModel::switchTo,
+            onSignOut = viewModel::signOut,
+            onDismiss = { isAccountOpen = false }
+        )
     SettingsEntry(
         title = openSubsonicName().asString(),
         summary = signInStatus(serverSignedIn),
@@ -544,7 +569,8 @@ private fun NetworkPage(firstRow: Modifier) {
     val youTubeEnabled by Preferences.YOUTUBE_ACCOUNT_ENABLED.collectAsStateWithLifecycle()
     val serverEnabled by Preferences.OPEN_SUBSONIC_ENABLED.collectAsStateWithLifecycle()
     // YouTube keeps one for signed in and one for signed out
-    val youTube = if (youTubeEnabled && isYouTubeSession(cookies))
+    val isSignedIn = youTubeEnabled && isYouTubeSession(cookies)
+    val youTube = if (isSignedIn)
         Preferences.YOUTUBE_QUALITY_WIFI_PREMIUM
     else
         Preferences.YOUTUBE_QUALITY_WIFI
@@ -557,8 +583,11 @@ private fun NetworkPage(firstRow: Modifier) {
     SettingsChoice(
         title = stringResource(Res.string.source_ytm),
         selected = youTubeQuality,
-        // Original needs the login for playback setting, which the TV doesn't have
-        options = StreamQuality.entries - StreamQuality.ORIGINAL,
+        // Original is only asked for in the session
+        options = if (isSignedIn)
+            StreamQuality.entries
+        else
+            StreamQuality.entries - StreamQuality.ORIGINAL,
         label = { stringResource(it.labelRes) },
         onSelect = { youTube.update(it) },
         modifier = firstRow

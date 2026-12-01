@@ -106,7 +106,9 @@ fun SideModal(
                 ) {
                     // Inside the overscan at the screen's edges, level with the page behind
                     Column(
-                        Modifier.padding(start = 32.dp, top = 27.dp, end = 48.dp, bottom = 27.dp)
+                        Modifier
+                            .fillMaxHeight()
+                            .padding(start = 32.dp, top = 27.dp, end = 48.dp, bottom = 27.dp)
                     ) {
                         content(close)
                     }

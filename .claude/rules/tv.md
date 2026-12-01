@@ -17,9 +17,9 @@ paths:
 - A button that can't be used is grayed out and the cursor skips it, never a dimmed button that
   takes the cursor and does nothing. One that turns off while it has the cursor hands it to a
   neighbour first (the player's previous/next give it to Play), or the cursor is lost.
-- Picking one of several values happens in a panel sliding in from the end (`SideModal`), never a
-  centered dialog; the selected value's whole row is filled (faint `onSurface`), without radio
-  buttons or check marks (maintainer, 2026-12-01).
+- Picking one of several values, or a question, happens in a panel sliding in from the end
+  (`SideModal`), never a centered dialog; the selected value's whole row is filled (faint
+  `onSurface`, `SelectableRow`), without radio buttons or check marks (maintainer, 2026-12-01).
 - Only the item with the cursor grows (the top tabs' text expands sideways); nothing else enlarges
   on focus.
 - Never the system keyboard: text is typed on `OnScreenKeyboard` into display-only boxes. Pick the

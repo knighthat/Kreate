@@ -57,6 +57,7 @@ import me.knighthat.kreate3.provider.HttpClientFactory
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
+import me.knighthat.kreate3.provider.youtube.YouTubeAccountStore
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.webPoTokens
@@ -89,6 +90,7 @@ import me.knighthat.kreate3.ui.screen.home.HomePlaylistsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeSongsViewModel
 import me.knighthat.kreate3.ui.screen.search.SearchResultsViewModel
 import me.knighthat.kreate3.ui.screen.search.SearchViewModel
+import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeAccountViewModel
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.android.get
@@ -187,6 +189,8 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     // Bring the likes of the sources into the library, like on the phone
                     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
                     single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
+                    // Who is signed in and which channel is acted as, the settings' account row
+                    single { YouTubeAccountStore(get(), get()) }
                 },
                 // Playing: the phone's player and controller, songs streamed and never kept, the
                 // lyrics of every source
@@ -226,6 +230,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     viewModelOf(::HomeAlbumsViewModel)
                     viewModelOf(::HomeArtistsViewModel)
                     viewModelOf(::HomePlaylistsViewModel)
+                    viewModelOf(::YouTubeAccountViewModel)
                 },
                 // What the album, artist and playlist pages' view models need
                 module {

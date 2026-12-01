@@ -14,7 +14,9 @@ settings, playback and the player screen are built.
   cache,
   128 MB disk cache in `cacheDir/image_cache`, `OpenSubsonicCoverFetcher` before the network
   fetcher. The library: `DatabasePlatform` + `databaseModule` (TV's own database),
-  `ProfileUserSync` as `ActiveUser`, `OpenSubsonicLibrary`/`YouTubeLibrary`, and what the home
+  `ProfileUserSync` as `ActiveUser`, `OpenSubsonicLibrary`/`YouTubeLibrary`, the
+  `YouTubeAccountStore` and the phone's `YouTubeAccountViewModel` (the settings' account row), and
+  what the home
   view models need: `KeptSongs.None`, a `CollectionSongs` giving no songs (only the phone's config
   sheet asks),
   `PlaylistImporter` with a silent `PlaylistImportNotifier`, `CreatedPlaylists`, the four
@@ -174,18 +176,32 @@ settings, playback and the player screen are built.
   icons (`tabs` picks which, all by default), same dimming and focus outline.
 - `ui/screen/SettingsScreen.kt` — the `Settings` route in two panes, page names at the
   start (30%, `surfaceContainer`; OK selects) and the selected page beside them, its rows scrolling
-  under its title. General: Background playback. Accounts: the two sign-ins and Report plays. UI:
+  under its title. General: Background playback. Accounts: the two sign-ins (signed in to YouTube
+  Music, its row shows the channel's name and opens `YouTubeAccountModal`; signed out or ended, it
+  opens the sign-in screen) and Report plays. UI:
   Theme (System, Light, Dark, Pitch black; the default Thumbnail shows as System), Contrast.
   Player: Radio from Songs / search, When a song fails, Even out loudness, Pause history, and under
   Lyrics the source, preferred timing and Always fetch lyrics. Network: each source's streaming
-  quality, the Wi-Fi (unmetered) one only; YouTube's signed in or out one, without Original. Only
+  quality, the Wi-Fi (unmetered) one only; YouTube's signed in one (with Original, which is asked
+  for in the session whatever Login for playback says, so nothing else is set) or signed out one.
+  Only
   Left/Right change panes; Back returns to the selected name, then leaves. The cursor starts on the
   selected name, or back from a sign-in screen on the row that opened it.
 - `ui/component/SettingsChoice.kt` — `SettingsChoice`: a `SettingsEntry` naming the selected value
   that opens a `SideModal` of the values (cursor on the selected one, its row filled; OK picks and
   closes).
-- `ui/component/SideModal.kt` — a `Dialog` window with a 420 dp panel sliding in from the end over
-  a scrim; Back, a tap outside or `close` slides it out, then `onDismiss`.
+- `ui/component/SideModal.kt` — a `Dialog` window with a 420 dp panel (full height, a column)
+  sliding in from the end over a scrim; Back, a tap outside or `close` slides it out, then
+  `onDismiss`.
+- `ui/component/SelectableRow.kt` — `SelectableRow`: a row of a `SideModal`, the whole row filled
+  while selected, outlined with the cursor; `SettingsChoice` and `YouTubeAccountModal` use it.
+- `ui/component/YouTubeAccountModal.kt` — the signed in YouTube Music account in a `SideModal`:
+  the account's channels on top (picture, name, handle; the one acted as filled, the cursor on it)
+  and Sign out right after the last channel, an entry like the channels' rows with its text in the
+  middle; it
+  asks first (Cancel and Sign out as the same kind of entries, Cancel has the cursor). One channel,
+  or the channels not known yet: only the question. Like the phone's channel picker and sign out
+  dialog.
 - `ui/component/SettingsRows.kt` — `SettingsEntry` (title over summary, opens something) and
   `SettingsSwitch` (flips in place, the surface's own colors): no fill, outline and brighter text on
   focus.
