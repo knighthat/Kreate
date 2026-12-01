@@ -95,8 +95,10 @@ settings, playback and the player screen are built.
   the last key while playing or by
   Back: time + `SeekBar` (Up from the buttons; thickens with a knob on focus, Left/Right seek
   10 s, Down back to Play), then previous (`previous()`), rewind/forward 10 s, play/pause,
-  next in the middle, Queue and Lyrics at the end (`PlayerButton`: white, dimmed, outline on
-  focus; Queue and Lyrics grow their label out on focus, `expand`). Queue/Lyrics split the screen
+  next in the middle, Repeat (off/one/all, `cycleRepeat()`) and Shuffle (on/off, `toggleShuffle()`)
+  at the start, Queue and Lyrics at the end (`PlayerButton`: white, dimmed, outline on
+  focus; Repeat, Shuffle, Queue and Lyrics grow their label out on focus, `expand`). Queue/Lyrics
+  split the screen
   (song on the left half, panel on the right) and keep the
   cursor until Back, which returns it to their button. `QueuePanel` (play order, current row
   undimmed + play icon, cursor starts there, OK jumps, `loadMore` at the end). Leaving the screen

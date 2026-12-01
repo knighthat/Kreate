@@ -14,6 +14,8 @@ paths:
   the surface's own colors, not the primary. Quick action buttons (`QuickActionButton`, over a
   detail page's list) are the exception: a dimmed icon that grows its label like a top tab and
   fills in (`onSurface` behind, `surface` text) while it has the cursor.
+  The player's Repeat and Shuffle are another exception: their icon and label turn `primary`
+  while the mode is on (Repeat One/All, Shuffle On), cursor or not (maintainer, 2026-12-01).
 - A button that can't be used is grayed out and the cursor skips it, never a dimmed button that
   takes the cursor and does nothing. One that turns off while it has the cursor hands it to a
   neighbour first (the player's previous/next give it to Play), or the cursor is lost.

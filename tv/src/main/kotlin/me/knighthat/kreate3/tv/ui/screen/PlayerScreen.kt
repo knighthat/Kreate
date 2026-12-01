@@ -97,6 +97,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -123,6 +124,8 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.error_lyrics_load
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.repeat
+import me.knighthat.kreate3.composeapp.resources.repeat_one
 import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_from
 import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_missing
 import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_unavailable
@@ -166,6 +169,7 @@ import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import me.knighthat.kreate3.composeapp.R as AppR
+import org.jetbrains.compose.resources.painterResource as resourcePainter
 
 private const val TAG = "PlayerScreen"
 
@@ -454,6 +458,8 @@ fun PlayerScreen(
             Controls(
                 playback = playback,
                 isPlaying = state.isPlaying,
+                repeatMode = state.repeatMode,
+                isShuffled = state.isShuffled,
                 hasPrevious = hasPrevious,
                 hasNext = hasNext,
                 playFocus = playFocus,
@@ -597,6 +603,8 @@ private fun NowPlaying(item: MediaItem?, cover: Any?, modifier: Modifier = Modif
 private fun Controls(
     playback: PlaybackController,
     isPlaying: Boolean,
+    repeatMode: RepeatMode,
+    isShuffled: Boolean,
     hasPrevious: Boolean,
     hasNext: Boolean,
     playFocus: FocusRequester,
@@ -648,6 +656,36 @@ private fun Controls(
         }
 
         Box(Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                PlayerButton(
+                    painter = resourcePainter(
+                        if (repeatMode == RepeatMode.ONE) Res.drawable.repeat_one else Res.drawable.repeat
+                    ),
+                    label = androidx.compose.ui.res.stringResource(
+                        when (repeatMode) {
+                            RepeatMode.OFF -> R.string.semantic_repeat_off
+                            RepeatMode.ONE -> R.string.semantic_repeat_one
+                            RepeatMode.ALL -> R.string.semantic_repeat_all
+                        }
+                    ),
+                    onClick = playback::cycleRepeat,
+                    expand = true,
+                    active = repeatMode != RepeatMode.OFF
+                )
+                PlayerButton(
+                    painter = painterResource(AppR.drawable.shuffle),
+                    label = androidx.compose.ui.res.stringResource(
+                        if (isShuffled) R.string.semantic_shuffle_on else R.string.semantic_shuffle_off
+                    ),
+                    onClick = playback::toggleShuffle,
+                    expand = true,
+                    active = isShuffled
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -773,7 +811,7 @@ private fun SeekBar(
  * fill. One that can [expand] grows its [label] out beside the icon while it has the cursor, like
  * a top bar tab, for icons that look alike. One that isn't [enabled] is grayed out and the cursor
  * skips it; turning off while it has the cursor (the queue ends), it hands the cursor to
- * [fallback].
+ * [fallback]. One that is [active] (a mode that's on) shows in the primary color.
  */
 @Composable
 private fun PlayerButton(
@@ -784,6 +822,31 @@ private fun PlayerButton(
     size: Dp = 56.dp,
     expand: Boolean = false,
     enabled: Boolean = true,
+    active: Boolean = false,
+    fallback: FocusRequester? = null,
+) = PlayerButton(
+    painter = painterResource(icon),
+    label = label,
+    onClick = onClick,
+    modifier = modifier,
+    size = size,
+    expand = expand,
+    enabled = enabled,
+    active = active,
+    fallback = fallback
+)
+
+/** The [PlayerButton] of an icon that is already a [painter], like a shared compose resource. */
+@Composable
+private fun PlayerButton(
+    painter: Painter,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 56.dp,
+    expand: Boolean = false,
+    enabled: Boolean = true,
+    active: Boolean = false,
     fallback: FocusRequester? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -794,6 +857,7 @@ private fun PlayerButton(
     val content by animateColorAsState(
         when {
             !enabled -> Color.White.copy(alpha = DISABLED_ALPHA)
+            active -> MaterialTheme.colorScheme.primary
             isFocused -> Color.White
             else -> Color.White.copy(alpha = UNSELECTED_ALPHA + 0.2f)
         }
@@ -816,7 +880,7 @@ private fun PlayerButton(
             .padding(horizontal = size / 4)
     ) {
         Icon(
-            painter = painterResource(icon),
+            painter = painter,
             contentDescription = if (isFocused && expand) null else label,
             tint = content,
             modifier = Modifier.size(size / 2)

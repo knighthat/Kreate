@@ -98,6 +98,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -119,6 +120,9 @@ import androidx.media3.common.MediaItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.repeat
+import me.knighthat.kreate3.composeapp.resources.repeat_one
 import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.RepeatMode
@@ -136,6 +140,7 @@ import me.knighthat.kreate3.ui.component.rememberSongThumbnails
 import me.knighthat.kreate3.ui.component.seekbar.SeekBar
 import me.knighthat.kreate3.ui.screen.detail.headerPaneWidth
 import me.knighthat.kreate3.ui.screen.detail.isSideBySide
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -1124,7 +1129,9 @@ private fun PlaybackControls(
         controller::next
     )
     ModeButton(
-        icon = if (repeatMode == RepeatMode.ONE) R.drawable.repeat_one else R.drawable.repeat,
+        icon = painterResource(
+            if (repeatMode == RepeatMode.ONE) Res.drawable.repeat_one else Res.drawable.repeat
+        ),
         description = when (repeatMode) {
             RepeatMode.OFF -> stringResource(R.string.semantic_repeat_off)
             RepeatMode.ONE -> stringResource(R.string.semantic_repeat_one)
@@ -1214,6 +1221,17 @@ internal fun ModeButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
     dimmed: Boolean = false,
+) = ModeButton(painterResource(icon), description, isOn, onClick, enabled, dimmed)
+
+/** The [ModeButton] of an icon that is already a [icon] painter, like a shared compose resource. */
+@Composable
+internal fun ModeButton(
+    icon: Painter,
+    description: String,
+    isOn: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    dimmed: Boolean = false,
 ) = Tooltip(description) {
     IconButton(onClick = onClick, enabled = enabled) {
         val tint = if (isOn)
@@ -1221,7 +1239,7 @@ internal fun ModeButton(
         else
             MaterialTheme.colorScheme.onSurfaceVariant
         Icon(
-            painter = painterResource(icon),
+            painter = icon,
             contentDescription = description,
             // A tint of its own, the button can't dim it while it is off
             tint = if (enabled && !dimmed) tint else tint.copy(alpha = DISABLED_ALPHA),

@@ -23,4 +23,11 @@
     <!-- %1$s is a counted time, e.g. "10 seconds", from the plural second -->
     <string name="semantic_fast_forward">Forward %1$s</string>
     <string name="semantic_now_playing">Now playing</string>
+    <!-- The player's repeat button, its label shows the mode: off, one song or the whole queue -->
+    <string name="semantic_repeat_off">Off</string>
+    <string name="semantic_repeat_one">One</string>
+    <string name="semantic_repeat_all">All</string>
+    <!-- The player's shuffle button, its label shows whether the queue plays in a random order -->
+    <string name="semantic_shuffle_on">On</string>
+    <string name="semantic_shuffle_off">Off</string>
 </resources>
