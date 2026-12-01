@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
@@ -234,7 +236,12 @@ internal fun LibraryPage(
     val isEmpty = choices.isEmpty() && stored.itemCount == 0 && live.isEmpty()
     LaunchedEffect(isEmpty) { onEmptyChange(isEmpty) }
 
+    val gridState = rememberLazyGridState()
+    // Cards by key, so the cursor can be handed to one that's on screen
+    val cardFocus = remember { mutableMapOf<Any, FocusRequester>() }
+
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(CARD_MIN_WIDTH),
         contentPadding = PaddingValues(
             start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
@@ -252,7 +259,24 @@ internal fun LibraryPage(
                 contentPadding.calculateTopPadding(),
                 contentPadding.calculateStartPadding(layoutDirection)
             )
-            // A target for the requester: it gives the cursor to the first item inside
+            // A target for the requester: at the top it gives the cursor to the first item, at
+            // the bottom to the first card of the last row, between to the first card of the row
+            // in the middle of what's on screen (the first item would scroll the page back up)
+            .focusProperties {
+                onEnter = {
+                    if (gridState.canScrollBackward) {
+                        val cards =
+                            gridState.layoutInfo.visibleItemsInfo.filter { it.key in cardFocus }
+                        val rows = cards.map { it.row }.distinct()
+                        // At the bottom, the last row
+                        val target =
+                            if (gridState.canScrollForward) rows.size / 2 else rows.lastIndex
+                        rows.getOrNull(target)
+                            ?.let { row -> cards.filter { it.row == row }.minBy { it.column } }
+                            ?.let { cardFocus.getValue(it.key).requestFocus() }
+                    }
+                }
+            }
             .focusGroup()
     ) {
         if (choices.isNotEmpty())
@@ -274,7 +298,9 @@ internal fun LibraryPage(
                     it,
                     tab.icon,
                     onClick = { open(it) },
-                    modifier = Modifier.animateItem()
+                    modifier = Modifier
+                        .animateItem()
+                        .focusRequester(cardFocus.getOrPut(it.mediaId) { FocusRequester() })
                 )
             }
         }
@@ -283,7 +309,9 @@ internal fun LibraryPage(
                 it,
                 tab.icon,
                 onClick = { open(it) },
-                modifier = Modifier.animateItem()
+                modifier = Modifier
+                    .animateItem()
+                    .focusRequester(cardFocus.getOrPut(it.liveKey) { FocusRequester() })
             )
         }
     }
