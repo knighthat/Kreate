@@ -55,7 +55,6 @@ import me.knighthat.kreate3.tv.ui.component.LocalOpenPlayer
 import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
 import me.knighthat.kreate3.tv.ui.component.MiniPlayer
 import me.knighthat.kreate3.tv.ui.component.PageFocus
-import me.knighthat.kreate3.tv.ui.component.SettingsModal
 import me.knighthat.kreate3.tv.ui.component.TopTab
 import me.knighthat.kreate3.tv.ui.component.horizontalPageSlide
 import me.knighthat.kreate3.tv.ui.navigation.Account
@@ -66,15 +65,15 @@ import me.knighthat.kreate3.tv.ui.navigation.Player
 import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.Search
 import me.knighthat.kreate3.tv.ui.navigation.SearchResults
+import me.knighthat.kreate3.tv.ui.navigation.Settings
 import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import org.koin.compose.koinInject
 
 /**
  * Everything KreateTV shows once the preferences are loaded: the theme, the top bar and the
- * screens, starting with [Home]. Settings is not a screen, it slides over the one shown. A screen
- * settings opens goes on top of the tab's and takes the whole screen, without the top bar; Back
- * returns to the tab.
+ * screens, starting with [Home]. [Settings] and the screens it opens go on top of the tab's and
+ * take the whole screen, without the top bar; Back returns to what was under them.
  */
 // Safe area of a TV's overscan: 5% of the screen
 private val SAFE_HORIZONTAL = 48.dp
@@ -105,7 +104,6 @@ fun KreateApp() {
     val backgroundPlayback by Preferences.TV_BACKGROUND_PLAYBACK.collectAsStateWithLifecycle()
     // Lives here so the search screen keeps it while another screen shows
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
     // Lives here so the discover page isn't asked for again after a page it opened closes
     val discover = remember { mutableStateOf<DiscoverState>(DiscoverState.Loading) }
 
@@ -193,6 +191,13 @@ fun KreateApp() {
                             entry<Account> {
                                 Box(Modifier.padding(contentPadding)) { AccountScreen() }
                             }
+                            entry<Settings> {
+                                SettingsScreen(
+                                    onOpen = { push(it) },
+                                    // Its panes run to the screen's edges
+                                    safePadding = safePadding
+                                )
+                            }
                             entry<YouTubeSignIn> {
                                 YouTubeSignInScreen(
                                     onDone = { backStack.remove(YouTubeSignIn) },
@@ -234,7 +239,7 @@ fun KreateApp() {
                                 backStack.add(tab.route)
                             }
                         },
-                        onSettingsClick = { isSettingsOpen = true },
+                        onSettingsClick = { push(Settings) },
                         // Back to the player while the music goes on outside it
                         miniPlayer = playing.current
                             ?.takeIf { backgroundPlayback }
@@ -251,13 +256,6 @@ fun KreateApp() {
             }
 
             DeviceWarning()
-
-            if (isSettingsOpen) {
-                SettingsModal(
-                    onDismiss = { isSettingsOpen = false },
-                    onOpen = { push(it) }
-                )
-            }
         }
     }
 }

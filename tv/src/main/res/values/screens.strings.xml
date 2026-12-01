@@ -22,4 +22,6 @@
     <string name="tab_search">Search</string>
     <string name="tab_discover">Discover</string>
     <string name="screen_discover_failed">Couldn\'t load Discover</string>
+    <!-- Name of a settings page: the sign-ins to YouTube Music and the user's music server -->
+    <string name="screen_title_accounts">Accounts</string>
 </resources>

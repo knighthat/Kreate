@@ -40,6 +40,9 @@ data class SearchResults(
 /** What the active profile has done and kept. */
 data object Account : Route
 
+/** The settings: their pages on the start side, the one selected beside them. */
+data object Settings : Route
+
 /** Google's sign in page, which signs the active profile in to YouTube Music. Opened from settings. */
 data object YouTubeSignIn : Route
 

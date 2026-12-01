@@ -94,7 +94,7 @@ enum class TopTab(
 /**
  * The top bar: the [TopTab]s at the start, then the [miniPlayer] set apart from them, and the
  * settings button at the end. A tab with the cursor expands into an outlined button with its text,
- * and the [selected] one's icon is undimmed while the others are dimmed. Settings opens no screen,
+ * and the [selected] one's icon is undimmed while the others are dimmed. Settings is not a tab,
  * so it is never selected.
  *
  * @param selected the tab being shown, `null` while none is

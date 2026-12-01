@@ -30,4 +30,7 @@
     <string name="screen_title_downloaded">Downloaded</string>
     <string name="screen_title_switch_profile">Switch profile</string>
     <string name="screen_title_sign_in">Sign in</string>
+    <string name="screen_title_general">General</string>
+    <string name="screen_title_player">Player</string>
+    <string name="screen_title_ui">UI</string>
 </resources>

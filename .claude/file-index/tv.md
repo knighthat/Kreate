@@ -2,7 +2,7 @@
 
 KreateTV, the Android TV app (`me.knighthat.kreate3.tv`). Dark window and splash whatever the
 system's mode, a TV is watched in the dark. Top bar, library navigation, search box, account cards,
-a settings panel, playback and the player screen are built.
+settings, playback and the player screen are built.
 
 - `KreateApplication.kt` — starts Koin: the global `CoroutineScope`, `AppDirectories`, a `Notifier`
   without system notifications, `preferencesModule`, `networkModule`, an `OpenSubsonicProvider`
@@ -36,13 +36,14 @@ a settings panel, playback and the player screen are built.
 - `ui/screen/KreateApp.kt` — `KreateTheme` (theme mode and contrast from `Preferences`), the top bar
   and a navigation3 `NavDisplay` over a plain back stack that starts at `Home`; a top tab replaces
   the
-  stack's one entry. Settings isn't a route: `SettingsModal` is shown over the screen. A screen it
-  opens is pushed on top of the tab's, full screen without the top bar (only a tab's screen has
-  it); Back pops it. Detail pages (`Detail`) are pushed the same way. Entries have the saveable
+  stack's one entry. `Settings` and the screens it opens are pushed on top of the tab's, full screen
+  without the top bar (only a tab's screen has it); Back pops them. Detail pages (`Detail`) are
+  pushed the same way. Entries have the saveable
   state and view model store decorators. Holds the discover state so it survives a detail page.
 - `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `SearchResults(query, origin)` (part of
-  the search tab, the top bar shows over it), `Account`, `YouTubeSignIn`,
-  `OpenSubsonicSignIn` opened from settings, `Player`, and `Detail(page)` wrapping the phone's route
+  the search tab, the top bar shows over it), `Account`, `Settings`,
+  `YouTubeSignIn` and `OpenSubsonicSignIn` opened from it, `Player`, and `Detail(page)` wrapping the
+  phone's route
   of an
   album, artist or playlist. Not `NavKey`/serializable: the
   back stack isn't saved.
@@ -171,13 +172,23 @@ a settings panel, playback and the player screen are built.
 - `ui/component/LibraryRail.kt` — `LibraryTab` (Discover, Songs, Albums, Artists, Playlists) as a
   column of
   icons (`tabs` picks which, all by default), same dimming and focus outline.
-- `ui/component/SettingsModal.kt` — a `Dialog` window with a panel sliding in from the end over a
-  scrim; Back or a tap outside slides it out. Entries (title over Signed in / Not signed in,
-  outline on focus, cursor starts on the first): YouTube Music and the OpenSubsonic server's name;
-  one slides the panel out, then opens its route (`onOpen`). Between and under them
-  `SettingsSwitch`es: Report plays to the server (`OPEN_SUBSONIC_REPORT_PLAYS`, only while the
-  server is used) and
-  Background playback (`TV_BACKGROUND_PLAYBACK`, summary says on/off behavior), flips in place.
+- `ui/screen/SettingsScreen.kt` — the `Settings` route in two panes, page names at the
+  start (30%, `surfaceContainer`; OK selects) and the selected page beside them, its rows scrolling
+  under its title. General: Background playback. Accounts: the two sign-ins and Report plays. UI:
+  Theme (System, Light, Dark, Pitch black; the default Thumbnail shows as System), Contrast.
+  Player: Radio from Songs / search, When a song fails, Even out loudness, Pause history, and under
+  Lyrics the source, preferred timing and Always fetch lyrics. Network: each source's streaming
+  quality, the Wi-Fi (unmetered) one only; YouTube's signed in or out one, without Original. Only
+  Left/Right change panes; Back returns to the selected name, then leaves. The cursor starts on the
+  selected name, or back from a sign-in screen on the row that opened it.
+- `ui/component/SettingsChoice.kt` — `SettingsChoice`: a `SettingsEntry` naming the selected value
+  that opens a `SideModal` of the values (cursor on the selected one, its row filled; OK picks and
+  closes).
+- `ui/component/SideModal.kt` — a `Dialog` window with a 420 dp panel sliding in from the end over
+  a scrim; Back, a tap outside or `close` slides it out, then `onDismiss`.
+- `ui/component/SettingsRows.kt` — `SettingsEntry` (title over summary, opens something) and
+  `SettingsSwitch` (flips in place, the surface's own colors): no fill, outline and brighter text on
+  focus.
 - `ui/component/MiniPlayer.kt` — the song playing as a top bar button, shown by `KreateApp` while
   background playback is on and the queue has a song: round cover turning (8 s a turn) while
   playing, keeping its angle when paused; title over artist; at most 30% of the screen wide;

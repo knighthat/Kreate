@@ -28,4 +28,18 @@
     <string name="constant_download_stage_failed">Failed</string>
     <string name="constant_opensubsonic_auth_password">Password</string>
     <string name="constant_opensubsonic_auth_api_key">API key</string>
+    <string name="constant_theme_mode_automatic">System</string>
+    <string name="constant_theme_mode_light">Light</string>
+    <string name="constant_theme_mode_dark">Dark</string>
+    <string name="constant_theme_mode_pitch_black">Pitch black</string>
+    <string name="constant_contrast_level_normal">Normal</string>
+    <string name="constant_contrast_level_medium">Medium</string>
+    <string name="constant_contrast_level_high">High</string>
+    <string name="constant_playback_failure_action_skip">Skip to the next song</string>
+    <string name="constant_playback_failure_action_retry_then_skip">Try again, then skip</string>
+    <string name="constant_playback_failure_action_retry_then_stop">Try again, then stop</string>
+    <string name="constant_playback_failure_action_stop">Stop</string>
+    <string name="constant_lyrics_sync_word">Word by word</string>
+    <string name="constant_lyrics_sync_line">Line by line</string>
+    <string name="constant_lyrics_sync_none">Plain text</string>
 </resources>

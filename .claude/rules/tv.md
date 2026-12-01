@@ -7,7 +7,8 @@ paths:
 
 ## Look
 
-- No filled backgrounds and no primary color to show selection. Unselected icons and text are
+- No filled backgrounds (but for a choice's selected row, below) and no primary color to show
+  selection. Unselected icons and text are
   dimmed (`onSurface` at `UNSELECTED_ALPHA`), selected ones are plain `onSurface`, and the item with
   the cursor gets an outline. Buttons only get an outline on focus (`ActionButton`). Switches use
   the surface's own colors, not the primary. Quick action buttons (`QuickActionButton`, over a
@@ -16,6 +17,9 @@ paths:
 - A button that can't be used is grayed out and the cursor skips it, never a dimmed button that
   takes the cursor and does nothing. One that turns off while it has the cursor hands it to a
   neighbour first (the player's previous/next give it to Play), or the cursor is lost.
+- Picking one of several values happens in a panel sliding in from the end (`SideModal`), never a
+  centered dialog; the selected value's whole row is filled (faint `onSurface`), without radio
+  buttons or check marks (maintainer, 2026-12-01).
 - Only the item with the cursor grows (the top tabs' text expands sideways); nothing else enlarges
   on focus.
 - Never the system keyboard: text is typed on `OnScreenKeyboard` into display-only boxes. Pick the
@@ -27,11 +31,14 @@ paths:
 
 ## Navigation
 
-- Settings isn't a route: `SettingsModal`, a `Dialog` panel sliding in from the end (window
-  animation and dim off, its own scrim). A screen it opens is pushed once the panel has slid out.
+- Settings is a route (`Settings`) in two panes: the pages' names at the start and, wider, the
+  selected page. OK on a name shows its page; only Left and Right change panes; Back returns from a
+  row to its page's name, then leaves. Coming back from a screen a row opened, the cursor is on that
+  row.
 - Only a tab's screen has the top bar; search results (`SearchResults`) count as the search tab's
-  and lay out like Home (rail + pages). Screens opened from settings, and the album, artist and
-  playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops them.
+  and lay out like Home (rail + pages). Settings, the screens opened from it, and the album, artist
+  and playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops
+  them.
 - The player (`Player`) is a full-screen route: starting a list (a song row or card, Play all,
   Shuffle) opens it through `LocalOpenPlayer`. With background playback on, the top bar's mini
   player (after the tabs, set apart) reopens it; off, there is nothing to reopen, the queue is gone.

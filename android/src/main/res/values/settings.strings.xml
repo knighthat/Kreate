@@ -27,7 +27,6 @@
     <string name="setting_header_albums">Albums</string>
     <string name="setting_header_artists">Artists</string>
     <string name="setting_header_playlists">Playlists</string>
-    <string name="setting_title_theme">Theme</string>
     <string name="setting_title_translate_language">Translate this language</string>
     <string name="setting_description_translate_language">Help finish its translation on Crowdin</string>
     <string name="setting_title_request_language">Request new language</string>
@@ -44,7 +43,6 @@
     <string name="setting_header_buffering">Buffering</string>
     <string name="setting_header_sleep_timer">Sleep timer</string>
     <string name="setting_header_history">History</string>
-    <string name="setting_header_lyrics">Lyrics</string>
     <string name="setting_header_picture_in_picture">Picture in picture</string>
     <string name="setting_description_picture_in_picture">Leaving the app shows the cover, or the lyrics, in a small window</string>
     <string name="setting_description_picture_in_picture_text_size">Text size relative to fullscreen lyrics</string>
@@ -140,7 +138,6 @@
     <string name="setting_title_second_button">Second button</string>
 
     <!-- UI -->
-    <string name="setting_title_contrast">Contrast</string>
     <string name="setting_title_icon_only">Icon only</string>
     <string name="setting_description_icon_only">Hide button labels</string>
     <string name="setting_title_playlist_initial">Playlist initial</string>
@@ -205,10 +202,8 @@
     <string name="setting_description_sync_artists_status_all">Shows all available artists</string>
 
     <!-- player -->
-    <string name="setting_title_radio_from_songs">Radio from Songs</string>
     <string name="setting_description_radio_from_tap_on">A tapped song plays with songs like it</string>
     <string name="setting_description_radio_from_tap_off">A tapped song plays with the songs below it</string>
-    <string name="setting_title_radio_from_search">Radio from search</string>
     <string name="setting_title_keep_the_queue">Keep the queue</string>
     <string name="setting_description_keep_the_queue">Pick up where you left off after the app closes</string>
     <string name="setting_title_fetch_more_songs">Fetch more songs</string>
@@ -217,7 +212,6 @@
     <string name="setting_title_save_interval">Save interval</string>
     <!-- %1$s is a duration with its unit, e.g. "30 seconds" (a counted plural). How often the playback queue is saved; "the song plays" = is being played -->
     <string name="setting_description_save_interval">Save queue every %1$s while the song plays</string>
-    <string name="setting_title_when_a_song_fails">When a song fails</string>
     <string name="setting_title_login_for_playback">Login for playback</string>
     <string name="setting_description_login_for_playback_never">Don\'t use login for playback</string>
     <string name="setting_description_login_for_playback_on_failure">Retry with login if failed</string>
@@ -226,8 +220,6 @@
     <!-- %1$s is a duration, e.g. "30 seconds". How long the app waits for a song to load before it reports a failure -->
     <string name="setting_description_give_up_loading_after">Wait %1$s before declaring a failure</string>
     <string name="setting_description_give_up_loading_after_off">Wait until the network times out</string>
-    <string name="setting_title_even_out_loudness">Even out loudness</string>
-    <string name="setting_description_even_out_loudness">Quiet and loud songs play at about the same volume</string>
     <string name="setting_description_target_loudness_status_disabled">Even out loudness is disabled</string>
     <string name="setting_title_target_loudness">Target loudness</string>
     <string name="setting_title_load_ahead">Load ahead</string>
@@ -239,16 +231,8 @@
     <string name="setting_description_keep_what_was_played">Seeking back up to %1$s doesn\'t load it again</string>
     <string name="setting_title_remove_button">Remove button</string>
     <string name="setting_title_add_button">Add button</string>
-    <string name="setting_title_pause_history">Pause history</string>
-    <string name="setting_description_pause_history_on">What you listen to isn\'t recorded</string>
-    <string name="setting_description_pause_history_off">Keeps track of what you listen to</string>
     <string name="setting_title_minimum_play_time">Minimum play time</string>
     <string name="setting_description_minimum_play_time">Minimum seconds played before adding to playback history</string>
-    <string name="setting_title_lyrics_source">Lyrics source</string>
-    <string name="setting_title_preferred_timing">Preferred timing</string>
-    <string name="setting_title_always_fetch_lyrics">Always fetch lyrics</string>
-    <string name="setting_description_always_fetch_lyrics_on">Lyrics are fetched every time they show</string>
-    <string name="setting_description_always_fetch_lyrics_off">Lyrics saved from the source show without fetching them again</string>
     <string name="setting_title_text_size">Text size</string>
     <string name="setting_title_tapping_an_album">Tapping an album</string>
     <string name="setting_title_tapping_an_artist">Tapping an artist</string>

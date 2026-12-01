@@ -1,0 +1,35 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<!-- Copies of the enum value names in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<resources>
+    <string name="constant_theme_mode_automatic">System</string>
+    <string name="constant_theme_mode_light">Light</string>
+    <string name="constant_theme_mode_dark">Dark</string>
+    <string name="constant_theme_mode_pitch_black">Pitch black</string>
+    <string name="constant_contrast_level_normal">Normal</string>
+    <string name="constant_contrast_level_medium">Medium</string>
+    <string name="constant_contrast_level_high">High</string>
+    <string name="constant_playback_failure_action_skip">Skip to the next song</string>
+    <string name="constant_playback_failure_action_retry_then_skip">Try again, then skip</string>
+    <string name="constant_playback_failure_action_retry_then_stop">Try again, then stop</string>
+    <string name="constant_playback_failure_action_stop">Stop</string>
+    <string name="constant_lyrics_sync_word">Word by word</string>
+    <string name="constant_lyrics_sync_line">Line by line</string>
+    <string name="constant_lyrics_sync_none">Plain text</string>
+</resources>

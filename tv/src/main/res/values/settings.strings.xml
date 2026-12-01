@@ -29,4 +29,10 @@
     <string name="setting_title_background_playback">Background playback</string>
     <string name="setting_description_background_playback_on">Music keeps playing after leaving the player or switching apps</string>
     <string name="setting_description_background_playback_off">Music stops and the queue is cleared when leaving the player or the app</string>
+    <!-- Heading over one row per music source, each picking the audio quality its songs are streamed in -->
+    <string name="setting_header_streaming_quality">Streaming quality</string>
+    <!-- Under Radio from Songs and Radio from search while on: picking a song plays it followed by similar ones -->
+    <string name="setting_description_radio_from_selection_on">A selected song plays with songs like it</string>
+    <!-- Under Radio from Songs and Radio from search while off: picking a song plays it followed by the rest of the list -->
+    <string name="setting_description_radio_from_selection_off">A selected song plays with the songs after it</string>
 </resources>
