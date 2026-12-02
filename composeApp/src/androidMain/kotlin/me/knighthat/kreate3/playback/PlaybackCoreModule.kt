@@ -28,7 +28,6 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.MediaSessionService
@@ -94,9 +93,15 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
     factory { (build: PlayerBuild) ->
         val openSubsonic = get<OpenSubsonicProvider>()
         val youTube = get<YouTubeProvider>()
+        val gains = LoudnessGains()
         KreatePlayer(
             onQueueReplaced = get<QueueContinuationState>()::replaced,
-            player = ExoPlayer.Builder(androidContext())
+            gains = gains,
+            player = ExoPlayer.Builder(
+                androidContext(),
+                // Levels each song's loudness in the sound itself, from its first sample
+                LoudnessRenderersFactory(androidContext(), LoudnessGainProcessor(gains))
+            )
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(C.USAGE_MEDIA)
@@ -149,11 +154,7 @@ private const val LOADING_CHECK_INTERVAL_BYTES = 128 * 1024
 
 /** Every song is a single file or stream, none is DASH, HLS or another manifest. */
 private fun songMediaSourceFactory(songs: DataSource.Factory): MediaSource.Factory =
-    ClippingSourceFactory(
-        ProgressiveMediaSource.Factory(songs)
-            .setContinueLoadingCheckIntervalBytes(LOADING_CHECK_INTERVAL_BYTES)
-            .setLoadErrorHandlingPolicy(SongLoadErrorPolicy)
-    )
+    ClippingSourceFactory(SongSources(songs, LOADING_CHECK_INTERVAL_BYTES, SongLoadErrorPolicy))
 
 /**
  * Media3's retries, except for a song its source says is unavailable

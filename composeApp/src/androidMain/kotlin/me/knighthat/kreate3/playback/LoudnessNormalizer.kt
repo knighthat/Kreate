@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.playback
 
-import android.media.audiofx.LoudnessEnhancer
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -39,8 +38,6 @@ import me.knighthat.kreate3.database.model.SongFormat
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.provider.opensubsonic.RAW_FORMAT
 import me.knighthat.kreate3.source.local.REFERENCE_LUFS
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 /** Quietest a loud song is made, in dB. */
 private const val MAX_CUT_DB = 24f
@@ -66,22 +63,19 @@ fun normalizationDb(gain: Float?, targetLufs: Float = REFERENCE_LUFS.toFloat()):
 fun replayGainLoudness(replayGain: Float, taggedLufs: Int): Float =
     (taggedLufs - REFERENCE_LUFS).toFloat() - replayGain
 
-/** The volume, from `0` to `1`, that lowers the sound by [db], which can't be positive. */
-fun cutToVolume(db: Float): Float = 10f.pow(db.coerceAtMost(0f) / 20f)
-
 /**
- * Evens out the loudness of songs by changing the volume of the player to suit the song playing.
- * The gain comes from the formats of the song, so a song that hasn't been measured plays as it is.
- * A song not stored yet has its formats in [formats] until it is, they are looked up there first,
- * so the gain is applied as soon as the song starts instead of once it is stored.
+ * Evens out the loudness of songs by telling the player's [LoudnessGainProcessor], through
+ * [gains], how much to change each song by. The processor changes the sound itself, from the
+ * song's first sample, so it doesn't matter how long the output (an optical link, Bluetooth) holds
+ * the sound before it is heard. The gain comes from the formats of the song, so a song that hasn't
+ * been measured plays as it is. A song not stored yet has its formats in [formats] until it is,
+ * they are looked up there first, so the gain is known as soon as the song loads instead of once
+ * it is stored.
  *
- * The gain of a stored song is in the database, which answers after a cached or downloaded song
- * has started. So the gains of the songs before and after the one playing are read ahead and kept
- * in memory, and a song whose gain isn't in memory plays muted until the database has answered.
- *
- * A cut is made with the volume of the player. A boost is made by a [LoudnessEnhancer], which is
- * attached to the audio session of the player. The gain is followed while the song plays, so a
- * measurement that finishes meanwhile is applied at once.
+ * The processor reaches the first sample of the next song before the player says the song has
+ * changed, so the gains of the songs before and after the one playing are read ahead, from the
+ * database and the formats in memory, and given to it in advance. A song whose gain isn't known
+ * yet (a jump, the first song) is silent until it is.
  *
  * Songs are brought to [targetLufs]. OpenSubsonic's gain is the server's ReplayGain, read against
  * [replayGainLufs]. While [enabled] is off every song plays as it is. The settings are followed
@@ -92,6 +86,7 @@ fun cutToVolume(db: Float): Float = 10f.pow(db.coerceAtMost(0f) / 20f)
 @OptIn(UnstableApi::class)
 class LoudnessNormalizer(
     private val player: ExoPlayer,
+    private val gains: LoudnessGains,
     private val songs: SongRepository,
     private val formats: SongFormatRecorder,
     private val enabled: StateFlow<Boolean>,
@@ -100,18 +95,23 @@ class LoudnessNormalizer(
     private val scope: CoroutineScope,
 ) : Player.Listener {
 
-    private var enhancer: LoudnessEnhancer? = null
     private var following: Job? = null
+
+    /** The song playing. */
+    private var songId: String? = null
 
     /** The format of the song playing that holds its gain. */
     private var gainFormat: SongFormat? = null
 
-    /** Whether the gain of the song playing is known, or it has none. It plays muted until it is. */
+    /** The song playing and the change last logged for it, so a repeated one isn't logged again. */
+    private var logged: Pair<String, Float?>? = null
+
+    /** Whether the gain of the song playing is known, or it has none. It is silent until it is. */
     private var gainKnown = true
 
     /**
      * Gain formats of the songs before and after the one playing, `null` for a song with none,
-     * read from the database ahead of their turn. Changed on the main thread only.
+     * read ahead of their turn. Changed on the main thread only.
      */
     private val readAhead = HashMap<String, SongFormat?>()
     private var readingAhead: Job? = null
@@ -121,13 +121,10 @@ class LoudnessNormalizer(
 
     init {
         player.addListener(this)
-        attach(player.audioSessionId)
         follow(player.currentMediaItem)
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = follow(mediaItem)
-
-    override fun onAudioSessionIdChanged(audioSessionId: Int) = attach(audioSessionId)
 
     override fun onTimelineChanged(timeline: Timeline, reason: Int) = readAhead()
 
@@ -140,29 +137,28 @@ class LoudnessNormalizer(
         following?.cancel()
         readingAhead?.cancel()
         settings.cancel()
-        enhancer?.release()
-        enhancer = null
     }
 
     private fun follow(item: MediaItem?) {
         following?.cancel()
-        val songId = item?.mediaId
+        val id = item?.mediaId
+        songId = id
         // Never the last song's gain, the one of this song when it's in memory already: kept
         // while it isn't stored, or read ahead of its turn
-        val pending = songId?.let { gainFormatOf(formats.pendingFormatsOf(it)) }
-        gainKnown = songId == null || pending != null || songId in readAhead
-        gainFormat = pending ?: songId?.let { readAhead[it] }
+        val pending = id?.let { gainFormatOf(formats.pendingFormatsOf(it)) }
+        gainKnown = id == null || pending != null || id in readAhead
+        gainFormat = pending ?: id?.let { readAhead[it] }
         apply()
         readAhead()
 
-        songId ?: return
+        id ?: return
         following = scope.launch {
             try {
                 // Its formats move from memory to the database once it is stored, for a moment
                 // it has neither: a gain found stays until another one is
                 merge(
-                    songs.formatsOf(songId).map { it to true },
-                    formats.pendingFormats(songId).map { it to false },
+                    songs.formatsOf(id).map { it to true },
+                    formats.pendingFormats(id).map { it to false },
                 ).collect { (found, fromDatabase) ->
                     val format = gainFormatOf(found)
                     if (format != null) gainFormat = format
@@ -175,8 +171,8 @@ class LoudnessNormalizer(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Logger.w(e, TAG) { "Couldn't read the gain of $songId" }
-                // Never left muted
+                Logger.w(e, TAG) { "Couldn't read the gain of $id" }
+                // Never left silent
                 gainKnown = true
                 apply()
             }
@@ -185,7 +181,7 @@ class LoudnessNormalizer(
 
     /**
      * Reads the gains of the songs before and after the one playing into [readAhead] and follows
-     * them, so they are in memory when their turn comes. The ones of other songs are dropped.
+     * them, so the processor has them when their turn comes. The ones of other songs are dropped.
      */
     private fun readAhead() {
         readingAhead?.cancel()
@@ -194,13 +190,29 @@ class LoudnessNormalizer(
             .map { player.getMediaItemAt(it).mediaId }
             .toSet()
         readAhead.keys.retainAll(ids)
+        apply()
         if (ids.isEmpty()) return
 
         readingAhead = scope.launch {
             ids.forEach { id ->
                 launch {
                     try {
-                        songs.formatsOf(id).collect { readAhead[id] = gainFormatOf(it) }
+                        // As the song playing is followed: a song not stored yet has its formats
+                        // in memory, which don't tell when they have no gain
+                        merge(
+                            songs.formatsOf(id).map { it to true },
+                            formats.pendingFormats(id).map { it to false },
+                        ).collect { (found, fromDatabase) ->
+                            val format = gainFormatOf(found)
+                            if (format != null) {
+                                readAhead[id] = format
+                            } else if (fromDatabase) {
+                                if (id !in readAhead) readAhead[id] = null
+                            } else {
+                                return@collect
+                            }
+                            apply()
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -214,62 +226,36 @@ class LoudnessNormalizer(
     private fun gainFormatOf(formats: List<SongFormat>): SongFormat? =
         formats.firstOrNull { it.gain != null }
 
-    /** Adjusts the volume to the song playing with the settings as they are now. */
-    private fun apply() {
-        val gain = gainFormat?.gain?.let {
-            if (gainFormat?.tag == RAW_FORMAT) replayGainLoudness(it, replayGainLufs.value) else it
+    /** How many dB to change a song with the gain in [format] by, with the settings as they are. */
+    private fun dbOf(format: SongFormat?): Float {
+        val gain = format?.gain?.let {
+            if (format.tag == RAW_FORMAT) replayGainLoudness(it, replayGainLufs.value) else it
         }
-        when {
-            !enabled.value -> adjust(0f)
-            gainKnown -> adjust(normalizationDb(gain, targetLufs.value))
-            else -> mute()
-        }
-    }
-
-    /** Silences the song until its gain is read, so it never starts at the wrong volume. */
-    private fun mute() {
-        player.volume = 0f
-        Logger.d(tag = TAG) { "Muted until the gain is read" }
+        return normalizationDb(gain, targetLufs.value)
     }
 
     /**
-     * Changes the volume by [db]. A cut goes through the player's volume and a boost through
-     * the enhancer, never both, so the two don't add up.
-     *
-     * The cut doesn't use the enhancer too, although a negative target gain does scale the
-     * signal down: the enhancer is a gain stage followed by a compressor, so it would also
-     * squash loud peaks, and it may be missing on a device (a cut would then be lost). The
-     * volume is a plain multiplication and always there.
+     * Gives the processor the gain of the song playing and of the ones read ahead, with the
+     * settings as they are now. Songs not known yet are left out: they are silent.
      */
-    private fun adjust(db: Float) {
-        player.volume = cutToVolume(db)
-        enhancer?.let {
-            try {
-                // Off when there is no boost, so the compressor isn't in the way for nothing
-                it.enabled = db > 0f
-                // The target gain is in millibels, hundredths of a dB
-                if (db > 0f) it.setTargetGain((db * 100).roundToInt())
-            } catch (e: RuntimeException) {
-                Logger.w(e, TAG) { "Couldn't set the boost" }
+    private fun apply() {
+        gains.enabled = enabled.value
+        val ids = HashSet<String>()
+        songId?.let { id ->
+            ids += id
+            val db = if (gainKnown) dbOf(gainFormat) else null
+            if (db != null) gains.set(id, db) else gains.remove(id)
+            if (id to db != logged) {
+                logged = id to db
+                Logger.d(tag = TAG) {
+                    if (db != null) "Adjusting $id by $db dB" else "Silent until the gain of $id is read"
+                }
             }
         }
-        Logger.d(tag = TAG) { "Adjusting the volume by $db dB" }
-    }
-
-    /** The effect belongs to an audio session, it has to follow the player's. */
-    private fun attach(audioSessionId: Int) {
-        enhancer?.release()
-        enhancer = null
-        if (audioSessionId == C.AUDIO_SESSION_ID_UNSET) return
-
-        enhancer = try {
-            LoudnessEnhancer(audioSessionId)
-        } catch (e: RuntimeException) {
-            // Not every device has the effect, a cut still works
-            Logger.w(e, TAG) { "No loudness enhancer on this device" }
-            null
+        readAhead.forEach { (id, format) ->
+            if (ids.add(id)) gains.set(id, dbOf(format))
         }
-        apply()
+        gains.retain(ids)
     }
 
     private companion object {

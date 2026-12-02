@@ -28,8 +28,11 @@ paths:
   songs that came with it: `SetContinuationCommand` carries `readyAt` (the queue size it applies
   to), `QueueExtender` doesn't count the songs left before the queue is that long, and
   `QueueContinuationState.replaced(size)` keeps a continuation given for exactly that queue.
-- `LoudnessNormalizer` cuts via `player.volume` and boosts via `LoudnessEnhancer`
-  (`MAX_BOOST_DB = 6`). Don't change it unasked.
+- Loudness is changed in the sound itself, not with `player.volume` or a `LoudnessEnhancer`:
+  `LoudnessNormalizer` fills `LoudnessGains` and `LoudnessGainProcessor` (in the sink) applies it
+  from each song's first sample, `MAX_BOOST_DB = 6`. A volume set at the song change came after
+  the output's buffers and played the first moments of a loud song at the quiet one's level (heard
+  on an optical TV output, 0.3 s). Don't change it unasked.
 - A dislike, wherever it's made (player, song menu), takes every copy of the song out of the
   queue (`PlaybackController.remove(items)`, the maintainer's default). The current one moves to
   the next song before it's removed: removing the current item while repeat-one is on makes

@@ -104,9 +104,17 @@ open items are at the end.
   follows `pendingFormats` + the DB, keeping a found gain while the formats move to the DB.
 - Cached, downloaded and device songs skip the resolver, so their gain is only in the DB, whose
   answer comes after such a song has started. `LoudnessNormalizer` follows the gains of the
-  previous and next songs (`readAhead`, after shuffle and repeat) so a change to them applies the
-  gain at once; a song whose gain isn't in memory (a jump, the first song) plays muted until the DB
-  answers, and plays as it is when the DB has no gain.
+  previous and next songs (`readAhead`, after shuffle and repeat, DB and `pending`) and gives them
+  to `LoudnessGains` in advance; a song whose gain isn't there (a jump, the first song) is silent
+  until the DB answers, and plays as it is when the DB has no gain.
+- The gain is applied by `LoudnessGainProcessor` in `DefaultAudioSink`, which runs ahead of the
+  speakers by the output's buffers (about 0.5 s on the emulator, more on optical/Bluetooth). The
+  song of each buffer is the id on its `Format.customData` (`SongSources` puts it there in the
+  extractors), set by `SongAudioRenderer.processOutputBuffer`. A volume change from
+  `onMediaItemTransition` came that much late: measured on the maintainer's TV (optical to an
+  amp) as 0.33 s of a loud song at the previous quiet song's level. Emulator log after the change:
+  the processor's first sample of Feed the Wolf with −8.65 dB 0.53 s before the transition event.
+  16, 24, 32-bit and float PCM are changed, other encodings pass untouched (a warning is logged).
 
 ## Navidrome observations
 

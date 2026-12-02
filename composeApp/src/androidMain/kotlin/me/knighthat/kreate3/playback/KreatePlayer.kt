@@ -42,6 +42,8 @@ import me.knighthat.kreate3.database.model.SongClip
 class KreatePlayer(
     private val player: ExoPlayer,
     private val onQueueReplaced: (size: Int) -> Unit = {},
+    /** How loud each song plays, what the player's [LoudnessGainProcessor] reads. */
+    val gains: LoudnessGains = LoudnessGains(),
 ) : ExoPlayer by player {
 
     private val placement = NextPlacement()

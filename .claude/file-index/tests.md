@@ -16,7 +16,7 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `MusicBrainzTest` (MockEngine: best match, query fallback, recording parsing), playback/
   `DataSourceResolverTest`,
   `CacheCopiesTest` (Robolectric), `SongDataSourceTest` (read order, read-only downloads, the
-  downloader's cache move), `LoudnessNormalizerTest`,
+  downloader's cache move), `LoudnessNormalizerTest`, `LoudnessGainProcessorTest`,
   `PlaybackErrorsTest`, `ShuffledOrderTest`, `KreateShuffleOrderTest`,
   `SongClipsTest` (Robolectric, a real `ExoPlayer`), source/`CoverCacheTest`,
   `LoudnessMeterTest`,

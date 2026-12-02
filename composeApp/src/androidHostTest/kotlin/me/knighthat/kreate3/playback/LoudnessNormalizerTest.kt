@@ -62,15 +62,4 @@ class LoudnessNormalizerTest {
         // Tagged against -14 LUFS, the ReplayGain is already the cut
         assertEquals(7.5f, replayGainLoudness(-7.5f, taggedLufs = -14), 0f)
     }
-
-    @Test
-    fun sixDecibelsHalvesTheVolume() {
-        assertEquals(0.5f, cutToVolume(-6.0206f), 0.001f)
-    }
-
-    @Test
-    fun noCutKeepsFullVolume() {
-        assertEquals(1f, cutToVolume(0f), 0f)
-        assertEquals(1f, cutToVolume(3f), 0f)
-    }
 }

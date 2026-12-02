@@ -61,6 +61,7 @@ class SessionListeners(
 
     private val normalizer = LoudnessNormalizer(
         player = player,
+        gains = player.gains,
         songs = get(),
         formats = get(),
         enabled = Preferences.LOUDNESS_NORMALIZATION.state,

@@ -113,11 +113,21 @@ playback/
   `SongDataSource.kt` also has `downloadDataSourceFactory` (the downloader's upstream).
 - `ReadOnlyCache.kt` — `Cache` delegate whose writes/removals/release throw; playback reads
   `downloads` through it.
-- `LoudnessNormalizer.kt` — volume change in dB from a song's gain (`normalizationDb`,
-  `cutToVolume`, `replayGainLoudness`), from the recorder's in-memory formats first, then the
-  gains of the previous/next songs read ahead, then the DB (muted until it answers);
-  to `LOUDNESS_TARGET_LUFS`, OpenSubsonic `raw` gains read against `OPEN_SUBSONIC_REPLAY_GAIN_LUFS`,
-  unchanged while `LOUDNESS_NORMALIZATION` is off (all followed live).
+- `LoudnessNormalizer.kt` — dB per song from its gain (`normalizationDb`, `replayGainLoudness`),
+  from the recorder's in-memory formats first, then the DB, for the song playing and the
+  previous/next ones read ahead; published to `LoudnessGains` (a song whose gain isn't known is
+  silent until it is); to `LOUDNESS_TARGET_LUFS`, OpenSubsonic `raw` gains read against
+  `OPEN_SUBSONIC_REPLAY_GAIN_LUFS`, unchanged while `LOUDNESS_NORMALIZATION` is off (all followed
+  live).
+- `LoudnessGains.kt` — `LoudnessGains` (song id → dB, thread-safe, `KreatePlayer.gains`) and
+  `LoudnessGainProcessor`, the audio processor in the player's sink that changes the samples of the
+  song named by its `songId` (16, 24, 32-bit and float; soft limit on a boost, ramp on a gain
+  changed
+  during a song, a step at a song's first sample).
+- `LoudnessRenderers.kt` — `LoudnessRenderersFactory`, the renderers factory that puts the
+  processor in the sink and a `MediaCodecAudioRenderer` telling it each buffer's song (from
+  `Format.customData`); `SongSources` (a `ProgressiveMediaSource` per song whose extractors put
+  the song's id on the audio format).
 - `PresenceReporter.kt` — listener created in `PlaybackService`: the current song, `playWhenReady`,
   position and length into `PresenceState` for Discord; idle/ended/empty = none, also on release.
 - `PlaybackHistoryRecorder.kt` — AnalyticsListener created in `PlaybackService`:
