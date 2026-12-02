@@ -104,6 +104,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.KreateActivity
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_CONTRAST_LEVEL
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_DONE_ACTION
@@ -147,6 +148,8 @@ import me.knighthat.kreate3.composeapp.resources.wizard_get_started
 import me.knighthat.kreate3.composeapp.resources.wizard_import_entry
 import me.knighthat.kreate3.composeapp.resources.wizard_import_intro
 import me.knighthat.kreate3.composeapp.resources.wizard_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_microphone
+import me.knighthat.kreate3.composeapp.resources.wizard_microphone_description
 import me.knighthat.kreate3.composeapp.resources.wizard_music
 import me.knighthat.kreate3.composeapp.resources.wizard_music_description
 import me.knighthat.kreate3.composeapp.resources.wizard_notifications
@@ -195,6 +198,7 @@ import me.knighthat.kreate3.ui.screen.settings.network.youtube.keepYouTubeSessio
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import me.knighthat.kreate3.utils.AUDIO_PERMISSION
 import me.knighthat.kreate3.utils.hasAudioPermission
+import me.knighthat.kreate3.utils.hasMicrophonePermission
 import me.knighthat.kreate3.utils.hasNotificationPermission
 import me.knighthat.kreate3.utils.shouldShowRequestPermissionRationale
 import me.knighthat.kreate3.utils.verticalScrollbar
@@ -432,6 +436,7 @@ private fun Permissions() {
     var notificationGranted by remember {
         mutableStateOf(context.hasNotificationPermission())
     }
+    var microphoneGranted by remember { mutableStateOf(context.hasMicrophonePermission()) }
 
     StepColumn {
         Text(
@@ -465,6 +470,21 @@ private fun Permissions() {
                     .also(context::startActivity)
             }
         )
+        // Only song recognition listens, which builds without non-free services leave out
+        if (BuildConfig.NON_FREE_NET)
+            PermissionItem(
+                title = stringResource(Res.string.wizard_microphone),
+                subtitle = stringResource(Res.string.wizard_microphone_description),
+                permission = Manifest.permission.RECORD_AUDIO,
+                granted = microphoneGranted,
+                onRationaleFailed = {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        .also(context::startActivity)
+                }
+            )
     }
 
     // The user may flip the switch in system settings and come back
@@ -475,6 +495,7 @@ private fun Permissions() {
 
             notificationGranted = context.hasNotificationPermission()
             audioGranted = context.hasAudioPermission()
+            microphoneGranted = context.hasMicrophonePermission()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
