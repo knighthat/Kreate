@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -101,7 +102,12 @@ fun PlaylistItem(
         remember(item) { playlistPictureKey(playlistRoute(item)) },
         MaterialTheme.shapes.small,
         onlyAway = true,
+        // The row's cover is small, the page's big: they fade into each other as it moves
+        crossfade = true,
     )
+    val hasCover = remember(item) {
+        item.mediaMetadata.artworkUri != null || item.playlistCovers.isNotEmpty()
+    }
     val menu = rememberCollectionAnchor(item, CollectionKind.PLAYLIST, slides = false) {
         PlaylistRow(item, onClick = {})
     }
@@ -111,7 +117,8 @@ fun PlaylistItem(
         onClick = onClick,
         modifier = modifier.then(menu.modifier),
         onLongClick = menu.onLongClick,
-        thumbnailModifier = picture.modifier,
+        // A playlist without a cover has nothing to move to its page
+        thumbnailModifier = if (hasCover) picture.modifier else Modifier,
     )
 }
 
@@ -250,12 +257,17 @@ fun PendingPlaylistItem(
 /**
  * The first four of [covers] in two rows of two, each with the fallback of [Thumbnail], clipped
  * to [shape]. Also a playlist page's cover.
+ *
+ * @param standIns for a cover, a smaller picture of it that a list may have in memory, shown
+ * until it loads when it is smaller than [minCachedSize], see [Thumbnail]
  */
 @Composable
 internal fun CoverGrid(
     covers: List<Any>,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.small,
+    standIns: Map<Any, Any> = emptyMap(),
+    minCachedSize: Dp = 0.dp,
 ) {
     Column(modifier = modifier.clip(shape)) {
         covers.take(GRID_COVERS).chunked(2).forEach { row ->
@@ -266,11 +278,12 @@ internal fun CoverGrid(
             ) {
                 row.forEach {
                     Thumbnail(
-                        models = listOf(it),
+                        models = listOfNotNull(it, standIns[it]),
                         shape = RectangleShape,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
+                        minCachedSize = minCachedSize,
                     )
                 }
             }

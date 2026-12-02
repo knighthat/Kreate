@@ -93,6 +93,20 @@ internal interface UserPlaylistDao {
     @Query("SELECT * FROM user_playlist WHERE playlist_id = :playlistId")
     fun find(playlistId: Long): Flow<UserPlaylistEntity?>
 
+    /**
+     * Like [find], with the covers of its songs. [query] must select from `user_playlist` and add
+     * a `covers` column.
+     */
+    @RawQuery(
+        observedEntities = [
+            UserPlaylistEntity::class,
+            SongPlaylistMapEntity::class,
+            PlaybackHistoryEntity::class,
+            UserSongViewEntity::class,
+        ]
+    )
+    fun findWithCovers(query: RoomRawQuery): Flow<UserPlaylistRow?>
+
     @Query("SELECT * FROM user_playlist WHERE playlist_id = :playlistId")
     suspend fun get(playlistId: Long): UserPlaylistEntity?
 

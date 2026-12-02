@@ -105,6 +105,35 @@ internal fun albumPictureKey(albumId: String): String = "album-picture:$albumId"
 internal fun playlistPictureKey(route: Route): String = "playlist-picture:${route.screen}"
 
 /**
+ * How [state]'s picture is shared with the other screen: it moves and grows, drawing only the one
+ * on the screen opened. With [crossfade] both pictures are drawn while it moves, the one it
+ * leaves fading out as the one it lands as fades in, for pictures that differ, like a row's small
+ * cover and a page's big one.
+ */
+private fun SharedTransitionScope.sharing(
+    state: SharedContentState,
+    screen: AnimatedVisibilityScope,
+    clip: OverlayClip,
+    crossfade: Boolean,
+): Modifier =
+    if (crossfade)
+        Modifier.sharedBounds(
+            state,
+            screen,
+            enter = fadeIn(moveSpec()),
+            exit = fadeOut(moveSpec()),
+            boundsTransform = { _, _ -> moveSpec() },
+            clipInOverlayDuringTransition = clip,
+        )
+    else
+        Modifier.sharedElement(
+            state,
+            screen,
+            boundsTransform = { _, _ -> moveSpec() },
+            clipInOverlayDuringTransition = clip,
+        )
+
+/**
  * A picture shared with the screen opened or gone back to, see [rememberSharedPicture].
  *
  * @property modifier moves the picture from where it was on the other screen to where it is, and
@@ -122,6 +151,8 @@ internal class SharedPicture(val modifier: Modifier, val overlay: Modifier)
  *
  * @param onlyAway whether it only moves away from its screen, as that screen is left, and never
  * back as it comes back: going back to it is then a plain fade
+ * @param crossfade whether the picture here and the one there fade into each other while it moves,
+ * see [sharing]
  */
 @Composable
 internal fun rememberSharedPicture(
@@ -129,6 +160,7 @@ internal fun rememberSharedPicture(
     corners: Int,
     otherCorners: Int,
     onlyAway: Boolean = false,
+    crossfade: Boolean = false,
 ): SharedPicture {
     val shape = remember(corners) { RoundedCornerShape(corners) }
     val shared = LocalSharedTransitionScope.current
@@ -142,12 +174,7 @@ internal fun rememberSharedPicture(
             modifier = Modifier
                 // Outside the shared element, the size it lands at
                 .onSizeChanged { morph.end = it.toSize() }
-                .sharedElement(
-                    state,
-                    screen,
-                    boundsTransform = { _, _ -> moveSpec() },
-                    clipInOverlayDuringTransition = morph,
-                )
+                .then(sharing(state, screen, morph, crossfade))
                 // Read when drawn, so it changes in the frame the picture starts to move: the clip
                 // in the overlay shapes it meanwhile, its own would cut that
                 .graphicsLayer {
@@ -167,13 +194,14 @@ internal fun rememberSharedPicture(
 /**
  * Like the other [rememberSharedPicture], for a picture of the same [shape] on both screens, like
  * an album's cover: it only moves and grows. The picture clips itself to [shape], its modifier
- * doesn't.
+ * doesn't. For [crossfade] see the other.
  */
 @Composable
 internal fun rememberSharedPicture(
     key: String,
     shape: Shape,
     onlyAway: Boolean = false,
+    crossfade: Boolean = false,
 ): SharedPicture {
     val shared = LocalSharedTransitionScope.current
         ?: return remember { SharedPicture(Modifier, Modifier) }
@@ -183,12 +211,7 @@ internal fun rememberSharedPicture(
     return with(shared) {
         val state = rememberSharedContentState(key, rememberConfig(screen, onlyAway))
         SharedPicture(
-            modifier = Modifier.sharedElement(
-                state,
-                screen,
-                boundsTransform = { _, _ -> moveSpec() },
-                clipInOverlayDuringTransition = clip,
-            ),
+            modifier = sharing(state, screen, clip, crossfade),
             overlay = Modifier.renderInSharedTransitionScopeOverlay(
                 zIndexInOverlay = 1f,
                 renderInOverlay = { isTransitionActive && state.isMatchFound },
@@ -249,6 +272,17 @@ internal fun rememberContentsAfterPictureBelow(top: () -> Float): Modifier {
                 }
             }
     }
+}
+
+/**
+ * Whether the screens are done changing, `true` where nothing moves. A list animating its items
+ * (`animateItem`) waits for it: what arrives as the screen opens (songs, the lines under a name)
+ * would slide into place under the picture while it moves.
+ */
+@Composable
+internal fun rememberScreenSettled(): Boolean {
+    LocalSharedTransitionScope.current ?: return true
+    return !LocalNavAnimatedContentScope.current.transition.isRunning
 }
 
 /** How far the contents of a screen of [pictureFirst] have shown, `null` where nothing moves. */

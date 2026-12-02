@@ -188,7 +188,12 @@ internal class PlaylistRepositoryImpl(
     }
 
     override fun find(playlistId: Long): Flow<UserPlaylist?> =
-        playlistDao.find(playlistId).map { it?.toModel() }
+        playlistDao.findWithCovers(
+            RoomRawQuery(
+                sql = "SELECT *, $COVERS FROM user_playlist WHERE playlist_id = ?",
+                onBindStatement = { it.bindLong(1, playlistId) },
+            )
+        ).map { it?.toModel() }
 
     override fun songsOf(playlistId: Long, order: SortOrder<SongSort>): Flow<PagingData<Song>> =
         database.pagedFlow(SongEntity::toModel, "song", "song_playlist_map") {

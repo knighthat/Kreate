@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,6 +83,7 @@ import me.knighthat.kreate3.ui.component.SongMenuAction
 import me.knighthat.kreate3.ui.component.playlistPictureKey
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
+import me.knighthat.kreate3.ui.component.rememberScreenSettled
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.songsLabel
 import me.knighthat.kreate3.ui.component.thumbnailModel
@@ -137,90 +139,102 @@ fun LocalPlaylistDetailScreen(
     // The header stays the same whichever way the songs run and whatever narrows them: the pages
     // start at the wrong end or hold only some songs
     val narrowed = query.isNotBlank() || !origins.isEmpty || filters != SongFilters()
-    val songCovers = remember(loaded, providers, reversed, narrowed, overview) {
-        if (reversed || narrowed)
-            overview?.covers.orEmpty()
-        else
-            loaded.songCovers(providers)
+    // The covers its row on the Playlists tab shows come first, so the cover that moves in from
+    // the row is the one the header keeps; the first songs' only for what has none
+    val sharpCovers = remember(playlist?.covers, providers) {
+        playlist?.covers.orEmpty().sharpCovers(providers)
+    }
+    val songCovers = remember(sharpCovers, loaded, providers, reversed, narrowed, overview) {
+        sharpCovers.sharp.ifEmpty {
+            if (reversed || narrowed)
+                overview?.covers.orEmpty()
+            else
+                loaded.songCovers(providers)
+        }
     }
     val coverModels = remember(cover, songCovers) {
         listOfNotNull(thumbnailModel(cover, null)).ifEmpty { songCovers.take(1) }
     }
 
-    CoverTheme(coverModels) {
-        LocalPlaylistDetailContent(
-            pictureKey = playlistPictureKey(LocalPlaylist(viewModel.playlistId)),
-            name = playlist?.name,
-            thumbnail = playlist?.thumbnail,
-            songCovers = songCovers,
-            summary = overview?.takeIf { it.count > 0 }
-                ?.let {
-                    listOfNotNull(resources.songCount(it.count), resources.totalLength(it.length))
-                }.orEmpty(),
-            origin = playlist?.origin,
-            songs = songs,
-            mode = mode,
-            arranged = arranged,
-            reversed = reversed,
-            onToggleOrder = { Preferences.PLAYLIST_REVERSED.update { !it } },
-            searching = searching,
-            onToggleSearching = viewModel::toggleSearching,
-            query = query,
-            onQueryChange = viewModel.search::type,
-            choices = choices,
-            origins = origins,
-            onToggleOrigin = viewModel::toggleOrigin,
-            filters = filters,
-            onFilter = viewModel::filter,
-            storageSongs = storageSongs,
-            onBack = onBack,
-            onEdit = onEdit,
-            canRemove = playlist?.isMonthly == false,
-            onDelete = {
-                val name = playlist?.name
-                viewModel.delete { deleted ->
-                    if (deleted) {
-                        notifier.post(
-                            resources.getString(
-                                R.string.snackbar_playlist_deleted,
-                                name?.let { resources.getString(R.string.quoted, it) }
-                                    ?: resources.getString(R.string.snackbar_this_playlist)
-                            )
+    CompositionLocalProvider(LocalCoverStandIns provides sharpCovers.standIns) {
+        CoverTheme(coverModels) {
+            LocalPlaylistDetailContent(
+                pictureKey = playlistPictureKey(LocalPlaylist(viewModel.playlistId)),
+                name = playlist?.name,
+                thumbnail = playlist?.thumbnail,
+                songCovers = songCovers,
+                summary = overview?.takeIf { it.count > 0 }
+                    ?.let {
+                        listOfNotNull(
+                            resources.songCount(it.count),
+                            resources.totalLength(it.length)
                         )
-                        onBack()
-                    } else {
-                        notifier.post(deleteFailed)
-                    }
-                }
-            },
-            onAction = rememberQueueActions(viewModel::allSongs),
-            onSongClick = rememberSongTap(null, viewModel::allSongs),
-            onModeChange = viewModel::edit,
-            onMoveSong = { song, after ->
-                viewModel.moveSong(song.mediaId, after?.mediaId) { moved ->
-                    if (!moved) notifier.post(moveFailed)
-                }
-            },
-            onRemoveSong = { song ->
-                viewModel.removeSong(song.mediaId) { removed, undo ->
-                    // The song is gone from the page, its name says what was removed
-                    val removedFrom = resources.getString(
-                        R.string.snackbar_removed_from_playlist,
-                        songsLabel(resources, listOf(song))
-                    )
-                    notifier.post {
-                        when {
-                            !removed -> Message(removeFailed)
-                            undo != null -> undoMessage(removedFrom, undo)
-                            else -> Message(removedFrom)
+                    }.orEmpty(),
+                origin = playlist?.origin,
+                songs = songs,
+                mode = mode,
+                arranged = arranged,
+                reversed = reversed,
+                onToggleOrder = { Preferences.PLAYLIST_REVERSED.update { !it } },
+                searching = searching,
+                onToggleSearching = viewModel::toggleSearching,
+                query = query,
+                onQueryChange = viewModel.search::type,
+                choices = choices,
+                origins = origins,
+                onToggleOrigin = viewModel::toggleOrigin,
+                filters = filters,
+                onFilter = viewModel::filter,
+                storageSongs = storageSongs,
+                onBack = onBack,
+                onEdit = onEdit,
+                canRemove = playlist?.isMonthly == false,
+                onDelete = {
+                    val name = playlist?.name
+                    viewModel.delete { deleted ->
+                        if (deleted) {
+                            notifier.post(
+                                resources.getString(
+                                    R.string.snackbar_playlist_deleted,
+                                    name?.let { resources.getString(R.string.quoted, it) }
+                                        ?: resources.getString(R.string.snackbar_this_playlist)
+                                )
+                            )
+                            onBack()
+                        } else {
+                            notifier.post(deleteFailed)
                         }
                     }
-                }
-            },
-            exportId = viewModel.playlistId,
-            modifier = modifier,
-            contentPadding = contentPadding,
-        )
+                },
+                onAction = rememberQueueActions(viewModel::allSongs),
+                onSongClick = rememberSongTap(null, viewModel::allSongs),
+                onModeChange = viewModel::edit,
+                onMoveSong = { song, after ->
+                    viewModel.moveSong(song.mediaId, after?.mediaId) { moved ->
+                        if (!moved) notifier.post(moveFailed)
+                    }
+                },
+                onRemoveSong = { song ->
+                    viewModel.removeSong(song.mediaId) { removed, undo ->
+                        // The song is gone from the page, its name says what was removed
+                        val removedFrom = resources.getString(
+                            R.string.snackbar_removed_from_playlist,
+                            songsLabel(resources, listOf(song))
+                        )
+                        notifier.post {
+                            when {
+                                !removed -> Message(removeFailed)
+                                undo != null -> undoMessage(removedFrom, undo)
+                                else -> Message(removedFrom)
+                            }
+                        }
+                    }
+                },
+                exportId = viewModel.playlistId,
+                modifier = modifier,
+                contentPadding = contentPadding,
+            )
+        }
     }
 }
 
@@ -279,6 +293,7 @@ private fun LocalPlaylistDetailContent(
     contentPadding: PaddingValues = PaddingValues(),
     pictureKey: String? = null,
 ) {
+    val settled = rememberScreenSettled()
     val listState = rememberLazyListState()
     // Changed at once by the finger, the playlist follows on the drop
     var entries by remember(arranged) { mutableStateOf(arranged) }
@@ -416,7 +431,7 @@ private fun LocalPlaylistDetailContent(
                         onRemove = { onRemoveSong(song) },
                         canRemove = canRemove,
                         downloadButtons = downloadButtons,
-                        modifier = Modifier.animateItem(),
+                        modifier = if (settled) Modifier.animateItem() else Modifier,
                     )
                 }
             } else {
@@ -431,7 +446,7 @@ private fun LocalPlaylistDetailContent(
                             onRemove = { onRemoveSong(song) },
                             canRemove = canRemove,
                             downloadButtons = downloadButtons,
-                            modifier = Modifier.animateItem(),
+                            modifier = if (settled) Modifier.animateItem() else Modifier,
                         )
                     }
                 }

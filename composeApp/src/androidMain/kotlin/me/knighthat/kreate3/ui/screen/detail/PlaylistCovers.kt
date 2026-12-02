@@ -19,10 +19,13 @@
 package me.knighthat.kreate3.ui.screen.detail
 
 import androidx.media3.common.MediaItem
+import me.knighthat.kreate3.database.model.PlaylistCover
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.ui.component.GRID_COVERS
 import me.knighthat.kreate3.ui.component.songThumbnailModels
+import me.knighthat.kreate3.ui.component.thumbnailModel
 
 /**
  * Covers of the songs of a playlist for [PlaylistDetailScaffold]'s grid, each cover once, in the
@@ -36,3 +39,33 @@ fun List<MediaItem>.songCovers(providers: Providers): List<Any> =
         .distinct()
         .take(GRID_COVERS)
         .toList()
+
+/**
+ * What Coil loads for the covers of a playlist's [PlaylistCover]s.
+ *
+ * @property sharp the sharp picture of each at [HEADER_ARTWORK] like [songCovers]
+ * @property standIns for a [sharp] one, the small picture the library keeps for rows, which a
+ * list may already have in memory to show until the sharp one loads
+ */
+class SharpCovers(val sharp: List<Any>, val standIns: Map<Any, Any>)
+
+/** The [SharpCovers] of these covers. A file on the device, like a downloaded song's, is sharp. */
+fun List<PlaylistCover>.sharpCovers(providers: Providers): SharpCovers {
+    val sharp = mutableListOf<Any>()
+    val standIns = mutableMapOf<Any, Any>()
+    for (cover in this) {
+        val small = thumbnailModel(
+            cover.thumbnail,
+            cover.songId.toLongOrNull()?.takeIf { cover.origin == Origin.LOCAL },
+        ) ?: continue
+        val model = if (cover.origin == Origin.LOCAL || cover.thumbnail.scheme == "file")
+            small
+        else
+            providers[cover.origin]
+                .songArtworkUris(cover.songId, null, HEADER_ARTWORK, cover.thumbnail)
+                .firstOrNull() ?: small
+        sharp += model
+        if (model != small) standIns[model] = small
+    }
+    return SharpCovers(sharp, standIns)
+}

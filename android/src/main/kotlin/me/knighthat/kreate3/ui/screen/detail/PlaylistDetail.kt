@@ -73,6 +73,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -94,6 +95,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_save
@@ -123,6 +125,7 @@ import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.GRID_COVERS
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.LabeledIconToggle
+import me.knighthat.kreate3.ui.component.LocalSharedTransitionScope
 import me.knighthat.kreate3.ui.component.LocalTooltipSide
 import me.knighthat.kreate3.ui.component.MoreSheetButton
 import me.knighthat.kreate3.ui.component.OriginBadge
@@ -223,7 +226,7 @@ fun PlaylistDetailScaffold(
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     val coverShape = MaterialTheme.shapes.large
-    val picture = pictureKey?.let { rememberSharedPicture(it, coverShape) }
+    val picture = pictureKey?.let { rememberSharedPicture(it, coverShape, crossfade = true) }
     ShowBrowsingOnDiscord(
         kind = BrowsedKind.PLAYLIST,
         origin = origin,
@@ -671,6 +674,15 @@ private fun FramedHeaderContent(
 }
 
 /**
+ * For a cover of the page's [songCovers], the smaller picture of it its row on the Playlists tab
+ * shows, which crossfades into the sharp one as that loads. Empty where the page has none.
+ */
+val LocalCoverStandIns = staticCompositionLocalOf<Map<Any, Any>> { emptyMap() }
+
+/** Shorter side a cover of the page's header must have in memory to show without a stand-in. */
+private val SHARP_COVER_SIZE = 300.dp
+
+/**
  * The playlist's picture, else a 2 × 2 grid of its [songCovers], the first alone with fewer, a
  * playlist icon with none, in a shadow.
  *
@@ -680,21 +692,34 @@ private fun FramedHeaderContent(
 private fun PlaylistCover(models: List<Any>, songCovers: List<Any>, coverSize: Modifier) {
     val shape = MaterialTheme.shapes.large
     val cover = coverSize.shadow(24.dp, shape)
+    val standIns = LocalCoverStandIns.current
+    // While the screens change, the cover of the row it moves from shows through the empty cover
+    // that is all the page has before its playlist arrives: it draws no icon over it
+    val moving = LocalSharedTransitionScope.current != null &&
+            LocalNavAnimatedContentScope.current.transition.isRunning
 
     when {
         models.isNotEmpty() -> Thumbnail(models, shape, cover)
-        songCovers.size >= GRID_COVERS -> CoverGrid(songCovers, cover, shape)
+        songCovers.size >= GRID_COVERS -> CoverGrid(
+            songCovers,
+            cover,
+            shape,
+            standIns = LocalCoverStandIns.current,
+            minCachedSize = SHARP_COVER_SIZE,
+        )
         else -> Thumbnail(
-            models = songCovers.take(1),
+            models = songCovers.take(1).flatMap { listOfNotNull(it, standIns[it]) },
             shape = shape,
             modifier = cover,
+            minCachedSize = SHARP_COVER_SIZE,
             placeholder = {
-                Icon(
-                    painterResource(R.drawable.queue_music),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(PLACEHOLDER_ICON_SIZE),
-                )
+                if (!moving)
+                    Icon(
+                        painterResource(R.drawable.queue_music),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(PLACEHOLDER_ICON_SIZE),
+                    )
             },
         )
     }

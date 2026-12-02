@@ -111,6 +111,7 @@ interface PlaylistRepository {
         order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
     ): List<UserPlaylist>
 
+    /** The playlist [playlistId], with its [UserPlaylist.covers], `null` while there is none. */
     fun find(playlistId: Long): Flow<UserPlaylist?>
 
     /**

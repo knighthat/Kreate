@@ -32,7 +32,7 @@ import me.knighthat.kreate3.model.Origin
  * @property remoteId id of the playlist at its [origin], `null` for one made in the app
  * @property isPinned whether the playlist stays at the top of the lists
  * @property covers the different covers of its most played songs, most played first, at most
- * four; read only, saving ignores it, and only the lists that say so fill it
+ * four; read only, saving ignores it, and only the lists and `find` that say so fill it
  */
 data class UserPlaylist(
     val id: Long = 0,
