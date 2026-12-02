@@ -101,8 +101,7 @@ Root
   `android/src/patreon/AndroidManifest.xml`, hands the answer over and brings the app back),
   `PatreonUpdater.kt` (the `ApkUpdater` of patreon: `PatreonUpdates.latest` through
   `withToken`, signed out / not a patron → `UpdateRefusal` (Sign in → Patreon page, Upgrade →
-  `HOMEPAGE_URL`), a refused link asked for again; once resets a mode earlier builds stored as OFF,
-  marked by `noBackupFilesDir/update_mode_restored`).
+  `HOMEPAGE_URL`), a refused link asked for again).
 - presence/ — Discord's Rich Presence on the app's side (`:discord` does the protocol). Only
   `Doing.kt` and `DiscordCovers.kt` are in `main`; the rest is under `android/src/nonfree/`, left
   out

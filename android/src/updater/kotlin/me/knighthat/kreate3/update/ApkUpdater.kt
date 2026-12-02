@@ -120,9 +120,6 @@ abstract class ApkUpdater(
      */
     protected open suspend fun renew(release: AppRelease, abi: String): AppRelease? = null
 
-    /** Runs before a check on its own reads the settings, once they're loaded. */
-    protected open suspend fun prepare() {}
-
     override fun installPermissionIntent(): Intent? =
         if (IS_ANDROID_8_AND_UP)
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
@@ -136,7 +133,6 @@ abstract class ApkUpdater(
         scope.launch {
             try {
                 Preferences.awaitLoaded()
-                prepare()
                 val mode = GlobalPreferences.AUTO_UPDATE_MODE.value
                 if (mode == AutoUpdateMode.OFF) return@launch
                 val last = withContext(Dispatchers.IO) { readLong(lastFile) } ?: 0L

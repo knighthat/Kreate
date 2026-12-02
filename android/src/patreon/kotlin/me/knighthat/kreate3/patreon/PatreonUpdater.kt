@@ -19,11 +19,8 @@
 package me.knighthat.kreate3.patreon
 
 import android.content.Context
-import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.api.PatreonSignedOutException
@@ -39,13 +36,6 @@ import me.knighthat.kreate3.update.UpdateRefusal
 import me.knighthat.kreate3.update.UpdateRefusedException
 import me.knighthat.kreate3.update.apkName
 import me.knighthat.kreate3.update.parseReleaseNotes
-import java.io.File
-import java.io.IOException
-
-private const val TAG = "PatreonUpdater"
-
-/** In `noBackupFilesDir`: there once [PatreonUpdater] put the update mode back to its default. */
-private const val MODE_RESTORED_FILE = "update_mode_restored"
 
 /**
  * The patreon build's updates, from Kreate's API for the paying patron signed in: nothing is asked
@@ -109,20 +99,4 @@ class PatreonUpdater internal constructor(
     // A newer release published meanwhile isn't installed in its place, the next check offers it
     override suspend fun renew(release: AppRelease, abi: String): AppRelease? =
         findUpdate(abi)?.takeIf { it.version == release.version }
-
-    /**
-     * Once: earlier patreon builds didn't update themselves and stored the mode as Off, which
-     * nobody chose.
-     */
-    override suspend fun prepare() = withContext(Dispatchers.IO) {
-        val restored = File(context.noBackupFilesDir, MODE_RESTORED_FILE)
-        if (restored.exists()) return@withContext
-        GlobalPreferences.AUTO_UPDATE_MODE.reset()
-        try {
-            restored.createNewFile()
-        } catch (e: IOException) {
-            Logger.w(e, TAG) { "Couldn't note that the update mode was restored" }
-        }
-        Unit
-    }
 }

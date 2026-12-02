@@ -16,7 +16,7 @@ atomicfu lock).
   `Preference.kt` — single setting following the active profile.
 - `preferences/GlobalPreferences.kt` — settings shared by every profile (cache/download sizes, image
   memory cache, log level/rollover/keep, crash log retention, `CLOUD_BACKUP` (patreon build, nothing
-  reads it yet), `AUTO_UPDATE_MODE` (github build, default ASK)), default profile edits them.
+  reads it yet), `AUTO_UPDATE_MODE` (github build, default OFF)), default profile edits them.
   `GlobalPreferenceStorage.kt` — `global.preferences_pb`
   (these + the profile list), its engine, damaged file rebuilt from profile folders.
 - `preferences/Secrets.kt` + `Secret.kt` + `SecretStore.kt` — passwords/tokens (Discord's OAuth2

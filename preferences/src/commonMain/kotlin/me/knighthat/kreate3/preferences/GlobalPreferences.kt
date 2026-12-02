@@ -120,10 +120,11 @@ object GlobalPreferences : KoinComponent {
     /**
      * What the app does about a new release when it comes on screen, once a day at most, in the
      * builds that update themselves (github and patreon, `ApkUpdater` reads it). The default is
-     * [AutoUpdateMode.ASK].
-     * [AutoUpdateMode.AUTOMATIC] is only set once the app may install apps.
+     * [AutoUpdateMode.OFF].
+     * [AutoUpdateMode.AUTOMATIC] is only set once the app may install apps: picked in the settings,
+     * or by the setup wizard when its permission was granted there.
      */
-    val AUTO_UPDATE_MODE by lazy { enum("auto_update_mode", AutoUpdateMode.ASK) }
+    val AUTO_UPDATE_MODE by lazy { enum("auto_update_mode", AutoUpdateMode.OFF) }
 
     /**
      * Which releases the patreon build is offered, the only one whose releases have channels

@@ -106,6 +106,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.KreateActivity
+import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_AUTO_UPDATE
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_CONTRAST_LEVEL
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_DONE_ACTION
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_AUTH
@@ -147,6 +148,8 @@ import me.knighthat.kreate3.composeapp.resources.wizard_distributed_under
 import me.knighthat.kreate3.composeapp.resources.wizard_get_started
 import me.knighthat.kreate3.composeapp.resources.wizard_import_entry
 import me.knighthat.kreate3.composeapp.resources.wizard_import_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_install_updates
+import me.knighthat.kreate3.composeapp.resources.wizard_install_updates_description
 import me.knighthat.kreate3.composeapp.resources.wizard_intro
 import me.knighthat.kreate3.composeapp.resources.wizard_microphone
 import me.knighthat.kreate3.composeapp.resources.wizard_microphone_description
@@ -197,6 +200,7 @@ import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeSignInCont
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.keepYouTubeSession
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import me.knighthat.kreate3.utils.AUDIO_PERMISSION
+import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
 import me.knighthat.kreate3.utils.hasMicrophonePermission
 import me.knighthat.kreate3.utils.hasNotificationPermission
@@ -235,6 +239,15 @@ private val PAGE_TITLES = listOf(
     R.string.screen_title_basic_settings,
     R.string.screen_title_terms_of_service,
 )
+
+// The platforms with non-free services are the ones that update themselves. Before Android 8 there
+// is no permission per app to grant
+private val ASKS_TO_INSTALL = BuildConfig.NON_FREE_NET && IS_ANDROID_8_AND_UP
+
+/** Whether the permission the wizard asks for to update automatically is granted. */
+@SuppressLint("NewApi")
+private fun Context.mayInstallUpdates(): Boolean =
+    ASKS_TO_INSTALL && packageManager.canRequestPackageInstalls()
 
 /**
  * @param message why the backup can't be restored, `null` when it will be
@@ -378,7 +391,25 @@ private fun PermissionItem(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             granted = it
         }
+    val context = LocalContext.current
 
+    PermissionRow(title, subtitle, granted) {
+        // After multiple denies, this check becomes true, bring
+        // user to settings page if that's the case
+        if (!context.shouldShowRequestPermissionRationale(permission))
+            onRationaleFailed()
+        else
+            requestLauncher.launch(permission)
+    }
+}
+
+@Composable
+private fun PermissionRow(
+    title: String,
+    subtitle: String,
+    granted: Boolean,
+    onGrant: () -> Unit
+) {
     ListItem(
         content = { ListEntryTitle(title) },
         supportingContent = { ListEntrySubtitle(subtitle) },
@@ -386,17 +417,8 @@ private fun PermissionItem(
             val borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
             // Disable ripple effect, button is always guaranteed to do something, or visibly disabled
             CompositionLocalProvider(LocalRippleConfiguration provides null) {
-
-                val context = LocalContext.current
                 TextButton(
-                    onClick = {
-                        // After multiple denies, this check becomes true, bring
-                        // user to settings page if that's the case
-                        if (!context.shouldShowRequestPermissionRationale(permission))
-                            onRationaleFailed()
-                        else
-                            requestLauncher.launch(permission)
-                    },
+                    onClick = onGrant,
                     enabled = !granted,
                     modifier = Modifier
                         .fillMaxWidth(.28f)
@@ -426,8 +448,9 @@ private fun PermissionItem(
     )
 }
 
-// POST_NOTIFICATIONS is only read when needsNotification (API 33+) is true
-@SuppressLint("InlinedApi")
+// POST_NOTIFICATIONS is only read when needsNotification (API 33+) is true, the page of unknown
+// apps only on API 26+
+@SuppressLint("InlinedApi", "NewApi")
 @Composable
 private fun Permissions() {
     val context = LocalContext.current
@@ -437,6 +460,7 @@ private fun Permissions() {
         mutableStateOf(context.hasNotificationPermission())
     }
     var microphoneGranted by remember { mutableStateOf(context.hasMicrophonePermission()) }
+    var installGranted by remember { mutableStateOf(context.mayInstallUpdates()) }
 
     StepColumn {
         Text(
@@ -485,6 +509,18 @@ private fun Permissions() {
                         .also(context::startActivity)
                 }
             )
+        // Not a runtime permission, only the system's page grants it
+        if (ASKS_TO_INSTALL)
+            PermissionRow(
+                title = stringResource(Res.string.wizard_install_updates),
+                subtitle = stringResource(Res.string.wizard_install_updates_description),
+                granted = installGranted,
+                onGrant = {
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                        .setData(Uri.fromParts("package", context.packageName, null))
+                        .also(context::startActivity)
+                }
+            )
     }
 
     // The user may flip the switch in system settings and come back
@@ -496,6 +532,7 @@ private fun Permissions() {
             notificationGranted = context.hasNotificationPermission()
             audioGranted = context.hasAudioPermission()
             microphoneGranted = context.hasMicrophonePermission()
+            installGranted = context.mayInstallUpdates()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -1157,6 +1194,8 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                                     putExtra(SETUP_WIZARD_OPEN_SUBSONIC_URL, openSubsonicUrl)
                                     putExtra(SETUP_WIZARD_OPEN_SUBSONIC_AUTH, openSubsonicAuth.name)
                                 }
+                                if (context.mayInstallUpdates())
+                                    putExtra(SETUP_WIZARD_AUTO_UPDATE, true)
                                 // A restored backup brings its own profile and settings
                                 if (skipsSettings) return@restart
                                 putExtra(SETUP_WIZARD_PROFILE_NAME, profileName)

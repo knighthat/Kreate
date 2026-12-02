@@ -32,6 +32,9 @@
     <string name="wizard_notifications_description">Allow app to inform you what is going on within the app</string>
     <string name="wizard_microphone">Microphone</string>
     <string name="wizard_microphone_description">Listen to the music around you to recognize songs</string>
+    <!-- The system's "install unknown apps" permission, which lets this app install its own new versions -->
+    <string name="wizard_install_updates">Install application</string>
+    <string name="wizard_install_updates_description">Required for automatic updates</string>
     <string name="wizard_sign_in_intro">Sign in to bring your accounts along. You can skip this and sign in later in the settings.</string>
     <string name="wizard_sign_in_tile_description">Tap to sign in</string>
     <!-- %1$s is the name of the user's server as the server calls itself, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate; the user can allow it in the app's settings once setup is done -->

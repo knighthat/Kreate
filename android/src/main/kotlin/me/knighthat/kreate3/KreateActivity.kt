@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
@@ -58,6 +59,7 @@ import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.playback.OpenedFiles
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.PlaybackService
+import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.youtube.YouTubeLink
@@ -102,6 +104,8 @@ class KreateActivity : ComponentActivity() {
         const val SETUP_WIZARD_SKIP_ACTION = "me.knighthat.kreate3.SETUP_WIZARD_SKIP_ACTION"
 
         //<editor-fold defaultstate="collapsed" desc="Setup Wizard extra fields">
+        // The app was allowed to install its updates during setup
+        const val SETUP_WIZARD_AUTO_UPDATE = "me.knighthat.kreate3.SETUP_WIZARD_AUTO_UPDATE"
         const val SETUP_WIZARD_TOS_CHECKSUM = "me.knighthat.kreate3.SETUP_WIZARD_TOS_CHECKSUM"
         const val SETUP_WIZARD_PROFILE_NAME = "me.knighthat.kreate3.SETUP_WIZARD_PROFILE_NAME"
         const val SETUP_WIZARD_THEME_MODE = "me.knighthat.kreate3.SETUP_WIZARD_THEME_MODE"
@@ -210,6 +214,8 @@ class KreateActivity : ComponentActivity() {
                 }
                 themeMode?.let { Preferences.THEME_MODE.update(it) }
                 contrastLevel?.let { Preferences.CONTRAST_LEVEL.update(it) }
+                if (intent.getBooleanExtra(SETUP_WIZARD_AUTO_UPDATE, false))
+                    GlobalPreferences.AUTO_UPDATE_MODE.update(AutoUpdateMode.AUTOMATIC)
 
                 // The credentials were kept while the wizard was open, a restore leaves them, but
                 // it replaced every preference: the address and the switches are set here
