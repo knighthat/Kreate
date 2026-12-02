@@ -31,6 +31,8 @@ charts: `.claude/docs/charts.md`.
 - Helpers shared across files are `internal` top-level extensions (
   `internal fun Context.restart()`),
   not companion-object functions; companions are for the class's own constants and factories.
+- Export and import icons (maintainer, 2026-12-02): an export that extracts data to a file is
+  `R.drawable.download`; taking a user's file into the app's data is `R.drawable.upload`.
 - Origin badges and the source chips both use `Origin.icon`; keep them in step. The YouTube
   Music and OpenSubsonic logos are the maintainer's choice and the trademark risk was discussed:
   don't raise it again or swap in a generic icon unless asked.

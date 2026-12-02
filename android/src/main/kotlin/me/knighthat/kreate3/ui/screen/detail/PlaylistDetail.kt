@@ -997,7 +997,7 @@ fun PlaylistMenu(
                     onDone = { close {} },
                 )
                 ConfigEntry(
-                    icon = R.drawable.upload,
+                    icon = R.drawable.download,
                     label = stringResource(Res.string.semantic_export_playlist),
                     enabled = busy != true,
                     loading = exporting.loading,

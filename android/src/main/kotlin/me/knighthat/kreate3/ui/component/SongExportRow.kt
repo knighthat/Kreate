@@ -158,7 +158,7 @@ internal fun SongExportRow(item: MediaItem, onDone: () -> Unit) {
 
 @Composable
 private fun ExportRow(enabled: Boolean, loading: Boolean, onClick: () -> Unit) = MenuRow(
-    icon = R.drawable.upload,
+    icon = R.drawable.download,
     label = stringResource(Res.string.menu_export),
     enabled = enabled,
     loading = loading,

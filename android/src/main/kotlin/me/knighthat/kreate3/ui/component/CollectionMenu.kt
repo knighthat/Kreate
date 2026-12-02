@@ -582,7 +582,7 @@ internal fun CollectionMenuContent(
             }
             if (export != null)
                 MenuRow(
-                    icon = R.drawable.upload,
+                    icon = R.drawable.download,
                     label = stringResource(Res.string.semantic_export_playlist),
                     loading = export.loading,
                     enabled = waiting == null,
