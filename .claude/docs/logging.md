@@ -55,6 +55,10 @@ Kermit (`co.touchlab:kermit`) everywhere, never `android.util.Log`. The setup is
   kills the app's. `KreateApplication.onCreate` returns early in that process: nothing there may use
   Koin or `Preferences`. A crash while the app is in the background may not be allowed to open the
   screen (Android 10+); the crash log is still saved.
+- **Logcat in release builds:** `android/proguard-rules.pro` has `-assumenosideeffects` for
+  `android.util.Log.v/d/i`, so R8 removes them: Kermit's Logcat writer shows only warnings and
+  errors there. Debug and Info lines of a release build are in the log files (Settings → General →
+  Logging, Export), which don't go through `android.util.Log`.
 - **Network:** Ktor `Logging` through `appLogging`: debug builds log address, headers (secret ones
   masked) and status at `d`, release builds one line per request and answer at `i`; never a body.
   Streams read by Media3 go through OkHttp directly and aren't covered.
