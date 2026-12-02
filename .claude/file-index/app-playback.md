@@ -66,6 +66,9 @@ playback/
 - `KreatePlayer.kt` — `ExoPlayer` delegate wrapper; enforces repeat-one ⇄ shuffle exclusion for
   every controller (app and system media controls); `playNext` (songs after the current one, also
   next in the shuffled order while shuffling) and scrambling those on every shuffle toggle.
+- `PositionSmoother.kt` — runs the shown position on the clock and eases it toward the controller's
+  (whose guess is corrected every 3 s), so the seek bars and the countdown neither jump nor stall;
+  `PlaybackControllerImpl.position()` uses it.
 - `KreateShuffleOrder.kt` — the player's `ShuffleOrder` (`NextPlacement.anchor` says where added
   items go: right after it, pinned, else random like `DefaultShuffleOrder`); `scrambled` moves the
   pinned ones to random upcoming spots.

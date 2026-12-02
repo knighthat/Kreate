@@ -88,6 +88,7 @@ class PlaybackControllerImpl(
     /** Held by an action of [run], so one that waits doesn't let the next start meanwhile. */
     private val running = Mutex()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val positionSmoother = PositionSmoother()
 
     init {
         // Connects early so the state is known before anything is played
@@ -108,7 +109,8 @@ class PlaybackControllerImpl(
         controller.play()
     }
 
-    override fun position(): Long = controller?.currentPosition?.coerceAtLeast(0) ?: 0
+    override fun position(): Long =
+        positionSmoother.smooth(controller?.currentPosition?.coerceAtLeast(0) ?: 0)
 
     override fun duration(): Long? =
         controller?.duration?.takeIf { it != C.TIME_UNSET && it > 0 }
@@ -161,7 +163,10 @@ class PlaybackControllerImpl(
 
     override fun previous() = run("skip to previous") { it.seekToPrevious() }
 
-    override fun seekTo(positionMs: Long) = run("seek to $positionMs") { it.seekTo(positionMs) }
+    override fun seekTo(positionMs: Long) = run("seek to $positionMs") {
+        positionSmoother.reset()
+        it.seekTo(positionMs)
+    }
 
     // The player keeps repeating one and shuffling apart, see KreatePlayer
     override fun toggleShuffle() = run("toggle shuffle") {
