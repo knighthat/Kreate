@@ -23,6 +23,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -75,6 +76,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -193,6 +195,7 @@ import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.openSubsonicLabelRes
 import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.component.youTubeLabelRes
+import me.knighthat.kreate3.ui.screen.recognition.NO_PROMPT_MILLIS
 import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSignInContent
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeChannelPicker
@@ -204,7 +207,6 @@ import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
 import me.knighthat.kreate3.utils.hasMicrophonePermission
 import me.knighthat.kreate3.utils.hasNotificationPermission
-import me.knighthat.kreate3.utils.shouldShowRequestPermissionRationale
 import me.knighthat.kreate3.utils.verticalScrollbar
 import okhttp3.OkHttpClient
 import okio.FileSystem
@@ -378,28 +380,30 @@ private fun Welcome() {
     }
 }
 
+/**
+ * A runtime permission. Grant shows the system's prompt; a denial that came without one (denied
+ * for good before) calls [onDeniedForGood], to open the settings page that can still allow it.
+ */
 @Composable
 private fun PermissionItem(
     title: String,
     subtitle: String,
     permission: String,
     granted: Boolean,
-    onRationaleFailed: () -> Unit
+    onDeniedForGood: () -> Unit
 ) {
     var granted by rememberSaveable(granted) { mutableStateOf(granted) }
+    var askedAt by remember { mutableLongStateOf(0L) }
     val requestLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             granted = it
+            if (!it && SystemClock.elapsedRealtime() - askedAt < NO_PROMPT_MILLIS)
+                onDeniedForGood()
         }
-    val context = LocalContext.current
 
     PermissionRow(title, subtitle, granted) {
-        // After multiple denies, this check becomes true, bring
-        // user to settings page if that's the case
-        if (!context.shouldShowRequestPermissionRationale(permission))
-            onRationaleFailed()
-        else
-            requestLauncher.launch(permission)
+        askedAt = SystemClock.elapsedRealtime()
+        requestLauncher.launch(permission)
     }
 }
 
@@ -475,7 +479,7 @@ private fun Permissions() {
             subtitle = stringResource(Res.string.wizard_music_description),
             permission = AUDIO_PERMISSION,
             granted = audioGranted,
-            onRationaleFailed = {
+            onDeniedForGood = {
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                     .apply {
                         data = Uri.fromParts("package", context.packageName, null)
@@ -488,7 +492,7 @@ private fun Permissions() {
             subtitle = stringResource(Res.string.wizard_notifications_description),
             permission = Manifest.permission.POST_NOTIFICATIONS,
             granted = notificationGranted,
-            onRationaleFailed = {
+            onDeniedForGood = {
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                     .also(context::startActivity)
@@ -501,7 +505,7 @@ private fun Permissions() {
                 subtitle = stringResource(Res.string.wizard_microphone_description),
                 permission = Manifest.permission.RECORD_AUDIO,
                 granted = microphoneGranted,
-                onRationaleFailed = {
+                onDeniedForGood = {
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                         .apply {
                             data = Uri.fromParts("package", context.packageName, null)

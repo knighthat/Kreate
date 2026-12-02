@@ -121,7 +121,7 @@ private val ZONES = listOf(
 private const val UNREACHED_ALPHA = 0.3f
 
 /** A denial answered this fast came without a prompt, the system remembers an earlier one. */
-private const val NO_PROMPT_MILLIS = 300L
+internal const val NO_PROMPT_MILLIS = 300L
 
 /** Who names the songs, a name never translated. */
 private const val RECOGNIZER_NAME = "Shazam"

@@ -68,6 +68,13 @@ charts: `.claude/docs/charts.md`.
   closes (a file picker's result) calls `notifier.awaitScreen()` first, like
   `ShowPreferenceFailures`, `rememberPlaylistExport` and `HomePlaylistsViewModel.importFile`.
 
+## Permissions
+
+- A button asking for a runtime permission launches the request first and opens the system's
+  settings only when the denial comes back without a prompt (within `NO_PROMPT_MILLIS`,
+  `rememberListen`, the wizard's `PermissionItem`). Never decide beforehand from
+  `shouldShowRequestPermissionRationale`: it is `false` before the first request too.
+
 ## Config sheets
 
 - A screen's options go in a `ConfigSheet` (`ConfigSheet.kt`) opened by `ConfigButton`: the button

@@ -19,19 +19,10 @@
 package me.knighthat.kreate3.utils
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.pm.PackageManager
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-
-private tailrec fun Context.findActivity(): Activity = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> error("No activity found in context")
-}
 
 /**
  * Permission needed to read the music on the device, it depends on the Android version.
@@ -51,16 +42,6 @@ val AUDIO_PERMISSION: String =
  */
 fun Context.isPermissionGranted(permission: String): Boolean =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
-
-/**
- * Gets whether you should show UI with rationale before requesting a permission.
- *
- * @param permission A permission your app wants to request.
- *
- * @return Whether you should show permission rationale UI.
- */
-fun Context.shouldShowRequestPermissionRationale(permission: String): Boolean =
-    ActivityCompat.shouldShowRequestPermissionRationale(findActivity(), permission)
 
 /**
  * @return Whether user has granted app permission to send notifications
