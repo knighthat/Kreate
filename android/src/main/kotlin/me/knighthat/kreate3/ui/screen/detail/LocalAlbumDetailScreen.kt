@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.paging.PagingData
@@ -47,9 +46,14 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.flowOf
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_reset
+import me.knighthat.kreate3.composeapp.resources.dialog_body_reset_the_order
+import me.knighthat.kreate3.composeapp.resources.dialog_title_reset_the_order
+import me.knighthat.kreate3.composeapp.resources.error_album_reset_order
+import me.knighthat.kreate3.composeapp.resources.error_move_song
+import me.knighthat.kreate3.composeapp.resources.snackbar_album_order_reset
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
@@ -99,9 +103,9 @@ fun LocalAlbumDetailScreen(
     val resources = LocalResources.current
     val artist = remember(tracks, album) { tracks.albumArtistRoute(album?.artists) }
     val notifier = LocalNotifier.current
-    val resetFailed = stringResource(R.string.error_album_reset_order)
-    val moveFailed = stringResource(R.string.error_move_song)
-    val orderReset = stringResource(R.string.snackbar_album_order_reset)
+    val resetFailed = stringResource(Res.string.error_album_reset_order)
+    val moveFailed = stringResource(Res.string.error_move_song)
+    val orderReset = stringResource(Res.string.snackbar_album_order_reset)
 
     val cover = album?.let {
         it.thumbnail ?: it.id.toLongOrNull()
@@ -318,15 +322,15 @@ private fun LocalAlbumDetailContent(
     if (confirmReset)
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text(stringResource(R.string.dialog_title_reset_the_order)) },
-            text = { Text(stringResource(R.string.dialog_body_reset_the_order)) },
+            title = { Text(stringResource(Res.string.dialog_title_reset_the_order)) },
+            text = { Text(stringResource(Res.string.dialog_body_reset_the_order)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         confirmReset = false
                         onResetOrder()
                     },
-                ) { Text(stringResource(R.string.action_reset)) }
+                ) { Text(stringResource(Res.string.action_reset)) }
             },
             dismissButton = {
                 TextButton(onClick = {

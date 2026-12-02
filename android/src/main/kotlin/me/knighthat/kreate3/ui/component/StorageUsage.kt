@@ -36,9 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.statistics_storage_all_users
+import me.knighthat.kreate3.composeapp.resources.statistics_storage_this_user
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * How much of its limit [storage] takes: this user's and every user's when other users take more,
@@ -60,12 +63,12 @@ fun StorageUsage(storage: StorageUse, modifier: Modifier = Modifier) = Column(mo
     if (storage.shared) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${stringResource(R.string.statistics_storage_this_user)} ${storage.user}",
+                "${stringResource(Res.string.statistics_storage_this_user)} ${storage.user}",
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f),
             )
             Text(
-                "${stringResource(R.string.statistics_storage_all_users)} ${ofLimit(storage.all)}",
+                "${stringResource(Res.string.statistics_storage_all_users)} ${ofLimit(storage.all)}",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -47,6 +47,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_apply
+import me.knighthat.kreate3.composeapp.resources.action_reset
+import me.knighthat.kreate3.composeapp.resources.description
+import me.knighthat.kreate3.composeapp.resources.screen_title_edit_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_description_public_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_title_public_playlist
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.component.LocalNotifier
@@ -54,6 +61,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.screen.home.PrivacyChoices
 import me.knighthat.kreate3.ui.screen.home.SwitchRow
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -141,16 +149,16 @@ private fun EditOnlinePlaylistContent(
     val enabled = !state.saving
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_edit_playlist),
+        title = stringResource(Res.string.screen_title_edit_playlist),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,
         actions = {
             TextButton(onClick = onReset, enabled = enabled && state.dirty) {
-                Text(stringResource(R.string.action_reset))
+                Text(stringResource(Res.string.action_reset))
             }
             TextButton(onClick = onApply, enabled = enabled && state.dirty && state.valid) {
-                Text(stringResource(R.string.action_apply))
+                Text(stringResource(Res.string.action_apply))
             }
         },
     ) { padding ->
@@ -188,7 +196,7 @@ private fun EditOnlinePlaylistContent(
             OutlinedTextField(
                 value = draft.description,
                 onValueChange = { value -> onChange { it.copy(description = value) } },
-                label = { Text(stringResource(R.string.description)) },
+                label = { Text(stringResource(Res.string.description)) },
                 minLines = 3,
                 enabled = enabled,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -205,8 +213,8 @@ private fun EditOnlinePlaylistContent(
                 )
             } else {
                 SwitchRow(
-                    title = stringResource(R.string.setting_title_public_playlist),
-                    description = stringResource(R.string.setting_description_public_playlist),
+                    title = stringResource(Res.string.setting_title_public_playlist),
+                    description = stringResource(Res.string.setting_description_public_playlist),
                     checked = draft.privacy == PlaylistPrivacy.PUBLIC,
                     enabled = enabled,
                     onChange = { on ->

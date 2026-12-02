@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -60,10 +59,24 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.dialog_title_delete_playlist
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_playlist
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_queue
+import me.knighthat.kreate3.composeapp.resources.menu_details
+import me.knighthat.kreate3.composeapp.resources.menu_edit
+import me.knighthat.kreate3.composeapp.resources.menu_go_to_artist
+import me.knighthat.kreate3.composeapp.resources.menu_play_next
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
+import me.knighthat.kreate3.composeapp.resources.menu_title_add_to_playlist
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.semantic_delete_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_export_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_play_songs
+import me.knighthat.kreate3.composeapp.resources.semantic_shuffle_songs
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
+import me.knighthat.kreate3.composeapp.resources.status_no_playlists_yet
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.PlaylistRepository
@@ -96,6 +109,7 @@ import me.knighthat.kreate3.ui.screen.detail.canShare
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.screen.detail.rememberLinkShare
 import me.knighthat.kreate3.ui.screen.detail.shareLinkOf
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -458,21 +472,21 @@ internal fun CollectionMenuContent(
         LabeledIconButton(
             icon = R.drawable.play_arrow,
             label = stringResource(R.string.menu_shortcut_play),
-            description = stringResource(R.string.semantic_play_songs),
+            description = stringResource(Res.string.semantic_play_songs),
             loading = waiting == QueueAction.PLAY,
             enabled = waiting == null,
         ) { queue(QueueAction.PLAY) }
         LabeledIconButton(
             icon = R.drawable.shuffle,
             label = stringResource(R.string.menu_shortcut_shuffle),
-            description = stringResource(R.string.semantic_shuffle_songs),
+            description = stringResource(Res.string.semantic_shuffle_songs),
             loading = waiting == QueueAction.SHUFFLE,
             enabled = waiting == null,
         ) { queue(QueueAction.SHUFFLE) }
         if (shares)
             LabeledIconButton(
                 icon = R.drawable.share,
-                label = stringResource(R.string.menu_shortcut_share),
+                label = stringResource(Res.string.menu_shortcut_share),
                 enabled = share.enabled && (origin != Origin.OPEN_SUBSONIC || serverShares),
                 loading = share.sharing,
                 // A link of the server can take a moment, the sheet stays until it is there
@@ -484,26 +498,26 @@ internal fun CollectionMenuContent(
         CollectionPage.ACTIONS -> {
             MenuRow(
                 icon = R.drawable.queue_play_next,
-                label = stringResource(R.string.menu_play_next),
+                label = stringResource(Res.string.menu_play_next),
                 loading = waiting == QueueAction.PLAY_NEXT,
                 enabled = waiting == null,
             ) { queue(QueueAction.PLAY_NEXT) }
             MenuRow(
                 icon = R.drawable.playlist_add,
-                label = stringResource(R.string.menu_add_to_queue),
+                label = stringResource(Res.string.menu_add_to_queue),
                 loading = waiting == QueueAction.ENQUEUE,
                 enabled = waiting == null,
             ) { queue(QueueAction.ENQUEUE) }
             if (kind != CollectionKind.PLAYLIST)
                 MenuRow(
                     icon = R.drawable.library_add,
-                    label = stringResource(R.string.menu_add_to_playlist),
+                    label = stringResource(Res.string.menu_add_to_playlist),
                     trailing = R.drawable.chevron_right,
                 ) { page = CollectionPage.PLAYLISTS }
             if (navigator != null && kind != CollectionKind.PLAYLIST)
                 MenuRow(
                     R.drawable.info,
-                    stringResource(R.string.menu_details),
+                    stringResource(Res.string.menu_details),
                     enabled = title != null
                 ) {
                     close {
@@ -523,7 +537,7 @@ internal fun CollectionMenuContent(
             if (navigator != null && kind == CollectionKind.ALBUM)
                 MenuRow(
                     icon = R.drawable.mic,
-                    label = pluralStringResource(R.plurals.menu_go_to_artist, 1)
+                    label = pluralStringResource(Res.plurals.menu_go_to_artist, 1)
                         .replaceFirstChar { it.uppercase() },
                     loading = waiting === FindingArtists,
                     enabled = waiting == null,
@@ -562,26 +576,26 @@ internal fun CollectionMenuContent(
                             EditOnlinePlaylist(item.remoteId ?: item.mediaId, origin)
                 }
                 if (edit != null)
-                    MenuRow(R.drawable.edit, stringResource(R.string.menu_edit)) {
+                    MenuRow(R.drawable.edit, stringResource(Res.string.menu_edit)) {
                         close { openRoute(edit) }
                     }
             }
             if (export != null)
                 MenuRow(
                     icon = R.drawable.upload,
-                    label = stringResource(R.string.semantic_export_playlist),
+                    label = stringResource(Res.string.semantic_export_playlist),
                     loading = export.loading,
                     enabled = waiting == null,
                 ) { export.start() }
             if (kind == CollectionKind.PLAYLIST && origin == Origin.LOCAL) {
-                MenuRow(R.drawable.delete, stringResource(R.string.semantic_delete_playlist)) {
+                MenuRow(R.drawable.delete, stringResource(Res.string.semantic_delete_playlist)) {
                     confirmDelete = true
                 }
             } else if (kind == CollectionKind.PLAYLIST && origin in REMOTE_PLAYLISTS) {
                 // Whether it is the user's own shows only on its page, fetched on the tap
                 MenuRow(
                     icon = R.drawable.delete,
-                    label = stringResource(R.string.semantic_delete_playlist),
+                    label = stringResource(Res.string.semantic_delete_playlist),
                     loading = waiting === CheckingOwner,
                     enabled = waiting == null,
                 ) {
@@ -641,7 +655,7 @@ internal fun CollectionMenuContent(
 
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.dialog_title_delete_playlist)) },
+            title = { Text(stringResource(Res.string.dialog_title_delete_playlist)) },
             text = {
                 Text(
                     stringResource(
@@ -769,14 +783,14 @@ private fun CollectionPlaylistPicker(
     ) {
         BackButton(onBack)
         Text(
-            text = stringResource(R.string.menu_title_add_to_playlist),
+            text = stringResource(Res.string.menu_title_add_to_playlist),
             style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
         )
     }
     val shown =
         playlists?.filterNot { item.origin == Origin.LOCAL && it.id.toString() == item.mediaId }
     if (shown?.isEmpty() == true)
-        PickerStatus(stringResource(R.string.status_no_playlists_yet))
+        PickerStatus(stringResource(Res.string.status_no_playlists_yet))
     shown?.forEach { playlist ->
         MenuRow(
             icon = R.drawable.queue_music,

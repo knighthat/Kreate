@@ -66,6 +66,17 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.details_first_released
+import me.knighthat.kreate3.composeapp.resources.details_genres
+import me.knighthat.kreate3.composeapp.resources.details_isrc
+import me.knighthat.kreate3.composeapp.resources.details_length
+import me.knighthat.kreate3.composeapp.resources.details_musicbrainz_id
+import me.knighthat.kreate3.composeapp.resources.dialog_body_find_recording_no_matches
+import me.knighthat.kreate3.composeapp.resources.dialog_title_find_recording
+import me.knighthat.kreate3.composeapp.resources.screen_song_details_hint_not_kept
+import me.knighthat.kreate3.composeapp.resources.screen_song_details_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_details
+import me.knighthat.kreate3.composeapp.resources.section_header_releases
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.composeapp.resources.unit_artist
@@ -137,7 +148,7 @@ private fun SongDetailsContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) = DetailScaffold(
-    title = title.ifBlank { stringResource(R.string.screen_title_details) },
+    title = title.ifBlank { stringResource(Res.string.screen_title_details) },
     onBack = onBack,
     modifier = modifier,
     contentPadding = contentPadding,
@@ -162,7 +173,7 @@ private fun SongDetailsContent(
                     song
                 )
             )
-            SearchHint(stringResource(R.string.screen_song_details_hint_search, SEARCH_MARK))
+            SearchHint(stringResource(Res.string.screen_song_details_hint_search, SEARCH_MARK))
         }
 
         is SongDetailsState.Failed -> Notice(padding) {
@@ -179,7 +190,7 @@ private fun SongDetailsContent(
             if (!state.kept)
                 item(key = "notKept") {
                     Text(
-                        stringResource(R.string.screen_song_details_hint_not_kept),
+                        stringResource(Res.string.screen_song_details_hint_not_kept),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -187,7 +198,7 @@ private fun SongDetailsContent(
                 }
             if (state.recording.releases.isNotEmpty()) {
                 item(key = "releasesTitle") {
-                    SectionTitle(stringResource(R.string.section_header_releases))
+                    SectionTitle(stringResource(Res.string.section_header_releases))
                 }
                 items(state.recording.releases, key = { "release:${it.id}" }) {
                     ReleaseRow(it, onClick = { onOpenLink(it.url) })
@@ -277,16 +288,16 @@ private fun RecordingFacts(recording: MusicBrainzRecording, onOpenLink: (String)
     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
 ) {
     formatDuration(recording.length?.inWholeMilliseconds)?.let {
-        Fact(stringResource(R.string.details_length), it)
+        Fact(stringResource(Res.string.details_length), it)
     }
-    recording.firstReleased?.let { Fact(stringResource(R.string.details_first_released), it) }
+    recording.firstReleased?.let { Fact(stringResource(Res.string.details_first_released), it) }
     if (recording.isrcs.isNotEmpty())
-        Fact(stringResource(R.string.details_isrc), recording.isrcs.joinToString("\n"))
+        Fact(stringResource(Res.string.details_isrc), recording.isrcs.joinToString("\n"))
     if (recording.genres.isNotEmpty())
-        Fact(stringResource(R.string.details_genres), recording.genres.joinToString(", "))
+        Fact(stringResource(Res.string.details_genres), recording.genres.joinToString(", "))
     Fact(
         label = stringResource(
-            R.string.details_musicbrainz_id,
+            Res.string.details_musicbrainz_id,
             stringResource(Res.string.source_musicbrainz)
         ),
         value = recording.id,
@@ -358,7 +369,7 @@ private fun RecordingSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_find_recording)) },
+        title = { Text(stringResource(Res.string.dialog_title_find_recording)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -413,7 +424,7 @@ private fun MatchList(
         )
 
         matches.isEmpty() -> Text(
-            stringResource(R.string.dialog_body_find_recording_no_matches),
+            stringResource(Res.string.dialog_body_find_recording_no_matches),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 

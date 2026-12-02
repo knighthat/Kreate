@@ -33,14 +33,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_enable_anyway
 import me.knighthat.kreate3.composeapp.resources.action_sign_out
+import me.knighthat.kreate3.composeapp.resources.action_use_this_instead
+import me.knighthat.kreate3.composeapp.resources.dialog_body_sign_out_of_scrobbler
 import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
+import me.knighthat.kreate3.composeapp.resources.dialog_title_songs_sent_twice
+import me.knighthat.kreate3.composeapp.resources.listen
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_as
+import me.knighthat.kreate3.composeapp.resources.setting_header_sources
+import me.knighthat.kreate3.composeapp.resources.setting_title_account
+import me.knighthat.kreate3.composeapp.resources.setting_title_scrobbler_enabled
+import me.knighthat.kreate3.composeapp.resources.setting_title_unsent_listens
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
@@ -56,6 +65,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -68,7 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun scrobblerSummary(enabled: Boolean, user: String): String = when {
     !enabled -> stringResource(Res.string.status_off)
     user.isEmpty() -> stringResource(Res.string.status_not_signed_in)
-    else -> stringResource(R.string.setting_description_sign_in_status_signed_in_as, user)
+    else -> stringResource(Res.string.setting_description_sign_in_status_signed_in_as, user)
 }
 
 /**
@@ -116,7 +126,7 @@ internal fun ScrobblerSettingsContent(
 
     SettingsPage(service, onBack, modifier) {
         MainSwitch(
-            title = stringResource(R.string.setting_title_scrobbler_enabled, service),
+            title = stringResource(Res.string.setting_title_scrobbler_enabled, service),
             summary = stringResource(
                 if (enabled)
                     R.string.setting_description_scrobbler_enabled_on
@@ -130,14 +140,14 @@ internal fun ScrobblerSettingsContent(
         // The account and the values stay when hidden
         if (!enabled) return@SettingsPage
 
-        SettingsSection(stringResource(R.string.setting_title_account))
+        SettingsSection(stringResource(Res.string.setting_title_account))
         account()
         if (waiting > 0)
             SettingsItem(
-                title = stringResource(R.string.setting_title_unsent_listens),
+                title = stringResource(Res.string.setting_title_unsent_listens),
                 summary = stringResource(
                     R.string.setting_description_unsent_listens,
-                    pluralStringResource(R.plurals.listen, waiting, waiting)
+                    pluralStringResource(Res.plurals.listen, waiting, waiting)
                 ),
                 onClick = if (sending) null else onSend,
                 trailing = {
@@ -149,7 +159,7 @@ internal fun ScrobblerSettingsContent(
                 },
             )
 
-        SettingsSection(stringResource(R.string.setting_header_sources))
+        SettingsSection(stringResource(Res.string.setting_header_sources))
         SwitchSetting(
             title = stringResource(Res.string.source_ytm),
             checked = youTube,
@@ -208,7 +218,7 @@ private fun SentTwiceDialog(
     onClose: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onClose,
-    title = { Text(stringResource(R.string.dialog_title_songs_sent_twice)) },
+    title = { Text(stringResource(Res.string.dialog_title_songs_sent_twice)) },
     text = {
         Text(
             stringResource(
@@ -222,9 +232,9 @@ private fun SentTwiceDialog(
     confirmButton = {
         // Stacked at the end, one under the other
         Column(horizontalAlignment = Alignment.End) {
-            TextButton(onClick = onEnable) { Text(stringResource(R.string.action_enable_anyway)) }
+            TextButton(onClick = onEnable) { Text(stringResource(Res.string.action_enable_anyway)) }
             TextButton(onClick = onStopReporting) {
-                Text(stringResource(R.string.action_use_this_instead))
+                Text(stringResource(Res.string.action_use_this_instead))
             }
             TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
@@ -237,7 +247,7 @@ internal fun ScrobblerSignOutDialog(service: String, onSignOut: () -> Unit, onDi
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_sign_out, service)) },
-        text = { Text(stringResource(R.string.dialog_body_sign_out_of_scrobbler)) },
+        text = { Text(stringResource(Res.string.dialog_body_sign_out_of_scrobbler)) },
         confirmButton = {
             TextButton(onClick = {
                 onDismiss()

@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
@@ -62,6 +61,9 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_export
+import me.knighthat.kreate3.composeapp.resources.dialog_body_export_playlist_origins
+import me.knighthat.kreate3.composeapp.resources.dialog_title_export_playlist
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
@@ -273,11 +275,11 @@ private fun ExportPlaylistDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_export_playlist)) },
+        title = { Text(stringResource(Res.string.dialog_title_export_playlist)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(R.string.dialog_body_export_playlist_origins),
+                    stringResource(Res.string.dialog_body_export_playlist_origins),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Origin.entries.forEach { origin ->
@@ -318,7 +320,7 @@ private fun ExportPlaylistDialog(
             TextButton(
                 onClick = { onConfirm(included) },
                 enabled = included.isNotEmpty(),
-            ) { Text(stringResource(R.string.action_export)) }
+            ) { Text(stringResource(Res.string.action_export)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }

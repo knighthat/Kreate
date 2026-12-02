@@ -66,7 +66,19 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_look_up
 import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.action_skip
+import me.knighthat.kreate3.composeapp.resources.dialog_title_look_up_songs
+import me.knighthat.kreate3.composeapp.resources.dialog_title_search_songs
+import me.knighthat.kreate3.composeapp.resources.menu_import_from_file
+import me.knighthat.kreate3.composeapp.resources.menu_monthly
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_random
+import me.knighthat.kreate3.composeapp.resources.screen_playlists_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_playlists
+import me.knighthat.kreate3.composeapp.resources.semantic_open_random_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_play_random_playlist
+import me.knighthat.kreate3.composeapp.resources.snackbar_nothing_to_pick_playlists
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.QueueAction
@@ -129,7 +141,7 @@ fun HomePlaylistsScreen(
     val monthly by viewModel.monthly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
-    val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_playlists)
+    val nothingToPick = stringResource(Res.string.snackbar_nothing_to_pick_playlists)
     val scope = rememberCoroutineScope()
     val importFrom = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         uri?.let(viewModel::importFile)
@@ -210,7 +222,7 @@ private fun LookUpSongsDialog(
     onAnswer: (Boolean?) -> Unit,
 ) = AlertDialog(
     onDismissRequest = { onAnswer(null) },
-    title = { Text(stringResource(R.string.dialog_title_look_up_songs)) },
+    title = { Text(stringResource(Res.string.dialog_title_look_up_songs)) },
     text = {
         val resources = LocalResources.current
         Text(
@@ -228,9 +240,9 @@ private fun LookUpSongsDialog(
     confirmButton = {
         Column(horizontalAlignment = Alignment.End) {
             TextButton(onClick = { onAnswer(true) }) {
-                Text(stringResource(R.string.action_look_up))
+                Text(stringResource(Res.string.action_look_up))
             }
-            TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.action_skip)) }
+            TextButton(onClick = { onAnswer(false) }) { Text(stringResource(Res.string.action_skip)) }
             TextButton(onClick = { onAnswer(null) }) {
                 Text(stringResource(Res.string.action_cancel))
             }
@@ -261,7 +273,7 @@ private fun SearchSongsDialog(
 
     AlertDialog(
         onDismissRequest = { onAnswer(null) },
-        title = { Text(stringResource(R.string.dialog_title_search_songs)) },
+        title = { Text(stringResource(Res.string.dialog_title_search_songs)) },
         text = {
             val resources = LocalResources.current
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -358,7 +370,7 @@ private fun HomePlaylistsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     HomeScaffold(
-        title = stringResource(R.string.screen_title_playlists),
+        title = stringResource(Res.string.screen_title_playlists),
         modifier = modifier,
         contentPadding = contentPadding,
         onSearch = onSearch,
@@ -370,7 +382,7 @@ private fun HomePlaylistsContent(
             FilterField(
                 text = query,
                 onTextChange = onQueryChange,
-                hint = stringResource(R.string.screen_playlists_hint_search),
+                hint = stringResource(Res.string.screen_playlists_hint_search),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -381,7 +393,7 @@ private fun HomePlaylistsContent(
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
                     RequirementChip(
                         R.drawable.date_range,
-                        stringResource(R.string.menu_monthly),
+                        stringResource(Res.string.menu_monthly),
                         monthly,
                         onToggleMonthly,
                         enabled = offersMonthly,
@@ -390,21 +402,21 @@ private fun HomePlaylistsContent(
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
-                        stringResource(R.string.menu_shortcut_random),
-                        description = stringResource(R.string.semantic_open_random_playlist),
+                        stringResource(Res.string.menu_shortcut_random),
+                        description = stringResource(Res.string.semantic_open_random_playlist),
                         enabled = any,
                     ) { close(onRandom) }
                     LabeledIconButton(
                         R.drawable.play_arrow,
                         stringResource(R.string.menu_shortcut_play),
-                        description = stringResource(R.string.semantic_play_random_playlist),
+                        description = stringResource(Res.string.semantic_play_random_playlist),
                         enabled = any,
                     ) { close(onPlayRandom) }
                 },
                 entries = { close ->
                     ConfigEntry(
                         R.drawable.upload,
-                        stringResource(R.string.menu_import_from_file),
+                        stringResource(Res.string.menu_import_from_file),
                     ) { close(onImport) }
                 },
             )

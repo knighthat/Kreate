@@ -65,6 +65,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.Uri
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_apply
+import me.knighthat.kreate3.composeapp.resources.action_choose_image
+import me.knighthat.kreate3.composeapp.resources.action_reset
+import me.knighthat.kreate3.composeapp.resources.action_use_original
+import me.knighthat.kreate3.composeapp.resources.artists
+import me.knighthat.kreate3.composeapp.resources.screen_edit_hint_artists
+import me.knighthat.kreate3.composeapp.resources.screen_edit_label_playback_range
 import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -73,6 +81,7 @@ import me.knighthat.kreate3.ui.component.ThinRangeSlider
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.formatDuration
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -233,10 +242,10 @@ private fun EditItemContent(
         contentPadding = contentPadding,
         actions = {
             TextButton(onClick = onReset, enabled = enabled && state.dirty) {
-                Text(stringResource(R.string.action_reset))
+                Text(stringResource(Res.string.action_reset))
             }
             TextButton(onClick = onApply, enabled = enabled && state.dirty && state.valid) {
-                Text(stringResource(R.string.action_apply))
+                Text(stringResource(Res.string.action_apply))
             }
         },
     ) { padding ->
@@ -262,7 +271,7 @@ private fun EditItemContent(
                     TextButton(
                         onClick = { onChange { it.copy(thumbnail = original.thumbnail) } },
                         enabled = enabled,
-                    ) { Text(stringResource(R.string.action_use_original)) }
+                    ) { Text(stringResource(Res.string.action_use_original)) }
             }
 
             OutlinedTextField(
@@ -288,8 +297,8 @@ private fun EditItemContent(
                 OutlinedTextField(
                     value = draft.artists,
                     onValueChange = { value -> onChange { it.copy(artists = value) } },
-                    label = { Text(stringResource(R.string.artists)) },
-                    supportingText = { Text(stringResource(R.string.screen_edit_hint_artists)) },
+                    label = { Text(stringResource(Res.string.artists)) },
+                    supportingText = { Text(stringResource(Res.string.screen_edit_hint_artists)) },
                     minLines = 2,
                     trailingIcon = original.takeIf { draft.artistList != it.artistList }?.let {
                         { UseOriginal(enabled) { onChange { d -> d.copy(artists = it.artists) } } }
@@ -336,7 +345,7 @@ private fun PlaybackRange(
     // A stored end can be past a song that got shorter since
     val start = (clip.start?.inWholeSeconds?.toInt() ?: 0).coerceIn(0, length - 1)
     val end = (clip.end?.inWholeSeconds?.toInt() ?: length).coerceIn(start + 1, length)
-    val label = stringResource(R.string.screen_edit_label_playback_range)
+    val label = stringResource(Res.string.screen_edit_label_playback_range)
 
     Column(modifier = modifier) {
         Row(
@@ -382,7 +391,7 @@ private fun PlaybackRange(
 /** The button that puts a field's original value back. */
 @Composable
 private fun UseOriginal(enabled: Boolean, onClick: () -> Unit) {
-    val description = stringResource(R.string.action_use_original)
+    val description = stringResource(Res.string.action_use_original)
     Tooltip(description) {
         IconButton(onClick = onClick, enabled = enabled) {
             Icon(painterResource(R.drawable.restart_alt), contentDescription = description)
@@ -411,7 +420,7 @@ internal fun EditablePicture(
         )
         // Without [onPick] the picture can't be changed, it only shows
         if (onPick != null) {
-            val description = stringResource(R.string.action_choose_image)
+            val description = stringResource(Res.string.action_choose_image)
             // On the corner, over the picture, it picks another one. The box places it, a
             // tooltip takes no place of its own
             Box(

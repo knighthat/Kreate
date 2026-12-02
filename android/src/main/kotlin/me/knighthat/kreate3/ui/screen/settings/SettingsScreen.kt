@@ -27,12 +27,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_reset
+import me.knighthat.kreate3.composeapp.resources.dialog_body_reset_settings
+import me.knighthat.kreate3.composeapp.resources.dialog_title_reset_settings
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_about
+import me.knighthat.kreate3.composeapp.resources.screen_title_backup
+import me.knighthat.kreate3.composeapp.resources.screen_title_data
 import me.knighthat.kreate3.composeapp.resources.screen_title_general
 import me.knighthat.kreate3.composeapp.resources.screen_title_network
 import me.knighthat.kreate3.composeapp.resources.screen_title_player
+import me.knighthat.kreate3.composeapp.resources.screen_title_settings
 import me.knighthat.kreate3.composeapp.resources.screen_title_ui
+import me.knighthat.kreate3.composeapp.resources.setting_description_about
+import me.knighthat.kreate3.composeapp.resources.setting_description_backup
 import me.knighthat.kreate3.composeapp.resources.setting_description_backup_status_default_profile_only
+import me.knighthat.kreate3.composeapp.resources.setting_description_data
+import me.knighthat.kreate3.composeapp.resources.setting_description_general
+import me.knighthat.kreate3.composeapp.resources.setting_description_player
+import me.knighthat.kreate3.composeapp.resources.setting_description_reset_settings
+import me.knighthat.kreate3.composeapp.resources.setting_description_ui
+import me.knighthat.kreate3.composeapp.resources.setting_title_reset_settings
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Profile
@@ -98,25 +113,25 @@ private fun SettingsContent(
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SettingsPage(stringResource(R.string.screen_title_settings), onBack, modifier) {
+    SettingsPage(stringResource(Res.string.screen_title_settings), onBack, modifier) {
         SettingsItem(
             title = stringResource(Res.string.screen_title_general),
-            summary = stringResource(R.string.setting_description_general),
+            summary = stringResource(Res.string.setting_description_general),
             onClick = { onOpen(GeneralSettings) },
         )
         SettingsItem(
-            title = stringResource(R.string.screen_title_data),
-            summary = stringResource(R.string.setting_description_data),
+            title = stringResource(Res.string.screen_title_data),
+            summary = stringResource(Res.string.setting_description_data),
             onClick = { onOpen(DataSettings) },
         )
         SettingsItem(
             title = stringResource(Res.string.screen_title_player),
-            summary = stringResource(R.string.setting_description_player),
+            summary = stringResource(Res.string.setting_description_player),
             onClick = { onOpen(PlayerSettings) },
         )
         SettingsItem(
             title = stringResource(Res.string.screen_title_ui),
-            summary = stringResource(R.string.setting_description_ui),
+            summary = stringResource(Res.string.setting_description_ui),
             onClick = { onOpen(UiSettings) },
         )
         SettingsItem(
@@ -128,9 +143,9 @@ private fun SettingsContent(
             ),
             onClick = { onOpen(NetworkSettings) },
         )
-        val backupDescription = stringResource(R.string.setting_description_backup)
+        val backupDescription = stringResource(Res.string.setting_description_backup)
         SettingsItem(
-            title = stringResource(R.string.screen_title_backup),
+            title = stringResource(Res.string.screen_title_backup),
             summary = if (backupAllowed || defaultProfileName == null) {
                 backupDescription
             } else {
@@ -144,16 +159,16 @@ private fun SettingsContent(
             modifier = if (backupAllowed) Modifier else Modifier.alpha(DISABLED_ALPHA),
         )
         SettingsItem(
-            title = stringResource(R.string.screen_title_about),
-            summary = stringResource(R.string.setting_description_about),
+            title = stringResource(Res.string.screen_title_about),
+            summary = stringResource(Res.string.setting_description_about),
             onClick = { onOpen(About) },
         )
         ConfirmSetting(
-            title = stringResource(R.string.setting_title_reset_settings),
-            summary = stringResource(R.string.setting_description_reset_settings),
-            dialogTitle = stringResource(R.string.dialog_title_reset_settings),
-            dialogBody = stringResource(R.string.dialog_body_reset_settings),
-            action = stringResource(R.string.action_reset),
+            title = stringResource(Res.string.setting_title_reset_settings),
+            summary = stringResource(Res.string.setting_description_reset_settings),
+            dialogTitle = stringResource(Res.string.dialog_title_reset_settings),
+            dialogBody = stringResource(Res.string.dialog_body_reset_settings),
+            action = stringResource(Res.string.action_reset),
             onConfirm = onReset,
         )
     }

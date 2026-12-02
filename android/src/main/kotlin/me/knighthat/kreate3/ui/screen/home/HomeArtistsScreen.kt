@@ -31,7 +31,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -42,6 +41,13 @@ import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_followed
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_random
+import me.knighthat.kreate3.composeapp.resources.screen_artists_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_artists
+import me.knighthat.kreate3.composeapp.resources.semantic_open_random_artist
+import me.knighthat.kreate3.composeapp.resources.snackbar_nothing_to_pick_artists
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.ArtistItem
@@ -54,6 +60,7 @@ import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewArtists
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -79,7 +86,7 @@ fun HomeArtistsScreen(
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val followed by viewModel.followed.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
-    val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_artists)
+    val nothingToPick = stringResource(Res.string.snackbar_nothing_to_pick_artists)
     val scope = rememberCoroutineScope()
 
     // Each visit to the tab, the items of the external sources are fetched again
@@ -140,7 +147,7 @@ private fun HomeArtistsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     HomeScaffold(
-        title = stringResource(R.string.screen_title_artists),
+        title = stringResource(Res.string.screen_title_artists),
         modifier = modifier,
         contentPadding = contentPadding,
         onSearch = onSearch,
@@ -152,7 +159,7 @@ private fun HomeArtistsContent(
             FilterField(
                 text = query,
                 onTextChange = onQueryChange,
-                hint = stringResource(R.string.screen_artists_hint_search),
+                hint = stringResource(Res.string.screen_artists_hint_search),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -162,7 +169,7 @@ private fun HomeArtistsContent(
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
                     RequirementChip(
                         R.drawable.how_to_reg,
-                        stringResource(R.string.menu_followed),
+                        stringResource(Res.string.menu_followed),
                         followed,
                         onToggleFollowed,
                     )
@@ -170,8 +177,8 @@ private fun HomeArtistsContent(
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
-                        stringResource(R.string.menu_shortcut_random),
-                        description = stringResource(R.string.semantic_open_random_artist),
+                        stringResource(Res.string.menu_shortcut_random),
+                        description = stringResource(Res.string.semantic_open_random_artist),
                         enabled = artists.itemCount > 0 || live.isNotEmpty(),
                     ) { close(onRandom) }
                 },

@@ -55,8 +55,17 @@ import androidx.media3.common.MediaItem
 import kotlinx.coroutines.delay
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_no_equalizer
+import me.knighthat.kreate3.composeapp.resources.error_player_not_ready
 import me.knighthat.kreate3.composeapp.resources.hour
+import me.knighthat.kreate3.composeapp.resources.menu_end_of_song
+import me.knighthat.kreate3.composeapp.resources.menu_off
 import me.knighthat.kreate3.composeapp.resources.minute
+import me.knighthat.kreate3.composeapp.resources.screen_player_status_timer_on_hold_song_end
+import me.knighthat.kreate3.composeapp.resources.screen_player_status_timer_song_end
+import me.knighthat.kreate3.composeapp.resources.semantic_equalizer
+import me.knighthat.kreate3.composeapp.resources.semantic_set
+import me.knighthat.kreate3.composeapp.resources.semantic_sleep_timer
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.SleepTimer
 import me.knighthat.kreate3.playback.SleepTimerAction
@@ -70,6 +79,7 @@ import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.openPlaying
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
 
 /** Minutes the sleep timer can be set to. */
@@ -102,15 +112,15 @@ internal fun PlayerButtons(
 private fun EqualizerButton(controller: PlaybackController) {
     val context = LocalContext.current
     val notifier = LocalNotifier.current
-    val notReady = stringResource(R.string.error_player_not_ready)
-    val noEqualizer = stringResource(R.string.error_no_equalizer)
+    val notReady = stringResource(Res.string.error_player_not_ready)
+    val noEqualizer = stringResource(Res.string.error_no_equalizer)
     // Started for a result, the equalizer learns which app opened it
     val equalizer =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
     ModeButton(
         icon = R.drawable.equalizer,
-        description = stringResource(R.string.semantic_equalizer),
+        description = stringResource(Res.string.semantic_equalizer),
         isOn = false,
         onClick = {
             val audioSession = controller.audioSessionId()
@@ -143,7 +153,7 @@ private fun SleepTimerButton(controller: PlaybackController) = Box {
 
     ModeButton(
         icon = R.drawable.bedtime,
-        description = stringResource(R.string.semantic_sleep_timer),
+        description = stringResource(Res.string.semantic_sleep_timer),
         isOn = timer != null,
         onClick = { open = true },
     )
@@ -152,7 +162,7 @@ private fun SleepTimerButton(controller: PlaybackController) = Box {
             SleepTimerControls(running, controller)
             HorizontalDivider()
         }
-        SleepTimerItem(stringResource(R.string.menu_off), isChecked = timer == null) {
+        SleepTimerItem(stringResource(Res.string.menu_off), isChecked = timer == null) {
             open = false
             controller.changeSleepTimer(SleepTimerAction.STOP)
         }
@@ -170,7 +180,7 @@ private fun SleepTimerButton(controller: PlaybackController) = Box {
             }
         }
         SleepTimerItem(
-            stringResource(R.string.menu_end_of_song),
+            stringResource(Res.string.menu_end_of_song),
             isChecked = timer is SleepTimer.EndOfSong
         ) {
             open = false
@@ -200,8 +210,8 @@ private fun SleepTimerControls(timer: SleepTimer, controller: PlaybackController
 
     Text(
         text = when {
-            remaining == null && timer.isPaused -> stringResource(R.string.screen_player_status_timer_on_hold_song_end)
-            remaining == null -> stringResource(R.string.screen_player_status_timer_song_end)
+            remaining == null && timer.isPaused -> stringResource(Res.string.screen_player_status_timer_on_hold_song_end)
+            remaining == null -> stringResource(Res.string.screen_player_status_timer_song_end)
             timer.isPaused -> stringResource(
                 R.string.screen_player_status_timer_on_hold,
                 formatDuration(remaining).toString()
@@ -264,7 +274,7 @@ private fun SleepTimerItem(label: String, isChecked: Boolean, onClick: () -> Uni
             if (isChecked) {
                 Icon(
                     painterResource(R.drawable.check),
-                    contentDescription = stringResource(R.string.semantic_set)
+                    contentDescription = stringResource(Res.string.semantic_set)
                 )
             } else {
                 Spacer(Modifier.size(24.dp))

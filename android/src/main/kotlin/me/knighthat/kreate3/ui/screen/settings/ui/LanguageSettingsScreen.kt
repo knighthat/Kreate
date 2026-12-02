@@ -22,16 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
 import me.knighthat.kreate3.AppLanguage
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_title_language
+import me.knighthat.kreate3.composeapp.resources.status_system
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.screen.settings.RadioSetting
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import java.util.Locale
 
@@ -63,8 +65,8 @@ private fun LanguageSettingsContent(
     onSelect: (Locale?) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-) = SettingsPage(stringResource(R.string.setting_title_language), onBack, modifier) {
-    val system = stringResource(R.string.status_system)
+) = SettingsPage(stringResource(Res.string.setting_title_language), onBack, modifier) {
+    val system = stringResource(Res.string.status_system)
     RadioSetting(
         value = language,
         options = languages,

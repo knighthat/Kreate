@@ -38,16 +38,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_in
 import me.knighthat.kreate3.composeapp.resources.action_sign_out
 import me.knighthat.kreate3.composeapp.resources.action_update
+import me.knighthat.kreate3.composeapp.resources.dialog_body_sign_out_of_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.composeapp.resources.screen_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_host
@@ -179,7 +178,7 @@ internal fun OpenSubsonicSignInContent(
                     )
                 )
             },
-            text = { Text(stringResource(R.string.dialog_body_sign_out_of_opensubsonic)) },
+            text = { Text(stringResource(Res.string.dialog_body_sign_out_of_opensubsonic)) },
             confirmButton = {
                 TextButton(onClick = {
                     askSignOut = false

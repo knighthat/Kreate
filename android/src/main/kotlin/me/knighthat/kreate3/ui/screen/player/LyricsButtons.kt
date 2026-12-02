@@ -66,6 +66,18 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.dialog_title_search_lyrics
+import me.knighthat.kreate3.composeapp.resources.menu_import_from_file
+import me.knighthat.kreate3.composeapp.resources.menu_remove_imported_lyrics
+import me.knighthat.kreate3.composeapp.resources.semantic_change_source
+import me.knighthat.kreate3.composeapp.resources.semantic_copy_the_lyrics
+import me.knighthat.kreate3.composeapp.resources.semantic_larger
+import me.knighthat.kreate3.composeapp.resources.semantic_search_the_lyrics_with_other_words
+import me.knighthat.kreate3.composeapp.resources.semantic_shown
+import me.knighthat.kreate3.composeapp.resources.semantic_smaller
+import me.knighthat.kreate3.composeapp.resources.semantic_text_size
+import me.knighthat.kreate3.composeapp.resources.semantic_timing_of_the_lyrics
+import me.knighthat.kreate3.composeapp.resources.snackbar_lyrics_copied
 import me.knighthat.kreate3.composeapp.resources.source_lyrics_file
 import me.knighthat.kreate3.composeapp.resources.unit_artist
 import me.knighthat.kreate3.database.repository.SongRepository
@@ -119,7 +131,7 @@ internal fun LyricsButtons(
     Box {
         ModeButton(
             icon = R.drawable.swap_horiz,
-            description = stringResource(R.string.semantic_change_source),
+            description = stringResource(Res.string.semantic_change_source),
             isOn = request?.provider != null,
             // Importing a file needs no lookup
             enabled = true,
@@ -135,7 +147,7 @@ internal fun LyricsButtons(
                         if (shown?.source == source.name) {
                             Icon(
                                 painterResource(R.drawable.check),
-                                contentDescription = stringResource(R.string.semantic_shown)
+                                contentDescription = stringResource(Res.string.semantic_shown)
                             )
                         } else {
                             Spacer(Modifier.size(24.dp))
@@ -156,7 +168,7 @@ internal fun LyricsButtons(
                         if (shown?.source == fileName) {
                             Icon(
                                 painterResource(R.drawable.check),
-                                contentDescription = stringResource(R.string.semantic_shown)
+                                contentDescription = stringResource(Res.string.semantic_shown)
                             )
                         } else {
                             Spacer(Modifier.size(24.dp))
@@ -170,7 +182,7 @@ internal fun LyricsButtons(
             }
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_import_from_file)) },
+                text = { Text(stringResource(Res.string.menu_import_from_file)) },
                 leadingIcon = {
                     Icon(
                         painterResource(R.drawable.insert_drive_file),
@@ -184,7 +196,7 @@ internal fun LyricsButtons(
             )
             if (imported)
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.menu_remove_imported_lyrics)) },
+                    text = { Text(stringResource(Res.string.menu_remove_imported_lyrics)) },
                     leadingIcon = {
                         Icon(
                             painterResource(R.drawable.delete),
@@ -200,7 +212,7 @@ internal fun LyricsButtons(
     }
     ModeButton(
         icon = R.drawable.manage_search,
-        description = stringResource(R.string.semantic_search_the_lyrics_with_other_words),
+        description = stringResource(Res.string.semantic_search_the_lyrics_with_other_words),
         isOn = request?.isSearch == true,
         enabled = searchable,
         onClick = { searching = true },
@@ -212,7 +224,7 @@ internal fun LyricsButtons(
     Box {
         ModeButton(
             icon = R.drawable.av_timer,
-            description = stringResource(R.string.semantic_timing_of_the_lyrics),
+            description = stringResource(Res.string.semantic_timing_of_the_lyrics),
             isOn = controls.sync != null,
             enabled = timings.size > 1,
             onClick = { menu = LyricsMenu.TIMING },
@@ -226,7 +238,7 @@ internal fun LyricsButtons(
                         if ((controls.sync ?: loaded) == timing) {
                             Icon(
                                 painterResource(R.drawable.check),
-                                contentDescription = stringResource(R.string.semantic_shown)
+                                contentDescription = stringResource(Res.string.semantic_shown)
                             )
                         } else {
                             Spacer(Modifier.size(24.dp))
@@ -244,7 +256,7 @@ internal fun LyricsButtons(
     Box {
         ModeButton(
             icon = R.drawable.format_size,
-            description = stringResource(R.string.semantic_text_size),
+            description = stringResource(Res.string.semantic_text_size),
             isOn = textSize != Preferences.LYRICS_TEXT_SIZE.default,
             // Nothing to see the size on while there are no lyrics
             enabled = shown != null,
@@ -255,11 +267,11 @@ internal fun LyricsButtons(
         }
     }
 
-    val lyricsCopied = stringResource(R.string.snackbar_lyrics_copied)
+    val lyricsCopied = stringResource(Res.string.snackbar_lyrics_copied)
 
     ModeButton(
         icon = R.drawable.content_copy,
-        description = stringResource(R.string.semantic_copy_the_lyrics),
+        description = stringResource(Res.string.semantic_copy_the_lyrics),
         isOn = false,
         enabled = shown != null,
         onClick = {
@@ -294,14 +306,14 @@ private fun TextSizeStepper(size: Int) = Row(
     modifier = Modifier.padding(horizontal = 8.dp),
 ) {
     val sizes = LYRICS_TEXT_SIZES
-    Tooltip(stringResource(R.string.semantic_smaller)) {
+    Tooltip(stringResource(Res.string.semantic_smaller)) {
         IconButton(
             onClick = { Preferences.LYRICS_TEXT_SIZE.update { (it - sizes.step).coerceAtLeast(sizes.first) } },
             enabled = size > sizes.first,
         ) {
             Icon(
                 painterResource(R.drawable.remove),
-                contentDescription = stringResource(R.string.semantic_smaller)
+                contentDescription = stringResource(Res.string.semantic_smaller)
             )
         }
     }
@@ -311,14 +323,14 @@ private fun TextSizeStepper(size: Int) = Row(
     ) {
         Text("$size%")
     }
-    Tooltip(stringResource(R.string.semantic_larger)) {
+    Tooltip(stringResource(Res.string.semantic_larger)) {
         IconButton(
             onClick = { Preferences.LYRICS_TEXT_SIZE.update { (it + sizes.step).coerceAtMost(sizes.last) } },
             enabled = size < sizes.last,
         ) {
             Icon(
                 painterResource(R.drawable.add),
-                contentDescription = stringResource(R.string.semantic_larger)
+                contentDescription = stringResource(Res.string.semantic_larger)
             )
         }
     }
@@ -343,7 +355,7 @@ private fun LyricsSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_search_lyrics)) },
+        title = { Text(stringResource(Res.string.dialog_title_search_lyrics)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(

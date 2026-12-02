@@ -36,16 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_close
 import me.knighthat.kreate3.composeapp.resources.action_dont_show_again
 import me.knighthat.kreate3.composeapp.resources.action_get_app
+import me.knighthat.kreate3.composeapp.resources.dialog_body_device_warning
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.utils.FDROID_TV_APP_URL
 import me.knighthat.kreate3.utils.isTelevision
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.stringResource as resString
 
 /**
@@ -87,7 +87,7 @@ private fun DeviceWarningDialog(
 
     AlertDialog(
         onDismissRequest = onClose,
-        text = { Text(stringResource(R.string.dialog_body_device_warning)) },
+        text = { Text(stringResource(Res.string.dialog_body_device_warning)) },
         confirmButton = {
             // Stacked at the end, the way out of here on top
             Column(horizontalAlignment = Alignment.End) {

@@ -85,7 +85,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -101,8 +100,25 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_playlist
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_queue
+import me.knighthat.kreate3.composeapp.resources.menu_details
+import me.knighthat.kreate3.composeapp.resources.menu_edit
+import me.knighthat.kreate3.composeapp.resources.menu_go_to_album
+import me.knighthat.kreate3.composeapp.resources.menu_go_to_artist
+import me.knighthat.kreate3.composeapp.resources.menu_play_next
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_dislike
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_like
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
+import me.knighthat.kreate3.composeapp.resources.menu_start_radio
+import me.knighthat.kreate3.composeapp.resources.menu_title_add_to_playlist
+import me.knighthat.kreate3.composeapp.resources.menu_title_artists
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.composeapp.resources.source_local
+import me.knighthat.kreate3.composeapp.resources.status_couldnt_load_playlists
+import me.knighthat.kreate3.composeapp.resources.status_no_playlists_to_add_to
+import me.knighthat.kreate3.composeapp.resources.status_no_playlists_yet
+import me.knighthat.kreate3.composeapp.resources.status_unknown_artist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.UserArtistRepository
@@ -125,6 +141,7 @@ import me.knighthat.kreate3.ui.screen.detail.rememberSongShare
 import me.knighthat.kreate3.ui.screen.player.LocalPlayerSheet
 import me.knighthat.kreate3.ui.screen.player.Reaction
 import me.knighthat.kreate3.ui.screen.player.rememberSongReaction
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.max
@@ -621,7 +638,7 @@ private fun SongMenuButtons(item: MediaItem, close: (then: () -> Unit) -> Unit) 
             enabled = reaction.reaction != null,
             setIcon = R.drawable.thumb_down,
             unsetIcon = R.drawable.thumb_down_outline,
-            label = stringResource(R.string.menu_shortcut_dislike),
+            label = stringResource(Res.string.menu_shortcut_dislike),
             // Its message has an Undo the sheet would cover
             onClick = { close(reaction.toggleDislike) },
         )
@@ -630,12 +647,12 @@ private fun SongMenuButtons(item: MediaItem, close: (then: () -> Unit) -> Unit) 
             enabled = reaction.reaction != null,
             setIcon = R.drawable.thumb_up,
             unsetIcon = R.drawable.thumb_up_outline,
-            label = stringResource(R.string.menu_shortcut_like),
+            label = stringResource(Res.string.menu_shortcut_like),
             onClick = reaction.toggleLike,
         )
         LabeledIconButton(
             icon = R.drawable.share,
-            label = stringResource(R.string.menu_shortcut_share),
+            label = stringResource(Res.string.menu_shortcut_share),
             enabled = share.enabled,
             loading = share.sharing,
             // A link of the server can take a moment, the sheet stays until it is there
@@ -679,7 +696,7 @@ private fun SongMenuActions(
     if (showQueueActions) {
         MenuRow(
             R.drawable.queue_play_next,
-            stringResource(R.string.menu_play_next),
+            stringResource(Res.string.menu_play_next),
             enabled = playable
         ) {
             close {
@@ -693,7 +710,7 @@ private fun SongMenuActions(
         }
         MenuRow(
             R.drawable.playlist_add,
-            stringResource(R.string.menu_add_to_queue),
+            stringResource(Res.string.menu_add_to_queue),
             enabled = playable
         ) {
             close {
@@ -707,22 +724,22 @@ private fun SongMenuActions(
     }
     MenuRow(
         icon = R.drawable.library_add,
-        label = stringResource(R.string.menu_add_to_playlist),
+        label = stringResource(Res.string.menu_add_to_playlist),
         trailing = R.drawable.chevron_right,
         onClick = onPickPlaylist,
     )
-    MenuRow(R.drawable.radio, stringResource(R.string.menu_start_radio), enabled = playable) {
+    MenuRow(R.drawable.radio, stringResource(Res.string.menu_start_radio), enabled = playable) {
         close { playback.radio(item) }
     }
     if (navigator != null && album != null) {
         MenuRow(
             R.drawable.album,
-            stringResource(R.string.menu_go_to_album)
+            stringResource(Res.string.menu_go_to_album)
         ) { close { openRoute(album) } }
     } else if (navigator != null && lookup.needed) {
         MenuRow(
             R.drawable.album,
-            stringResource(R.string.menu_go_to_album),
+            stringResource(Res.string.menu_go_to_album),
             loading = lookup.loadingFor == LookupRow.ALBUM,
             enabled = lookup.loadingFor != LookupRow.ARTIST,
         ) {
@@ -743,12 +760,15 @@ private fun SongMenuActions(
             }
         }
     } else if (navigator != null && noAlbum) {
-        MenuRow(R.drawable.album, stringResource(R.string.menu_go_to_album), enabled = false) {}
+        MenuRow(R.drawable.album, stringResource(Res.string.menu_go_to_album), enabled = false) {}
     }
     if (navigator != null && (artists.isNotEmpty() || lookup.needed)) {
         MenuRow(
             icon = R.drawable.mic,
-            label = pluralStringResource(R.plurals.menu_go_to_artist, artists.size.coerceAtLeast(1))
+            label = pluralStringResource(
+                Res.plurals.menu_go_to_artist,
+                artists.size.coerceAtLeast(1)
+            )
                 .replaceFirstChar { it.uppercase() },
             trailing = R.drawable.chevron_right.takeIf { artists.size > 1 },
             loading = lookup.loadingFor == LookupRow.ARTIST,
@@ -781,7 +801,7 @@ private fun SongMenuActions(
     } else if (navigator != null && noArtist) {
         MenuRow(
             icon = R.drawable.mic,
-            label = pluralStringResource(R.plurals.menu_go_to_artist, 1)
+            label = pluralStringResource(Res.plurals.menu_go_to_artist, 1)
                 .replaceFirstChar { it.uppercase() },
             enabled = false,
         ) {}
@@ -790,12 +810,12 @@ private fun SongMenuActions(
         MenuRow(action.icon, action.label) { close(action.onClick) }
     }
     if (navigator != null)
-        MenuRow(R.drawable.info, stringResource(R.string.menu_details)) {
+        MenuRow(R.drawable.info, stringResource(Res.string.menu_details)) {
             close { openRoute(item.detailsRoute()) }
         }
     val origin = item.origin
     if (navigator != null && origin != null)
-        MenuRow(R.drawable.edit, stringResource(R.string.menu_edit)) {
+        MenuRow(R.drawable.edit, stringResource(Res.string.menu_edit)) {
             close { openRoute(EditSong(item.mediaId, origin)) }
         }
     // Stays open until the file's place is picked, the picker's answer comes back to the row
@@ -849,12 +869,12 @@ internal fun ArtistPicker(
     ) {
         BackButton(onBack)
         Text(
-            stringResource(R.string.menu_title_artists),
+            stringResource(Res.string.menu_title_artists),
             style = MaterialTheme.typography.titleMedium
         )
     }
     artists.forEach { artist ->
-        MenuRow(R.drawable.mic, artist.name ?: stringResource(R.string.status_unknown_artist)) {
+        MenuRow(R.drawable.mic, artist.name ?: stringResource(Res.string.status_unknown_artist)) {
             close { openRoute(artist.route) }
         }
     }
@@ -887,7 +907,7 @@ private fun PlaylistPicker(
     ) {
         BackButton(onBack)
         Text(
-            text = stringResource(R.string.menu_title_add_to_playlist),
+            text = stringResource(Res.string.menu_title_add_to_playlist),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.weight(1f),
         )
@@ -896,7 +916,7 @@ private fun PlaylistPicker(
 
     if (sections) PickerHeader(stringResource(Res.string.source_local))
     if (picker.playlists?.isEmpty() == true)
-        PickerStatus(stringResource(R.string.status_no_playlists_yet))
+        PickerStatus(stringResource(Res.string.status_no_playlists_yet))
     picker.playlists?.forEach { playlist ->
         MenuRow(R.drawable.queue_music, playlist.name) { close { picker.add(playlist) } }
     }
@@ -915,11 +935,11 @@ private fun PlaylistPicker(
                 ) { CircularProgressIndicator(Modifier.size(28.dp)) }
 
                 RemotePlaylists.Failed ->
-                    PickerStatus(stringResource(R.string.status_couldnt_load_playlists))
+                    PickerStatus(stringResource(Res.string.status_couldnt_load_playlists))
 
                 is RemotePlaylists.Loaded -> {
                     if (remote.playlists.isEmpty())
-                        PickerStatus(stringResource(R.string.status_no_playlists_to_add_to))
+                        PickerStatus(stringResource(Res.string.status_no_playlists_to_add_to))
                     remote.playlists.forEach { playlist ->
                         MenuRow(R.drawable.queue_music, playlist.name) {
                             close { picker.addRemote(playlist) }
@@ -1062,7 +1082,7 @@ private fun SongMenuPreview() = PreviewTheme {
                     enabled = true,
                     setIcon = R.drawable.thumb_down,
                     unsetIcon = R.drawable.thumb_down_outline,
-                    label = stringResource(R.string.menu_shortcut_dislike),
+                    label = stringResource(Res.string.menu_shortcut_dislike),
                     onClick = {},
                 )
                 LabeledIconToggle(
@@ -1070,12 +1090,12 @@ private fun SongMenuPreview() = PreviewTheme {
                     enabled = true,
                     setIcon = R.drawable.thumb_up,
                     unsetIcon = R.drawable.thumb_up_outline,
-                    label = stringResource(R.string.menu_shortcut_like),
+                    label = stringResource(Res.string.menu_shortcut_like),
                     onClick = {},
                 )
                 LabeledIconButton(
                     icon = R.drawable.share,
-                    label = stringResource(R.string.menu_shortcut_share),
+                    label = stringResource(Res.string.menu_shortcut_share),
                     enabled = false,
                     onClick = {},
                 )
@@ -1084,16 +1104,16 @@ private fun SongMenuPreview() = PreviewTheme {
             // Not playable
             MenuRow(
                 R.drawable.queue_play_next,
-                stringResource(R.string.menu_play_next),
+                stringResource(Res.string.menu_play_next),
                 enabled = false
             ) {}
             MenuRow(
                 icon = R.drawable.library_add,
-                label = stringResource(R.string.menu_add_to_playlist),
+                label = stringResource(Res.string.menu_add_to_playlist),
                 trailing = R.drawable.chevron_right,
             ) {}
-            MenuRow(R.drawable.radio, stringResource(R.string.menu_start_radio)) {}
-            MenuRow(R.drawable.info, stringResource(R.string.menu_details)) {}
+            MenuRow(R.drawable.radio, stringResource(Res.string.menu_start_radio)) {}
+            MenuRow(R.drawable.info, stringResource(Res.string.menu_details)) {}
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -1115,7 +1135,7 @@ private fun SongMenuIconOnlyPreview() = PreviewTheme {
                     enabled = true,
                     setIcon = R.drawable.thumb_down,
                     unsetIcon = R.drawable.thumb_down_outline,
-                    label = stringResource(R.string.menu_shortcut_dislike),
+                    label = stringResource(Res.string.menu_shortcut_dislike),
                     onClick = {},
                 )
                 LabeledIconToggle(
@@ -1123,12 +1143,12 @@ private fun SongMenuIconOnlyPreview() = PreviewTheme {
                     enabled = true,
                     setIcon = R.drawable.thumb_up,
                     unsetIcon = R.drawable.thumb_up_outline,
-                    label = stringResource(R.string.menu_shortcut_like),
+                    label = stringResource(Res.string.menu_shortcut_like),
                     onClick = {},
                 )
                 LabeledIconButton(
                     icon = R.drawable.share,
-                    label = stringResource(R.string.menu_shortcut_share),
+                    label = stringResource(Res.string.menu_shortcut_share),
                     onClick = {},
                 )
                 LabeledIconButton(

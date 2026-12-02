@@ -42,6 +42,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.details_first_released
+import me.knighthat.kreate3.composeapp.resources.details_genres
+import me.knighthat.kreate3.composeapp.resources.details_musicbrainz_id
+import me.knighthat.kreate3.composeapp.resources.details_type
+import me.knighthat.kreate3.composeapp.resources.screen_title_details
+import me.knighthat.kreate3.composeapp.resources.section_header_links
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzAlbum
@@ -93,7 +99,7 @@ private fun AlbumDetailsContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) = DetailScaffold(
-    title = title.ifBlank { stringResource(R.string.screen_title_details) },
+    title = title.ifBlank { stringResource(Res.string.screen_title_details) },
     onBack = onBack,
     modifier = modifier,
     contentPadding = contentPadding,
@@ -130,7 +136,7 @@ private fun AlbumDetailsContent(
             item(key = "facts") { AlbumFacts(state.album, onOpenLink) }
             if (state.album.links.isNotEmpty()) {
                 item(key = "linksTitle") {
-                    SectionTitle(stringResource(R.string.section_header_links))
+                    SectionTitle(stringResource(Res.string.section_header_links))
                 }
                 items(state.album.links, key = { "link:${it.url}" }) {
                     LinkRow(it, onClick = { onOpenLink(it.url) })
@@ -170,13 +176,13 @@ private fun AlbumFacts(album: MusicBrainzAlbum, onOpenLink: (String) -> Unit) = 
 ) {
     val kind = listOfNotNull(album.type).plus(album.secondaryTypes).joinToString(" · ")
 
-    if (kind.isNotEmpty()) Fact(stringResource(R.string.details_type), kind)
-    album.firstReleased?.let { Fact(stringResource(R.string.details_first_released), it) }
+    if (kind.isNotEmpty()) Fact(stringResource(Res.string.details_type), kind)
+    album.firstReleased?.let { Fact(stringResource(Res.string.details_first_released), it) }
     if (album.genres.isNotEmpty())
-        Fact(stringResource(R.string.details_genres), album.genres.joinToString(", "))
+        Fact(stringResource(Res.string.details_genres), album.genres.joinToString(", "))
     Fact(
         label = stringResource(
-            R.string.details_musicbrainz_id,
+            Res.string.details_musicbrainz_id,
             stringResource(Res.string.source_musicbrainz)
         ),
         value = album.id,

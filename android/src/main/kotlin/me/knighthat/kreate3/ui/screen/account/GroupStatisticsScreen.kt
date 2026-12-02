@@ -50,6 +50,11 @@ import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.screen_title_statistics
+import me.knighthat.kreate3.composeapp.resources.section_header_top_songs
+import me.knighthat.kreate3.composeapp.resources.statistics_last_played
+import me.knighthat.kreate3.composeapp.resources.statistics_plays
+import me.knighthat.kreate3.composeapp.resources.statistics_songs_played
+import me.knighthat.kreate3.composeapp.resources.statistics_time_listened
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
@@ -125,7 +130,7 @@ private fun GroupStatisticsContent(
         listeningCharts(state.charts)
         if (state.songs.isNotEmpty()) {
             item(key = "songs-title") {
-                SectionTitle(stringResource(R.string.section_header_top_songs))
+                SectionTitle(stringResource(Res.string.section_header_top_songs))
             }
             items(state.songs, key = { "song:${it.item.mediaId}" }) { song ->
                 SongItem(
@@ -187,15 +192,15 @@ private fun GroupNumbers(group: StatisticsGroup, state: GroupStatisticsState) {
         listOf(
             stringResource(if (album) R.string.statistics_album_listens else R.string.statistics_artist_listens) to
                     "${state.listens}",
-            stringResource(R.string.statistics_plays) to
+            stringResource(Res.string.statistics_plays) to
                     "${state.plays}",
-            stringResource(R.string.statistics_time_listened) to
+            stringResource(Res.string.statistics_time_listened) to
                     timeSpent(state.timeSpent).asString(),
-            stringResource(R.string.statistics_songs_played) to
+            stringResource(Res.string.statistics_songs_played) to
                     "${state.songsPlayed}",
             stringResource(if (album) R.string.statistics_album_first_discovered else R.string.statistics_artist_first_discovered) to
                     context.playDate(state.firstPlayed),
-            stringResource(R.string.statistics_last_played) to
+            stringResource(Res.string.statistics_last_played) to
                     context.playDate(state.lastPlayed),
         )
     )

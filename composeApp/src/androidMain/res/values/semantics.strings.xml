@@ -16,7 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Copies of the icon descriptions in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<!-- The icon descriptions that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
 <resources>
     <string name="semantic_settings">Settings</string>
     <string name="semantic_add_to_queue">Add to queue</string>
@@ -24,4 +24,35 @@
     <string name="semantic_play_all">Play all</string>
     <string name="semantic_play_next">Play next</string>
     <string name="semantic_shuffle">Shuffle</string>
+    <string name="semantic_show_text">Show text</string>
+    <string name="semantic_hide_text">Hide text</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Accessibility description of an icon: the item comes from that server -->
+    <string name="semantic_from_opensubsonic">From the %1$s server</string>
+    <string name="semantic_remove_time">Remove time</string>
+    <string name="semantic_add_time">Add time</string>
+    <string name="semantic_stop_the_sleep_timer">Stop the sleep timer</string>
+    <string name="semantic_skip_next">Next</string>
+    <string name="semantic_pause">Pause</string>
+    <string name="semantic_pause_the_sleep_timer">Pause the sleep timer</string>
+    <string name="semantic_play">Play</string>
+    <string name="semantic_previous">Previous</string>
+    <string name="semantic_newest_first">Newest first</string>
+    <string name="semantic_oldest_first">Oldest first</string>
+    <string name="semantic_playlist_order">Playlist order</string>
+    <string name="semantic_reversed_order">Reversed order</string>
+    <string name="semantic_cancel_download">Cancel the download</string>
+    <!-- Over a song's cover in a list: downloads the song -->
+    <string name="semantic_download">Download</string>
+    <string name="semantic_resume_download">Resume the download</string>
+    <string name="semantic_delete_download">Delete the download</string>
+    <string name="semantic_resume_the_sleep_timer">Resume the sleep timer</string>
+    <!-- Read by screen readers for the warning icon of the crash screen. %1$s is this app's name -->
+    <string name="semantic_app_crashed">%1$s stopped</string>
+    <!-- A button that listens to the song playing nearby while held -->
+    <string name="semantic_recognize_song">Hold to recognize the song</string>
+    <!-- semantic_*_displayed_songs: buttons of a list's menu, for the songs the list shows under its filters and search -->
+    <string name="semantic_play_displayed_songs">Play all displayed songs</string>
+    <string name="semantic_shuffle_displayed_songs">Play displayed songs shuffled</string>
+    <string name="semantic_add_songs_to_play_next">Add songs to play next</string>
+    <string name="semantic_add_songs_to_end_of_queue">Add songs to end of queue</string>
 </resources>

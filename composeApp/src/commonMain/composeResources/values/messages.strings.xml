@@ -183,4 +183,19 @@
     <string name="error_lyrics_load">Couldn't load lyrics</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Search" is a verb (look for songs, albums...) -->
     <string name="error_cant_search">Couldn't search %1$s</string>
+    <string name="error_player_not_ready">Player not ready</string>
+    <string name="error_no_equalizer">No equalizer found</string>
+    <string name="error_album_reset_order">Couldn't reset order</string>
+    <string name="error_move_song">Couldn't move song</string>
+    <string name="error_playlist_remove_song">Couldn't remove song</string>
+    <string name="error_queue_every_song">Couldn't get all songs</string>
+    <string name="snackbar_old_app_downloads_confirm">Tap the back arrow to confirm your selection</string>
+    <string name="snackbar_nothing_to_pick_albums">No albums to pick from</string>
+    <string name="snackbar_nothing_to_pick_artists">No artists to pick from</string>
+    <string name="snackbar_nothing_to_pick_playlists">No playlists to pick from</string>
+    <string name="snackbar_album_order_reset">Back in the album's order</string>
+    <string name="snackbar_removed_from_queue">Removed from the queue</string>
+    <string name="snackbar_lyrics_copied">Lyrics copied</string>
+    <string name="snackbar_turn_shuffle_off">Turn shuffle off to move songs</string>
+    <string name="error_invalid_token">Invalid token</string>
 </resources>

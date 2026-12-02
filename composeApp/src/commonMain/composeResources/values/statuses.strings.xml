@@ -29,4 +29,33 @@
     <string name="status_unknown_file">Unknown file</string>
     <string name="status_signed_in">Signed in</string>
     <string name="status_not_signed_in">Not signed in</string>
+    <string name="status_system">System</string>
+    <string name="status_online">Online</string>
+    <string name="status_checking">Checking…</string>
+    <string name="status_not_set">Not set</string>
+    <!-- Under a menu entry that is grayed out because its feature is switched off in settings -->
+    <string name="status_disabled_in_settings">Disabled in settings</string>
+    <string name="optional">Optional</string>
+    <string name="status_granted">Granted</string>
+    <string name="status_unknown_artist">Unknown artist</string>
+    <string name="status_no_playlists_yet">No playlists yet</string>
+    <string name="status_no_playlists_to_add_to">No playlists you can add to</string>
+    <string name="status_couldnt_load_playlists">Couldn't load the playlists</string>
+    <string name="status_playlist_empty">This playlist has no songs</string>
+    <!-- %1$s is the name of the user's server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate -->
+    <string name="status_certificate_changed">%1$s's certificate changed</string>
+    <!-- %1$s is the name of a music source or the user's server, e.g. YouTube Music or Navidrome (proper noun, don't decline it). "Can't reach" = no network connection to it -->
+    <string name="status_unreachable">Can't reach %1$s</string>
+    <!-- %1$s is the name of the user's server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). The app is testing the connection; "Checking" is a present participle -->
+    <string name="status_checking_server">Checking %1$s…</string>
+    <string name="status_signing_in">Signing in…</string>
+    <string name="status_reading">Reading…</string>
+    <string name="status_saving">Saving…</string>
+    <string name="status_deleting">Deleting…</string>
+    <!-- The sign in page of an online service (e.g. Discord, Patreon) is open in the browser and the app waits for it to finish -->
+    <string name="status_waiting_for_sign_in_page">Waiting for the sign in page…</string>
+    <!-- Value of a date row (e.g. a membership's renewal date) when no date is coming -->
+    <string name="status_none_scheduled">None scheduled</string>
+    <!-- The service no longer accepts the saved user token -->
+    <string name="status_token_rejected">Token rejected</string>
 </resources>

@@ -42,6 +42,14 @@ import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_bookmarked
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_random
+import me.knighthat.kreate3.composeapp.resources.screen_albums_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_albums
+import me.knighthat.kreate3.composeapp.resources.semantic_open_random_album
+import me.knighthat.kreate3.composeapp.resources.semantic_play_random_album
+import me.knighthat.kreate3.composeapp.resources.snackbar_nothing_to_pick_albums
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
@@ -56,6 +64,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 
@@ -82,7 +91,7 @@ fun HomeAlbumsScreen(
     val bookmarked by viewModel.bookmarked.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
-    val nothingToPick = stringResource(R.string.snackbar_nothing_to_pick_albums)
+    val nothingToPick = stringResource(Res.string.snackbar_nothing_to_pick_albums)
     val scope = rememberCoroutineScope()
 
     // Each visit to the tab, the items of the external sources are fetched again
@@ -145,7 +154,7 @@ private fun HomeAlbumsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     HomeScaffold(
-        title = stringResource(R.string.screen_title_albums),
+        title = stringResource(Res.string.screen_title_albums),
         modifier = modifier,
         contentPadding = contentPadding,
         onSearch = onSearch,
@@ -157,7 +166,7 @@ private fun HomeAlbumsContent(
             FilterField(
                 text = query,
                 onTextChange = onQueryChange,
-                hint = stringResource(R.string.screen_albums_hint_search),
+                hint = stringResource(Res.string.screen_albums_hint_search),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -168,7 +177,7 @@ private fun HomeAlbumsContent(
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
                     RequirementChip(
                         R.drawable.bookmark_filled,
-                        stringResource(R.string.menu_bookmarked),
+                        stringResource(Res.string.menu_bookmarked),
                         bookmarked,
                         onToggleBookmarked,
                     )
@@ -176,14 +185,14 @@ private fun HomeAlbumsContent(
                 actions = { close ->
                     LabeledIconButton(
                         R.drawable.casino,
-                        stringResource(R.string.menu_shortcut_random),
-                        description = stringResource(R.string.semantic_open_random_album),
+                        stringResource(Res.string.menu_shortcut_random),
+                        description = stringResource(Res.string.semantic_open_random_album),
                         enabled = any,
                     ) { close(onRandom) }
                     LabeledIconButton(
                         R.drawable.play_arrow,
                         stringResource(R.string.menu_shortcut_play),
-                        description = stringResource(R.string.semantic_play_random_album),
+                        description = stringResource(Res.string.semantic_play_random_album),
                         enabled = any,
                     ) { close(onPlayRandom) }
                 },

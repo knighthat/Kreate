@@ -77,6 +77,10 @@ import com.eygraber.uri.Uri
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_disliked
+import me.knighthat.kreate3.composeapp.resources.semantic_explicit
+import me.knighthat.kreate3.composeapp.resources.semantic_from_youtube
+import me.knighthat.kreate3.composeapp.resources.semantic_on_this_device
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
@@ -304,7 +308,7 @@ fun ItemBadges(
         if (showDisliked && item.isDisliked)
             ItemBadge(
                 R.drawable.thumb_down,
-                stringResource(R.string.semantic_disliked),
+                stringResource(Res.string.semantic_disliked),
                 size = size
             )
         if (item.isBookmarked) ItemBadge(R.drawable.bookmark, "Bookmarked", size = size)
@@ -324,9 +328,9 @@ fun OriginBadge(
 ) = ItemBadge(
     icon = origin.icon,
     contentDescription = when (origin) {
-        Origin.LOCAL -> stringResource(R.string.semantic_on_this_device)
+        Origin.LOCAL -> stringResource(Res.string.semantic_on_this_device)
         Origin.YOUTUBE ->
-            stringResource(R.string.semantic_from_youtube, stringResource(Res.string.source_ytm))
+            stringResource(Res.string.semantic_from_youtube, stringResource(Res.string.source_ytm))
 
         Origin.OPEN_SUBSONIC ->
             stringResource(
@@ -344,7 +348,7 @@ fun OriginBadge(
 @Composable
 fun ExplicitBadge(size: Dp = BADGE_SIZE) = ItemBadge(
     icon = R.drawable.explicit,
-    contentDescription = stringResource(R.string.semantic_explicit),
+    contentDescription = stringResource(Res.string.semantic_explicit),
     tint = MaterialTheme.colorScheme.error,
     size = size,
 )

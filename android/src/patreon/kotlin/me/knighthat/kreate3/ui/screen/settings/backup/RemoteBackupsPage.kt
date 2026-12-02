@@ -53,7 +53,14 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.api.RemoteFile
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_check_again
+import me.knighthat.kreate3.composeapp.resources.action_restore
+import me.knighthat.kreate3.composeapp.resources.dialog_body_restore_a_backup
+import me.knighthat.kreate3.composeapp.resources.dialog_title_restore_a_backup
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.setting_description_configure_patreon_status_signed_out
+import me.knighthat.kreate3.composeapp.resources.status_deleting
+import me.knighthat.kreate3.composeapp.resources.status_reading
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -152,7 +159,7 @@ private fun RemoteBackupsContent(
         RemoteBackupsState.Loading -> Notice(contentPadding) { CircularProgressIndicator() }
 
         RemoteBackupsState.SignedOut -> Notice(contentPadding) {
-            Message(stringResource(R.string.setting_description_configure_patreon_status_signed_out))
+            Message(stringResource(Res.string.setting_description_configure_patreon_status_signed_out))
             TextButton(onClick = onSignIn) { Text(stringResource(Res.string.action_sign_in)) }
         }
 
@@ -161,7 +168,7 @@ private fun RemoteBackupsContent(
             TextButton(onClick = onUpgrade) { Text(stringResource(R.string.action_upgrade)) }
             // The pledge may have just changed, or the token is older than its features
             TextButton(onClick = onCheckMembership, enabled = !checking) {
-                Text(stringResource(R.string.action_check_again))
+                Text(stringResource(Res.string.action_check_again))
             }
         }
 
@@ -194,11 +201,11 @@ private fun RemoteBackupsContent(
                     val step = restoring?.takeIf { it.file == file }?.step
                     val uploaded = file.lastModified
                     val summary = when {
-                        deleting == file -> stringResource(R.string.status_deleting)
+                        deleting == file -> stringResource(Res.string.status_deleting)
                         saving == file -> stringResource(R.string.status_downloading)
                         step == Step.DOWNLOADING -> stringResource(R.string.status_downloading)
                         step == Step.READING ->
-                            stringResource(R.string.status_reading)
+                            stringResource(Res.string.status_reading)
 
                         uploaded != null ->
                             "$size · ${dateFormat.format(Date(uploaded.toEpochMilliseconds()))}"
@@ -286,10 +293,10 @@ private fun RowButton(
 @Composable
 private fun RestoreDialog(onRestore: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.dialog_title_restore_a_backup)) },
-    text = { Text(stringResource(R.string.dialog_body_restore_a_backup)) },
+    title = { Text(stringResource(Res.string.dialog_title_restore_a_backup)) },
+    text = { Text(stringResource(Res.string.dialog_body_restore_a_backup)) },
     confirmButton = {
-        TextButton(onClick = onRestore) { Text(stringResource(R.string.action_restore)) }
+        TextButton(onClick = onRestore) { Text(stringResource(Res.string.action_restore)) }
     },
     dismissButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }

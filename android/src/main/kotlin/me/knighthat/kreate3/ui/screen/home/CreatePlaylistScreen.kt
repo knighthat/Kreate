@@ -58,6 +58,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_create
+import me.knighthat.kreate3.composeapp.resources.description
+import me.knighthat.kreate3.composeapp.resources.screen_title_new_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_description_pin_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_description_public_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_title_pin_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_title_playlist_privacy
+import me.knighthat.kreate3.composeapp.resources.setting_title_public_playlist
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
@@ -203,12 +212,12 @@ private fun CreatePlaylistContent(
     }
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_new_playlist),
+        title = stringResource(Res.string.screen_title_new_playlist),
         onBack = onBack,
         modifier = modifier,
         actions = {
             TextButton(onClick = create, enabled = canCreate) {
-                Text(stringResource(R.string.action_create))
+                Text(stringResource(Res.string.action_create))
             }
         },
         bottomBar = {
@@ -279,7 +288,7 @@ private fun CreatePlaylistContent(
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text(stringResource(R.string.description)) },
+                        label = { Text(stringResource(Res.string.description)) },
                         minLines = 3,
                         enabled = !creating,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -296,16 +305,16 @@ private fun CreatePlaylistContent(
                     )
 
                     Origin.OPEN_SUBSONIC -> SwitchRow(
-                        title = stringResource(R.string.setting_title_public_playlist),
-                        description = stringResource(R.string.setting_description_public_playlist),
+                        title = stringResource(Res.string.setting_title_public_playlist),
+                        description = stringResource(Res.string.setting_description_public_playlist),
                         checked = public,
                         enabled = !creating,
                         onChange = { public = it },
                     )
 
                     Origin.LOCAL -> SwitchRow(
-                        title = stringResource(R.string.setting_title_pin_playlist),
-                        description = stringResource(R.string.setting_description_pin_playlist),
+                        title = stringResource(Res.string.setting_title_pin_playlist),
+                        description = stringResource(Res.string.setting_description_pin_playlist),
                         checked = pinned,
                         enabled = !creating,
                         onChange = { pinned = it },
@@ -324,7 +333,7 @@ internal fun PrivacyChoices(
     onSelect: (PlaylistPrivacy) -> Unit,
 ) {
     Text(
-        text = stringResource(R.string.setting_title_playlist_privacy),
+        text = stringResource(Res.string.setting_title_playlist_privacy),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(horizontal = 16.dp),
     )

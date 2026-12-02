@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.paging.LoadState
@@ -42,10 +41,10 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_try_again
 import me.knighthat.kreate3.composeapp.resources.error_unreachable
+import me.knighthat.kreate3.composeapp.resources.screen_youtube_more_status_nothing_here
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.AlbumItem
@@ -123,7 +122,7 @@ private fun YouTubeMoreContent(
                     }
 
                     else -> Text(
-                        text = stringResource(R.string.screen_youtube_more_status_nothing_here),
+                        text = stringResource(Res.string.screen_youtube_more_status_nothing_here),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

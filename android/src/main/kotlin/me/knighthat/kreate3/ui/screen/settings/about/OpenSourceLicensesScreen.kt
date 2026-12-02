@@ -58,7 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_open_website
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_open_source_licenses_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_licenses
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
@@ -107,7 +110,7 @@ private fun OpenSourceLicensesContent(
     if (open != null) LicenseSheet(open, onDismiss = { openId = null })
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_licenses),
+        title = stringResource(Res.string.screen_title_licenses),
         onBack = onBack,
         modifier = modifier,
         actions = {
@@ -148,7 +151,7 @@ private fun SearchField(query: String, onSearch: (String) -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = onSearch,
-        placeholder = { Text(stringResource(R.string.screen_open_source_licenses_hint_search)) },
+        placeholder = { Text(stringResource(Res.string.screen_open_source_licenses_hint_search)) },
         singleLine = true,
         modifier = Modifier
             .fillMaxWidth()
@@ -219,7 +222,7 @@ private fun LicenseSheet(library: LibraryRow, onDismiss: () -> Unit) {
                 TextButton(
                     onClick = { openLink(website) },
                     modifier = Modifier.padding(horizontal = 4.dp),
-                ) { Text(stringResource(R.string.action_open_website)) }
+                ) { Text(stringResource(Res.string.action_open_website)) }
             }
             library.licenses.forEach { license ->
                 SettingsSection(license.name)

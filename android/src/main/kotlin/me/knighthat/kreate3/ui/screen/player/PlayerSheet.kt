@@ -123,6 +123,15 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.repeat
 import me.knighthat.kreate3.composeapp.resources.repeat_one
+import me.knighthat.kreate3.composeapp.resources.semantic_dislike
+import me.knighthat.kreate3.composeapp.resources.semantic_like
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_dislike
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_like
+import me.knighthat.kreate3.composeapp.resources.semantic_repeat_all
+import me.knighthat.kreate3.composeapp.resources.semantic_repeat_off
+import me.knighthat.kreate3.composeapp.resources.semantic_repeat_one
+import me.knighthat.kreate3.composeapp.resources.semantic_shuffle_off
+import me.knighthat.kreate3.composeapp.resources.semantic_shuffle_on
 import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.RepeatMode
@@ -141,6 +150,7 @@ import me.knighthat.kreate3.ui.component.seekbar.SeekBar
 import me.knighthat.kreate3.ui.screen.detail.headerPaneWidth
 import me.knighthat.kreate3.ui.screen.detail.isSideBySide
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -1043,8 +1053,8 @@ private fun NowPlayingInfo(
             enabled = reaction.reaction != null,
             setIcon = R.drawable.thumb_down,
             unsetIcon = R.drawable.thumb_down_outline,
-            description = stringResource(R.string.semantic_dislike),
-            setDescription = stringResource(R.string.semantic_remove_dislike),
+            description = stringResource(Res.string.semantic_dislike),
+            setDescription = stringResource(Res.string.semantic_remove_dislike),
             // Also takes it out of the queue
             onClick = reaction.toggleDislike,
         )
@@ -1074,8 +1084,8 @@ private fun NowPlayingInfo(
             enabled = reaction.reaction != null,
             setIcon = R.drawable.thumb_up,
             unsetIcon = R.drawable.thumb_up_outline,
-            description = stringResource(R.string.semantic_like),
-            setDescription = stringResource(R.string.semantic_remove_like),
+            description = stringResource(Res.string.semantic_like),
+            setDescription = stringResource(Res.string.semantic_remove_like),
             onClick = reaction.toggleLike,
         )
     }
@@ -1104,8 +1114,8 @@ private fun PlaybackControls(
 ) {
     ModeButton(
         icon = R.drawable.shuffle,
-        description = if (isShuffled) stringResource(R.string.semantic_shuffle_on) else stringResource(
-            R.string.semantic_shuffle_off
+        description = if (isShuffled) stringResource(Res.string.semantic_shuffle_on) else stringResource(
+            Res.string.semantic_shuffle_off
         ),
         isOn = isShuffled,
         onClick = controller::toggleShuffle,
@@ -1133,9 +1143,9 @@ private fun PlaybackControls(
             if (repeatMode == RepeatMode.ONE) Res.drawable.repeat_one else Res.drawable.repeat
         ),
         description = when (repeatMode) {
-            RepeatMode.OFF -> stringResource(R.string.semantic_repeat_off)
-            RepeatMode.ONE -> stringResource(R.string.semantic_repeat_one)
-            RepeatMode.ALL -> stringResource(R.string.semantic_repeat_all)
+            RepeatMode.OFF -> stringResource(Res.string.semantic_repeat_off)
+            RepeatMode.ONE -> stringResource(Res.string.semantic_repeat_one)
+            RepeatMode.ALL -> stringResource(Res.string.semantic_repeat_all)
         },
         isOn = repeatMode != RepeatMode.OFF,
         onClick = controller::cycleRepeat,

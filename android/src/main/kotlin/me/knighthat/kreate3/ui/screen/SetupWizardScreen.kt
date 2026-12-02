@@ -123,14 +123,46 @@ import me.knighthat.kreate3.backup.Backup
 import me.knighthat.kreate3.backup.BackupException
 import me.knighthat.kreate3.backup.LegacyBackup
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_go_back
+import me.knighthat.kreate3.composeapp.resources.action_grant
 import me.knighthat.kreate3.composeapp.resources.action_next
+import me.knighthat.kreate3.composeapp.resources.action_skip
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_invalid_api_key
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_wrong_credentials
 import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_checking_server
+import me.knighthat.kreate3.composeapp.resources.status_granted
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
+import me.knighthat.kreate3.composeapp.resources.status_unreachable
+import me.knighthat.kreate3.composeapp.resources.wizard_backup_ready
+import me.knighthat.kreate3.composeapp.resources.wizard_backup_ready_description
+import me.knighthat.kreate3.composeapp.resources.wizard_dear_user
+import me.knighthat.kreate3.composeapp.resources.wizard_distributed_under
+import me.knighthat.kreate3.composeapp.resources.wizard_get_started
+import me.knighthat.kreate3.composeapp.resources.wizard_import_entry
+import me.knighthat.kreate3.composeapp.resources.wizard_import_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_music
+import me.knighthat.kreate3.composeapp.resources.wizard_music_description
+import me.knighthat.kreate3.composeapp.resources.wizard_notifications
+import me.knighthat.kreate3.composeapp.resources.wizard_notifications_description
+import me.knighthat.kreate3.composeapp.resources.wizard_permissions_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_profile_entry
+import me.knighthat.kreate3.composeapp.resources.wizard_profile_intro_migrated
+import me.knighthat.kreate3.composeapp.resources.wizard_quality_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_reading_the_backup
+import me.knighthat.kreate3.composeapp.resources.wizard_restore_a_backup
+import me.knighthat.kreate3.composeapp.resources.wizard_restore_a_backup_description
+import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_entry
+import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_intro
+import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_status_certificate_untrusted
+import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_tile_description
+import me.knighthat.kreate3.composeapp.resources.wizard_start_listening
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
@@ -300,10 +332,10 @@ private fun Welcome() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                stringResource(R.string.wizard_dear_user),
+                stringResource(Res.string.wizard_dear_user),
                 style = MaterialTheme.typography.headlineMedium
             )
-            Text(stringResource(R.string.wizard_intro))
+            Text(stringResource(Res.string.wizard_intro))
 
             Entry(
                 stringResource(PAGE_TITLES[PAGE_PERMISSIONS]),
@@ -314,15 +346,15 @@ private fun Welcome() {
             )
             Entry(
                 stringResource(PAGE_TITLES[PAGE_IMPORT]),
-                stringResource(R.string.wizard_import_entry)
+                stringResource(Res.string.wizard_import_entry)
             )
             Entry(
                 stringResource(PAGE_TITLES[PAGE_SIGN_IN]),
-                stringResource(R.string.wizard_sign_in_entry)
+                stringResource(Res.string.wizard_sign_in_entry)
             )
             Entry(
                 stringResource(PAGE_TITLES[PAGE_PROFILE]),
-                stringResource(R.string.wizard_profile_entry)
+                stringResource(Res.string.wizard_profile_entry)
             )
             Entry(stringResource(PAGE_TITLES[PAGE_TERMS]), "")
         }
@@ -379,7 +411,11 @@ private fun PermissionItem(
                             )
                         }
                 ) {
-                    Text(if (granted) stringResource(R.string.status_granted) else stringResource(R.string.action_grant))
+                    Text(
+                        if (granted) stringResource(Res.string.status_granted) else stringResource(
+                            Res.string.action_grant
+                        )
+                    )
                 }
             }
         }
@@ -398,11 +434,16 @@ private fun Permissions() {
     }
 
     StepColumn {
-        Text(stringResource(R.string.wizard_permissions_intro, stringResource(Res.string.app_name)))
+        Text(
+            stringResource(
+                Res.string.wizard_permissions_intro,
+                stringResource(Res.string.app_name)
+            )
+        )
 
         PermissionItem(
-            title = stringResource(R.string.wizard_music),
-            subtitle = stringResource(R.string.wizard_music_description),
+            title = stringResource(Res.string.wizard_music),
+            subtitle = stringResource(Res.string.wizard_music_description),
             permission = AUDIO_PERMISSION,
             granted = audioGranted,
             onRationaleFailed = {
@@ -414,8 +455,8 @@ private fun Permissions() {
             }
         )
         PermissionItem(
-            title = stringResource(R.string.wizard_notifications),
-            subtitle = stringResource(R.string.wizard_notifications_description),
+            title = stringResource(Res.string.wizard_notifications),
+            subtitle = stringResource(Res.string.wizard_notifications_description),
             permission = Manifest.permission.POST_NOTIFICATIONS,
             granted = notificationGranted,
             onRationaleFailed = {
@@ -461,14 +502,14 @@ private fun SignIn(
         TileButton(
             icon = origin.icon,
             title = name,
-            subtitle = status ?: stringResource(R.string.wizard_sign_in_tile_description),
+            subtitle = status ?: stringResource(Res.string.wizard_sign_in_tile_description),
             onClick = onClick,
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
             modifier = Modifier.fillMaxWidth(),
         )
 
     StepColumn {
-        Text(stringResource(R.string.wizard_sign_in_intro))
+        Text(stringResource(Res.string.wizard_sign_in_intro))
         Tile(
             Origin.YOUTUBE,
             stringResource(Res.string.source_ytm),
@@ -499,16 +540,16 @@ private fun CheckState.wizardSummary(): String {
     val server = stringResource(Res.string.source_opensubsonic)
     return when (this) {
         CheckState.Idle, CheckState.Checking ->
-            stringResource(R.string.status_checking_server, server)
+            stringResource(Res.string.status_checking_server, server)
 
         is CheckState.Done -> when (val result = result) {
             is ServerCheck.Success, ServerCheck.Disabled ->
                 stringResource(Res.string.status_signed_in)
 
-            ServerCheck.NotConfigured -> stringResource(R.string.wizard_sign_in_tile_description)
+            ServerCheck.NotConfigured -> stringResource(Res.string.wizard_sign_in_tile_description)
             is ServerCheck.Rejected -> when (result.code) {
-                40 -> stringResource(R.string.setting_description_sign_in_status_wrong_credentials)
-                44 -> stringResource(R.string.setting_description_sign_in_status_invalid_api_key)
+                40 -> stringResource(Res.string.setting_description_sign_in_status_wrong_credentials)
+                44 -> stringResource(Res.string.setting_description_sign_in_status_invalid_api_key)
                 else -> stringResource(
                     R.string.setting_description_sign_in_status_refused,
                     server,
@@ -516,9 +557,9 @@ private fun CheckState.wizardSummary(): String {
                 )
             }
 
-            is ServerCheck.Unreachable -> stringResource(R.string.status_unreachable, server)
+            is ServerCheck.Unreachable -> stringResource(Res.string.status_unreachable, server)
             is ServerCheck.UntrustedCertificate, is ServerCheck.CertificateChanged ->
-                stringResource(R.string.wizard_sign_in_status_certificate_untrusted, server)
+                stringResource(Res.string.wizard_sign_in_status_certificate_untrusted, server)
 
             ServerCheck.NotSubsonic -> stringResource(
                 R.string.setting_description_configure_opensubsonic_status_not_opensubsonic,
@@ -648,7 +689,7 @@ private fun QualityChoices(
     onOpenSubsonicWifi: (StreamQuality) -> Unit,
     onOpenSubsonicMobile: (StreamQuality) -> Unit,
 ) {
-    Text(stringResource(R.string.wizard_quality_intro))
+    Text(stringResource(Res.string.wizard_quality_intro))
 
     Text(stringResource(Res.string.source_ytm), style = MaterialTheme.typography.titleMedium)
     StreamQualitySettings(
@@ -697,7 +738,7 @@ private fun Import(
         }
 
     StepColumn {
-        Text(stringResource(R.string.wizard_import_intro, stringResource(Res.string.app_name)))
+        Text(stringResource(Res.string.wizard_import_intro, stringResource(Res.string.app_name)))
 
         val ready = imported && !importing
         // The theme has no green, so it is picked by how dark the theme is
@@ -705,14 +746,14 @@ private fun Import(
         TileButton(
             icon = if (ready) R.drawable.check else R.drawable.database,
             title = when {
-                importing -> stringResource(R.string.wizard_reading_the_backup)
-                ready -> stringResource(R.string.wizard_backup_ready)
-                else -> stringResource(R.string.wizard_restore_a_backup)
+                importing -> stringResource(Res.string.wizard_reading_the_backup)
+                ready -> stringResource(Res.string.wizard_backup_ready)
+                else -> stringResource(Res.string.wizard_restore_a_backup)
             },
             subtitle = if (ready)
-                stringResource(R.string.wizard_backup_ready_description)
+                stringResource(Res.string.wizard_backup_ready_description)
             else
-                stringResource(R.string.wizard_restore_a_backup_description),
+                stringResource(Res.string.wizard_restore_a_backup_description),
             onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream")) },
             busy = importing,
             colors = if (ready) {
@@ -745,7 +786,7 @@ private fun Settings(
     StepColumn {
         Text(
             if (migrated) {
-                stringResource(R.string.wizard_profile_intro_migrated)
+                stringResource(Res.string.wizard_profile_intro_migrated)
             } else {
                 stringResource(
                     R.string.wizard_profile_intro,
@@ -830,7 +871,7 @@ private fun TermOfService() {
             )
         }
 
-        val distributed = stringResource(R.string.wizard_distributed_under, LICENSE_NAME)
+        val distributed = stringResource(Res.string.wizard_distributed_under, LICENSE_NAME)
         Text(
             text = buildAnnotatedString {
                 // The name of the license is the link, wherever the translation puts it
@@ -929,7 +970,7 @@ private fun WizardBottomBar(
                 modifier = Modifier.weight(1f)
             ) {
                 val text =
-                    if (canGoBack) stringResource(R.string.action_go_back) else stringResource(R.string.action_skip)
+                    if (canGoBack) stringResource(Res.string.action_go_back) else stringResource(Res.string.action_skip)
                 Text(text)
             }
             Button(
@@ -939,8 +980,8 @@ private fun WizardBottomBar(
             ) {
                 Text(
                     when (page) {
-                        PAGE_WELCOME -> stringResource(R.string.wizard_get_started)
-                        PAGE_TERMS -> stringResource(R.string.wizard_start_listening)
+                        PAGE_WELCOME -> stringResource(Res.string.wizard_get_started)
+                        PAGE_TERMS -> stringResource(Res.string.wizard_start_listening)
                         else -> stringResource(Res.string.action_next)
                     }
                 )

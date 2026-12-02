@@ -64,10 +64,9 @@ download:
     - git checkout -B "${BRANCH}_l10n"
     # Every translation comes fresh from Crowdin: the files crowdin.yml writes go first, English
     # (values/, en-US/) and the other resources stay
-    - find android/src/crowdin/res -path 'android/src/crowdin/res/values-*/*' \( -name '*.strings.xml' -o -name plurals.xml \) -delete
     - find android/src/patreon/res -path 'android/src/patreon/res/values-*/*' -name '*.strings.xml' -delete
     - find composeApp/src/commonMain/composeResources -path 'composeApp/src/commonMain/composeResources/values-*/*' \( -name '*.strings.xml' -o -name plurals.xml \) -delete
-    - find composeApp/src/androidMain/res tv/src/main/res -path '*/res/values-*/*' -name '*.strings.xml' -delete
+    - find composeApp/src/androidMain/res tv/src/main/res -path '*/res/values-*/*' \( -name '*.strings.xml' -o -name plurals.xml \) -delete
     - find fastlane/metadata/android -mindepth 2 -maxdepth 2 ! -path '*/en-US/*' \( -name full_description.txt -o -name short_description.txt \) -delete
     # A file that isn't fully translated comes down too, with its translated texts only, whatever
     # the project settings say: without it Crowdin left those files out and the step above deleted them

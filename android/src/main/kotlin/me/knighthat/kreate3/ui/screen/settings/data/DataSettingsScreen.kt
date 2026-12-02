@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,17 +50,63 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_apply
+import me.knighthat.kreate3.composeapp.resources.action_apply_and_restart
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_clean_up
 import me.knighthat.kreate3.composeapp.resources.action_clear
+import me.knighthat.kreate3.composeapp.resources.action_save
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clean_up_database
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_image_cache_1
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_image_cache_2
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_listening_history
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_search_history
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_song_cache
+import me.knighthat.kreate3.composeapp.resources.dialog_body_delete_every_download
+import me.knighthat.kreate3.composeapp.resources.dialog_body_turn_off_cache
+import me.knighthat.kreate3.composeapp.resources.dialog_body_turn_off_downloads
+import me.knighthat.kreate3.composeapp.resources.dialog_title_clean_up_database
+import me.knighthat.kreate3.composeapp.resources.dialog_title_clear_image_cache
+import me.knighthat.kreate3.composeapp.resources.dialog_title_clear_listening_history
+import me.knighthat.kreate3.composeapp.resources.dialog_title_clear_search_history
+import me.knighthat.kreate3.composeapp.resources.dialog_title_clear_song_cache
+import me.knighthat.kreate3.composeapp.resources.dialog_title_delete_every_download
 import me.knighthat.kreate3.composeapp.resources.gb
 import me.knighthat.kreate3.composeapp.resources.gib
 import me.knighthat.kreate3.composeapp.resources.mb
 import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_data
+import me.knighthat.kreate3.composeapp.resources.setting_description_between
+import me.knighthat.kreate3.composeapp.resources.setting_description_clean_up_database
+import me.knighthat.kreate3.composeapp.resources.setting_description_disk_cache
+import me.knighthat.kreate3.composeapp.resources.setting_description_download_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_description_download_retries_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_download_wifi_only
+import me.knighthat.kreate3.composeapp.resources.setting_description_song_cache
+import me.knighthat.kreate3.composeapp.resources.setting_description_song_downloads
+import me.knighthat.kreate3.composeapp.resources.setting_header_database
+import me.knighthat.kreate3.composeapp.resources.setting_header_downloads
+import me.knighthat.kreate3.composeapp.resources.setting_header_images
+import me.knighthat.kreate3.composeapp.resources.setting_header_storage
+import me.knighthat.kreate3.composeapp.resources.setting_title_clean_up_database
+import me.knighthat.kreate3.composeapp.resources.setting_title_clear_listening_history
+import me.knighthat.kreate3.composeapp.resources.setting_title_clear_search_history
+import me.knighthat.kreate3.composeapp.resources.setting_title_disk_cache
+import me.knighthat.kreate3.composeapp.resources.setting_title_download_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_download_on_low_battery
+import me.knighthat.kreate3.composeapp.resources.setting_title_download_retries
+import me.knighthat.kreate3.composeapp.resources.setting_title_download_wifi_only
+import me.knighthat.kreate3.composeapp.resources.setting_title_memory_cache
+import me.knighthat.kreate3.composeapp.resources.setting_title_parallel_downloads
+import me.knighthat.kreate3.composeapp.resources.setting_title_song_cache
+import me.knighthat.kreate3.composeapp.resources.setting_title_song_downloads
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.composeapp.resources.status_unlimited
+import me.knighthat.kreate3.composeapp.resources.time
 import me.knighthat.kreate3.composeapp.resources.unit_song
+import me.knighthat.kreate3.composeapp.resources.unit_time
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
@@ -227,7 +272,7 @@ private fun DataSettingsContent(
     modifier: Modifier = Modifier,
 ) {
     SettingsPage(
-        stringResource(R.string.screen_title_data),
+        stringResource(Res.string.screen_title_data),
         onBack,
         modifier,
         restartApp = true
@@ -241,7 +286,7 @@ private fun DataSettingsContent(
         }
         val cacheWarning: @Composable (String, Long) -> String = { used, bytes ->
             if (bytes <= 0)
-                stringResource(R.string.dialog_body_turn_off_cache, used)
+                stringResource(Res.string.dialog_body_turn_off_cache, used)
             else
                 stringResource(
                     R.string.dialog_body_shrink_cache,
@@ -250,13 +295,13 @@ private fun DataSettingsContent(
                 )
         }
 
-        SettingsSection(stringResource(R.string.setting_header_storage))
+        SettingsSection(stringResource(Res.string.setting_header_storage))
         deviceStorage?.let {
             DeviceStorageUsage(it, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         StorageSetting(
-            title = stringResource(R.string.setting_title_disk_cache),
-            description = stringResource(R.string.setting_description_disk_cache),
+            title = stringResource(Res.string.setting_title_disk_cache),
+            description = stringResource(Res.string.setting_description_disk_cache),
             note = defaultProfileOnly.takeUnless { appWide },
             size = imageCacheSize,
             sizes = imageCacheSizes(binarySizes),
@@ -267,17 +312,17 @@ private fun DataSettingsContent(
             onRestart = onRestart,
             wipe = onClearImageCache?.let {
                 Wipe(
-                    stringResource(R.string.dialog_title_clear_image_cache),
-                    stringResource(R.string.dialog_body_clear_image_cache_1),
+                    stringResource(Res.string.dialog_title_clear_image_cache),
+                    stringResource(Res.string.dialog_body_clear_image_cache_1),
                     stringResource(Res.string.action_clear),
                     it,
-                    option = stringResource(R.string.dialog_body_clear_image_cache_2),
+                    option = stringResource(Res.string.dialog_body_clear_image_cache_2),
                 )
             },
         )
         StorageSetting(
-            title = stringResource(R.string.setting_title_song_cache),
-            description = stringResource(R.string.setting_description_song_cache),
+            title = stringResource(Res.string.setting_title_song_cache),
+            description = stringResource(Res.string.setting_description_song_cache),
             note = defaultProfileOnly.takeUnless { appWide },
             size = songCacheSize,
             sizes = songCacheSizes(binarySizes),
@@ -288,16 +333,16 @@ private fun DataSettingsContent(
             onRestart = onRestart,
             wipe = onClearSongCache?.let {
                 Wipe(
-                    stringResource(R.string.dialog_title_clear_song_cache),
-                    stringResource(R.string.dialog_body_clear_song_cache),
+                    stringResource(Res.string.dialog_title_clear_song_cache),
+                    stringResource(Res.string.dialog_body_clear_song_cache),
                     stringResource(Res.string.action_clear),
                     { _ -> it() },
                 )
             },
         )
         StorageSetting(
-            title = stringResource(R.string.setting_title_song_downloads),
-            description = stringResource(R.string.setting_description_song_downloads),
+            title = stringResource(Res.string.setting_title_song_downloads),
+            description = stringResource(Res.string.setting_description_song_downloads),
             note = defaultProfileOnly.takeUnless { appWide },
             size = songDownloadsSize,
             sizes = songDownloadSizes(binarySizes),
@@ -307,7 +352,7 @@ private fun DataSettingsContent(
             // Downloads apply at once, nothing to restart for
             shrinkWarning = { used, bytes ->
                 if (bytes <= 0)
-                    stringResource(R.string.dialog_body_turn_off_downloads, used)
+                    stringResource(Res.string.dialog_body_turn_off_downloads, used)
                 else
                     stringResource(
                         R.string.dialog_body_shrink_downloads,
@@ -318,17 +363,17 @@ private fun DataSettingsContent(
             onRestart = null,
             wipe = onDeleteAllDownloads?.let {
                 Wipe(
-                    stringResource(R.string.dialog_title_delete_every_download),
-                    stringResource(R.string.dialog_body_delete_every_download),
+                    stringResource(Res.string.dialog_title_delete_every_download),
+                    stringResource(Res.string.dialog_body_delete_every_download),
                     stringResource(R.string.action_delete),
                     { _ -> it() },
                 )
             },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_downloads))
+        SettingsSection(stringResource(Res.string.setting_header_downloads))
         CountSetting(
-            title = stringResource(R.string.setting_title_parallel_downloads),
+            title = stringResource(Res.string.setting_title_parallel_downloads),
             value = parallelDownloads,
             range = 1..6,
             unit = { pluralStringResource(Res.plurals.unit_song, it) },
@@ -341,30 +386,30 @@ private fun DataSettingsContent(
             trailingIcon = { SliderIcon(R.drawable.insert_drive_file_stack) },
         )
         CountSetting(
-            title = stringResource(R.string.setting_title_download_retries),
+            title = stringResource(Res.string.setting_title_download_retries),
             value = downloadRetries,
             range = 0..10,
-            unit = { pluralStringResource(R.plurals.unit_time, it) },
+            unit = { pluralStringResource(Res.plurals.unit_time, it) },
             onSelect = { Preferences.DOWNLOAD_RETRY_COUNT.update(it) },
             summary = if (downloadRetries == 0) {
-                stringResource(R.string.setting_description_download_retries_off)
+                stringResource(Res.string.setting_description_download_retries_off)
             } else {
                 stringResource(
                     R.string.setting_description_download_retries,
-                    pluralStringResource(R.plurals.time, downloadRetries, downloadRetries),
+                    pluralStringResource(Res.plurals.time, downloadRetries, downloadRetries),
                 )
             },
             leadingIcon = { SliderIcon(R.drawable.replay, R.drawable.remove) },
             trailingIcon = { SliderIcon(R.drawable.replay, R.drawable.add) },
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_download_wifi_only),
+            title = stringResource(Res.string.setting_title_download_wifi_only),
             checked = downloadWifiOnly,
             onCheckedChange = { Preferences.DOWNLOAD_WIFI_ONLY.update(it) },
-            summary = stringResource(R.string.setting_description_download_wifi_only),
+            summary = stringResource(Res.string.setting_description_download_wifi_only),
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_download_on_low_battery),
+            title = stringResource(Res.string.setting_title_download_on_low_battery),
             checked = downloadOnLowBattery,
             onCheckedChange = { Preferences.DOWNLOAD_ON_LOW_BATTERY.update(it) },
             summary = stringResource(
@@ -375,16 +420,16 @@ private fun DataSettingsContent(
             ),
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_download_lyrics),
+            title = stringResource(Res.string.setting_title_download_lyrics),
             checked = downloadLyrics,
             onCheckedChange = { Preferences.DOWNLOAD_LYRICS.update(it) },
-            summary = stringResource(R.string.setting_description_download_lyrics),
+            summary = stringResource(Res.string.setting_description_download_lyrics),
         )
 
-        SettingsSection(stringResource(R.string.setting_header_images))
+        SettingsSection(stringResource(Res.string.setting_header_images))
         val memoryPercent = (memoryCache * 100).roundToInt()
         PercentSetting(
-            title = stringResource(R.string.setting_title_memory_cache),
+            title = stringResource(Res.string.setting_title_memory_cache),
             value = memoryPercent,
             range = 5..50,
             onSelect = { GlobalPreferences.IMAGE_MEMORY_CACHE_PERCENT.update(it / 100.0) },
@@ -401,24 +446,24 @@ private fun DataSettingsContent(
             trailingIcon = { SliderIcon(R.drawable.memory, R.drawable.add) },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_database))
+        SettingsSection(stringResource(Res.string.setting_header_database))
         ConfirmSetting(
-            title = stringResource(R.string.setting_title_clear_search_history),
-            dialogTitle = stringResource(R.string.dialog_title_clear_search_history),
-            dialogBody = stringResource(R.string.dialog_body_clear_search_history),
+            title = stringResource(Res.string.setting_title_clear_search_history),
+            dialogTitle = stringResource(Res.string.dialog_title_clear_search_history),
+            dialogBody = stringResource(Res.string.dialog_body_clear_search_history),
             action = stringResource(Res.string.action_clear),
             onConfirm = onClearSearchHistory,
         )
         ConfirmSetting(
-            title = stringResource(R.string.setting_title_clear_listening_history),
-            dialogTitle = stringResource(R.string.dialog_title_clear_listening_history),
-            dialogBody = stringResource(R.string.dialog_body_clear_listening_history),
+            title = stringResource(Res.string.setting_title_clear_listening_history),
+            dialogTitle = stringResource(Res.string.dialog_title_clear_listening_history),
+            dialogBody = stringResource(Res.string.dialog_body_clear_listening_history),
             action = stringResource(Res.string.action_clear),
             onConfirm = onClearListeningHistory,
         )
-        val cleanUpDescription = stringResource(R.string.setting_description_clean_up_database)
+        val cleanUpDescription = stringResource(Res.string.setting_description_clean_up_database)
         ConfirmSetting(
-            title = stringResource(R.string.setting_title_clean_up_database),
+            title = stringResource(Res.string.setting_title_clean_up_database),
             summary = if (onCleanUpDatabase != null || defaultProfileName == null) {
                 cleanUpDescription
             } else {
@@ -428,9 +473,9 @@ private fun DataSettingsContent(
                 )
                 "$cleanUpDescription\n$only"
             },
-            dialogTitle = stringResource(R.string.dialog_title_clean_up_database),
-            dialogBody = stringResource(R.string.dialog_body_clean_up_database),
-            action = stringResource(R.string.action_clean_up),
+            dialogTitle = stringResource(Res.string.dialog_title_clean_up_database),
+            dialogBody = stringResource(Res.string.dialog_body_clean_up_database),
+            action = stringResource(Res.string.action_clean_up),
             onConfirm = { onCleanUpDatabase?.invoke() },
             enabled = onCleanUpDatabase != null,
         )
@@ -538,13 +583,13 @@ private fun StorageSetting(
                 TextButton(onClick = {
                     shrinkTo = null
                     onSave(picked)
-                }) { Text(stringResource(R.string.action_apply)) }
+                }) { Text(stringResource(Res.string.action_apply)) }
                 if (onRestart != null)
                     TextButton(onClick = {
                         shrinkTo = null
                         onSave(picked)
                         onRestart()
-                    }) { Text(stringResource(R.string.action_apply_and_restart)) }
+                    }) { Text(stringResource(Res.string.action_apply_and_restart)) }
             },
             dismissButton = {
                 TextButton(onClick = { shrinkTo = null }) {
@@ -655,7 +700,7 @@ private fun SizeDialog(
                     supportingText = {
                         Text(
                             if (picked == null)
-                                stringResource(R.string.setting_description_between, 0, max)
+                                stringResource(Res.string.setting_description_between, 0, max)
                             else
                                 sizeLabel(picked, binary)
                         )
@@ -678,7 +723,7 @@ private fun SizeDialog(
             TextButton(
                 enabled = picked != null,
                 onClick = { picked?.let(onSave) },
-            ) { Text(stringResource(R.string.action_save)) }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }

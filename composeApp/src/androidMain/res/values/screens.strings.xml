@@ -16,7 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Copies of the screen titles and tab labels in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<!-- The screen titles and tab labels that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
 <resources>
     <string name="tab_songs">Songs</string>
     <string name="tab_albums">Albums</string>
@@ -30,4 +30,62 @@
     <string name="screen_title_downloaded">Downloaded</string>
     <string name="screen_title_switch_profile">Switch profile</string>
     <string name="screen_title_sign_in">Sign in</string>
+    <string name="screen_title_welcome">Welcome</string>
+    <string name="screen_title_permissions">Permissions</string>
+    <string name="screen_title_import">Import</string>
+    <string name="screen_title_basic_settings">Basic settings</string>
+    <string name="screen_title_terms_of_service">Terms of service</string>
+    <string name="tab_lyrics">Lyrics</string>
+    <string name="tab_player">Player</string>
+    <string name="tab_queue">Queue</string>
+    <!-- Backup page tab: backups saved as files on this device -->
+    <string name="tab_local">Local</string>
+    <!-- Backup page tab: backups kept online with the Patreon account -->
+    <string name="tab_remote">Remote</string>
+    <!-- Headings of the lists in the app's release notes (About > Version): features added, features removed, features that work differently, bugs fixed -->
+    <string name="section_header_changelog_added">Added</string>
+    <string name="section_header_changelog_removed">Removed</string>
+    <string name="section_header_changelog_changed">Changed</string>
+    <string name="section_header_changelog_fixed">Fixed</string>
+    <string name="section_header_today">Today</string>
+    <string name="section_header_yesterday">Yesterday</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music, or of the user's OpenSubsonic server as the server calls itself (proper noun, don't decline it). Hint inside the search field; "Search" is a verb (imperative) -->
+    <string name="screen_search_hint_source">Search %1$s</string>
+    <!-- %1$s is the name of this app, Kreate. An example of what to say to a voice assistant, e.g. "Play ... on Kreate"; "Play" is a verb (imperative), "..." stands for a song, album or artist name the user says -->
+    <string name="screen_voice_search_hint_phrase">Play … on %1$s</string>
+    <!-- %1$s is the name of a lyrics provider, e.g. LRCLIB (proper noun); %2$s is a song title in quotes, or "this song" when unknown. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_unavailable">%1$s has no lyrics for %2$s.</string>
+    <!-- %1$s is what the user typed in the search field, in quotes (the user's own text). "Library" is a software library, not a place with books -->
+    <string name="screen_open_source_licenses_status_no_match">No library matches %1$s</string>
+    <!-- %1$s is a small icon character standing for the Change source button, shown as it appears in the interface. "Press" = tap. Don't translate it -->
+    <string name="screen_lyrics_hint_change_source">Press Change source (%1$s) below to pick another source.</string>
+    <!-- %1$s is the name of a music database, MusicBrainz (proper noun); %2$s is a song title in quotes, or "this song" when unknown -->
+    <string name="screen_song_details_status_not_found">%1$s has no match for %2$s.</string>
+    <!-- %1$s is the name of a music database, MusicBrainz (proper noun); %2$s is an artist name in quotes, or "this artist" when unknown -->
+    <string name="screen_artist_details_status_not_found">%1$s has no match for %2$s.</string>
+    <!-- %1$s is the name of a music database, MusicBrainz (proper noun); %2$s is an album title in quotes, or "this album" when unknown -->
+    <string name="screen_album_details_status_not_found">%1$s has no match for %2$s.</string>
+    <!-- %1$s is a date, e.g. "3 November 2026", formatted by the device. Since when the profile (a separate set of settings and library) has been in use -->
+    <string name="screen_profiles_status_active_since">Active since %1$s</string>
+    <!-- %1$s is a relative time from the device, e.g. "2 days ago". When the profile was last used. "Seen" = in use, not about a person -->
+    <string name="screen_profiles_status_last_seen">Last seen %1$s</string>
+    <string name="screen_history_status_no_matches">No plays match the filters</string>
+    <string name="screen_liked_status_nothing_liked">No liked songs</string>
+    <string name="screen_liked_status_no_matches">No liked songs match the filters</string>
+    <string name="screen_disliked_status_nothing_disliked">No disliked songs</string>
+    <string name="screen_disliked_status_no_matches">No disliked songs match the filters</string>
+    <string name="screen_downloaded_status_nothing_downloaded">No downloaded songs</string>
+    <string name="screen_downloaded_status_no_matches">No downloaded songs match the filters</string>
+    <string name="status_downloads_waiting_for_wifi">Waiting for Wi-Fi</string>
+    <string name="status_downloads_waiting_for_battery">Waiting, the battery is low</string>
+    <string name="screen_statistics_status_nothing_this_month">Nothing played this month</string>
+    <!-- %1$s is the time left, e.g. 4:32. The sleep timer is on hold (not counting down) because the music is paused; "left" = remaining -->
+    <string name="screen_player_status_timer_on_hold">On hold, %1$s left</string>
+    <!-- %1$s is the time left, e.g. 4:32. "Pauses" is a verb: the sleep timer will pause the music after that time -->
+    <string name="screen_player_status_timer_running">Pauses in %1$s</string>
+    <string name="screen_title_edit_song">Edit song</string>
+    <string name="screen_title_edit_album">Edit album</string>
+    <string name="screen_title_edit_artist">Edit artist</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it) -->
+    <string name="screen_old_app_downloads_status_failed">Couldn\'t load the rest of the songs from %1$s.</string>
 </resources>

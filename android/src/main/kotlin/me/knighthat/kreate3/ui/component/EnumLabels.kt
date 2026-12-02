@@ -31,9 +31,13 @@ import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_actio
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_stop
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_pitch_black
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.ContrastLevel
@@ -52,6 +56,7 @@ import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.screen.account.HistoryRangePreset
 import me.knighthat.kreate3.ui.screen.account.StatisticsPeriod
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The texts of [options] for a choice, read from [res] once so a non-composable `label` can look
@@ -101,19 +106,19 @@ fun themeModeLabels(): (ThemeMode) -> String {
             ThemeMode.AUTOMATIC ->
                 org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_automatic)
 
-            ThemeMode.AUTOMATIC_DYNAMIC -> stringResource(R.string.constant_theme_mode_automatic_dynamic)
+            ThemeMode.AUTOMATIC_DYNAMIC -> stringResource(Res.string.constant_theme_mode_automatic_dynamic)
             ThemeMode.LIGHT ->
                 org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_light)
 
-            ThemeMode.LIGHT_DYNAMIC -> stringResource(R.string.constant_theme_mode_light_dynamic)
+            ThemeMode.LIGHT_DYNAMIC -> stringResource(Res.string.constant_theme_mode_light_dynamic)
             ThemeMode.DARK ->
                 org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_dark)
 
-            ThemeMode.DARK_DYNAMIC -> stringResource(R.string.constant_theme_mode_dark_dynamic)
+            ThemeMode.DARK_DYNAMIC -> stringResource(Res.string.constant_theme_mode_dark_dynamic)
             ThemeMode.PITCH_BLACK ->
                 org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_pitch_black)
 
-            ThemeMode.THUMBNAIL -> stringResource(R.string.constant_theme_mode_thumbnail)
+            ThemeMode.THUMBNAIL -> stringResource(Res.string.constant_theme_mode_thumbnail)
         }
     }
     return { labels.getValue(it) }

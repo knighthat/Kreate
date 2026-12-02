@@ -55,7 +55,12 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_undislike
+import me.knighthat.kreate3.composeapp.resources.dialog_title_undislike_all
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_undislike
+import me.knighthat.kreate3.composeapp.resources.screen_disliked_hint_search
 import me.knighthat.kreate3.composeapp.resources.screen_title_disliked
+import me.knighthat.kreate3.composeapp.resources.semantic_undislike_displayed_songs
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigButton
@@ -180,7 +185,7 @@ private fun DislikedContent(
                 FilterField(
                     text = query,
                     onTextChange = onQueryChange,
-                    hint = stringResource(R.string.screen_disliked_hint_search),
+                    hint = stringResource(Res.string.screen_disliked_hint_search),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -235,8 +240,8 @@ private fun DislikedContent(
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_down_outline,
-                    stringResource(R.string.menu_shortcut_undislike),
-                    description = stringResource(R.string.semantic_undislike_displayed_songs),
+                    stringResource(Res.string.menu_shortcut_undislike),
+                    description = stringResource(Res.string.semantic_undislike_displayed_songs),
                     enabled = !empty,
                 ) { close { confirmUndislike = true } }
             },
@@ -247,7 +252,7 @@ private fun DislikedContent(
 private fun UndislikeAllDialog(filtered: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) =
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_undislike_all)) },
+        title = { Text(stringResource(Res.string.dialog_title_undislike_all)) },
         text = {
             Text(
                 stringResource(
@@ -259,7 +264,7 @@ private fun UndislikeAllDialog(filtered: Boolean, onConfirm: () -> Unit, onDismi
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_undislike)) }
+            TextButton(onClick = onConfirm) { Text(stringResource(Res.string.action_undislike)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }

@@ -81,7 +81,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -92,6 +91,16 @@ import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_queue
+import me.knighthat.kreate3.composeapp.resources.menu_edit
+import me.knighthat.kreate3.composeapp.resources.menu_go_to_artist
+import me.knighthat.kreate3.composeapp.resources.menu_play_next
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_bookmark
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
+import me.knighthat.kreate3.composeapp.resources.menu_shuffle
+import me.knighthat.kreate3.composeapp.resources.menu_statistics
+import me.knighthat.kreate3.composeapp.resources.semantic_play_songs
+import me.knighthat.kreate3.composeapp.resources.semantic_reorder
 import me.knighthat.kreate3.composeapp.resources.unit_album
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.ReleaseType
@@ -131,6 +140,7 @@ import me.knighthat.kreate3.ui.navigation.artistRoute
 import me.knighthat.kreate3.ui.theme.rememberCoverSeed
 import me.knighthat.kreate3.ui.theme.rememberCoverShade
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /** Edge of the cover beside the name. */
@@ -893,7 +903,7 @@ fun AlbumMenu(
                 LabeledIconButton(
                     icon = R.drawable.play_arrow,
                     label = stringResource(R.string.menu_shortcut_play),
-                    description = stringResource(R.string.semantic_play_songs),
+                    description = stringResource(Res.string.semantic_play_songs),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.PLAY) } }
             LabeledIconToggle(
@@ -901,12 +911,12 @@ fun AlbumMenu(
                 enabled = isBookmarked != null,
                 setIcon = R.drawable.bookmark_filled,
                 unsetIcon = R.drawable.bookmark_outline,
-                label = stringResource(R.string.menu_shortcut_bookmark),
+                label = stringResource(Res.string.menu_shortcut_bookmark),
                 onClick = onToggleBookmark,
             )
             LabeledIconButton(
                 icon = R.drawable.share,
-                label = stringResource(R.string.menu_shortcut_share),
+                label = stringResource(Res.string.menu_shortcut_share),
                 enabled = share != null && linkShare.enabled,
                 loading = linkShare.sharing,
                 // A link of the server can take a moment, the sheet stays until it is there
@@ -916,31 +926,31 @@ fun AlbumMenu(
             if (!inBar) {
                 ConfigEntry(
                     R.drawable.shuffle,
-                    stringResource(R.string.menu_shuffle),
+                    stringResource(Res.string.menu_shuffle),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.SHUFFLE) } }
                 ConfigEntry(
                     R.drawable.queue_play_next,
-                    stringResource(R.string.menu_play_next),
+                    stringResource(Res.string.menu_play_next),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.PLAY_NEXT) } }
                 ConfigEntry(
                     R.drawable.playlist_add,
-                    stringResource(R.string.menu_add_to_queue),
+                    stringResource(Res.string.menu_add_to_queue),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.ENQUEUE) } }
             }
             if (onOpenArtist != null)
                 ConfigEntry(
                     R.drawable.mic,
-                    pluralStringResource(R.plurals.menu_go_to_artist, 1)
+                    pluralStringResource(Res.plurals.menu_go_to_artist, 1)
                         .replaceFirstChar { it.uppercase() },
                 ) { close(onOpenArtist) }
-            ConfigEntry(R.drawable.insert_chart, stringResource(R.string.menu_statistics)) {
+            ConfigEntry(R.drawable.insert_chart, stringResource(Res.string.menu_statistics)) {
                 close(onOpenStatistics)
             }
             if (onEdit != null)
-                ConfigEntry(R.drawable.edit, stringResource(R.string.menu_edit)) { close(onEdit) }
+                ConfigEntry(R.drawable.edit, stringResource(Res.string.menu_edit)) { close(onEdit) }
         },
         options = if (isReordering == null && downloadButtons == null) {
             null
@@ -949,7 +959,7 @@ fun AlbumMenu(
                 if (isReordering != null)
                     ConfigToggle(
                         icon = if (isReordering) R.drawable.lock_open else R.drawable.lock,
-                        label = stringResource(R.string.semantic_reorder),
+                        label = stringResource(Res.string.semantic_reorder),
                         checked = isReordering,
                         // Stays on with fewer songs, so it can be turned off
                         enabled = isReordering || canReorder,

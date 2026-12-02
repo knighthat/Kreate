@@ -42,6 +42,9 @@ import me.knighthat.kreate3.auto.voiceSearchOrigins
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_title_voice_search
+import me.knighthat.kreate3.composeapp.resources.screen_voice_search_hint_order
+import me.knighthat.kreate3.composeapp.resources.semantic_drag_to_move
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -102,13 +105,13 @@ private fun VoiceSearchSettingsContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) = SettingsPage(
-    title = stringResource(R.string.screen_title_voice_search),
+    title = stringResource(Res.string.screen_title_voice_search),
     onBack = onBack,
     modifier = modifier,
 ) {
     Text(
         text = stringResource(
-            R.string.screen_voice_search_hint_order,
+            Res.string.screen_voice_search_hint_order,
             stringResource(
                 Res.string.quoted,
                 stringResource(
@@ -139,7 +142,7 @@ private fun VoiceSearchSettingsContent(
                         leadingContent = {
                             Icon(
                                 painterResource(R.drawable.drag_handle),
-                                contentDescription = stringResource(R.string.semantic_drag_to_move),
+                                contentDescription = stringResource(Res.string.semantic_drag_to_move),
                                 modifier = Modifier.draggableHandle(enabled = enabled),
                             )
                         },

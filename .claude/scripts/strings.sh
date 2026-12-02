@@ -17,7 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 
-# Looks up string resources of every module's res/values (*.strings.xml, plurals.xml) without
+# Looks up string resources of every module's res/values and composeResources/values (*.strings.xml, plurals.xml) without
 # reading the files whole. Prints file:line, key and text; plurals as `one | other`.
 #
 #   strings.sh <key>...        keys starting with it (a key that exists exactly is marked "=")
@@ -35,7 +35,8 @@ if not args:
     sys.exit("usage: strings.sh <key>... | -t <text> | -c")
 
 entries = []  # (file, line, key, kind, text)
-for path in sorted(glob.glob(os.path.join(root, "*/src/*/res/values/*.xml"))):
+paths = glob.glob(os.path.join(root, "*/src/*/res/values/*.xml")) + glob.glob(os.path.join(root, "*/src/*/composeResources/values/*.xml"))
+for path in sorted(paths):
     content = open(path).read()
     rel = os.path.relpath(path, root)
     line = lambda m: content.count("\n", 0, m.start()) + 1

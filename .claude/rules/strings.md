@@ -1,6 +1,5 @@
 ---
 paths:
-  - "android/src/main/res/values*/**"
   - "android/src/patreon/res/values/**"
   - "android/src/main/kotlin/**/ui/component/EnumLabels.kt"
   - "composeApp/src/commonMain/composeResources/values/**"
@@ -12,22 +11,31 @@ paths:
 What stays a literal: `ui.md`.
 
 Only the English source files (`values/*.xml`) are edited here. Translations come from Crowdin
-(`crowdin.yml`) and are merged into `android/src/crowdin/res/values-*/` (patreon's own texts into
-`android/src/patreon/res/values-*/`) from the `*_l10n` branches; never touch a `values-*/` file there,
-not even when
-a key is removed, renamed or merged: Crowdin follows the source at
+(`crowdin.yml`) and are merged into the `values-*/` folder beside each `values/` (patreon's own
+texts into `android/src/patreon/res/values-*/`) from the `*_l10n` branches; never touch a
+`values-*/` file, not even when a key is removed, renamed or merged: Crowdin follows the source at
 its next sync.
+
+## Where a text goes
+
+Every text of the phone and the shared code lives in `:composeApp` (`:android` has none but
+patreon's own, below):
+
+- Read only by composables (`stringResource`, `pluralStringResource`): a compose resource in
+  `composeApp/src/commonMain/composeResources/values/`, see "Texts of the shared code".
+- Read by code that can't read compose resources (a notification builder, a service, a
+  `@StringRes` parameter, `LocalResources`/`Context.getString`, an enum's `labelRes`, XML): an
+  Android resource in `composeApp/src/androidMain/res/values/` (`R.string.x`). The text is written
+  once, there; a key read both ways stays there too.
+- Only the patreon build uses it (about Patreon or cloud backup): the file of the same name in
+  `android/src/patreon/res/values/`; a general text ("Downloading…", "Restore") goes in
+  `:composeApp` so every build can reuse it.
 
 ## Files
 
 English texts sit in `values/*.strings.xml`, one file per kind of text, picked by the key prefix
-(`plurals.xml` stays one file). Add a string to its file; Crowdin sees a moved string as new, so
-never move keys between files. A text only the patreon build uses goes in the file of the same name
-in `android/src/patreon/res/values/` (Crowdin takes those too, `crowdin.yml`) when it's about
-Patreon or
-cloud backup; a general one ("Downloading…", "Restore") goes in `android/src/main/res/values/` so
-every
-build can reuse it, as does one that main code uses too.
+(`plurals.xml` stays one file), the same names in every `values/` folder above. Add a string to its
+file; Crowdin sees a moved string as new, so never move keys between files.
 
 | File                        | Prefixes                                             |
 |-----------------------------|------------------------------------------------------|
@@ -48,7 +56,7 @@ build can reuse it, as does one that main code uses too.
 
 Before a text is added anywhere (phone, TV, shared), look in `composeResources/values/` for one with
 the same purpose and the same text. If it is there, read it (`Res.string.x`) and add no key, in
-`android/…/values/` or `tv/…/values/` either; a copy under `androidMain/res/values/` is only for
+`androidMain/…/values/` or `tv/…/values/` either; a copy under `androidMain/res/values/` is only for
 code that can't read compose resources (a notification builder). Same purpose means the same role (a
 Cancel button, the title of one setting), not just equal words: prefixes still never share a key
 (see Key names). A text that differs for a device ("tapped" on the phone, "selected" on the TV) is
@@ -56,11 +64,11 @@ its own string (maintainer, 2026-12-01).
 
 ## Texts of the shared code
 
-The texts the code in `:composeApp` reads (everything of `composeApp`'s `values/*.strings.xml` but
-`notifications.strings.xml`, plus the plurals) are compose resources in
-`composeApp/src/commonMain/composeResources/values/`, in the file of the same name as here (same
+The texts composables read (the phone's and the shared code's) are compose resources in
+`composeApp/src/commonMain/composeResources/values/`, in the file of the same name as above (same
 prefixes). `crowdin.yml` lists them as Crowdin sources, and their translations download into
-`composeResources/values-*/` (the download job unescapes Crowdin's `\'` and `\"` there).
+`composeResources/values-*/` (the download job unescapes Crowdin's `\'` and `\"` there). The
+app's language list is the `values-*` folders there (`BuildConfig.LANGUAGES`).
 
 How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, public):
 
@@ -76,13 +84,13 @@ How they are read (`Res` is `me.knighthat.kreate3.composeapp.resources.Res`, pub
   write `'` and `"` plain in them (never `\'`), and a literal percent sign as `%` (never `%%`).
 - `Res.string.x` is a `StringResource`, not an `Int`: an API that takes `@StringRes` can't take it.
 
-`composeApp/src/androidMain/res/values/` holds Android-resource copies of the texts that code
-reading `R.string` still needs (notifications, Android Auto, the playback service, `MediaItem`
-subtitles, TV's `AppR`), each in the file of the same name as its compose resource, with the
-quotes escaped and `%%` for the percent sign. It is generated from the compose resources: change the
-text in
-`composeResources` and in the copy, and delete the copy once nothing reads `R.string.<key>` of it.
-`notifications.strings.xml` stays an Android resource (notification builders can't suspend).
+`composeApp/src/androidMain/res/values/` holds the texts that code reading `R.string` needs
+(notifications, enum labels, Android Auto, the playback service, `MediaItem` subtitles, TV's
+`AppR`), each in the file of the same name as its kind, with the quotes escaped and `%%` for the
+percent sign. Some are copies of a compose resource (when a composable reads the same text): change
+both, and delete the copy once nothing reads `R.string.<key>` of it. A text only `R.string` readers
+use is written there alone. `notifications.strings.xml` stays an Android resource (notification
+builders can't suspend).
 
 ## Format
 

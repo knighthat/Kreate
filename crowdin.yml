@@ -1,16 +1,13 @@
 #
 # Crowdin CLI configuration (run from .gitlab/ci/crowdin.yml).
 #
-# Only the English texts are written in this repo: the phone's (android/src/main/res/values/, and
-# android/src/patreon/res/values/ for the patreon build's own), the texts phone and TV share
-# (composeApp/src/commonMain/composeResources/values/, plus the Android-resource ones in
-# composeApp/src/androidMain/res/values/) and TV's own (tv/src/main/res/values/). Translations are
-# downloaded next to each before each release:
-# - the phone's into android/src/crowdin/res/values-<code>/, a resource dir of every build; the
-#   app counts every folder it finds there as a supported language (see android/build.gradle.kts).
-#   The patreon build's own texts download next to their source, into
-#   android/src/patreon/res/values-<code>/.
-# - the shared and TV texts into values-<code>/ beside their values/.
+# Only the English texts are written in this repo: the texts the shared code reads
+# (composeApp/src/commonMain/composeResources/values/), the Android-resource ones
+# (composeApp/src/androidMain/res/values/: notifications, enum labels, whatever code reads as
+# R.string), the patreon build's own (android/src/patreon/res/values/) and TV's own
+# (tv/src/main/res/values/). Translations are downloaded next to each before each release, into
+# values-<code>/ beside its values/. The app counts every values-<code>/ folder of
+# composeResources as a supported language (see android/build.gradle.kts).
 # Compose resources don't unescape \' or \", Crowdin's Android export writes them: the download job
 # turns them back into plain quotes in composeResources/values-*/.
 #
@@ -26,25 +23,18 @@ base_url: "https://api.crowdin.com"
 preserve_hierarchy: true
 
 files:
-  - source: /android/src/main/res/values/*.strings.xml
-    translation: /android/src/crowdin/res/values-%android_code%/%original_file_name%
-    # Untranslated texts are left out, Android shows the English ones in their place
-    skip_untranslated_strings: true
   # Texts only the patreon build has, the foss and github builds don't have these keys
   - source: /android/src/patreon/res/values/*.strings.xml
     translation: /android/src/patreon/res/values-%android_code%/%original_file_name%
     skip_untranslated_strings: true
-  - source: /android/src/main/res/values/plurals.xml
-    translation: /android/src/crowdin/res/values-%android_code%/plurals.xml
-    skip_untranslated_strings: true
-  # Texts phone and TV share, compose resources (quotes unescaped, a plain % for the percent sign)
+  # Texts the shared code reads, compose resources (quotes unescaped, a plain % for the percent sign)
   - source: /composeApp/src/commonMain/composeResources/values/*.strings.xml
     translation: /composeApp/src/commonMain/composeResources/values-%android_code%/%original_file_name%
     skip_untranslated_strings: true
   - source: /composeApp/src/commonMain/composeResources/values/plurals.xml
     translation: /composeApp/src/commonMain/composeResources/values-%android_code%/plurals.xml
     skip_untranslated_strings: true
-  # The shared texts Android code reads as R.string: notifications, and the copies of compose
+  # The texts Android code reads as R.string: notifications, enum labels, and the copies of compose
   # resources
   - source: /composeApp/src/androidMain/res/values/*.strings.xml
     translation: /composeApp/src/androidMain/res/values-%android_code%/%original_file_name%

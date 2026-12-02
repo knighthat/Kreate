@@ -36,8 +36,22 @@ import me.knighthat.kreate3.composeapp.resources.gib
 import me.knighthat.kreate3.composeapp.resources.mb
 import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.composeapp.resources.screen_title_ui
+import me.knighthat.kreate3.composeapp.resources.setting_description_binary_sizes
+import me.knighthat.kreate3.composeapp.resources.setting_description_icon_only
+import me.knighthat.kreate3.composeapp.resources.setting_description_request_language
+import me.knighthat.kreate3.composeapp.resources.setting_description_translate_language
+import me.knighthat.kreate3.composeapp.resources.setting_header_launcher
+import me.knighthat.kreate3.composeapp.resources.setting_header_layout
+import me.knighthat.kreate3.composeapp.resources.setting_title_app_icon
+import me.knighthat.kreate3.composeapp.resources.setting_title_binary_sizes
 import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
+import me.knighthat.kreate3.composeapp.resources.setting_title_icon_only
+import me.knighthat.kreate3.composeapp.resources.setting_title_language
+import me.knighthat.kreate3.composeapp.resources.setting_title_playlist_initial
+import me.knighthat.kreate3.composeapp.resources.setting_title_request_language
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme
+import me.knighthat.kreate3.composeapp.resources.setting_title_translate_language
+import me.knighthat.kreate3.composeapp.resources.status_system
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.preferences.Preferences
@@ -133,37 +147,37 @@ private fun UiSettingsContent(
             onSelect = { Preferences.CONTRAST_LEVEL.update(it) },
         )
 
-        SettingsSection(stringResource(R.string.setting_title_language))
+        SettingsSection(stringResource(Res.string.setting_title_language))
         // The list is a page of its own (LanguageSettingsScreen), "null" follows the device
         SettingsItem(
-            title = stringResource(R.string.setting_title_language),
+            title = stringResource(Res.string.setting_title_language),
             summary = language?.let(AppLanguage::displayName)
-                ?: stringResource(R.string.status_system),
+                ?: stringResource(Res.string.status_system),
             onClick = onOpenLanguages,
         )
         // Both lead to the Crowdin project, which lists every language. Translating needs a
         // language picked, "System" names none and English is the source
         if (language != null && language.language != "en")
             SettingsItem(
-                title = stringResource(R.string.setting_title_translate_language),
-                summary = stringResource(R.string.setting_description_translate_language),
+                title = stringResource(Res.string.setting_title_translate_language),
+                summary = stringResource(Res.string.setting_description_translate_language),
                 onClick = onOpenCrowdin,
             )
         SettingsItem(
-            title = stringResource(R.string.setting_title_request_language),
-            summary = stringResource(R.string.setting_description_request_language),
+            title = stringResource(Res.string.setting_title_request_language),
+            summary = stringResource(Res.string.setting_description_request_language),
             onClick = onOpenCrowdin,
         )
 
-        SettingsSection(stringResource(R.string.setting_header_layout))
+        SettingsSection(stringResource(Res.string.setting_header_layout))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_icon_only),
+            title = stringResource(Res.string.setting_title_icon_only),
             checked = iconOnly,
             onCheckedChange = { Preferences.ICON_ONLY.update(it) },
-            summary = stringResource(R.string.setting_description_icon_only),
+            summary = stringResource(Res.string.setting_description_icon_only),
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_playlist_initial),
+            title = stringResource(Res.string.setting_title_playlist_initial),
             checked = playlistInitial,
             onCheckedChange = { Preferences.PLAYLIST_INITIAL.update(it) },
             summary = stringResource(
@@ -174,7 +188,7 @@ private fun UiSettingsContent(
             ),
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_binary_sizes),
+            title = stringResource(Res.string.setting_title_binary_sizes),
             checked = binarySizes,
             onCheckedChange = {
                 Preferences.BINARY_SIZES.update(it)
@@ -186,9 +200,9 @@ private fun UiSettingsContent(
 
         fontSettings()
 
-        SettingsSection(stringResource(R.string.setting_header_launcher))
+        SettingsSection(stringResource(Res.string.setting_header_launcher))
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_app_icon),
+            title = stringResource(Res.string.setting_title_app_icon),
             value = appIcon,
             options = AppIcon.entries,
             label = labelsOf(AppIcon.entries) { it.labelRes },
@@ -232,13 +246,13 @@ private fun binarySizesSummary(binary: Boolean): String {
     val count = { n: Int -> "%d".format(locale, n) }
     return if (binary) {
         stringResource(
-            R.string.setting_description_binary_sizes,
+            Res.string.setting_description_binary_sizes,
             stringResource(Res.string.mib, count(1024)),
             stringResource(Res.string.gib, count(1)),
         )
     } else {
         stringResource(
-            R.string.setting_description_binary_sizes,
+            Res.string.setting_description_binary_sizes,
             stringResource(Res.string.mb, count(1000)),
             stringResource(Res.string.gb, count(1)),
         )

@@ -47,23 +47,55 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.auto.voiceSearchOrigins
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_ok
+import me.knighthat.kreate3.composeapp.resources.dialog_body_restart_the_player_1
+import me.knighthat.kreate3.composeapp.resources.dialog_body_restart_the_player_2
+import me.knighthat.kreate3.composeapp.resources.dialog_title_restart_the_player
 import me.knighthat.kreate3.composeapp.resources.minute
 import me.knighthat.kreate3.composeapp.resources.screen_title_player
+import me.knighthat.kreate3.composeapp.resources.screen_title_voice_search
 import me.knighthat.kreate3.composeapp.resources.second
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_even_out_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_description_give_up_loading_after_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_keep_the_queue
 import me.knighthat.kreate3.composeapp.resources.setting_description_pause_history_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_pause_history_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_radio_from_tap_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_radio_from_tap_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_target_loudness_status_disabled
+import me.knighthat.kreate3.composeapp.resources.setting_header_android_auto
+import me.knighthat.kreate3.composeapp.resources.setting_header_buffering
+import me.knighthat.kreate3.composeapp.resources.setting_header_history
 import me.knighthat.kreate3.composeapp.resources.setting_header_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_header_queue
+import me.knighthat.kreate3.composeapp.resources.setting_header_sleep_timer
+import me.knighthat.kreate3.composeapp.resources.setting_header_sound
+import me.knighthat.kreate3.composeapp.resources.setting_title_add_button
 import me.knighthat.kreate3.composeapp.resources.setting_title_always_fetch_lyrics
 import me.knighthat.kreate3.composeapp.resources.setting_title_even_out_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_title_fetch_more_songs
+import me.knighthat.kreate3.composeapp.resources.setting_title_give_up_loading_after
+import me.knighthat.kreate3.composeapp.resources.setting_title_keep_the_queue
+import me.knighthat.kreate3.composeapp.resources.setting_title_keep_what_was_played
+import me.knighthat.kreate3.composeapp.resources.setting_title_load_ahead
+import me.knighthat.kreate3.composeapp.resources.setting_title_load_before_playing
 import me.knighthat.kreate3.composeapp.resources.setting_title_lyrics_source
+import me.knighthat.kreate3.composeapp.resources.setting_title_minimum_play_time
 import me.knighthat.kreate3.composeapp.resources.setting_title_pause_history
 import me.knighthat.kreate3.composeapp.resources.setting_title_preferred_timing
 import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_search
 import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_songs
+import me.knighthat.kreate3.composeapp.resources.setting_title_remove_button
+import me.knighthat.kreate3.composeapp.resources.setting_title_save_interval
+import me.knighthat.kreate3.composeapp.resources.setting_title_tapping_a_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_title_tapping_an_album
+import me.knighthat.kreate3.composeapp.resources.setting_title_tapping_an_artist
+import me.knighthat.kreate3.composeapp.resources.setting_title_target_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_title_text_size
 import me.knighthat.kreate3.composeapp.resources.setting_title_when_a_song_fails
+import me.knighthat.kreate3.composeapp.resources.sleep_timer_to_end_of_song
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.composeapp.resources.unit_song
@@ -246,33 +278,33 @@ private fun PlayerSettingsContent(
         modifier = modifier,
         actions = { RestartPlayerButton({ confirmRestart = true }, enabled = restartNeeded) },
     ) {
-        SettingsSection(stringResource(R.string.setting_header_queue))
+        SettingsSection(stringResource(Res.string.setting_header_queue))
         SwitchSetting(
             title = stringResource(Res.string.setting_title_radio_from_songs),
             checked = homeTapRadio,
             onCheckedChange = { Preferences.HOME_SONGS_TAP_RADIO.update(it) },
             summary = if (homeTapRadio)
-                stringResource(R.string.setting_description_radio_from_tap_on)
+                stringResource(Res.string.setting_description_radio_from_tap_on)
             else
-                stringResource(R.string.setting_description_radio_from_tap_off),
+                stringResource(Res.string.setting_description_radio_from_tap_off),
         )
         SwitchSetting(
             title = stringResource(Res.string.setting_title_radio_from_search),
             checked = searchTapRadio,
             onCheckedChange = { Preferences.SEARCH_SONGS_TAP_RADIO.update(it) },
             summary = if (searchTapRadio)
-                stringResource(R.string.setting_description_radio_from_tap_on)
+                stringResource(Res.string.setting_description_radio_from_tap_on)
             else
-                stringResource(R.string.setting_description_radio_from_tap_off),
+                stringResource(Res.string.setting_description_radio_from_tap_off),
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_keep_the_queue),
+            title = stringResource(Res.string.setting_title_keep_the_queue),
             checked = queuePersisted,
             onCheckedChange = { Preferences.PERSISTENT_QUEUE_ENABLED.update(it) },
-            summary = stringResource(R.string.setting_description_keep_the_queue),
+            summary = stringResource(Res.string.setting_description_keep_the_queue),
         )
         CountSetting(
-            title = stringResource(R.string.setting_title_fetch_more_songs),
+            title = stringResource(Res.string.setting_title_fetch_more_songs),
             value = queueFetchAhead,
             range = 1..20,
             unit = { pluralStringResource(Res.plurals.unit_song, it) },
@@ -284,7 +316,7 @@ private fun PlayerSettingsContent(
         )
         if (queuePersisted)
             SecondSetting(
-                title = stringResource(R.string.setting_title_save_interval),
+                title = stringResource(Res.string.setting_title_save_interval),
                 value = queueSaveInterval,
                 range = 1..5 * 60,
                 summary = stringResource(
@@ -304,11 +336,11 @@ private fun PlayerSettingsContent(
             onSelect = { Preferences.PLAYBACK_FAILURE_ACTION.update(it) },
         )
         SecondSetting(
-            title = stringResource(R.string.setting_title_give_up_loading_after),
+            title = stringResource(Res.string.setting_title_give_up_loading_after),
             value = stallSeconds,
             range = 0..MAX_SECONDS,
             summary = if (stallSeconds == 0) {
-                stringResource(R.string.setting_description_give_up_loading_after_off)
+                stringResource(Res.string.setting_description_give_up_loading_after_off)
             } else {
                 stringResource(
                     R.string.setting_description_give_up_loading_after,
@@ -318,7 +350,7 @@ private fun PlayerSettingsContent(
             onSelect = { Preferences.PLAYBACK_STALL_SECONDS.update(it) },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_sound))
+        SettingsSection(stringResource(Res.string.setting_header_sound))
         SwitchSetting(
             title = stringResource(Res.string.setting_title_even_out_loudness),
             checked = loudnessNormalization,
@@ -326,20 +358,20 @@ private fun PlayerSettingsContent(
             summary = stringResource(Res.string.setting_description_even_out_loudness),
         )
         LufsSetting(
-            title = stringResource(R.string.setting_title_target_loudness),
+            title = stringResource(Res.string.setting_title_target_loudness),
             value = loudnessTarget,
             onSelect = { Preferences.LOUDNESS_TARGET_LUFS.update(it) },
-            summary = stringResource(R.string.setting_description_target_loudness_status_disabled)
+            summary = stringResource(Res.string.setting_description_target_loudness_status_disabled)
                 .takeUnless { loudnessNormalization },
             enabled = loudnessNormalization,
         )
 
-        SettingsSection(stringResource(R.string.setting_header_buffering))
+        SettingsSection(stringResource(Res.string.setting_header_buffering))
         // What the player loads for a value off the slider, see SongLoadControl
         val aheadRange = SongLoadControl.MIN_AHEAD_SECONDS..SongLoadControl.MAX_AHEAD_SECONDS
         val ahead = bufferAhead.coerceIn(aheadRange)
         SecondSetting(
-            title = stringResource(R.string.setting_title_load_ahead),
+            title = stringResource(Res.string.setting_title_load_ahead),
             value = ahead,
             range = aheadRange,
             step = SongLoadControl.AHEAD_STEP_SECONDS,
@@ -350,13 +382,13 @@ private fun PlayerSettingsContent(
             onSelect = { Preferences.PLAYBACK_BUFFER_AHEAD_SECONDS.update(it) },
         )
         SecondSetting(
-            title = stringResource(R.string.setting_title_load_before_playing),
+            title = stringResource(Res.string.setting_title_load_before_playing),
             value = bufferToStart,
             range = 1..MAX_SECONDS,
             onSelect = { Preferences.PLAYBACK_BUFFER_TO_START_SECONDS.update(it) },
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_keep_what_was_played),
+            title = stringResource(Res.string.setting_title_keep_what_was_played),
             checked = keepPlayed,
             onCheckedChange = { Preferences.PLAYBACK_KEEP_PLAYED.update(it) },
             summary = SongLoadControl.KEPT_PLAYED_MS.div(1000).let {
@@ -367,27 +399,27 @@ private fun PlayerSettingsContent(
             },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_sleep_timer))
+        SettingsSection(stringResource(Res.string.setting_header_sleep_timer))
         val sleepTimerLabels = SleepTimerStep.entries.associateWith { step ->
             step.minutes?.let { pluralStringResource(Res.plurals.minute, it, it) }
-                ?: stringResource(R.string.sleep_timer_to_end_of_song)
+                ?: stringResource(Res.string.sleep_timer_to_end_of_song)
         }
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_remove_button),
+            title = stringResource(Res.string.setting_title_remove_button),
             value = sleepTimerRemove,
             options = SleepTimerStep.entries,
             label = { sleepTimerLabels.getValue(it) },
             onSelect = { Preferences.SLEEP_TIMER_REMOVE_STEP.update(it) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_add_button),
+            title = stringResource(Res.string.setting_title_add_button),
             value = sleepTimerAdd,
             options = SleepTimerStep.entries,
             label = { sleepTimerLabels.getValue(it) },
             onSelect = { Preferences.SLEEP_TIMER_ADD_STEP.update(it) },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_history))
+        SettingsSection(stringResource(Res.string.setting_header_history))
         SwitchSetting(
             title = stringResource(Res.string.setting_title_pause_history),
             checked = historyPaused,
@@ -400,7 +432,7 @@ private fun PlayerSettingsContent(
             ),
         )
         NumberSetting(
-            title = stringResource(R.string.setting_title_minimum_play_time),
+            title = stringResource(Res.string.setting_title_minimum_play_time),
             value = historyMinSeconds.toLong(),
             min = 1,
             max = 10 * 60,
@@ -439,7 +471,7 @@ private fun PlayerSettingsContent(
                 stringResource(Res.string.setting_description_always_fetch_lyrics_off),
         )
         PercentSetting(
-            title = stringResource(R.string.setting_title_text_size),
+            title = stringResource(Res.string.setting_title_text_size),
             value = lyricsTextSize,
             // Every percent here, the player's buttons step by LYRICS_TEXT_SIZES' step
             range = LYRICS_TEXT_SIZES.first..LYRICS_TEXT_SIZES.last,
@@ -455,31 +487,31 @@ private fun PlayerSettingsContent(
             },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_android_auto))
+        SettingsSection(stringResource(Res.string.setting_header_android_auto))
         val autoTapLabels = labelsOf(AutoTapAction.entries) { it.labelRes }
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_tapping_an_album),
+            title = stringResource(Res.string.setting_title_tapping_an_album),
             value = autoAlbumTap,
             options = AutoTapAction.entries,
             label = autoTapLabels,
             onSelect = { Preferences.AUTO_ALBUM_TAP.update(it) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_tapping_an_artist),
+            title = stringResource(Res.string.setting_title_tapping_an_artist),
             value = autoArtistTap,
             options = AutoTapAction.entries,
             label = autoTapLabels,
             onSelect = { Preferences.AUTO_ARTIST_TAP.update(it) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_tapping_a_playlist),
+            title = stringResource(Res.string.setting_title_tapping_a_playlist),
             value = autoPlaylistTap,
             options = AutoTapAction.entries,
             label = autoTapLabels,
             onSelect = { Preferences.AUTO_PLAYLIST_TAP.update(it) },
         )
         SettingsItem(
-            title = stringResource(R.string.screen_title_voice_search),
+            title = stringResource(Res.string.screen_title_voice_search),
             summary = voiceSearchOrigins.takeIf { it.isNotEmpty() }
                 ?.map { sourceName(it).asString() }
                 ?.joinToString(", ")
@@ -500,18 +532,18 @@ private fun RestartPlayerDialog(
 ) =
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_restart_the_player)) },
+        title = { Text(stringResource(Res.string.dialog_title_restart_the_player)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.dialog_body_restart_the_player_1))
+                Text(stringResource(Res.string.dialog_body_restart_the_player_1))
                 if (sleepTimerOn)
                     Text(
-                        text = stringResource(R.string.dialog_body_restart_the_player_2),
+                        text = stringResource(Res.string.dialog_body_restart_the_player_2),
                         color = MaterialTheme.colorScheme.error,
                     )
             }
         },
-        confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(R.string.action_ok)) } },
+        confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(Res.string.action_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 

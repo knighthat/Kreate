@@ -21,11 +21,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_title_on_mobile_data
+import me.knighthat.kreate3.composeapp.resources.setting_title_on_wifi
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * How good the songs of a source streamed on Wi-Fi and on mobile data are, a slider for each.
@@ -62,7 +65,7 @@ fun StreamQualitySettings(
     options: List<StreamQuality> = StreamQuality.entries,
 ) {
     SliderSetting(
-        title = stringResource(R.string.setting_title_on_wifi),
+        title = stringResource(Res.string.setting_title_on_wifi),
         value = wifi.offeredIn(options),
         options = options,
         label = label,
@@ -71,7 +74,7 @@ fun StreamQualitySettings(
         trailingIcon = { Icon(painterResource(R.drawable.hd), contentDescription = null) },
     )
     SliderSetting(
-        title = stringResource(R.string.setting_title_on_mobile_data),
+        title = stringResource(Res.string.setting_title_on_mobile_data),
         value = mobile.offeredIn(options),
         options = options,
         label = label,

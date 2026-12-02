@@ -39,13 +39,30 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_out
+import me.knighthat.kreate3.composeapp.resources.dialog_body_sign_out_of_discord
 import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
+import me.knighthat.kreate3.composeapp.resources.litterbox
+import me.knighthat.kreate3.composeapp.resources.setting_description_discord_private_playlists
+import me.knighthat.kreate3.composeapp.resources.setting_description_discord_source
+import me.knighthat.kreate3.composeapp.resources.setting_description_discord_source_uploaded
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_discord
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_as
+import me.knighthat.kreate3.composeapp.resources.setting_header_discord_covers
+import me.knighthat.kreate3.composeapp.resources.setting_header_sources
+import me.knighthat.kreate3.composeapp.resources.setting_title_account
+import me.knighthat.kreate3.composeapp.resources.setting_title_discord_cover_resolution
+import me.knighthat.kreate3.composeapp.resources.setting_title_discord_enabled
+import me.knighthat.kreate3.composeapp.resources.setting_title_discord_private_playlists
+import me.knighthat.kreate3.composeapp.resources.setting_title_on_mobile_data
+import me.knighthat.kreate3.composeapp.resources.setting_title_on_wifi
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
+import me.knighthat.kreate3.composeapp.resources.status_waiting_for_sign_in_page
 import me.knighthat.kreate3.discord.DiscordUser
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -73,10 +90,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
 @Composable
 private fun DiscordAccountState.summary(): String = when (this) {
     DiscordAccountState.SignedOut -> stringResource(Res.string.status_not_signed_in)
-    DiscordAccountState.SigningIn -> stringResource(R.string.status_waiting_for_sign_in_page)
+    DiscordAccountState.SigningIn -> stringResource(Res.string.status_waiting_for_sign_in_page)
     DiscordAccountState.SignedIn -> stringResource(Res.string.status_signed_in)
     is DiscordAccountState.Known -> stringResource(
-        R.string.setting_description_sign_in_status_signed_in_as,
+        Res.string.setting_description_sign_in_status_signed_in_as,
         user.displayName ?: user.username
     )
 }
@@ -173,7 +190,7 @@ private fun DiscordSettingsContent(
 
     SettingsPage(discord, onBack, modifier) {
         MainSwitch(
-            title = stringResource(R.string.setting_title_discord_enabled, discord),
+            title = stringResource(Res.string.setting_title_discord_enabled, discord),
             summary = stringResource(
                 if (enabled)
                     R.string.setting_description_discord_enabled_on
@@ -187,14 +204,14 @@ private fun DiscordSettingsContent(
         // The account and the values stay when hidden
         if (!enabled) return@SettingsPage
 
-        SettingsSection(stringResource(R.string.setting_title_account))
+        SettingsSection(stringResource(Res.string.setting_title_account))
         when (state) {
             DiscordAccountState.SignedOut, DiscordAccountState.SigningIn -> SettingsItem(
-                title = stringResource(R.string.setting_title_sign_in),
+                title = stringResource(Res.string.setting_title_sign_in),
                 summary = if (state == DiscordAccountState.SigningIn)
-                    stringResource(R.string.status_waiting_for_sign_in_page)
+                    stringResource(Res.string.status_waiting_for_sign_in_page)
                 else
-                    stringResource(R.string.setting_description_sign_in_discord, discord),
+                    stringResource(Res.string.setting_description_sign_in_discord, discord),
                 // Again while waiting, in case the page was closed
                 onClick = onSignIn,
                 trailing = {
@@ -212,8 +229,8 @@ private fun DiscordSettingsContent(
             )
         }
 
-        SettingsSection(stringResource(R.string.setting_header_sources))
-        val sourceSummary = stringResource(R.string.setting_description_discord_source)
+        SettingsSection(stringResource(Res.string.setting_header_sources))
+        val sourceSummary = stringResource(Res.string.setting_description_discord_source)
         SwitchSetting(
             title = stringResource(Res.string.source_ytm),
             checked = youTube,
@@ -222,49 +239,49 @@ private fun DiscordSettingsContent(
         )
         // Only YouTube's playlist pages show, so only its private ones are asked about
         SwitchSetting(
-            title = stringResource(R.string.setting_title_discord_private_playlists),
+            title = stringResource(Res.string.setting_title_discord_private_playlists),
             checked = privatePlaylists,
             onCheckedChange = { Preferences.DISCORD_PRIVATE_PLAYLISTS.update(it) },
-            summary = stringResource(R.string.setting_description_discord_private_playlists),
+            summary = stringResource(Res.string.setting_description_discord_private_playlists),
             enabled = youTube,
         )
         SwitchSetting(
             title = stringResource(Res.string.source_opensubsonic),
             checked = openSubsonic,
             onCheckedChange = { Preferences.DISCORD_OPEN_SUBSONIC.update(it) },
-            summary = stringResource(R.string.setting_description_discord_source_uploaded),
+            summary = stringResource(Res.string.setting_description_discord_source_uploaded),
         )
         SwitchSetting(
             title = stringResource(Res.string.source_local),
             checked = local,
             onCheckedChange = { Preferences.DISCORD_LOCAL.update(it) },
-            summary = stringResource(R.string.setting_description_discord_source_uploaded),
+            summary = stringResource(Res.string.setting_description_discord_source_uploaded),
         )
 
-        SettingsSection(stringResource(R.string.setting_header_discord_covers))
+        SettingsSection(stringResource(Res.string.setting_header_discord_covers))
         PixelSetting(
-            title = stringResource(R.string.setting_title_discord_cover_resolution),
+            title = stringResource(Res.string.setting_title_discord_cover_resolution),
             value = coverSize,
             range = DiscordCovers.resolutions.first..DiscordCovers.resolutions.last,
             step = DiscordCovers.resolutions.step,
             fillFrom = DiscordCovers.ADVISED_RESOLUTION,
             summary = stringResource(
                 R.string.setting_description_discord_covers,
-                stringResource(R.string.litterbox)
+                stringResource(Res.string.litterbox)
             ),
             onSelect = { Preferences.DISCORD_COVER_SIZE.update(it) },
         )
         val sizes = DiscordCovers.sizes(binary)
         val sizeLabels = sizes.associateWith { fileSize(it.toLong(), binary).asString() }
         SliderSetting(
-            title = stringResource(R.string.setting_title_on_wifi),
+            title = stringResource(Res.string.setting_title_on_wifi),
             value = DiscordCovers.snap(wifiBytes, binary),
             options = sizes,
             label = { sizeLabels.getValue(it) },
             onSelect = { Preferences.DISCORD_COVER_BYTES_WIFI.update(it) },
         )
         SliderSetting(
-            title = stringResource(R.string.setting_title_on_mobile_data),
+            title = stringResource(Res.string.setting_title_on_mobile_data),
             value = DiscordCovers.snap(mobileBytes, binary),
             options = sizes,
             label = { sizeLabels.getValue(it) },
@@ -275,7 +292,14 @@ private fun DiscordSettingsContent(
             AlertDialog(
                 onDismissRequest = { askSignOut = false },
                 title = { Text(stringResource(Res.string.dialog_title_sign_out, discord)) },
-                text = { Text(stringResource(R.string.dialog_body_sign_out_of_discord, discord)) },
+                text = {
+                    Text(
+                        stringResource(
+                            Res.string.dialog_body_sign_out_of_discord,
+                            discord
+                        )
+                    )
+                },
                 confirmButton = {
                     TextButton(onClick = {
                         askSignOut = false

@@ -55,7 +55,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,6 +65,20 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_clear
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_the_queue_1
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_the_queue_2
+import me.knighthat.kreate3.composeapp.resources.dialog_body_clear_the_queue_3
+import me.knighthat.kreate3.composeapp.resources.dialog_title_clear_the_queue
+import me.knighthat.kreate3.composeapp.resources.semantic_clear_the_queue
+import me.knighthat.kreate3.composeapp.resources.semantic_go_to_the_song_playing
+import me.knighthat.kreate3.composeapp.resources.semantic_loading_more_songs
+import me.knighthat.kreate3.composeapp.resources.semantic_lock_the_order
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_from_the_queue
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_songs
+import me.knighthat.kreate3.composeapp.resources.semantic_stop_removing_songs
+import me.knighthat.kreate3.composeapp.resources.semantic_unlock_to_move_songs
+import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_queue
+import me.knighthat.kreate3.composeapp.resources.snackbar_turn_shuffle_off
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigSheet
@@ -133,7 +146,7 @@ internal fun QueuePage(
     val loadingMore by controller.isLoadingMore.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
-    val removedFromQueue = stringResource(R.string.snackbar_removed_from_queue)
+    val removedFromQueue = stringResource(Res.string.snackbar_removed_from_queue)
     val shuffledOrder by controller.shuffledOrder.collectAsStateWithLifecycle()
     val queued = remember(queue) { queue.toEntries() }
     // An order that doesn't count the queue's songs is the one before the queue changed, the
@@ -213,7 +226,7 @@ internal fun QueuePage(
                                     dragFrom = -1
                                 },
                             ),
-                            removeDescription = stringResource(R.string.semantic_remove_from_the_queue),
+                            removeDescription = stringResource(Res.string.semantic_remove_from_the_queue),
                             onRemove = {
                                 // Before it leaves the list, which the next tap counts it out of
                                 val position = positionOf(entry)
@@ -233,7 +246,7 @@ internal fun QueuePage(
         }
         if (continuation != null)
             item(key = LOADING_KEY) {
-                val description = stringResource(R.string.semantic_loading_more_songs)
+                val description = stringResource(Res.string.semantic_loading_more_songs)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -279,7 +292,7 @@ internal fun QueueButtons(
 ) {
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
-    val turnShuffleOff = stringResource(R.string.snackbar_turn_shuffle_off)
+    val turnShuffleOff = stringResource(Res.string.snackbar_turn_shuffle_off)
     val reordering = mode == CoverEditMode.REORDER
     val removing = mode == CoverEditMode.REMOVE
     var confirmClear by remember { mutableStateOf(false) }
@@ -287,16 +300,16 @@ internal fun QueueButtons(
 
     ModeButton(
         R.drawable.my_location,
-        stringResource(R.string.semantic_go_to_the_song_playing),
+        stringResource(Res.string.semantic_go_to_the_song_playing),
         isOn = false,
         onClick = onLocate
     )
     ModeButton(
         icon = if (reordering) R.drawable.lock_open else R.drawable.lock,
         description = when {
-            isShuffled -> stringResource(R.string.snackbar_turn_shuffle_off)
-            reordering -> stringResource(R.string.semantic_lock_the_order)
-            else -> stringResource(R.string.semantic_unlock_to_move_songs)
+            isShuffled -> stringResource(Res.string.snackbar_turn_shuffle_off)
+            reordering -> stringResource(Res.string.semantic_lock_the_order)
+            else -> stringResource(Res.string.semantic_unlock_to_move_songs)
         },
         isOn = reordering,
         dimmed = isShuffled,
@@ -309,15 +322,15 @@ internal fun QueueButtons(
     )
     ModeButton(
         icon = R.drawable.delete,
-        description = if (removing) stringResource(R.string.semantic_stop_removing_songs) else stringResource(
-            R.string.semantic_remove_songs
+        description = if (removing) stringResource(Res.string.semantic_stop_removing_songs) else stringResource(
+            Res.string.semantic_remove_songs
         ),
         isOn = removing,
         onClick = { onModeChange(if (removing) CoverEditMode.NONE else CoverEditMode.REMOVE) },
     )
     ModeButton(
         icon = R.drawable.clear_all,
-        description = stringResource(R.string.semantic_clear_the_queue),
+        description = stringResource(Res.string.semantic_clear_the_queue),
         isOn = false,
         onClick = { confirmClear = true },
     )
@@ -359,10 +372,10 @@ private fun ClearQueueDialog(onDismiss: () -> Unit, onConfirm: (removeCurrent: B
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_clear_the_queue)) },
+        title = { Text(stringResource(Res.string.dialog_title_clear_the_queue)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.dialog_body_clear_the_queue_1))
+                Text(stringResource(Res.string.dialog_body_clear_the_queue_1))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -376,7 +389,7 @@ private fun ClearQueueDialog(onDismiss: () -> Unit, onConfirm: (removeCurrent: B
                     // The row takes the tap, the box only shows it
                     Checkbox(checked = removeCurrent, onCheckedChange = null)
                     Text(
-                        text = stringResource(R.string.dialog_body_clear_the_queue_2),
+                        text = stringResource(Res.string.dialog_body_clear_the_queue_2),
                         modifier = Modifier.padding(start = 12.dp),
                     )
                 }
@@ -392,7 +405,7 @@ private fun ClearQueueDialog(onDismiss: () -> Unit, onConfirm: (removeCurrent: B
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = stringResource(R.string.dialog_body_clear_the_queue_3),
+                            text = stringResource(Res.string.dialog_body_clear_the_queue_3),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )

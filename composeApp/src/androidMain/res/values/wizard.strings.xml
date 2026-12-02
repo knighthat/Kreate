@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
   ~ Kreate
   ~ Copyright (C) 2026 KnightHat
   ~
@@ -16,7 +15,11 @@
   ~ You should have received a copy of the GNU General Public License
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
-<!-- Display names of enum values. -->
+
+<!-- Texts that appear only in the setup wizard. -->
 <resources>
-    <!-- Values of the Auto update mode setting: never check on its own, install updates by itself, ask the user about each one -->
+    <!-- %1$s is the name of this app, Kreate. A line on the setup wizard's start page about permissions -->
+    <string name="wizard_permissions_entry">Control what %1$s can and cannot do or see.</string>
+    <!-- %1$s is the default profile name in quotes (the user's own text, a name made by the app, e.g. "Default"). A profile is a separate set of settings and library -->
+    <string name="wizard_profile_intro">Leave the name empty to keep %1$s. You can change all of this later.</string>
 </resources>

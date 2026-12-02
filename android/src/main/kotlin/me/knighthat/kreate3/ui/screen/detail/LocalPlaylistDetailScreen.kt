@@ -55,7 +55,13 @@ import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.dialog_title_delete_playlist
+import me.knighthat.kreate3.composeapp.resources.error_move_song
+import me.knighthat.kreate3.composeapp.resources.error_playlist_remove_song
+import me.knighthat.kreate3.composeapp.resources.menu_remove_from_playlist
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_playlist_hint_search
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_from_the_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
@@ -114,8 +120,8 @@ fun LocalPlaylistDetailScreen(
     val storageSongs by viewModel.storageSongs.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
-    val moveFailed = stringResource(R.string.error_move_song)
-    val removeFailed = stringResource(R.string.error_playlist_remove_song)
+    val moveFailed = stringResource(Res.string.error_move_song)
+    val removeFailed = stringResource(Res.string.error_playlist_remove_song)
     val deleteFailed = stringResource(R.string.error_playlist_delete)
 
     val songs = viewModel.songs.collectAsLazyPagingItems()
@@ -362,7 +368,7 @@ private fun LocalPlaylistDetailContent(
                     FilterField(
                         text = query,
                         onTextChange = onQueryChange,
-                        hint = stringResource(R.string.screen_playlist_hint_search),
+                        hint = stringResource(Res.string.screen_playlist_hint_search),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -436,7 +442,7 @@ private fun LocalPlaylistDetailContent(
     if (confirmDelete)
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.dialog_title_delete_playlist)) },
+            title = { Text(stringResource(Res.string.dialog_title_delete_playlist)) },
             text = {
                 Text(
                     stringResource(
@@ -477,7 +483,7 @@ private fun PlaylistSong(
     downloadButtons: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val removeLabel = stringResource(R.string.menu_remove_from_playlist)
+    val removeLabel = stringResource(Res.string.menu_remove_from_playlist)
     val remove = remember(item, onRemove, removeLabel) {
         SongMenuAction(removeLabel, R.drawable.playlist_remove, onRemove)
     }
@@ -489,7 +495,7 @@ private fun PlaylistSong(
             CoverEditOverlay(
                 mode = mode,
                 handle = handle,
-                removeDescription = stringResource(R.string.semantic_remove_from_the_playlist),
+                removeDescription = stringResource(Res.string.semantic_remove_from_the_playlist),
                 onRemove = onRemove,
             )
             DownloadCoverOverlay(item, shown = downloadButtons)

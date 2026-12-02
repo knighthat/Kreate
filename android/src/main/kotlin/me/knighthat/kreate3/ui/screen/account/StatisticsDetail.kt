@@ -38,9 +38,13 @@ import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.minute
+import me.knighthat.kreate3.composeapp.resources.section_header_listening_by_hour
+import me.knighthat.kreate3.composeapp.resources.section_header_listening_by_weekday
+import me.knighthat.kreate3.composeapp.resources.section_header_listening_over_time
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.UiText
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 
 // The parts the statistics of a song, an album and an artist share
@@ -60,7 +64,7 @@ internal fun LazyListScope.nothingPlayed() = item(key = "empty") {
 /** The three charts of [charts], each under its heading. */
 internal fun LazyListScope.listeningCharts(charts: ListeningCharts) {
     item(key = "over-time") {
-        SectionTitle(stringResource(R.string.section_header_listening_over_time))
+        SectionTitle(stringResource(Res.string.section_header_listening_over_time))
         TimeColumnChart(
             charts.overTime,
             columnWidth = 10.dp,
@@ -68,11 +72,11 @@ internal fun LazyListScope.listeningCharts(charts: ListeningCharts) {
         )
     }
     item(key = "by-hour") {
-        SectionTitle(stringResource(R.string.section_header_listening_by_hour))
+        SectionTitle(stringResource(Res.string.section_header_listening_by_hour))
         TimeColumnChart(charts.byHour, columnWidth = 8.dp, labelEvery = 6)
     }
     item(key = "by-weekday") {
-        SectionTitle(stringResource(R.string.section_header_listening_by_weekday))
+        SectionTitle(stringResource(Res.string.section_header_listening_by_weekday))
         TimeColumnChart(charts.byWeekday, columnWidth = 28.dp)
         Spacer(Modifier.height(16.dp))
     }

@@ -85,6 +85,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_queue
+import me.knighthat.kreate3.composeapp.resources.menu_details
+import me.knighthat.kreate3.composeapp.resources.menu_edit
+import me.knighthat.kreate3.composeapp.resources.menu_play_next
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_follow
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
+import me.knighthat.kreate3.composeapp.resources.menu_shuffle
+import me.knighthat.kreate3.composeapp.resources.menu_statistics
+import me.knighthat.kreate3.composeapp.resources.semantic_play_songs
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.presence.BrowsedKind
@@ -108,6 +118,7 @@ import me.knighthat.kreate3.ui.component.artistPictureKey
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
 import me.knighthat.kreate3.ui.component.thumbnailModel
+import org.jetbrains.compose.resources.stringResource
 
 /** Share of the screen's height the artist's picture takes at the top, before it scrolls. */
 private const val PICTURE_HEIGHT = 0.4f
@@ -667,7 +678,7 @@ fun ArtistMenu(
                 LabeledIconButton(
                     icon = R.drawable.play_arrow,
                     label = stringResource(R.string.menu_shortcut_play),
-                    description = stringResource(R.string.semantic_play_songs),
+                    description = stringResource(Res.string.semantic_play_songs),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.PLAY) } }
             LabeledIconToggle(
@@ -675,12 +686,12 @@ fun ArtistMenu(
                 enabled = isFollowed != null,
                 setIcon = R.drawable.how_to_reg,
                 unsetIcon = R.drawable.person_add,
-                label = stringResource(R.string.menu_shortcut_follow),
+                label = stringResource(Res.string.menu_shortcut_follow),
                 onClick = onToggleFollow,
             )
             LabeledIconButton(
                 icon = R.drawable.share,
-                label = stringResource(R.string.menu_shortcut_share),
+                label = stringResource(Res.string.menu_shortcut_share),
                 enabled = share != null && linkShare.enabled,
                 loading = linkShare.sharing,
                 // A link of the server can take a moment, the sheet stays until it is there
@@ -690,30 +701,30 @@ fun ArtistMenu(
             if (!inBar) {
                 ConfigEntry(
                     R.drawable.shuffle,
-                    stringResource(R.string.menu_shuffle),
+                    stringResource(Res.string.menu_shuffle),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.SHUFFLE) } }
                 ConfigEntry(
                     R.drawable.queue_play_next,
-                    stringResource(R.string.menu_play_next),
+                    stringResource(Res.string.menu_play_next),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.PLAY_NEXT) } }
                 ConfigEntry(
                     R.drawable.playlist_add,
-                    stringResource(R.string.menu_add_to_queue),
+                    stringResource(Res.string.menu_add_to_queue),
                     enabled = onAction != null,
                 ) { close { onAction?.invoke(QueueAction.ENQUEUE) } }
             }
             ConfigEntry(
                 R.drawable.info,
-                stringResource(R.string.menu_details),
+                stringResource(Res.string.menu_details),
                 enabled = onOpenDetails != null,
             ) { close { onOpenDetails?.invoke() } }
-            ConfigEntry(R.drawable.insert_chart, stringResource(R.string.menu_statistics)) {
+            ConfigEntry(R.drawable.insert_chart, stringResource(Res.string.menu_statistics)) {
                 close(onOpenStatistics)
             }
             if (onEdit != null)
-                ConfigEntry(R.drawable.edit, stringResource(R.string.menu_edit)) { close(onEdit) }
+                ConfigEntry(R.drawable.edit, stringResource(Res.string.menu_edit)) { close(onEdit) }
         },
     )
 }

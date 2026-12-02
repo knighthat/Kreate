@@ -52,6 +52,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_clear_all
+import me.knighthat.kreate3.composeapp.resources.action_download_all
+import me.knighthat.kreate3.composeapp.resources.action_select
+import me.knighthat.kreate3.composeapp.resources.action_select_all
+import me.knighthat.kreate3.composeapp.resources.dialog_title_old_app_downloads
+import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_status_loading
+import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_status_nothing_found
+import me.knighthat.kreate3.composeapp.resources.screen_title_old_app_downloads
+import me.knighthat.kreate3.composeapp.resources.semantic_selected
+import me.knighthat.kreate3.composeapp.resources.snackbar_old_app_downloads_confirm
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
@@ -91,7 +101,7 @@ fun LegacyDownloadsScreen(
     // Only the page's back arrow confirms, the system back button and gesture do nothing
     BackHandler {}
     val notifier = LocalNotifier.current
-    val hint = stringResource(R.string.snackbar_old_app_downloads_confirm)
+    val hint = stringResource(Res.string.snackbar_old_app_downloads_confirm)
     LaunchedEffect(Unit) { notifier.post(hint) }
 
     LegacyDownloadsContent(
@@ -124,16 +134,16 @@ private fun LegacyDownloadsContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     DetailScaffold(
-        title = stringResource(R.string.screen_title_old_app_downloads),
+        title = stringResource(Res.string.screen_title_old_app_downloads),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,
         actions = {
             TextButton(onClick = onClear, enabled = selected.isNotEmpty()) {
-                Text(stringResource(R.string.action_clear_all))
+                Text(stringResource(Res.string.action_clear_all))
             }
             TextButton(onClick = onSelectAll, enabled = selected.size < songs.size) {
-                Text(stringResource(R.string.action_select_all))
+                Text(stringResource(Res.string.action_select_all))
             }
         },
     ) { padding ->
@@ -175,7 +185,7 @@ private fun LegacyDownloadsContent(
             if (songs.isEmpty() && !loading.isLoading && !loading.failed)
                 item(key = "empty") {
                     Text(
-                        stringResource(R.string.screen_old_app_downloads_status_nothing_found),
+                        stringResource(Res.string.screen_old_app_downloads_status_nothing_found),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -225,7 +235,11 @@ private fun LegacyDownloadsContent(
 
 @Composable
 private fun LoadingText(loading: LegacyLoading) = Text(
-    stringResource(R.string.screen_old_app_downloads_status_loading, loading.found, loading.total),
+    stringResource(
+        Res.string.screen_old_app_downloads_status_loading,
+        loading.found,
+        loading.total
+    ),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
@@ -242,7 +256,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PickedMark() {
     ) {
         Icon(
             painterResource(R.drawable.check),
-            contentDescription = stringResource(R.string.semantic_selected),
+            contentDescription = stringResource(Res.string.semantic_selected),
             tint = Color.White,
         )
     }
@@ -260,7 +274,7 @@ fun LegacyDownloadsDialog(
     onSkip: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = {},
-    title = { Text(stringResource(R.string.dialog_title_old_app_downloads)) },
+    title = { Text(stringResource(Res.string.dialog_title_old_app_downloads)) },
     text = {
         Text(
             stringResource(
@@ -272,8 +286,8 @@ fun LegacyDownloadsDialog(
     // One under the other, three labels don't fit side by side
     confirmButton = {
         Column(horizontalAlignment = Alignment.End) {
-            TextButton(onClick = onDownloadAll) { Text(stringResource(R.string.action_download_all)) }
-            TextButton(onClick = onSelect) { Text(stringResource(R.string.action_select)) }
+            TextButton(onClick = onDownloadAll) { Text(stringResource(Res.string.action_download_all)) }
+            TextButton(onClick = onSelect) { Text(stringResource(Res.string.action_select)) }
             TextButton(onClick = onSkip) { Text(stringResource(R.string.action_close)) }
         }
     },

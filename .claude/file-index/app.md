@@ -141,8 +141,10 @@ Root
     limit,
     litterbox `1h`, reused 55 min, a failure waits 10 min).
 - `AppLanguage.kt` — app language, per profile in `Preferences.LANGUAGE` (empty = the device's):
-  `available` from `BuildConfig.LANGUAGES` (English + the `android/src/crowdin/res/values-*` folders
-  with a `*.strings.xml`, listed by `android/build.gradle.kts`), `displayName` in the language itself,
+  `available` from `BuildConfig.LANGUAGES` (English + the
+  `composeApp/src/commonMain/composeResources/values-*`
+  folders with a `*.strings.xml`, listed by `android/build.gradle.kts`), `displayName` in the
+  language itself,
   country/script only when two share a language; `select` (settings), `follow` (started by
   `KreateApplication`: shows each profile's language once it loads, a restored one too) and
   `takeFromSystem` (config change: a pick in the system's settings goes to the active profile). What
@@ -378,10 +380,13 @@ utils/ — (`PermUtil.kt`, the audio/notification permission helpers, is in `:co
 `ScrollbarModifier.kt` (
 `Modifier.verticalScrollbar`).
 
-English texts: `res/values/*.strings.xml` by kind (`common` app name, sources, units; `statuses`;
-`settings`; `actions` buttons and menus; `screens` titles, tabs, section headers, screen texts;
-`semantics` icon descriptions; `wizard`; `dialogs`; `messages` errors and snackbars; `statistics`;
-`notifications`; `constants` enum values), `res/values/plurals.xml`; which prefix goes where:
+English texts: none in this module but patreon's: the phone's texts live in `:composeApp`
+(`commonMain/composeResources/values/` for what composables read, `androidMain/res/values/` for what
+code reads as `R.string`: notifications, enum labels, services), by kind (`common` app name,
+sources,
+units; `statuses`; `settings`; `actions` buttons and menus; `screens` titles, tabs, section headers,
+screen texts; `semantics` icon descriptions; `wizard`; `dialogs`; `messages` errors and snackbars;
+`statistics`; `notifications`; `constants` enum values; `plurals.xml`); which prefix goes where:
 `.claude/rules/strings.md`. Texts only the patreon build uses (sign in, cloud and remote backups)
 sit in `android/src/patreon/res/values/`, same file names.
 

@@ -78,7 +78,23 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.PopupPositionProvider
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_back
+import me.knighthat.kreate3.composeapp.resources.semantic_bookmark
+import me.knighthat.kreate3.composeapp.resources.semantic_clear_the_search
+import me.knighthat.kreate3.composeapp.resources.semantic_config
+import me.knighthat.kreate3.composeapp.resources.semantic_create_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_delete_all_downloads
+import me.knighthat.kreate3.composeapp.resources.semantic_excluded
+import me.knighthat.kreate3.composeapp.resources.semantic_follow
+import me.knighthat.kreate3.composeapp.resources.semantic_profile
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_bookmark
+import me.knighthat.kreate3.composeapp.resources.semantic_restart_the_app
+import me.knighthat.kreate3.composeapp.resources.semantic_restart_the_player
+import me.knighthat.kreate3.composeapp.resources.semantic_search
+import me.knighthat.kreate3.composeapp.resources.semantic_see_more
 import me.knighthat.kreate3.composeapp.resources.semantic_settings
+import me.knighthat.kreate3.composeapp.resources.semantic_share
+import me.knighthat.kreate3.composeapp.resources.semantic_unfollow
 import me.knighthat.kreate3.constant.QueueAction
 import org.jetbrains.compose.resources.stringResource
 
@@ -241,7 +257,7 @@ fun FilterIconButton(
     excluded: Boolean = false,
     enabled: Boolean = true,
 ) = Tooltip(description) {
-    val excludedState = stringResource(R.string.semantic_excluded)
+    val excludedState = stringResource(Res.string.semantic_excluded)
     IconToggleButton(
         checked = selected || excluded,
         onCheckedChange = { onToggle() },
@@ -316,21 +332,21 @@ fun TileButton(
 
 @Composable
 fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.arrow_back, stringResource(R.string.semantic_back), onClick, modifier)
+    IconAction(R.drawable.arrow_back, stringResource(Res.string.semantic_back), onClick, modifier)
 
 /** Opens every item of a row that shows only some, see [SectionTitle]. */
 @Composable
 fun SeeMoreButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
     IconAction(
         R.drawable.arrow_forward,
-        stringResource(R.string.semantic_see_more),
+        stringResource(Res.string.semantic_see_more),
         onClick,
         modifier
     )
 
 @Composable
 fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.search, stringResource(R.string.semantic_search), onClick, modifier)
+    IconAction(R.drawable.search, stringResource(Res.string.semantic_search), onClick, modifier)
 
 /**
  * Empties a search bar, see [FilterField]: its icon is drawn [iconSize], to match the bar's search
@@ -340,7 +356,7 @@ fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
 fun ClearSearchButton(onClick: () -> Unit, iconSize: Dp, modifier: Modifier = Modifier) =
     IconAction(
         R.drawable.backspace,
-        stringResource(R.string.semantic_clear_the_search),
+        stringResource(Res.string.semantic_clear_the_search),
         onClick,
         modifier,
         iconSize = iconSize,
@@ -348,7 +364,7 @@ fun ClearSearchButton(onClick: () -> Unit, iconSize: Dp, modifier: Modifier = Mo
 
 @Composable
 fun ProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.person, stringResource(R.string.semantic_profile), onClick, modifier)
+    IconAction(R.drawable.person, stringResource(Res.string.semantic_profile), onClick, modifier)
 
 @Composable
 fun ShareButton(
@@ -356,19 +372,19 @@ fun ShareButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-) = Tooltip(stringResource(R.string.semantic_share)) {
+) = Tooltip(stringResource(Res.string.semantic_share)) {
     IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
         if (loading)
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         else
-            Icon(painterResource(R.drawable.share), stringResource(R.string.semantic_share))
+            Icon(painterResource(R.drawable.share), stringResource(Res.string.semantic_share))
     }
 }
 
 /** Restarts the app, off while [enabled] is `false`. */
 @Composable
 fun RestartAppButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) =
-    Tooltip(stringResource(R.string.semantic_restart_the_app)) {
+    Tooltip(stringResource(Res.string.semantic_restart_the_app)) {
         IconButton(
             onClick = onClick,
             modifier = modifier,
@@ -379,7 +395,7 @@ fun RestartAppButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifier =
         ) {
             Icon(
                 painterResource(R.drawable.power_settings_new),
-                contentDescription = stringResource(R.string.semantic_restart_the_app)
+                contentDescription = stringResource(Res.string.semantic_restart_the_app)
             )
         }
     }
@@ -387,7 +403,7 @@ fun RestartAppButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifier =
 /** Restarts the player, off while [enabled] is `false`. */
 @Composable
 fun RestartPlayerButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifier = Modifier) =
-    Tooltip(stringResource(R.string.semantic_restart_the_player)) {
+    Tooltip(stringResource(Res.string.semantic_restart_the_player)) {
         IconButton(
             onClick = onClick,
             modifier = modifier,
@@ -398,7 +414,7 @@ fun RestartPlayerButton(onClick: () -> Unit, enabled: Boolean, modifier: Modifie
         ) {
             Icon(
                 painterResource(R.drawable.restart_alt),
-                contentDescription = stringResource(R.string.semantic_restart_the_player),
+                contentDescription = stringResource(Res.string.semantic_restart_the_player),
             )
         }
     }
@@ -413,8 +429,8 @@ fun BookmarkButton(isBookmarked: Boolean, onClick: () -> Unit, modifier: Modifie
         isSet = isBookmarked,
         setIcon = R.drawable.bookmark_filled,
         unsetIcon = R.drawable.bookmark_outline,
-        description = if (isBookmarked) stringResource(R.string.semantic_remove_bookmark) else stringResource(
-            R.string.semantic_bookmark
+        description = if (isBookmarked) stringResource(Res.string.semantic_remove_bookmark) else stringResource(
+            Res.string.semantic_bookmark
         ),
         onClick = onClick,
         modifier = modifier,
@@ -430,8 +446,8 @@ fun FollowButton(isFollowed: Boolean, onClick: () -> Unit, modifier: Modifier = 
         isSet = isFollowed,
         setIcon = R.drawable.how_to_reg,
         unsetIcon = R.drawable.person_add,
-        description = if (isFollowed) stringResource(R.string.semantic_unfollow) else stringResource(
-            R.string.semantic_follow
+        description = if (isFollowed) stringResource(Res.string.semantic_unfollow) else stringResource(
+            Res.string.semantic_follow
         ),
         onClick = onClick,
         modifier = modifier,
@@ -489,7 +505,7 @@ fun SkipNextButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
 
 @Composable
 fun ConfigButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.tune, stringResource(R.string.semantic_config), onClick, modifier)
+    IconAction(R.drawable.tune, stringResource(Res.string.semantic_config), onClick, modifier)
 
 /** Newest first or oldest first, a tap turns it around. */
 @Composable
@@ -545,7 +561,7 @@ fun PlaylistOrderButton(
 fun DeleteAllDownloadsButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
     IconAction(
         R.drawable.delete,
-        stringResource(R.string.semantic_delete_all_downloads),
+        stringResource(Res.string.semantic_delete_all_downloads),
         onClick,
         modifier,
     )
@@ -631,7 +647,12 @@ fun QueueActionButton(
 /** Makes a new playlist. */
 @Composable
 fun CreatePlaylistButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.add, stringResource(R.string.semantic_create_playlist), onClick, modifier)
+    IconAction(
+        R.drawable.add,
+        stringResource(Res.string.semantic_create_playlist),
+        onClick,
+        modifier
+    )
 
 /**
  * Opens a sheet of the actions of a screen, like an artist's: [ConfigSheet] by a ⋮ button, for

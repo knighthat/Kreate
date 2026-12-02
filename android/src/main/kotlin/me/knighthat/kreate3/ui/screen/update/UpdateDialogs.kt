@@ -50,6 +50,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_download_and_install
+import me.knighthat.kreate3.composeapp.resources.action_ignore_this_version
+import me.knighthat.kreate3.composeapp.resources.dialog_body_update_available
+import me.knighthat.kreate3.composeapp.resources.dialog_title_update_available
+import me.knighthat.kreate3.composeapp.resources.dialog_title_updating
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.ui.component.ComponentPreviews
@@ -61,6 +67,7 @@ import me.knighthat.kreate3.update.AppRelease
 import me.knighthat.kreate3.update.AppUpdater
 import me.knighthat.kreate3.update.UpdateFailure
 import me.knighthat.kreate3.update.UpdateState
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "UpdateDialogs"
 
@@ -164,10 +171,16 @@ private fun UpdateAvailableDialog(
     onClose: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onClose,
-    title = { Text(stringResource(R.string.dialog_title_update_available)) },
+    title = { Text(stringResource(Res.string.dialog_title_update_available)) },
     text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text(stringResource(R.string.dialog_body_update_available, release.version, installed))
+            Text(
+                stringResource(
+                    Res.string.dialog_body_update_available,
+                    release.version,
+                    installed
+                )
+            )
             NotesList(R.string.section_header_changelog_added, release.notes.adds)
             NotesList(R.string.section_header_changelog_removed, release.notes.removes)
             NotesList(R.string.section_header_changelog_changed, release.notes.changes)
@@ -177,8 +190,8 @@ private fun UpdateAvailableDialog(
     confirmButton = {
         // Stacked at the end, the install on top
         Column(horizontalAlignment = Alignment.End) {
-            TextButton(onClick = onInstall) { Text(stringResource(R.string.action_download_and_install)) }
-            TextButton(onClick = onIgnore) { Text(stringResource(R.string.action_ignore_this_version)) }
+            TextButton(onClick = onInstall) { Text(stringResource(Res.string.action_download_and_install)) }
+            TextButton(onClick = onIgnore) { Text(stringResource(Res.string.action_ignore_this_version)) }
             TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
     },
@@ -218,7 +231,7 @@ private fun UpdateProgressDialog(version: String, @StringRes status: Int, progre
     AlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.dialog_title_updating, version)) },
+        title = { Text(stringResource(Res.string.dialog_title_updating, version)) },
         text = {
             Column {
                 Text(stringResource(status))
@@ -239,7 +252,7 @@ private fun UpdateProgressDialog(version: String, @StringRes status: Int, progre
 private fun UpdateFailedDialog(version: String, reason: UpdateFailure, onClose: () -> Unit) =
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.dialog_title_updating, version)) },
+        title = { Text(stringResource(Res.string.dialog_title_updating, version)) },
         text = {
             Text(
                 stringResource(

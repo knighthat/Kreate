@@ -55,7 +55,43 @@ import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.screen_title_general
 import me.knighthat.kreate3.composeapp.resources.second
+import me.knighthat.kreate3.composeapp.resources.setting_description_confirm_exit_status_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_local_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_description_local_scan
+import me.knighthat.kreate3.composeapp.resources.setting_description_log_copy
+import me.knighthat.kreate3.composeapp.resources.setting_description_log_export
+import me.knighthat.kreate3.composeapp.resources.setting_description_log_keep
+import me.knighthat.kreate3.composeapp.resources.setting_description_log_rollover_size
+import me.knighthat.kreate3.composeapp.resources.setting_description_notification_opens_player
+import me.knighthat.kreate3.composeapp.resources.setting_description_picture_in_picture
+import me.knighthat.kreate3.composeapp.resources.setting_description_picture_in_picture_text_size
+import me.knighthat.kreate3.composeapp.resources.setting_header_albums
+import me.knighthat.kreate3.composeapp.resources.setting_header_artists
+import me.knighthat.kreate3.composeapp.resources.setting_header_library
+import me.knighthat.kreate3.composeapp.resources.setting_header_logging
+import me.knighthat.kreate3.composeapp.resources.setting_header_navigation
+import me.knighthat.kreate3.composeapp.resources.setting_header_picture_in_picture
+import me.knighthat.kreate3.composeapp.resources.setting_header_playlists
+import me.knighthat.kreate3.composeapp.resources.setting_header_privacy
+import me.knighthat.kreate3.composeapp.resources.setting_title_confirm_exit
+import me.knighthat.kreate3.composeapp.resources.setting_title_crash_log_retention
+import me.knighthat.kreate3.composeapp.resources.setting_title_exit_on_back
+import me.knighthat.kreate3.composeapp.resources.setting_title_first_button
+import me.knighthat.kreate3.composeapp.resources.setting_title_local_loudness
+import me.knighthat.kreate3.composeapp.resources.setting_title_local_scan
+import me.knighthat.kreate3.composeapp.resources.setting_title_log_copy
+import me.knighthat.kreate3.composeapp.resources.setting_title_log_export
+import me.knighthat.kreate3.composeapp.resources.setting_title_log_keep
+import me.knighthat.kreate3.composeapp.resources.setting_title_log_level
+import me.knighthat.kreate3.composeapp.resources.setting_title_log_rollover_size
+import me.knighthat.kreate3.composeapp.resources.setting_title_notification_opens_player
+import me.knighthat.kreate3.composeapp.resources.setting_title_page_button
+import me.knighthat.kreate3.composeapp.resources.setting_title_scan_interval
+import me.knighthat.kreate3.composeapp.resources.setting_title_screenshot_credentials
+import me.knighthat.kreate3.composeapp.resources.setting_title_second_button
+import me.knighthat.kreate3.composeapp.resources.setting_title_text_size
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.unit_file
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.LogLevel
 import me.knighthat.kreate3.constant.PlaylistButton
@@ -261,15 +297,15 @@ private fun GeneralSettingsContent(
     SettingsPage(stringResource(Res.string.screen_title_general), onBack, modifier) {
         updates()
 
-        SettingsSection(stringResource(R.string.setting_header_library))
+        SettingsSection(stringResource(Res.string.setting_header_library))
         // Without the permission there is nothing to scan: off and out of reach
         val scanOn = localScan && audioGranted
         SwitchSetting(
-            title = stringResource(R.string.setting_title_local_scan),
+            title = stringResource(Res.string.setting_title_local_scan),
             checked = scanOn,
             onCheckedChange = { Preferences.LOCAL_SCAN.update(it) },
             summary = if (audioGranted) {
-                stringResource(R.string.setting_description_local_scan)
+                stringResource(Res.string.setting_description_local_scan)
             } else {
                 stringResource(
                     R.string.setting_description_local_scan_no_permission,
@@ -280,14 +316,14 @@ private fun GeneralSettingsContent(
             onDisabledClick = onAskAudio,
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_local_loudness),
+            title = stringResource(Res.string.setting_title_local_loudness),
             checked = localLoudness,
             onCheckedChange = { Preferences.LOCAL_LOUDNESS.update(it) },
-            summary = stringResource(R.string.setting_description_local_loudness),
+            summary = stringResource(Res.string.setting_description_local_loudness),
             enabled = scanOn,
         )
         MinuteSetting(
-            title = stringResource(R.string.setting_title_scan_interval),
+            title = stringResource(Res.string.setting_title_scan_interval),
             // A value saved before the slider that falls between two stops shows the nearer one
             value = ((scanInterval - SCAN_INTERVALS.first + SCAN_STEP / 2) / SCAN_STEP)
                 .coerceIn(0, (SCAN_INTERVALS.last - SCAN_INTERVALS.first) / SCAN_STEP)
@@ -304,9 +340,9 @@ private fun GeneralSettingsContent(
             enabled = scanOn,
         )
 
-        SettingsSection(stringResource(R.string.setting_header_navigation))
+        SettingsSection(stringResource(Res.string.setting_header_navigation))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_exit_on_back),
+            title = stringResource(Res.string.setting_title_exit_on_back),
             checked = exitOnBack,
             onCheckedChange = { Preferences.EXIT_ON_BACK.update(it) },
             summary = stringResource(
@@ -320,12 +356,12 @@ private fun GeneralSettingsContent(
             val off = stringResource(Res.string.status_off)
             // 0 seconds closes the app at once
             SecondSetting(
-                title = stringResource(R.string.setting_title_confirm_exit),
+                title = stringResource(Res.string.setting_title_confirm_exit),
                 value = exitTimeout,
                 range = 0..10,
                 onSelect = { Preferences.EXIT_CONFIRMATION_TIMEOUT.update(it) },
                 summary = if (exitTimeout == 0) {
-                    stringResource(R.string.setting_description_confirm_exit_status_off)
+                    stringResource(Res.string.setting_description_confirm_exit_status_off)
                 } else {
                     stringResource(
                         R.string.setting_description_confirm_exit_status_on,
@@ -336,25 +372,25 @@ private fun GeneralSettingsContent(
             )
         }
         SwitchSetting(
-            title = stringResource(R.string.setting_title_notification_opens_player),
+            title = stringResource(Res.string.setting_title_notification_opens_player),
             checked = notificationOpensPlayer,
             onCheckedChange = { Preferences.NOTIFICATION_OPENS_PLAYER.update(it) },
-            summary = stringResource(R.string.setting_description_notification_opens_player),
+            summary = stringResource(Res.string.setting_description_notification_opens_player),
         )
 
         val actionLabels = labelsOf(QueueAction.entries) { it.labelRes }
-        SettingsSection(stringResource(R.string.setting_header_albums))
+        SettingsSection(stringResource(Res.string.setting_header_albums))
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_page_button),
+            title = stringResource(Res.string.setting_title_page_button),
             value = albumPageAction,
             options = QueueAction.entries,
             label = actionLabels,
             onSelect = { Preferences.ALBUM_PAGE_ACTION.update(it) },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_artists))
+        SettingsSection(stringResource(Res.string.setting_header_artists))
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_page_button),
+            title = stringResource(Res.string.setting_title_page_button),
             value = artistPageAction,
             options = QueueAction.entries,
             label = actionLabels,
@@ -362,17 +398,17 @@ private fun GeneralSettingsContent(
         )
 
         val buttonLabels = labelsOf(PlaylistButton.entries) { it.labelRes }
-        SettingsSection(stringResource(R.string.setting_header_playlists))
+        SettingsSection(stringResource(Res.string.setting_header_playlists))
         // The other button's choice is left out, both can't do the same
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_first_button),
+            title = stringResource(Res.string.setting_title_first_button),
             value = playlistFirstButton,
             options = PlaylistButton.entries - playlistSecondButton,
             label = buttonLabels,
             onSelect = { Preferences.PLAYLIST_FIRST_BUTTON.update(it) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_second_button),
+            title = stringResource(Res.string.setting_title_second_button),
             value = playlistSecondButton,
             options = PlaylistButton.entries - playlistFirstButton,
             label = buttonLabels,
@@ -381,19 +417,19 @@ private fun GeneralSettingsContent(
 
         // The window needs Android 11, older versions don't get the setting
         if (IS_ANDROID_11_AND_UP) {
-            SettingsSection(stringResource(R.string.setting_header_picture_in_picture))
+            SettingsSection(stringResource(Res.string.setting_header_picture_in_picture))
             SwitchSetting(
-                title = stringResource(R.string.setting_header_picture_in_picture),
+                title = stringResource(Res.string.setting_header_picture_in_picture),
                 checked = pictureInPicture,
                 onCheckedChange = { Preferences.PICTURE_IN_PICTURE.update(it) },
-                summary = stringResource(R.string.setting_description_picture_in_picture),
+                summary = stringResource(Res.string.setting_description_picture_in_picture),
             )
             PercentSetting(
-                title = stringResource(R.string.setting_title_text_size),
+                title = stringResource(Res.string.setting_title_text_size),
                 value = pictureInPictureTextSize,
                 range = PICTURE_IN_PICTURE_TEXT_SIZES,
                 onSelect = { Preferences.PICTURE_IN_PICTURE_LYRICS_TEXT_SIZE.update(it) },
-                summary = stringResource(R.string.setting_description_picture_in_picture_text_size),
+                summary = stringResource(Res.string.setting_description_picture_in_picture_text_size),
                 enabled = pictureInPicture,
                 leadingIcon = {
                     Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
@@ -406,9 +442,9 @@ private fun GeneralSettingsContent(
             )
         }
 
-        SettingsSection(stringResource(R.string.setting_header_privacy))
+        SettingsSection(stringResource(Res.string.setting_header_privacy))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_screenshot_credentials),
+            title = stringResource(Res.string.setting_title_screenshot_credentials),
             checked = screenshotCredentials,
             onCheckedChange = { Preferences.SCREENSHOT_CREDENTIALS.update(it) },
             summary = stringResource(
@@ -419,7 +455,7 @@ private fun GeneralSettingsContent(
             ),
         )
 
-        SettingsSection(stringResource(R.string.setting_header_logging))
+        SettingsSection(stringResource(Res.string.setting_header_logging))
         if (!appWide && defaultProfileName != null)
             SettingsSummary(
                 stringResource(
@@ -428,7 +464,7 @@ private fun GeneralSettingsContent(
                 )
             )
         SliderSetting(
-            title = stringResource(R.string.setting_title_log_level),
+            title = stringResource(Res.string.setting_title_log_level),
             value = logLevel,
             options = LogLevel.entries,
             label = labelsOf(LogLevel.entries) { it.labelRes },
@@ -438,28 +474,28 @@ private fun GeneralSettingsContent(
             trailingIcon = { SliderIcon(R.drawable.warning) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_log_rollover_size),
+            title = stringResource(Res.string.setting_title_log_rollover_size),
             value = logRolloverSize,
             options = ROLLOVER_SIZES,
             label = { sizeLabel(resources, it) },
             onSelect = { GlobalPreferences.LOG_ROLLOVER_SIZE.update(it) },
-            summary = stringResource(R.string.setting_description_log_rollover_size) +
+            summary = stringResource(Res.string.setting_description_log_rollover_size) +
                     "\n" + sizeLabel(resources, logRolloverSize),
             enabled = appWide,
         )
         CountSetting(
-            title = stringResource(R.string.setting_title_log_keep),
+            title = stringResource(Res.string.setting_title_log_keep),
             value = logKeep,
             range = 1..20,
-            unit = { pluralStringResource(R.plurals.unit_file, it) },
+            unit = { pluralStringResource(Res.plurals.unit_file, it) },
             onSelect = { GlobalPreferences.LOG_KEEP.update(it) },
-            summary = stringResource(R.string.setting_description_log_keep),
+            summary = stringResource(Res.string.setting_description_log_keep),
             enabled = appWide,
             leadingIcon = { SliderIcon(R.drawable.insert_drive_file) },
             trailingIcon = { SliderIcon(R.drawable.insert_drive_file_stack) },
         )
         NumberSetting(
-            title = stringResource(R.string.setting_title_crash_log_retention),
+            title = stringResource(Res.string.setting_title_crash_log_retention),
             value = crashLogDays.toLong(),
             min = 1,
             max = 365,
@@ -473,13 +509,13 @@ private fun GeneralSettingsContent(
             enabled = appWide,
         )
         SettingsItem(
-            title = stringResource(R.string.setting_title_log_export),
-            summary = stringResource(R.string.setting_description_log_export),
+            title = stringResource(Res.string.setting_title_log_export),
+            summary = stringResource(Res.string.setting_description_log_export),
             onClick = onExportLogs,
         )
         SettingsItem(
-            title = stringResource(R.string.setting_title_log_copy),
-            summary = stringResource(R.string.setting_description_log_copy),
+            title = stringResource(Res.string.setting_title_log_copy),
+            summary = stringResource(Res.string.setting_description_log_copy),
             onClick = onCopyLog,
         )
     }

@@ -28,13 +28,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_title_about
+import me.knighthat.kreate3.composeapp.resources.setting_description_license
+import me.knighthat.kreate3.composeapp.resources.setting_description_open_source_licenses
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_issue
+import me.knighthat.kreate3.composeapp.resources.setting_description_source_code
+import me.knighthat.kreate3.composeapp.resources.setting_title_license
+import me.knighthat.kreate3.composeapp.resources.setting_title_open_source_licenses
+import me.knighthat.kreate3.composeapp.resources.setting_title_report_issue
+import me.knighthat.kreate3.composeapp.resources.setting_title_source_code
+import me.knighthat.kreate3.composeapp.resources.setting_title_version
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
+import org.jetbrains.compose.resources.stringResource
 
 private const val SOURCE_CODE_URL = "https://github.com/knighthat/Kreate"
 private const val ISSUES_URL = "$SOURCE_CODE_URL/issues"
@@ -73,29 +83,29 @@ private fun AboutContent(
     val openLink = rememberOpenLink()
     var showChangelog by rememberSaveable { mutableStateOf(false) }
 
-    SettingsPage(stringResource(R.string.screen_title_about), onBack, modifier) {
+    SettingsPage(stringResource(Res.string.screen_title_about), onBack, modifier) {
         SettingsItem(
-            title = stringResource(R.string.setting_title_version),
+            title = stringResource(Res.string.setting_title_version),
             summary = version,
             onClick = changelog?.takeUnless { it.isEmpty }?.let { { showChangelog = true } },
         )
         SettingsItem(
-            title = stringResource(R.string.setting_title_license),
-            summary = stringResource(R.string.setting_description_license),
+            title = stringResource(Res.string.setting_title_license),
+            summary = stringResource(Res.string.setting_description_license),
         )
         SettingsItem(
-            title = stringResource(R.string.setting_title_source_code),
-            summary = stringResource(R.string.setting_description_source_code),
+            title = stringResource(Res.string.setting_title_source_code),
+            summary = stringResource(Res.string.setting_description_source_code),
             onClick = { openLink(SOURCE_CODE_URL) },
         )
         SettingsItem(
-            title = stringResource(R.string.setting_title_report_issue),
-            summary = stringResource(R.string.setting_description_report_issue),
+            title = stringResource(Res.string.setting_title_report_issue),
+            summary = stringResource(Res.string.setting_description_report_issue),
             onClick = { openLink(ISSUES_URL) },
         )
         SettingsItem(
-            title = stringResource(R.string.setting_title_open_source_licenses),
-            summary = stringResource(R.string.setting_description_open_source_licenses),
+            title = stringResource(Res.string.setting_title_open_source_licenses),
+            summary = stringResource(Res.string.setting_description_open_source_licenses),
             onClick = onOpenLicenses,
         )
     }

@@ -42,7 +42,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.dialog_title_changelog
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The notes of the stable release [version], as `.claude/scripts/bump.sh` writes them for each
@@ -82,7 +85,7 @@ fun ChangelogSheet(changelog: Changelog, onDismiss: () -> Unit) =
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(
-                text = stringResource(R.string.dialog_title_changelog, changelog.version),
+                text = stringResource(Res.string.dialog_title_changelog, changelog.version),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )

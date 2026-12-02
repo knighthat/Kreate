@@ -52,7 +52,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -62,7 +61,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_save
+import me.knighthat.kreate3.composeapp.resources.screen_title_font_preview
 import me.knighthat.kreate3.font.FontSlot
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -70,6 +71,7 @@ import me.knighthat.kreate3.ui.navigation.RouteResults
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import me.knighthat.kreate3.ui.theme.fontFamilyOf
 import okio.Path
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /** Height of the tab bar, as in the full player. */
@@ -141,11 +143,11 @@ private fun FontPreviewContent(
     val scope = rememberCoroutineScope()
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_font_preview),
+        title = stringResource(Res.string.screen_title_font_preview),
         onBack = onBack,
         modifier = modifier,
         actions = {
-            TextButton(onClick = onSave) { Text(stringResource(R.string.action_save)) }
+            TextButton(onClick = onSave) { Text(stringResource(Res.string.action_save)) }
         },
         bottomBar = {
             TabBar(

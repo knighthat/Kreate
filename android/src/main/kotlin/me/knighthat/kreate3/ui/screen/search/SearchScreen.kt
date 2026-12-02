@@ -90,8 +90,10 @@ import kotlinx.coroutines.flow.flowOf
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_search_hint_library
 import me.knighthat.kreate3.composeapp.resources.screen_search_status_no_history
 import me.knighthat.kreate3.composeapp.resources.screen_search_status_no_suggestions
+import me.knighthat.kreate3.composeapp.resources.screen_title_search
 import me.knighthat.kreate3.composeapp.resources.section_header_recent_searches
 import me.knighthat.kreate3.composeapp.resources.section_header_searches
 import me.knighthat.kreate3.composeapp.resources.section_header_suggested_searches
@@ -453,7 +455,7 @@ private fun SearchContent(
             // Below its buttons, above them is the status bar
             CompositionLocalProvider(LocalTooltipSide provides TooltipSide.BELOW) {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.screen_title_search)) },
+                    title = { Text(stringResource(Res.string.screen_title_search)) },
                     navigationIcon = { BackButton(onBack) },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surfaceDim,
@@ -469,7 +471,7 @@ private fun SearchContent(
                 onOriginChange = onOriginChange,
                 text = text,
                 placeholder = when (origin) {
-                    Origin.LOCAL -> stringResource(R.string.screen_search_hint_library)
+                    Origin.LOCAL -> stringResource(Res.string.screen_search_hint_library)
                     Origin.YOUTUBE -> stringResource(
                         R.string.screen_search_hint_source,
                         stringResource(Res.string.source_ytm)

@@ -22,6 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_description_proxy_status_incomplete
+import me.knighthat.kreate3.composeapp.resources.setting_description_proxy_status_off
+import me.knighthat.kreate3.composeapp.resources.setting_header_proxy
+import me.knighthat.kreate3.composeapp.resources.setting_title_use_a_proxy
 import me.knighthat.kreate3.constant.ProxyType
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
@@ -29,6 +34,7 @@ import me.knighthat.kreate3.preferences.Secret
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.navigation.ProxyEditor
 import me.knighthat.kreate3.ui.navigation.rememberRouteResult
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The proxy every request of a source, or of the whole app, goes through, as one row: its switch
@@ -89,19 +95,19 @@ fun ProxySettings(
     onEnabledChange: (Boolean) -> Unit,
     onEdit: (ProxyConfig) -> Unit,
 ) {
-    SettingsSection(stringResource(R.string.setting_header_proxy))
+    SettingsSection(stringResource(Res.string.setting_header_proxy))
     // Saved values stay while it is off, they are used again once it is back on
     SwitchPageSetting(
-        title = stringResource(R.string.setting_title_use_a_proxy),
+        title = stringResource(Res.string.setting_title_use_a_proxy),
         summary = when {
             !on && source != null && appProxy -> stringResource(
                 R.string.setting_description_proxy_source_off,
                 source
             )
 
-            !on -> stringResource(R.string.setting_description_proxy_status_off)
+            !on -> stringResource(Res.string.setting_description_proxy_status_off)
             proxy.host.isBlank() || proxy.port == 0 ->
-                stringResource(R.string.setting_description_proxy_status_incomplete)
+                stringResource(Res.string.setting_description_proxy_status_incomplete)
 
             else -> stringResource(
                 R.string.setting_description_proxy_status_on,

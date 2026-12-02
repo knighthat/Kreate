@@ -61,6 +61,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_account_switch
+import me.knighthat.kreate3.composeapp.resources.action_add
+import me.knighthat.kreate3.composeapp.resources.screen_profiles_hint_search_or_add
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.database.model.User
@@ -68,6 +72,7 @@ import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Profile
 import me.knighthat.kreate3.preferences.ProfileManager
 import me.knighthat.kreate3.ui.theme.KreateTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.android.ext.android.inject
 
 /**
@@ -129,7 +134,7 @@ class ProfilesActivity : ComponentActivity() {
                         TextButton(
                             onClick = onSwitch,
                             enabled = !isActive
-                        ) { Text(stringResource(R.string.action_account_switch)) }
+                        ) { Text(stringResource(Res.string.action_account_switch)) }
                         // The default profile can't be deleted
                         TextButton(
                             onClick = onDelete,
@@ -157,7 +162,7 @@ class ProfilesActivity : ComponentActivity() {
             OutlinedTextField(
                 value = text,
                 onValueChange = onTextChange,
-                label = { Text(stringResource(R.string.screen_profiles_hint_search_or_add)) },
+                label = { Text(stringResource(Res.string.screen_profiles_hint_search_or_add)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
@@ -167,7 +172,7 @@ class ProfilesActivity : ComponentActivity() {
                     onTextChange("")
                 },
                 enabled = text.isNotBlank(),
-            ) { Text(stringResource(R.string.action_add)) }
+            ) { Text(stringResource(Res.string.action_add)) }
         }
     }
 

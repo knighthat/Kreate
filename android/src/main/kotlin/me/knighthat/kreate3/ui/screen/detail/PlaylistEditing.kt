@@ -50,7 +50,13 @@ import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_discard_changes
+import me.knighthat.kreate3.composeapp.resources.action_save_changes
+import me.knighthat.kreate3.composeapp.resources.dialog_title_delete_playlist
+import me.knighthat.kreate3.composeapp.resources.dialog_title_unsaved_changes
+import me.knighthat.kreate3.composeapp.resources.menu_remove_from_playlist
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_from_the_playlist
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.ui.component.CoverEditMode
@@ -256,8 +262,8 @@ fun rememberPlaylistEditing(
         reorder = reorder,
         haptics = haptics,
         lifted = MaterialTheme.colorScheme.surfaceContainerHighest,
-        removeLabel = stringResource(R.string.menu_remove_from_playlist),
-        removeDescription = stringResource(R.string.semantic_remove_from_the_playlist),
+        removeLabel = stringResource(Res.string.menu_remove_from_playlist),
+        removeDescription = stringResource(Res.string.semantic_remove_from_the_playlist),
         entries = { entries },
         setEntries = { entries = it },
         arrange = arrange,
@@ -299,14 +305,14 @@ fun PlaylistLeaveDialog(
     @StringRes body: Int = R.string.dialog_body_unsaved_changes,
 ) = AlertDialog(
     onDismissRequest = onClose,
-    title = { Text(stringResource(R.string.dialog_title_unsaved_changes)) },
+    title = { Text(stringResource(Res.string.dialog_title_unsaved_changes)) },
     text = { Text(stringResource(body)) },
     // One under the other, three labels don't fit side by side
     confirmButton = {
         Column(horizontalAlignment = Alignment.End) {
-            TextButton(onClick = onSave) { Text(stringResource(R.string.action_save_changes)) }
+            TextButton(onClick = onSave) { Text(stringResource(Res.string.action_save_changes)) }
             TextButton(onClick = onDiscard) {
-                Text(stringResource(R.string.action_discard_changes))
+                Text(stringResource(Res.string.action_discard_changes))
             }
             TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
@@ -325,7 +331,7 @@ fun PlaylistDeleteDialog(
     onCancel: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onCancel,
-    title = { Text(stringResource(R.string.dialog_title_delete_playlist)) },
+    title = { Text(stringResource(Res.string.dialog_title_delete_playlist)) },
     text = {
         Text(
             stringResource(

@@ -36,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import co.touchlab.kermit.Logger
@@ -45,6 +44,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_export
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.download.SongStorage
@@ -54,6 +54,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.QueuedSong
 import me.knighthat.kreate3.playback.songTitle
 import me.knighthat.kreate3.ui.screen.detail.itemName
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 private const val TAG = "SongExport"
@@ -158,7 +159,7 @@ internal fun SongExportRow(item: MediaItem, onDone: () -> Unit) {
 @Composable
 private fun ExportRow(enabled: Boolean, loading: Boolean, onClick: () -> Unit) = MenuRow(
     icon = R.drawable.upload,
-    label = stringResource(R.string.menu_export),
+    label = stringResource(Res.string.menu_export),
     enabled = enabled,
     loading = loading,
     onClick = onClick,

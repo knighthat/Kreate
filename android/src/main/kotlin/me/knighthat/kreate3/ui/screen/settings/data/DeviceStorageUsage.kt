@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.app_name
+import me.knighthat.kreate3.composeapp.resources.statistics_storage_device_used
+import me.knighthat.kreate3.composeapp.resources.statistics_storage_other
 import me.knighthat.kreate3.ui.component.ComponentPreviews
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.theme.ChartColors
@@ -63,7 +65,7 @@ internal fun DeviceStorageUsage(storage: DeviceStorage, modifier: Modifier = Mod
         val other = colors.onSurfaceVariant.copy(alpha = .4f)
 
         Text(
-            stringResource(R.string.statistics_storage_device_used, storage.used, storage.total),
+            stringResource(Res.string.statistics_storage_device_used, storage.used, storage.total),
             style = MaterialTheme.typography.titleSmall,
         )
         Text(
@@ -126,7 +128,7 @@ internal fun DeviceStorageUsage(storage: DeviceStorage, modifier: Modifier = Mod
             }
             Legend(
                 other,
-                stringResource(R.string.statistics_storage_other),
+                stringResource(Res.string.statistics_storage_other),
                 null,
                 Modifier.weight(1f),
             )

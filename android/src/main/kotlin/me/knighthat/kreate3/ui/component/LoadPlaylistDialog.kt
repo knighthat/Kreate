@@ -27,11 +27,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_load
+import me.knighthat.kreate3.composeapp.resources.dialog_body_load_playlist
+import me.knighthat.kreate3.composeapp.resources.dialog_body_load_playlist_1
+import me.knighthat.kreate3.composeapp.resources.dialog_title_load_playlist
 import me.knighthat.kreate3.playback.isMetered
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,19 +58,19 @@ private fun LoadPlaylistDialog(
     onDismiss: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.dialog_title_load_playlist)) },
+    title = { Text(stringResource(Res.string.dialog_title_load_playlist)) },
     text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.dialog_body_load_playlist, name))
+            Text(stringResource(Res.string.dialog_body_load_playlist, name))
             if (metered)
                 Text(
-                    text = stringResource(R.string.dialog_body_load_playlist_1),
+                    text = stringResource(Res.string.dialog_body_load_playlist_1),
                     color = MaterialTheme.colorScheme.error,
                 )
         }
     },
     confirmButton = {
-        TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_load)) }
+        TextButton(onClick = onConfirm) { Text(stringResource(Res.string.action_load)) }
     },
     dismissButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }

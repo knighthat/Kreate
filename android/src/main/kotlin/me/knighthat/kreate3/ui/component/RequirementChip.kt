@@ -40,12 +40,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_excluded
 import me.knighthat.kreate3.database.model.Requirement
+import org.jetbrains.compose.resources.stringResource
 
 /** Alpha of a chip that looks off, the disabled one of Material. */
 private const val DISABLED_ALPHA = .38f
@@ -99,7 +101,7 @@ internal fun RequirementChip(
         return
     }
 
-    val excludedState = stringResource(R.string.semantic_excluded)
+    val excludedState = stringResource(Res.string.semantic_excluded)
     Tooltip(label) {
         FilterChip(
             selected = requirement != Requirement.NEUTRAL,

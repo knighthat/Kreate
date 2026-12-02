@@ -34,13 +34,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_skip
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_proxy_incomplete
+import me.knighthat.kreate3.composeapp.resources.sign_in_to
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.youTubeProxy
@@ -59,7 +59,7 @@ private fun SignInScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) = DetailScaffold(
     stringResource(
-        R.string.sign_in_to,
+        Res.string.sign_in_to,
         stringResource(Res.string.source_ytm)
     ), onBack, modifier, content = content
 )
@@ -162,7 +162,7 @@ internal fun YouTubeSignInContent(
             onPick = { finish(it) },
             // Without a choice the account's own channel is used
             onDismiss = { finish(null) },
-            dismissLabel = stringResource(R.string.action_skip),
+            dismissLabel = stringResource(Res.string.action_skip),
         )
     }
 

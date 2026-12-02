@@ -29,11 +29,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_songs_by_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_songs
+import me.knighthat.kreate3.composeapp.resources.screen_title_songs_by
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.ConfigButton
@@ -50,6 +52,7 @@ import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -113,8 +116,8 @@ private fun OpenSubsonicArtistSongsContent(
 
     ProvideDownloadProgress(downloadButtons) {
         LiveDetailScreen(
-            title = name?.let { stringResource(R.string.screen_title_songs_by, it) }
-                ?: stringResource(R.string.screen_title_songs),
+            title = name?.let { stringResource(Res.string.screen_title_songs_by, it) }
+                ?: stringResource(Res.string.screen_title_songs),
             onBack = onBack,
             state = state,
             onRetry = onRetry,
@@ -133,7 +136,7 @@ private fun OpenSubsonicArtistSongsContent(
                         FilterField(
                             text = query,
                             onTextChange = onQueryChange,
-                            hint = stringResource(R.string.screen_songs_by_hint_search),
+                            hint = stringResource(Res.string.screen_songs_by_hint_search),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp),

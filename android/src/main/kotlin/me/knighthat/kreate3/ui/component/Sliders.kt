@@ -62,11 +62,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.lufs_symbol
+import me.knighthat.kreate3.composeapp.resources.percent_sign
+import me.knighthat.kreate3.composeapp.resources.pixel_symbol
+import me.knighthat.kreate3.composeapp.resources.unit_minute
+import me.knighthat.kreate3.composeapp.resources.unit_second
+import me.knighthat.kreate3.composeapp.resources.unit_time
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -154,7 +161,7 @@ private fun LufsSlider(
     // The stops between the two ends
     steps = ((LUFS_MAX - LUFS_MIN) / LUFS_STEP).roundToInt() - 1,
     number = ::lufsNumber,
-    unit = { stringResource(R.string.lufs_symbol) },
+    unit = { stringResource(Res.string.lufs_symbol) },
     fillFrom = LUFS_MIDDLE,
     held = held,
     modifier = modifier,
@@ -194,7 +201,7 @@ fun PixelSlider(
     // The stops between the two ends
     steps = (range.last - range.first) / step - 1,
     number = { it.roundToInt().toString() },
-    unit = { stringResource(R.string.pixel_symbol) },
+    unit = { stringResource(Res.string.pixel_symbol) },
     fillFrom = fillFrom.toFloat(),
     held = null,
     modifier = modifier,
@@ -256,7 +263,7 @@ private fun SecondSlider(
     onValueChange = { onValueChange(range.first + it * step) },
     range = 0..(range.last - range.first) / step,
     number = { number(range.first + it * step) },
-    unit = { pluralStringResource(R.plurals.unit_second, range.first + it * step) },
+    unit = { pluralStringResource(Res.plurals.unit_second, range.first + it * step) },
     held = held,
     modifier = modifier,
     enabled = enabled,
@@ -291,7 +298,7 @@ fun MinuteSlider(
     onValueChange = { onValueChange(range.first + it * step) },
     range = 0..(range.last - range.first) / step,
     number = { (range.first + it * step).toString() },
-    unit = { pluralStringResource(R.plurals.unit_minute, range.first + it * step) },
+    unit = { pluralStringResource(Res.plurals.unit_minute, range.first + it * step) },
     held = null,
     modifier = modifier,
     enabled = enabled,
@@ -337,7 +344,7 @@ private fun PercentSlider(
     onValueChange = onValueChange,
     range = range,
     number = Int::toString,
-    unit = { stringResource(R.string.percent_sign) },
+    unit = { stringResource(Res.string.percent_sign) },
     held = held,
     modifier = modifier,
     enabled = enabled,
@@ -790,7 +797,7 @@ private fun PercentSliderPreview() = PreviewTheme {
 private fun CountSliderPreview() = PreviewTheme {
     Surface {
         var value by remember { mutableIntStateOf(3) }
-        val times = @Composable { it: Int -> pluralStringResource(R.plurals.unit_time, it) }
+        val times = @Composable { it: Int -> pluralStringResource(Res.plurals.unit_time, it) }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             CountSlider(value = value, onValueChange = { value = it }, range = 0..10, unit = times)
             CountSlider(value = 1, onValueChange = {}, range = 0..10, unit = times)

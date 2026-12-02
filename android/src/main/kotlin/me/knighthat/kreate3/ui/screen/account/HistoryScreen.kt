@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.screen_history_status_paused
 import me.knighthat.kreate3.composeapp.resources.screen_title_history
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.PeriodSummary
@@ -367,7 +368,7 @@ private fun PausedBanner(onResume: () -> Unit) =
             .padding(start = 16.dp, end = 8.dp),
     ) {
         Text(
-            stringResource(R.string.screen_history_status_paused),
+            stringResource(Res.string.screen_history_status_paused),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.weight(1f),

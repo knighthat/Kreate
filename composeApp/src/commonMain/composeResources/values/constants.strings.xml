@@ -42,4 +42,8 @@
     <string name="constant_lyrics_sync_word">Word by word</string>
     <string name="constant_lyrics_sync_line">Line by line</string>
     <string name="constant_lyrics_sync_none">Plain text</string>
+    <string name="constant_theme_mode_automatic_dynamic">Wallpaper</string>
+    <string name="constant_theme_mode_light_dynamic">Light dynamic</string>
+    <string name="constant_theme_mode_dark_dynamic">Dark dynamic</string>
+    <string name="constant_theme_mode_thumbnail">Thumbnail</string>
 </resources>

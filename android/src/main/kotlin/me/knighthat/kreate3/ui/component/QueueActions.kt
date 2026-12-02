@@ -53,6 +53,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.error_queue_every_song
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.notification.Message
@@ -66,6 +68,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeQueueStart
 import me.knighthat.kreate3.source.youtube.playlistQueue
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /**
@@ -355,7 +358,7 @@ fun rememberQuickQueueActions(
 ): (QueueAction) -> Unit {
     val playback = koinInject<PlaybackController>()
     val notifier = LocalNotifier.current
-    val everySongFailed = stringResource(R.string.error_queue_every_song)
+    val everySongFailed = stringResource(Res.string.error_queue_every_song)
     val scope = rememberCoroutineScope()
     val currentShown by rememberUpdatedState(shown)
     val currentSongs by rememberUpdatedState(songs)

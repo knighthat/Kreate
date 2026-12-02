@@ -45,7 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.section_header_date_range
+import me.knighthat.kreate3.composeapp.resources.section_header_source
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.FilterChips
@@ -115,7 +117,7 @@ internal fun OriginFilter(
 ) {
     if (choices.isEmpty()) return
 
-    SheetHeader(stringResource(R.string.section_header_source))
+    SheetHeader(stringResource(Res.string.section_header_source))
     FilterChips { OriginChips(choices, choice, onToggle) }
 }
 
@@ -184,7 +186,7 @@ internal fun DateRangeFilter(
         HistoryRange(start, end).takeIf { it != currentRange }?.let(currentPick)
     }
 
-    SheetHeader(stringResource(R.string.section_header_date_range))
+    SheetHeader(stringResource(Res.string.section_header_date_range))
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(horizontal = 16.dp),

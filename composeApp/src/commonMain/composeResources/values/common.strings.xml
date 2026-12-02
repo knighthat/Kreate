@@ -55,4 +55,15 @@
     <string name="source_musicbrainz" translatable="false">MusicBrainz</string>
     <string name="playlist_type_monthly">Monthly</string>
     <string name="app_name" translatable="false">Kreate</string>
+    <string name="lufs_symbol" translatable="false">LUFS</string>
+    <string name="percent_sign" translatable="false">%</string>
+    <string name="description">Description</string>
+    <string name="artists">Artists</string>
+    <string name="sleep_timer_to_end_of_song">Until the song ends</string>
+    <!-- Title of a screen or dialog. %1$s is a service or music source, e.g. ListenBrainz or YouTube Music (proper noun, don't decline it); "sign in" is a verb (log in to the account) -->
+    <string name="sign_in_to">Sign in to %1$s</string>
+    <string name="lufs" translatable="false">%1$s LUFS</string>
+    <string name="shazam" translatable="false">Shazam</string>
+    <string name="litterbox" translatable="false">litterbox</string>
+    <string name="pixel_symbol" translatable="false">px</string>
 </resources>

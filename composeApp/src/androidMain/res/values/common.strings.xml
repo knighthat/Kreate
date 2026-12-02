@@ -16,7 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Copies of the single words (app name, source names, units) in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<!-- The single words (app name, source names, units) that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
 <resources>
     <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
     <string name="quoted">\"%1$s\"</string>
@@ -31,4 +31,9 @@
     <string name="mib">%1$s MiB</string>
     <string name="playlist_type_monthly">Monthly</string>
     <string name="app_name" translatable="false">Kreate</string>
+    <string name="name">Name</string>
+    <string name="title">Title</string>
+    <string name="discord" translatable="false">Discord</string>
+    <string name="patreon" translatable="false">Patreon</string>
+    <string name="listenbrainz" translatable="false">ListenBrainz</string>
 </resources>

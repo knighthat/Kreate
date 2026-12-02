@@ -49,13 +49,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_search_bar
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A slim search bar that narrows the list of the screen it's on as the user types: a search icon,
@@ -144,7 +146,7 @@ fun FilterField(
 fun SearchBarToggle(checked: Boolean, enabled: Boolean = true, onToggle: () -> Unit) =
     ConfigToggle(
         icon = R.drawable.search,
-        label = stringResource(R.string.menu_search_bar),
+        label = stringResource(Res.string.menu_search_bar),
         checked = checked,
         enabled = enabled,
         onToggle = onToggle,

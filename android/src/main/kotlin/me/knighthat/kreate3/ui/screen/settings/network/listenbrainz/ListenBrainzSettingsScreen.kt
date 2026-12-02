@@ -41,6 +41,13 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_in
+import me.knighthat.kreate3.composeapp.resources.dialog_body_sign_in_to_listenbrainz
+import me.knighthat.kreate3.composeapp.resources.error_invalid_token
+import me.knighthat.kreate3.composeapp.resources.setting_description_token_rejected
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
+import me.knighthat.kreate3.composeapp.resources.sign_in_to
+import me.knighthat.kreate3.composeapp.resources.status_token_rejected
+import me.knighthat.kreate3.composeapp.resources.status_unreachable
 import me.knighthat.kreate3.listenbrainz.TokenCheck
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
@@ -68,7 +75,7 @@ fun listenBrainzSummary(listenBrainz: ListenBrainz = koinInject()): String {
     val rejected by listenBrainz.scrobbler.rejectedToken.collectFlowAsState()
 
     return if (enabled && name.isNotEmpty() && token == rejected)
-        stringResource(R.string.status_token_rejected)
+        stringResource(Res.string.status_token_rejected)
     else
         scrobblerSummary(enabled, name)
 }
@@ -161,7 +168,7 @@ private fun ListenBrainzSettingsContent(
     ) {
         if (user == null)
             SettingsItem(
-                title = stringResource(R.string.setting_title_sign_in),
+                title = stringResource(Res.string.setting_title_sign_in),
                 summary = stringResource(
                     R.string.setting_description_sign_in_listenbrainz,
                     service
@@ -176,8 +183,8 @@ private fun ListenBrainzSettingsContent(
             )
         if (tokenRejected)
             SettingsItem(
-                title = stringResource(R.string.status_token_rejected),
-                summary = stringResource(R.string.setting_description_token_rejected),
+                title = stringResource(Res.string.status_token_rejected),
+                summary = stringResource(Res.string.setting_description_token_rejected),
                 onClick = { askToken = true },
             )
     }
@@ -224,8 +231,8 @@ private fun TokenDialog(
     var token by remember { mutableStateOf("") }
     val error = (state as? SignInState.Failed)?.let {
         when (it.check) {
-            TokenCheck.Invalid -> stringResource(R.string.error_invalid_token)
-            TokenCheck.Unreachable -> stringResource(R.string.status_unreachable, service)
+            TokenCheck.Invalid -> stringResource(Res.string.error_invalid_token)
+            TokenCheck.Unreachable -> stringResource(Res.string.status_unreachable, service)
 
             is TokenCheck.Refused -> stringResource(
                 R.string.setting_description_sign_in_status_refused,
@@ -239,10 +246,10 @@ private fun TokenDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.sign_in_to, service)) },
+        title = { Text(stringResource(Res.string.sign_in_to, service)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.dialog_body_sign_in_to_listenbrainz, service))
+                Text(stringResource(Res.string.dialog_body_sign_in_to_listenbrainz, service))
                 OutlinedSecureTextField(
                     state = rememberSyncedTextFieldState(token) {
                         if (it != token) {

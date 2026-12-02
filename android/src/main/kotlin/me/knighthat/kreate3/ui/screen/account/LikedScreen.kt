@@ -56,7 +56,12 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_unlike
+import me.knighthat.kreate3.composeapp.resources.dialog_title_unlike_all
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_unlike
+import me.knighthat.kreate3.composeapp.resources.screen_liked_hint_search
 import me.knighthat.kreate3.composeapp.resources.screen_title_liked
+import me.knighthat.kreate3.composeapp.resources.semantic_unlike_displayed_songs
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.ConfigButton
@@ -186,7 +191,7 @@ private fun LikedContent(
                 FilterField(
                     text = query,
                     onTextChange = onQueryChange,
-                    hint = stringResource(R.string.screen_liked_hint_search),
+                    hint = stringResource(Res.string.screen_liked_hint_search),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -239,8 +244,8 @@ private fun LikedContent(
             actions = { close ->
                 LabeledIconButton(
                     R.drawable.thumb_up_outline,
-                    stringResource(R.string.menu_shortcut_unlike),
-                    description = stringResource(R.string.semantic_unlike_displayed_songs),
+                    stringResource(Res.string.menu_shortcut_unlike),
+                    description = stringResource(Res.string.semantic_unlike_displayed_songs),
                     enabled = !empty,
                 ) { close { confirmUnlike = true } }
             },
@@ -259,7 +264,7 @@ private fun UnlikeAllDialog(
     onDismiss: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.dialog_title_unlike_all)) },
+    title = { Text(stringResource(Res.string.dialog_title_unlike_all)) },
     text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -281,7 +286,7 @@ private fun UnlikeAllDialog(
         }
     },
     confirmButton = {
-        TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_unlike)) }
+        TextButton(onClick = onConfirm) { Text(stringResource(Res.string.action_unlike)) }
     },
     dismissButton = {
         TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }

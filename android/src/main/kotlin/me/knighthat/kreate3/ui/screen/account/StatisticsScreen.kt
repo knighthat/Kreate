@@ -46,14 +46,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.listen
 import me.knighthat.kreate3.composeapp.resources.screen_title_statistics
+import me.knighthat.kreate3.composeapp.resources.section_header_listening_by_source
+import me.knighthat.kreate3.composeapp.resources.section_header_top_albums
+import me.knighthat.kreate3.composeapp.resources.section_header_top_artists
+import me.knighthat.kreate3.composeapp.resources.section_header_top_songs
+import me.knighthat.kreate3.composeapp.resources.statistics_summary_title_artists
+import me.knighthat.kreate3.composeapp.resources.statistics_summary_title_plays
+import me.knighthat.kreate3.composeapp.resources.statistics_summary_title_songs
+import me.knighthat.kreate3.composeapp.resources.statistics_summary_title_time_listened
 import me.knighthat.kreate3.database.model.ListeningSummary
 import me.knighthat.kreate3.database.model.OriginTime
 import me.knighthat.kreate3.model.Origin
@@ -70,6 +78,7 @@ import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.previewArtists
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import java.util.TimeZone
@@ -201,7 +210,7 @@ private fun StatisticsList(
 
         if (shown.songs.isNotEmpty()) {
             item(key = "songs-title") {
-                SectionTitle(stringResource(R.string.section_header_top_songs))
+                SectionTitle(stringResource(Res.string.section_header_top_songs))
             }
             items(shown.songs, key = { "song:${it.item.mediaId}" }) { song ->
                 SongItem(
@@ -214,7 +223,7 @@ private fun StatisticsList(
 
         if (shown.albums.isNotEmpty())
             item(key = "albums") {
-                SectionTitle(stringResource(R.string.section_header_top_albums))
+                SectionTitle(stringResource(Res.string.section_header_top_albums))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -232,13 +241,13 @@ private fun StatisticsList(
 
         if (shown.artists.isNotEmpty())
             item(key = "artists") {
-                SectionTitle(stringResource(R.string.section_header_top_artists))
+                SectionTitle(stringResource(Res.string.section_header_top_artists))
                 ArtistColumns(shown.artists, onOpenArtist)
             }
 
         if (shown.origins.isNotEmpty())
             item(key = "sources") {
-                SectionTitle(stringResource(R.string.section_header_listening_by_source))
+                SectionTitle(stringResource(Res.string.section_header_listening_by_source))
                 SourcesPie(shown.origins)
             }
     }
@@ -314,7 +323,7 @@ private fun SummaryTiles(summary: ListeningSummary, previous: ListeningSummary?)
         ) {
             SummaryTile(
                 value = timeSpent(summary.timeSpent).asString(),
-                caption = stringResource(R.string.statistics_summary_title_time_listened),
+                caption = stringResource(Res.string.statistics_summary_title_time_listened),
                 change = change(
                     summary.timeSpent.inWholeSeconds,
                     previous?.timeSpent?.inWholeSeconds
@@ -325,7 +334,7 @@ private fun SummaryTiles(summary: ListeningSummary, previous: ListeningSummary?)
             )
             SummaryTile(
                 value = "${summary.plays}",
-                caption = stringResource(R.string.statistics_summary_title_plays),
+                caption = stringResource(Res.string.statistics_summary_title_plays),
                 change = change(summary.plays.toLong(), previous?.plays?.toLong()),
                 modifier = Modifier
                     .weight(1f)
@@ -338,7 +347,7 @@ private fun SummaryTiles(summary: ListeningSummary, previous: ListeningSummary?)
         ) {
             SummaryTile(
                 value = "${summary.songs}",
-                caption = stringResource(R.string.statistics_summary_title_songs),
+                caption = stringResource(Res.string.statistics_summary_title_songs),
                 change = change(summary.songs.toLong(), previous?.songs?.toLong()),
                 modifier = Modifier
                     .weight(1f)
@@ -346,7 +355,7 @@ private fun SummaryTiles(summary: ListeningSummary, previous: ListeningSummary?)
             )
             SummaryTile(
                 value = "${summary.artists}",
-                caption = stringResource(R.string.statistics_summary_title_artists),
+                caption = stringResource(Res.string.statistics_summary_title_artists),
                 change = change(summary.artists.toLong(), previous?.artists?.toLong()),
                 modifier = Modifier
                     .weight(1f)
@@ -389,7 +398,7 @@ private fun SummaryTile(
 private fun ListensText(listens: Double) {
     val count = listens.toInt()
     Text(
-        pluralStringResource(R.plurals.listen, count, count),
+        pluralStringResource(Res.plurals.listen, count, count),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

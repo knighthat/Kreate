@@ -28,6 +28,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_description_check_for_update_status_checking
+import me.knighthat.kreate3.composeapp.resources.setting_header_updates
+import me.knighthat.kreate3.composeapp.resources.setting_title_auto_update_mode
+import me.knighthat.kreate3.composeapp.resources.setting_title_check_for_update
+import me.knighthat.kreate3.composeapp.resources.setting_title_update_channel
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.preferences.GlobalPreferences
@@ -41,6 +47,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SettingsSummary
 import me.knighthat.kreate3.update.AppUpdater
 import me.knighthat.kreate3.update.UpdateState
+import org.jetbrains.compose.resources.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlow
 
 /**
@@ -100,9 +107,9 @@ fun UpdatesNotAvailable() {
         BuildConfig.FLAVOR.uppercase()
     )
 
-    SettingsSection(stringResource(R.string.setting_header_updates))
+    SettingsSection(stringResource(Res.string.setting_header_updates))
     ChoiceSetting(
-        title = stringResource(R.string.setting_title_auto_update_mode),
+        title = stringResource(Res.string.setting_title_auto_update_mode),
         value = AutoUpdateMode.OFF,
         options = AutoUpdateMode.entries,
         label = labelsOf(AutoUpdateMode.entries) { it.labelRes },
@@ -111,7 +118,7 @@ fun UpdatesNotAvailable() {
         enabled = false,
     )
     SettingsItem(
-        title = stringResource(R.string.setting_title_check_for_update),
+        title = stringResource(Res.string.setting_title_check_for_update),
         modifier = Modifier.alpha(DISABLED_ALPHA),
         summary = unavailable,
     )
@@ -132,7 +139,7 @@ internal fun UpdateSettings(
     onSelectChannel: (UpdateChannel) -> Unit,
     onCheck: () -> Unit,
 ) {
-    SettingsSection(stringResource(R.string.setting_header_updates))
+    SettingsSection(stringResource(Res.string.setting_header_updates))
     if (!appWide && defaultProfileName != null)
         SettingsSummary(
             stringResource(
@@ -141,7 +148,7 @@ internal fun UpdateSettings(
             )
         )
     ChoiceSetting(
-        title = stringResource(R.string.setting_title_auto_update_mode),
+        title = stringResource(Res.string.setting_title_auto_update_mode),
         value = mode,
         options = AutoUpdateMode.entries,
         label = labelsOf(AutoUpdateMode.entries) { it.labelRes },
@@ -155,7 +162,7 @@ internal fun UpdateSettings(
     )
     if (channel != null)
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_update_channel),
+            title = stringResource(Res.string.setting_title_update_channel),
             value = channel,
             options = UpdateChannel.entries,
             label = labelsOf(UpdateChannel.entries) { it.labelRes },
@@ -164,9 +171,9 @@ internal fun UpdateSettings(
             enabled = appWide,
         )
     SettingsItem(
-        title = stringResource(R.string.setting_title_check_for_update),
+        title = stringResource(Res.string.setting_title_check_for_update),
         summary = if (checking) {
-            stringResource(R.string.setting_description_check_for_update_status_checking)
+            stringResource(Res.string.setting_description_check_for_update_status_checking)
         } else {
             // Without the flavor after +, it names the build and not the version
             stringResource(

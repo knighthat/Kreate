@@ -49,10 +49,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_apply
+import me.knighthat.kreate3.composeapp.resources.action_reset
+import me.knighthat.kreate3.composeapp.resources.screen_title_edit_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_description_pin_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_title_pin_playlist
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.screen.home.SwitchRow
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -133,16 +140,16 @@ private fun EditPlaylistContent(
     val enabled = !state.saving
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_edit_playlist),
+        title = stringResource(Res.string.screen_title_edit_playlist),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,
         actions = {
             TextButton(onClick = onReset, enabled = enabled && state.dirty) {
-                Text(stringResource(R.string.action_reset))
+                Text(stringResource(Res.string.action_reset))
             }
             TextButton(onClick = onApply, enabled = enabled && state.dirty && draft.valid) {
-                Text(stringResource(R.string.action_apply))
+                Text(stringResource(Res.string.action_apply))
             }
         },
     ) { padding ->
@@ -179,8 +186,8 @@ private fun EditPlaylistContent(
             )
 
             SwitchRow(
-                title = stringResource(R.string.setting_title_pin_playlist),
-                description = stringResource(R.string.setting_description_pin_playlist),
+                title = stringResource(Res.string.setting_title_pin_playlist),
+                description = stringResource(Res.string.setting_description_pin_playlist),
                 checked = draft.pinned,
                 enabled = enabled,
                 onChange = { value -> onChange { it.copy(pinned = value) } },

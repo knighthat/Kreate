@@ -47,7 +47,11 @@ import androidx.media3.common.MediaMetadata
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.dialog_title_delete_all_downloads
+import me.knighthat.kreate3.composeapp.resources.menu_delete_all
+import me.knighthat.kreate3.composeapp.resources.screen_downloaded_hint_search
 import me.knighthat.kreate3.composeapp.resources.screen_title_downloaded
+import me.knighthat.kreate3.composeapp.resources.section_header_in_progress
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.download.DownloadStage
@@ -212,7 +216,7 @@ private fun DownloadedContent(
                     .ifEmpty { unfinished.take(1) }
                 item(key = "in progress") {
                     SectionTitle(
-                        stringResource(R.string.section_header_in_progress),
+                        stringResource(Res.string.section_header_in_progress),
                         onSeeMore = onOpenQueue.takeIf { running.size < unfinished.size },
                     )
                 }
@@ -228,7 +232,7 @@ private fun DownloadedContent(
                     FilterField(
                         text = query,
                         onTextChange = onQueryChange,
-                        hint = stringResource(R.string.screen_downloaded_hint_search),
+                        hint = stringResource(Res.string.screen_downloaded_hint_search),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -344,7 +348,7 @@ private fun DownloadedSheet(
     lastEntries = { close ->
         ConfigEntry(
             R.drawable.delete,
-            stringResource(R.string.menu_delete_all),
+            stringResource(Res.string.menu_delete_all),
             enabled = hasSongs,
         ) { close(onDeleteAll) }
     },
@@ -357,7 +361,7 @@ private fun DeleteAllDownloadsDialog(
     onDismiss: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.dialog_title_delete_all_downloads)) },
+    title = { Text(stringResource(Res.string.dialog_title_delete_all_downloads)) },
     text = {
         Text(
             stringResource(

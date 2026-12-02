@@ -26,12 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
-import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.section_header_top_songs
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
@@ -51,6 +51,7 @@ import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.Tab
 import me.knighthat.kreate3.ui.theme.CoverTheme
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -179,7 +180,7 @@ private fun YouTubeArtistDetailContent(
         }
         if (artist == null) {
             item(key = "songs-title") {
-                SectionTitle(stringResource(R.string.section_header_top_songs))
+                SectionTitle(stringResource(Res.string.section_header_top_songs))
             }
             items(SONG_PLACEHOLDERS, key = { "song-placeholder:$it" }) { ItemRowPlaceholder() }
             item(key = "section-placeholder") {
@@ -190,7 +191,7 @@ private fun YouTubeArtistDetailContent(
         if (artist.topSongs.isNotEmpty()) {
             item(key = "songs-title") {
                 SectionTitle(
-                    stringResource(R.string.section_header_top_songs),
+                    stringResource(Res.string.section_header_top_songs),
                     onSeeMore = artist.songsPlaylistId?.let { id -> { onOpenPlaylist(id) } },
                 )
             }

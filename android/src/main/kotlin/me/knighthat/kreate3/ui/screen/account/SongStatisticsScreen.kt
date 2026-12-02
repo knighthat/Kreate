@@ -27,15 +27,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.screen_title_statistics
+import me.knighthat.kreate3.composeapp.resources.statistics_last_played
+import me.knighthat.kreate3.composeapp.resources.statistics_plays
+import me.knighthat.kreate3.composeapp.resources.statistics_song_first_discovered
+import me.knighthat.kreate3.composeapp.resources.statistics_song_listens
+import me.knighthat.kreate3.composeapp.resources.statistics_time_listened
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
@@ -123,12 +126,12 @@ private fun SongNumbers(state: SongStatisticsState) {
     val resources = LocalResources.current
     NumberLines(
         listOf(
-            stringResource(R.string.statistics_song_listens) to "${state.listens}",
-            stringResource(R.string.statistics_plays) to "${state.plays}",
-            stringResource(R.string.statistics_time_listened) to
+            stringResource(Res.string.statistics_song_listens) to "${state.listens}",
+            stringResource(Res.string.statistics_plays) to "${state.plays}",
+            stringResource(Res.string.statistics_time_listened) to
                     timeSpent(state.timeSpent).asString(),
-            stringResource(R.string.statistics_song_first_discovered) to context.playDate(state.firstPlayed),
-            stringResource(R.string.statistics_last_played) to context.playDate(state.lastPlayed),
+            stringResource(Res.string.statistics_song_first_discovered) to context.playDate(state.firstPlayed),
+            stringResource(Res.string.statistics_last_played) to context.playDate(state.lastPlayed),
         )
     )
 }

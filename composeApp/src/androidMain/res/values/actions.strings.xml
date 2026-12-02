@@ -16,11 +16,46 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Copies of the button texts in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<!-- The button texts that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
 <resources>
     <string name="action_search">Search</string>
     <string name="action_clear">Clear</string>
     <string name="action_sign_in">Sign in</string>
     <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
     <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_show_matches">Show matches</string>
+    <string name="action_view_on">View on %1$s</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_more">More</string>
+    <string name="action_restart">Restart</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_download">Download</string>
+    <string name="action_move_to_downloads">Move to downloads</string>
+    <string name="action_play">Play</string>
+    <string name="action_play_next">Next</string>
+    <string name="action_queue">Queue</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="menu_shortcut_download">Download</string>
+    <string name="menu_shortcut_cached">Cached</string>
+    <string name="menu_shortcut_downloading">Downloading</string>
+    <string name="menu_shortcut_downloaded">Downloaded</string>
+    <string name="menu_shortcut_paused">Paused</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <string name="menu_shortcut_add_next">Add next</string>
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_shortcut_add_last">Add last</string>
+    <string name="menu_shortcut_play">Play</string>
+    <string name="menu_delete_from_history">Delete from history</string>
+    <string name="menu_shortcut_shuffle">Shuffle</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <string name="menu_disliked">Disliked</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <string name="menu_cached">Cached</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <string name="menu_downloaded">Downloaded</string>
+    <!-- On a message about an unverified email address: opens the account's web page to verify it -->
+    <string name="action_verify">Verify</string>
 </resources>

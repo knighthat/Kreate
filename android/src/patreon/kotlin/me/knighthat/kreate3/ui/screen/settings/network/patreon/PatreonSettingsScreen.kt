@@ -39,6 +39,13 @@ import me.knighthat.kreate3.api.PatronStatus
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_out
 import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
+import me.knighthat.kreate3.composeapp.resources.screen_title_backup
+import me.knighthat.kreate3.composeapp.resources.setting_description_configure_patreon_status_signed_out
+import me.knighthat.kreate3.composeapp.resources.setting_title_account
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
+import me.knighthat.kreate3.composeapp.resources.status_checking
+import me.knighthat.kreate3.composeapp.resources.status_none_scheduled
+import me.knighthat.kreate3.composeapp.resources.status_waiting_for_sign_in_page
 import me.knighthat.kreate3.patreon.PatreonAccount
 import me.knighthat.kreate3.patreon.PatreonAccountState
 import me.knighthat.kreate3.patreon.PatreonSession
@@ -137,12 +144,12 @@ private fun PatreonSettingsContent(
     val signedIn = state is PatreonAccountState.SignedIn
 
     SettingsPage(patreon, onBack, modifier) {
-        SettingsSection(stringResource(R.string.setting_title_account))
+        SettingsSection(stringResource(Res.string.setting_title_account))
         when (state) {
             PatreonAccountState.SignedOut, PatreonAccountState.SigningIn -> SettingsItem(
-                title = stringResource(R.string.setting_title_sign_in),
+                title = stringResource(Res.string.setting_title_sign_in),
                 summary = if (state == PatreonAccountState.SigningIn)
-                    stringResource(R.string.status_waiting_for_sign_in_page)
+                    stringResource(Res.string.status_waiting_for_sign_in_page)
                 else
                     stringResource(R.string.setting_description_sign_in_patreon, patreon),
                 // Again while waiting, in case the page was closed
@@ -169,14 +176,14 @@ private fun PatreonSettingsContent(
                 SettingsItem(
                     title = stringResource(R.string.setting_title_renewal_date),
                     summary = renewal?.let(dateFormat::format)
-                        ?: stringResource(R.string.status_none_scheduled),
+                        ?: stringResource(Res.string.status_none_scheduled),
                 )
                 // A pledge changed on Patreon shows only after a refresh
                 if (!backupUnlocked)
                     SettingsItem(
                         title = stringResource(R.string.setting_title_check_membership),
                         summary = if (checking)
-                            stringResource(R.string.status_checking)
+                            stringResource(Res.string.status_checking)
                         else
                             stringResource(R.string.setting_description_check_membership, patreon),
                         onClick = if (checking) null else onCheckMembership,
@@ -184,7 +191,7 @@ private fun PatreonSettingsContent(
             }
         }
 
-        SettingsSection(stringResource(R.string.screen_title_backup))
+        SettingsSection(stringResource(Res.string.screen_title_backup))
         // Kept while signed out or without the feature, it applies again once both are back
         val canBackUp = signedIn && backupUnlocked
         SwitchSetting(
@@ -193,7 +200,7 @@ private fun PatreonSettingsContent(
             onCheckedChange = { GlobalPreferences.CLOUD_BACKUP.update(it) },
             summary = when {
                 !signedIn ->
-                    stringResource(R.string.setting_description_configure_patreon_status_signed_out)
+                    stringResource(Res.string.setting_description_configure_patreon_status_signed_out)
 
                 !backupUnlocked ->
                     stringResource(R.string.setting_description_cloud_backup_status_not_in_tier)

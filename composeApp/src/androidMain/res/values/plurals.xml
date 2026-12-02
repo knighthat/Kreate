@@ -16,7 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Copies of the plurals in composeResources that code reading Android resources still needs. Delete one when its readers moved to compose resources. -->
+<!-- The plurals that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
 <resources>
     <plurals name="song">
         <item quantity="one">%1$d song</item>
@@ -41,5 +41,25 @@
     <plurals name="unit_album">
         <item quantity="one">album</item>
         <item quantity="other">albums</item>
+    </plurals>
+    <plurals name="play">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <plurals name="day">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="week">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="month">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="year">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
     </plurals>
 </resources>

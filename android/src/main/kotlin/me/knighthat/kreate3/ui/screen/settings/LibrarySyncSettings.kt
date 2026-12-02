@@ -22,6 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_albums
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_artists
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_playlists
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_songs
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.preferences.Preference
@@ -97,19 +101,19 @@ internal fun LibrarySyncSettings(
     val mode = if (checked) SyncMode.LIKED else SyncMode.OFF
     val (title, summary) = when (section) {
         LibrarySection.SONGS ->
-            stringResource(R.string.setting_title_sync_songs) to syncSongsDescription(
+            stringResource(Res.string.setting_title_sync_songs) to syncSongsDescription(
                 checked,
                 source
             )
 
         LibrarySection.ALBUMS ->
-            stringResource(R.string.setting_title_sync_albums) to syncAlbumsDescription(mode)
+            stringResource(Res.string.setting_title_sync_albums) to syncAlbumsDescription(mode)
 
         LibrarySection.ARTISTS ->
-            stringResource(R.string.setting_title_sync_artists) to syncArtistsDescription(mode)
+            stringResource(Res.string.setting_title_sync_artists) to syncArtistsDescription(mode)
 
         LibrarySection.PLAYLISTS ->
-            stringResource(R.string.setting_title_sync_playlists) to syncPlaylistsDescription(
+            stringResource(Res.string.setting_title_sync_playlists) to syncPlaylistsDescription(
                 checked,
                 source
             )

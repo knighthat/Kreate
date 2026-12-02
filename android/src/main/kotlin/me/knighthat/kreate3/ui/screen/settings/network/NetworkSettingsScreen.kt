@@ -23,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -33,11 +32,30 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.screen_title_network
+import me.knighthat.kreate3.composeapp.resources.setting_description_configure_opensubsonic_status_no_server
+import me.knighthat.kreate3.composeapp.resources.setting_description_configure_patreon_status_signed_out
+import me.knighthat.kreate3.composeapp.resources.setting_description_connect_timeout
+import me.knighthat.kreate3.composeapp.resources.setting_description_read_timeout
+import me.knighthat.kreate3.composeapp.resources.setting_description_retries
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_as
+import me.knighthat.kreate3.composeapp.resources.setting_header_integrations
+import me.knighthat.kreate3.composeapp.resources.setting_header_requests
+import me.knighthat.kreate3.composeapp.resources.setting_header_sources
+import me.knighthat.kreate3.composeapp.resources.setting_title_connect_timeout
+import me.knighthat.kreate3.composeapp.resources.setting_title_read_timeout
+import me.knighthat.kreate3.composeapp.resources.setting_title_retries
+import me.knighthat.kreate3.composeapp.resources.shazam
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_certificate_changed
+import me.knighthat.kreate3.composeapp.resources.status_checking
+import me.knighthat.kreate3.composeapp.resources.status_checking_server
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.status_online
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
+import me.knighthat.kreate3.composeapp.resources.status_unreachable
+import me.knighthat.kreate3.composeapp.resources.unit_time
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Profile
@@ -72,6 +90,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.ui.screen.settings.network.discord.discordSummary
 import me.knighthat.kreate3.ui.screen.settings.network.listenbrainz.listenBrainzSummary
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
@@ -94,7 +113,7 @@ private fun patreonSummary(token: String, profile: String): String {
             BuildConfig.FLAVOR.uppercase()
         )
     if (token.isEmpty())
-        return stringResource(R.string.setting_description_configure_patreon_status_signed_out)
+        return stringResource(Res.string.setting_description_configure_patreon_status_signed_out)
 
     val name = remember(profile) {
         runCatching {
@@ -105,7 +124,7 @@ private fun patreonSummary(token: String, profile: String): String {
         }.getOrNull()
     }
     return if (name != null)
-        stringResource(R.string.setting_description_sign_in_status_signed_in_as, name)
+        stringResource(Res.string.setting_description_sign_in_status_signed_in_as, name)
     else
         stringResource(Res.string.status_signed_in)
 }
@@ -114,10 +133,10 @@ private fun patreonSummary(token: String, profile: String): String {
 @Composable
 private fun YouTubeAccountState.summary(): String = when (this) {
     YouTubeAccountState.SignedOut -> stringResource(Res.string.status_not_signed_in)
-    YouTubeAccountState.Checking -> stringResource(R.string.status_checking)
+    YouTubeAccountState.Checking -> stringResource(Res.string.status_checking)
     is YouTubeAccountState.SignedIn ->
         stringResource(
-            R.string.setting_description_sign_in_status_signed_in_as,
+            Res.string.setting_description_sign_in_status_signed_in_as,
             account.name
         )
 
@@ -139,16 +158,16 @@ private fun YouTubeAccountState.summary(): String = when (this) {
 @Composable
 private fun CheckState.serverName(server: String): String = when (this) {
     CheckState.Idle, CheckState.Checking ->
-        stringResource(R.string.status_checking_server, server)
+        stringResource(Res.string.status_checking_server, server)
 
     is CheckState.Done -> when (val result = result) {
         // Without the build tag, the server's page has the version as it said it
         is ServerCheck.Success -> listOfNotNull(result.server.name, result.server.version)
             .joinToString(" · ")
-            .ifEmpty { stringResource(R.string.status_online) }
+            .ifEmpty { stringResource(Res.string.status_online) }
 
         is ServerCheck.Unreachable -> stringResource(
-            R.string.status_unreachable,
+            Res.string.status_unreachable,
             server
         )
 
@@ -158,7 +177,7 @@ private fun CheckState.serverName(server: String): String = when (this) {
         )
 
         is ServerCheck.CertificateChanged -> stringResource(
-            R.string.status_certificate_changed,
+            Res.string.status_certificate_changed,
             server
         )
 
@@ -168,7 +187,7 @@ private fun CheckState.serverName(server: String): String = when (this) {
         )
         // Not what a ping returns
         ServerCheck.Disabled, ServerCheck.NotConfigured, is ServerCheck.Rejected ->
-            stringResource(R.string.status_online)
+            stringResource(Res.string.status_online)
     }
 }
 
@@ -278,27 +297,27 @@ private fun NetworkSettingsContent(
         modifier,
         restartApp = true
     ) {
-        SettingsSection(stringResource(R.string.setting_header_requests))
+        SettingsSection(stringResource(Res.string.setting_header_requests))
         SecondSetting(
-            title = stringResource(R.string.setting_title_connect_timeout),
+            title = stringResource(Res.string.setting_title_connect_timeout),
             value = connectTimeout,
             range = 1..120,
-            summary = stringResource(R.string.setting_description_connect_timeout),
+            summary = stringResource(Res.string.setting_description_connect_timeout),
             onSelect = { Preferences.NETWORK_CONNECT_TIMEOUT.update(it) },
         )
         SecondSetting(
-            title = stringResource(R.string.setting_title_read_timeout),
+            title = stringResource(Res.string.setting_title_read_timeout),
             value = readTimeout,
             range = 1..300,
-            summary = stringResource(R.string.setting_description_read_timeout),
+            summary = stringResource(Res.string.setting_description_read_timeout),
             onSelect = { Preferences.NETWORK_READ_TIMEOUT.update(it) },
         )
         CountSetting(
-            title = stringResource(R.string.setting_title_retries),
+            title = stringResource(Res.string.setting_title_retries),
             value = maxRetries,
             range = 0..10,
-            unit = { pluralStringResource(R.plurals.unit_time, it) },
-            summary = stringResource(R.string.setting_description_retries),
+            unit = { pluralStringResource(Res.plurals.unit_time, it) },
+            summary = stringResource(Res.string.setting_description_retries),
             onSelect = { Preferences.NETWORK_MAX_RETRIES.update(it) },
             leadingIcon = { SliderIcon(R.drawable.replay, R.drawable.remove) },
             trailingIcon = { SliderIcon(R.drawable.replay, R.drawable.add) },
@@ -306,7 +325,7 @@ private fun NetworkSettingsContent(
 
         proxy()
 
-        SettingsSection(stringResource(R.string.setting_header_sources))
+        SettingsSection(stringResource(Res.string.setting_header_sources))
         SettingsItem(
             title = stringResource(
                 R.string.setting_title_configure_source,
@@ -322,13 +341,13 @@ private fun NetworkSettingsContent(
             ),
             summary = when {
                 !openSubsonicEnabled -> stringResource(Res.string.status_off)
-                url.isEmpty() -> stringResource(R.string.setting_description_configure_opensubsonic_status_no_server)
+                url.isEmpty() -> stringResource(Res.string.setting_description_configure_opensubsonic_status_no_server)
                 else -> server.serverName(serverName)
             },
             onClick = { onOpen(OpenSubsonicSettings) },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_integrations))
+        SettingsSection(stringResource(Res.string.setting_header_integrations))
         // The foss build has no Discord, its row only says so
         SettingsItem(
             title = stringResource(
@@ -369,14 +388,14 @@ private fun NetworkSettingsContent(
         SwitchSetting(
             title = stringResource(
                 R.string.setting_title_shazam_enabled,
-                stringResource(R.string.shazam)
+                stringResource(Res.string.shazam)
             ),
             checked = shazamEnabled && BuildConfig.NON_FREE_NET,
             onCheckedChange = onShazamEnabled,
             summary = if (BuildConfig.NON_FREE_NET) {
                 stringResource(
                     R.string.setting_description_shazam_enabled,
-                    stringResource(R.string.shazam)
+                    stringResource(Res.string.shazam)
                 )
             } else {
                 stringResource(

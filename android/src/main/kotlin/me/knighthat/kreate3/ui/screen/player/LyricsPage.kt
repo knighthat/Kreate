@@ -72,9 +72,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_import_lyrics_file
+import me.knighthat.kreate3.composeapp.resources.action_reload
 import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_line
 import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_none
 import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_word
+import me.knighthat.kreate3.composeapp.resources.error_lyrics_load
+import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_from
+import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_missing
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
@@ -93,6 +98,7 @@ import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.theme.forLyrics
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 private const val TAG = "LyricsPage"
@@ -276,7 +282,7 @@ private fun LyricsPageContent(
     when (val shown = state) {
         is LyricsState.Found -> {
             val footer = listOfNotNull(
-                stringResource(R.string.screen_lyrics_status_from, shown.source),
+                stringResource(Res.string.screen_lyrics_status_from, shown.source),
                 shown.credit
             ).joinToString("\n")
             val content by produceState(shown.content, shown, sync) {
@@ -325,7 +331,7 @@ private fun LyricsPageContent(
                 when (shown) {
                     LyricsState.Loading -> CircularProgressIndicator()
                     LyricsState.Missing -> {
-                        Message(stringResource(R.string.screen_lyrics_status_missing, song))
+                        Message(stringResource(Res.string.screen_lyrics_status_missing, song))
                         ImportButton(onImport)
                     }
                     is LyricsState.Unavailable -> {
@@ -353,12 +359,12 @@ private fun LyricsPageContent(
                                 }
                             },
                         )
-                        Button(onClick = onFetchAgain) { Text(stringResource(R.string.action_reload)) }
+                        Button(onClick = onFetchAgain) { Text(stringResource(Res.string.action_reload)) }
                         ImportButton(onImport)
                     }
 
                     else -> {
-                        Message(stringResource(R.string.error_lyrics_load))
+                        Message(stringResource(Res.string.error_lyrics_load))
                         TextButton(onClick = onFetchAgain) { Text(stringResource(R.string.action_retry)) }
                     }
                 }
@@ -370,7 +376,7 @@ private fun LyricsPageContent(
 /** Imports lyrics from a file, offered where no source had any. */
 @Composable
 private fun ImportButton(onImport: () -> Unit) = TextButton(onClick = onImport) {
-    Text(stringResource(R.string.action_import_lyrics_file))
+    Text(stringResource(Res.string.action_import_lyrics_file))
 }
 
 @Composable

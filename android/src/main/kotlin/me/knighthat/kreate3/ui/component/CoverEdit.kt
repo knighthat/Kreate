@@ -36,9 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_drag_to_move
+import org.jetbrains.compose.resources.stringResource
 
 /** How much a cover darkens under the handle or the remove button over it. */
 private const val COVER_SCRIM_ALPHA = 0.55f
@@ -58,7 +60,7 @@ internal fun BoxScope.DragHandle(handle: Modifier) = Box(
 ) {
     Icon(
         painterResource(R.drawable.drag_handle),
-        contentDescription = stringResource(R.string.semantic_drag_to_move),
+        contentDescription = stringResource(Res.string.semantic_drag_to_move),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
@@ -81,7 +83,7 @@ internal fun BoxScope.CoverEditOverlay(
         CoverEditMode.NONE -> {}
         CoverEditMode.REORDER -> CoverIcon(
             R.drawable.drag_handle,
-            stringResource(R.string.semantic_drag_to_move),
+            stringResource(Res.string.semantic_drag_to_move),
             handle
         )
         CoverEditMode.REMOVE -> Tooltip(removeDescription) {

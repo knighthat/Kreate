@@ -49,6 +49,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_pick_backup
+import me.knighthat.kreate3.composeapp.resources.dialog_body_restore_a_backup
+import me.knighthat.kreate3.composeapp.resources.dialog_title_restore_a_backup
+import me.knighthat.kreate3.composeapp.resources.screen_title_backup
+import me.knighthat.kreate3.composeapp.resources.setting_description_back_up
+import me.knighthat.kreate3.composeapp.resources.setting_description_restore
+import me.knighthat.kreate3.composeapp.resources.setting_title_back_up
+import me.knighthat.kreate3.composeapp.resources.setting_title_restore
+import me.knighthat.kreate3.composeapp.resources.status_reading
+import me.knighthat.kreate3.composeapp.resources.status_saving
 import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.MessageHost
 import me.knighthat.kreate3.ui.component.NavigationIcon
@@ -122,7 +132,7 @@ private fun BackupSettingsContent(
     val iconOnly = LocalIconOnly.current
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_backup),
+        title = stringResource(Res.string.screen_title_backup),
         onBack = onBack,
         modifier = modifier,
         bottomBar = {
@@ -152,9 +162,9 @@ private fun BackupSettingsContent(
     if (confirmRestore)
         AlertDialog(
             onDismissRequest = { confirmRestore = false },
-            title = { Text(stringResource(R.string.dialog_title_restore_a_backup)) },
+            title = { Text(stringResource(Res.string.dialog_title_restore_a_backup)) },
             text = {
-                Text(stringResource(R.string.dialog_body_restore_a_backup))
+                Text(stringResource(Res.string.dialog_body_restore_a_backup))
             },
             confirmButton = {
                 TextButton(
@@ -162,7 +172,7 @@ private fun BackupSettingsContent(
                         confirmRestore = false
                         onRestore()
                     },
-                ) { Text(stringResource(R.string.action_pick_backup)) }
+                ) { Text(stringResource(Res.string.action_pick_backup)) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -192,10 +202,10 @@ private fun LocalBackups(
 
     TileButton(
         icon = R.drawable.upload,
-        title = if (working == BackupTask.RESTORE) stringResource(R.string.status_reading) else stringResource(
-            R.string.setting_title_restore
+        title = if (working == BackupTask.RESTORE) stringResource(Res.string.status_reading) else stringResource(
+            Res.string.setting_title_restore
         ),
-        subtitle = stringResource(R.string.setting_description_restore),
+        subtitle = stringResource(Res.string.setting_description_restore),
         onClick = {
             if (working == null) onAskRestore()
         },
@@ -205,10 +215,10 @@ private fun LocalBackups(
     )
     TileButton(
         icon = R.drawable.download,
-        title = if (working == BackupTask.EXPORT) stringResource(R.string.status_saving) else stringResource(
-            R.string.setting_title_back_up
+        title = if (working == BackupTask.EXPORT) stringResource(Res.string.status_saving) else stringResource(
+            Res.string.setting_title_back_up
         ),
-        subtitle = stringResource(R.string.setting_description_back_up),
+        subtitle = stringResource(Res.string.setting_description_back_up),
         onClick = {
             if (working == null) onBackUp()
         },

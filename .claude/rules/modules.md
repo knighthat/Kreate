@@ -66,7 +66,7 @@ How ListenBrainz and an OpenSubsonic server's `scrobble` behave (errors, limits)
   playback, download, playlist import, backup, MusicBrainz, lyrics loading, routes, helpers) and
   the view models, with the texts they read in `src/commonMain/composeResources/values/` (new keys
   of
-  shared code go there, see `strings.md`; `crowdin.yml` doesn't read them yet). Its tests are in
+  shared code go there, see `strings.md`). Its tests are in
   `src/androidHostTest/`.
   `networkModule(debug)` is `expect`/`actual` there too: OkHttp engine on Android (the pooled
   `OkHttpClient`, `HttpClientFactory`, proxy, request log), CIO on the desktop (request log, app
@@ -156,7 +156,8 @@ install permissions and receiver are in each one's `AndroidManifest.xml`). `foss
 forbids it: it keeps `AUTO_UPDATE_MODE` at OFF with `AutoUpdateOff`. The Update channel setting is
 the exception to dimming: only `patreon`'s releases have channels (`AppUpdater.installedChannel`),
 and the other builds don't show it at all (maintainer). Every
-platform ships the merged translations of `android/src/crowdin/res/values-*` (a resource dir of `main`),
+platform ships the merged translations of `composeApp` (`composeResources/values-*` and
+`androidMain/res/values-*`),
 patreon's own texts' translations sit in `android/src/patreon/res/values-*`. APKs are
 `android/build/outputs/apk/<platform>/<type>/kreate-<abi>.apk`, foss's `kreate-foss-<abi>.apk`
 (`<abi>` is `universal` or an architecture; every one is released).

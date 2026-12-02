@@ -53,4 +53,44 @@
         <item quantity="one">playlist</item>
         <item quantity="other">playlists</item>
     </plurals>
+    <plurals name="time">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <plurals name="listen">
+        <item quantity="one">%1$d listen</item>
+        <item quantity="other">%1$d listens</item>
+    </plurals>
+    <plurals name="unit_second">
+        <item quantity="one">second</item>
+        <item quantity="other">seconds</item>
+    </plurals>
+    <plurals name="unit_time">
+        <item quantity="one">time</item>
+        <item quantity="other">times</item>
+    </plurals>
+    <plurals name="unit_minute">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="unit_hour">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="unit_search">
+        <item quantity="one">search</item>
+        <item quantity="other">searches</item>
+    </plurals>
+    <plurals name="unit_file">
+        <item quantity="one">file</item>
+        <item quantity="other">files</item>
+    </plurals>
+    <plurals name="menu_go_to_artist">
+        <item quantity="one">go to artist</item>
+        <item quantity="other">go to artists</item>
+    </plurals>
+    <plurals name="file">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
 </resources>

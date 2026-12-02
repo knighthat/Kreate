@@ -38,13 +38,57 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_accept
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_deny
+import me.knighthat.kreate3.composeapp.resources.action_forget
+import me.knighthat.kreate3.composeapp.resources.action_not_now
+import me.knighthat.kreate3.composeapp.resources.action_trust_new_certificate
+import me.knighthat.kreate3.composeapp.resources.dialog_body_forget_certificate
+import me.knighthat.kreate3.composeapp.resources.dialog_body_trust_certificate
+import me.knighthat.kreate3.composeapp.resources.dialog_title_certificate_changed
+import me.knighthat.kreate3.composeapp.resources.dialog_title_forget_certificate
+import me.knighthat.kreate3.composeapp.resources.dialog_title_trust_certificate
+import me.knighthat.kreate3.composeapp.resources.lufs
 import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_certificate_changed
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_certificate_untrusted
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_no_server
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_not_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_unreachable
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_invalid_api_key
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_as
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_with_api_key
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_start_syncing
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_waiting_for_server
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_wrong_credentials
+import me.knighthat.kreate3.composeapp.resources.setting_description_use_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.setting_header_playback
+import me.knighthat.kreate3.composeapp.resources.setting_header_server_library
+import me.knighthat.kreate3.composeapp.resources.setting_title_allow_self_signed_certificate
+import me.knighthat.kreate3.composeapp.resources.setting_title_direct_play
+import me.knighthat.kreate3.composeapp.resources.setting_title_issued_to
+import me.knighthat.kreate3.composeapp.resources.setting_title_presented_now
+import me.knighthat.kreate3.composeapp.resources.setting_title_replay_gain_reference
 import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
+import me.knighthat.kreate3.composeapp.resources.setting_title_server
+import me.knighthat.kreate3.composeapp.resources.setting_title_sha256_fingerprint
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_albums
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_artists
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_playlists
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_songs
+import me.knighthat.kreate3.composeapp.resources.setting_title_trusted_until_now
+import me.knighthat.kreate3.composeapp.resources.setting_title_valid_from
+import me.knighthat.kreate3.composeapp.resources.setting_title_valid_until
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
+import me.knighthat.kreate3.composeapp.resources.status_certificate_changed
+import me.knighthat.kreate3.composeapp.resources.status_checking_server
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
+import me.knighthat.kreate3.composeapp.resources.status_online
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
+import me.knighthat.kreate3.composeapp.resources.status_signing_in
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
@@ -92,30 +136,33 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
 private fun CheckState.serverSummary(server: String): String? = when (this) {
     CheckState.Idle -> null
     CheckState.Checking -> stringResource(
-        R.string.status_checking_server,
+        Res.string.status_checking_server,
         server
     )
     is CheckState.Done -> when (val result = result) {
         is ServerCheck.Success -> listOfNotNull(
-            stringResource(R.string.status_online),
+            stringResource(Res.string.status_online),
             result.server.name,
             result.server.serverVersion,
         ).joinToString(" · ")
 
         is ServerCheck.Unreachable -> stringResource(
-            R.string.setting_description_server_status_unreachable,
+            Res.string.setting_description_server_status_unreachable,
             server,
             result.reason
         )
 
         is ServerCheck.UntrustedCertificate ->
-            stringResource(R.string.setting_description_server_status_certificate_untrusted, server)
+            stringResource(
+                Res.string.setting_description_server_status_certificate_untrusted,
+                server
+            )
 
         is ServerCheck.CertificateChanged ->
-            stringResource(R.string.setting_description_server_status_certificate_changed, server)
+            stringResource(Res.string.setting_description_server_status_certificate_changed, server)
 
         ServerCheck.NotSubsonic -> stringResource(
-            R.string.setting_description_server_status_not_opensubsonic,
+            Res.string.setting_description_server_status_not_opensubsonic,
             stringResource(Res.string.source_opensubsonic)
         )
         // Not checked, the row is hidden for these
@@ -131,12 +178,12 @@ private fun CheckState.serverSummary(server: String): String? = when (this) {
 @Composable
 private fun CheckState.credentialsSummary(server: String): String? = when (this) {
     CheckState.Idle -> null
-    CheckState.Checking -> stringResource(R.string.status_signing_in)
+    CheckState.Checking -> stringResource(Res.string.status_signing_in)
     is CheckState.Done -> when (val result = result) {
         is ServerCheck.Success -> stringResource(Res.string.status_signed_in)
         is ServerCheck.Rejected -> when (result.code) {
-            40 -> stringResource(R.string.setting_description_sign_in_status_wrong_credentials)
-            44 -> stringResource(R.string.setting_description_sign_in_status_invalid_api_key)
+            40 -> stringResource(Res.string.setting_description_sign_in_status_wrong_credentials)
+            44 -> stringResource(Res.string.setting_description_sign_in_status_invalid_api_key)
             else -> result.message.ifEmpty {
                 stringResource(
                     R.string.setting_description_sign_in_status_refused,
@@ -147,7 +194,7 @@ private fun CheckState.credentialsSummary(server: String): String? = when (this)
         }
 
         is ServerCheck.Unreachable -> stringResource(
-            R.string.setting_description_server_status_unreachable,
+            Res.string.setting_description_server_status_unreachable,
             server,
             result.reason
         )
@@ -159,10 +206,10 @@ private fun CheckState.credentialsSummary(server: String): String? = when (this)
             )
 
         is ServerCheck.CertificateChanged ->
-            stringResource(R.string.status_certificate_changed, server)
+            stringResource(Res.string.status_certificate_changed, server)
 
         ServerCheck.NotSubsonic -> stringResource(
-            R.string.setting_description_server_status_not_opensubsonic,
+            Res.string.setting_description_server_status_not_opensubsonic,
             stringResource(Res.string.source_opensubsonic)
         )
         ServerCheck.Disabled, ServerCheck.NotConfigured -> null
@@ -185,19 +232,19 @@ private fun CheckState.signInSummary(
     credentialsSet: Boolean,
 ): String = when {
     !credentialsSet && serverSet ->
-        stringResource(R.string.setting_description_sign_in_status_start_syncing)
+        stringResource(Res.string.setting_description_sign_in_status_start_syncing)
 
     !credentialsSet -> stringResource(Res.string.status_not_signed_in)
     this is CheckState.Done && result is ServerCheck.Success -> when (auth) {
         OpenSubsonicAuth.PASSWORD ->
-            stringResource(R.string.setting_description_sign_in_status_signed_in_as, username)
+            stringResource(Res.string.setting_description_sign_in_status_signed_in_as, username)
 
         OpenSubsonicAuth.API_KEY ->
-            stringResource(R.string.setting_description_sign_in_status_signed_in_with_api_key)
+            stringResource(Res.string.setting_description_sign_in_status_signed_in_with_api_key)
     }
     // Not checked until the server answers, its row says why
     else -> credentialsSummary(server)
-        ?: stringResource(R.string.setting_description_sign_in_status_waiting_for_server)
+        ?: stringResource(Res.string.setting_description_sign_in_status_waiting_for_server)
 }
 
 /** The first pairs of a fingerprint, enough to tell two apart at a glance. */
@@ -214,7 +261,7 @@ private fun CertificateChangedDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_certificate_changed)) },
+        title = { Text(stringResource(Res.string.dialog_title_certificate_changed)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -224,17 +271,17 @@ private fun CertificateChangedDialog(
                     )
                 )
                 Fingerprint(
-                    stringResource(R.string.setting_title_trusted_until_now),
+                    stringResource(Res.string.setting_title_trusted_until_now),
                     change.pinnedFingerprint
                 )
                 Fingerprint(
-                    stringResource(R.string.setting_title_presented_now),
+                    stringResource(Res.string.setting_title_presented_now),
                     change.fingerprint
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onTrust) { Text(stringResource(R.string.action_trust_new_certificate)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) } },
+        confirmButton = { TextButton(onClick = onTrust) { Text(stringResource(Res.string.action_trust_new_certificate)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_not_now)) } },
     )
 }
 
@@ -250,27 +297,27 @@ private fun SelfSignedCertificateDialog(
     val date = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     AlertDialog(
         onDismissRequest = onDeny,
-        title = { Text(stringResource(R.string.dialog_title_trust_certificate)) },
+        title = { Text(stringResource(Res.string.dialog_title_trust_certificate)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.dialog_body_trust_certificate, certificate.host))
-                Detail(stringResource(R.string.setting_title_issued_to), certificate.subject)
+                Text(stringResource(Res.string.dialog_body_trust_certificate, certificate.host))
+                Detail(stringResource(Res.string.setting_title_issued_to), certificate.subject)
                 Detail(
-                    stringResource(R.string.setting_title_valid_from),
+                    stringResource(Res.string.setting_title_valid_from),
                     date.format(Date(certificate.notBefore))
                 )
                 Detail(
-                    stringResource(R.string.setting_title_valid_until),
+                    stringResource(Res.string.setting_title_valid_until),
                     date.format(Date(certificate.notAfter))
                 )
                 Fingerprint(
-                    stringResource(R.string.setting_title_sha256_fingerprint),
+                    stringResource(Res.string.setting_title_sha256_fingerprint),
                     certificate.fingerprint
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.action_accept)) } },
-        dismissButton = { TextButton(onClick = onDeny) { Text(stringResource(R.string.action_deny)) } },
+        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(Res.string.action_accept)) } },
+        dismissButton = { TextButton(onClick = onDeny) { Text(stringResource(Res.string.action_deny)) } },
     )
 }
 
@@ -303,9 +350,9 @@ private fun Fingerprint(label: String, fingerprint: String) =
 private fun ForgetCertificateDialog(server: String, onForget: () -> Unit, onDismiss: () -> Unit) =
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_forget_certificate)) },
-        text = { Text(stringResource(R.string.dialog_body_forget_certificate, server)) },
-        confirmButton = { TextButton(onClick = onForget) { Text(stringResource(R.string.action_forget)) } },
+        title = { Text(stringResource(Res.string.dialog_title_forget_certificate)) },
+        text = { Text(stringResource(Res.string.dialog_body_forget_certificate, server)) },
+        confirmButton = { TextButton(onClick = onForget) { Text(stringResource(Res.string.action_forget)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 
@@ -469,7 +516,7 @@ private fun OpenSubsonicSettingsContent(
     SettingsPage(stringResource(Res.string.source_opensubsonic), onBack, modifier) {
         MainSwitch(
             title = stringResource(Res.string.source_opensubsonic),
-            summary = stringResource(R.string.setting_description_use_opensubsonic, server),
+            summary = stringResource(Res.string.setting_description_use_opensubsonic, server),
             checked = enabled,
             onCheckedChange = { Preferences.OPEN_SUBSONIC_ENABLED.update(it) },
         )
@@ -477,7 +524,7 @@ private fun OpenSubsonicSettingsContent(
         // Saved values stay when hidden, they are used again once the setting is back on
         if (!enabled) return@SettingsPage
 
-        SettingsSection(stringResource(R.string.setting_title_server))
+        SettingsSection(stringResource(Res.string.setting_title_server))
         val result = (serverCheck as? CheckState.Done)?.result
         val change = result as? ServerCheck.CertificateChanged
         // Nothing of the certificate shows while self-signed certificates are not allowed
@@ -485,10 +532,10 @@ private fun OpenSubsonicSettingsContent(
             ?.takeIf { allowSelfSigned }
         // Without an address there is nothing to check, the address is set in Sign in
         CheckRow(
-            title = stringResource(R.string.setting_title_server),
+            title = stringResource(Res.string.setting_title_server),
             state = serverCheck,
             summary = if (url.isEmpty())
-                stringResource(R.string.setting_description_server_status_no_server)
+                stringResource(Res.string.setting_description_server_status_no_server)
             else
                 serverCheck.serverSummary(server),
             onRetry = {
@@ -510,7 +557,7 @@ private fun OpenSubsonicSettingsContent(
 
         val trusted = allowSelfSigned && certificate.isNotEmpty()
         SwitchPageSetting(
-            title = stringResource(R.string.setting_title_allow_self_signed_certificate),
+            title = stringResource(Res.string.setting_title_allow_self_signed_certificate),
             summary = when {
                 !allowSelfSigned -> stringResource(
                     R.string.setting_description_allow_self_signed_certificate_status_not_allowed
@@ -569,7 +616,7 @@ private fun OpenSubsonicSettingsContent(
             OpenSubsonicAuth.API_KEY -> apiKey.isNotEmpty()
         }
         SettingsItem(
-            title = stringResource(R.string.setting_title_sign_in),
+            title = stringResource(Res.string.setting_title_sign_in),
             summary = credentialsCheck.signInSummary(
                 server = server,
                 auth = auth,
@@ -584,9 +631,9 @@ private fun OpenSubsonicSettingsContent(
             },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_playback))
+        SettingsSection(stringResource(Res.string.setting_header_playback))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_direct_play),
+            title = stringResource(Res.string.setting_title_direct_play),
             // Without the cache every song streams directly, the setting waits for it
             summary = stringResource(
                 if (songCacheOff)
@@ -601,7 +648,7 @@ private fun OpenSubsonicSettingsContent(
         )
         quality()
         NumberSetting(
-            title = stringResource(R.string.setting_title_replay_gain_reference),
+            title = stringResource(Res.string.setting_title_replay_gain_reference),
             value = replayGainLufs.toLong(),
             min = -30,
             max = 0,
@@ -609,7 +656,7 @@ private fun OpenSubsonicSettingsContent(
             note = {
                 stringResource(
                     R.string.setting_description_replay_gain_reference,
-                    stringResource(R.string.lufs, it.toInt()),
+                    stringResource(Res.string.lufs, it.toInt()),
                     server,
                 )
             },
@@ -627,21 +674,21 @@ private fun OpenSubsonicSettingsContent(
             onCheckedChange = { Preferences.OPEN_SUBSONIC_REPORT_PLAYS.update(it) },
         )
 
-        SettingsSection(stringResource(R.string.setting_header_server_library))
+        SettingsSection(stringResource(Res.string.setting_header_server_library))
         SwitchSetting(
-            title = stringResource(R.string.setting_title_sync_songs),
+            title = stringResource(Res.string.setting_title_sync_songs),
             summary = syncSongsDescription(syncSongs, server),
             checked = syncSongs,
             onCheckedChange = onSongSyncChange,
         )
         SwitchSetting(
-            title = stringResource(R.string.setting_title_sync_playlists),
+            title = stringResource(Res.string.setting_title_sync_playlists),
             summary = syncPlaylistsDescription(syncPlaylists, server),
             checked = syncPlaylists,
             onCheckedChange = { Preferences.OPEN_SUBSONIC_SYNC_PLAYLISTS.update(it) },
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_sync_albums),
+            title = stringResource(Res.string.setting_title_sync_albums),
             value = syncAlbums,
             options = SyncMode.entries,
             label = labelsOf(SyncMode.entries) { it.labelRes },
@@ -649,7 +696,7 @@ private fun OpenSubsonicSettingsContent(
             summary = syncAlbumsDescription(syncAlbums),
         )
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_sync_artists),
+            title = stringResource(Res.string.setting_title_sync_artists),
             value = syncArtists,
             options = SyncMode.entries,
             label = labelsOf(SyncMode.entries) { it.labelRes },

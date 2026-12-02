@@ -63,7 +63,14 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_remove_from_cache
+import me.knighthat.kreate3.composeapp.resources.dialog_body_cached_song_move
+import me.knighthat.kreate3.composeapp.resources.dialog_body_cached_song_worse_1
+import me.knighthat.kreate3.composeapp.resources.dialog_title_cached_song
+import me.knighthat.kreate3.composeapp.resources.menu_download
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.semantic_cached
+import me.knighthat.kreate3.composeapp.resources.semantic_downloaded
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.download.DownloadPlan
 import me.knighthat.kreate3.download.SongDownloads
@@ -96,10 +103,14 @@ val MediaItem.storage: SongStorage?
 @Composable
 fun StorageBadge(storage: SongStorage?, size: Dp = BADGE_SIZE) = when (storage) {
     SongStorage.DOWNLOADED ->
-        ItemBadge(R.drawable.downloaded, stringResource(R.string.semantic_downloaded), size = size)
+        ItemBadge(
+            R.drawable.downloaded,
+            stringResource(Res.string.semantic_downloaded),
+            size = size
+        )
 
     SongStorage.CACHED ->
-        ItemBadge(R.drawable.cloud_done, stringResource(R.string.semantic_cached), size = size)
+        ItemBadge(R.drawable.cloud_done, stringResource(Res.string.semantic_cached), size = size)
 
     SongStorage.DOWNLOADING, SongStorage.PAUSED, null -> Unit
 }
@@ -215,15 +226,15 @@ private fun CachedSongDialog(
     onDismiss: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.dialog_title_cached_song)) },
+    title = { Text(stringResource(Res.string.dialog_title_cached_song)) },
     text = {
         val cached = plan.cached
         if (plan.movesCache || cached == null) {
-            Text(stringResource(R.string.dialog_body_cached_song_move))
+            Text(stringResource(Res.string.dialog_body_cached_song_move))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = stringResource(R.string.dialog_body_cached_song_worse_1),
+                    text = stringResource(Res.string.dialog_body_cached_song_worse_1),
                     color = MaterialTheme.colorScheme.error,
                 )
                 Text(
@@ -250,7 +261,7 @@ private fun CachedSongDialog(
                     )
                 }
             TextButton(onClick = onRemove) {
-                Text(stringResource(R.string.action_remove_from_cache))
+                Text(stringResource(Res.string.action_remove_from_cache))
             }
         }
     },
@@ -383,7 +394,7 @@ internal fun DownloadButtonsToggle(
     onToggle: () -> Unit,
 ) = ConfigToggle(
     icon = R.drawable.download,
-    label = stringResource(R.string.menu_download),
+    label = stringResource(Res.string.menu_download),
     checked = checked,
     enabled = enabled,
     onToggle = onToggle,

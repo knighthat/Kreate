@@ -48,6 +48,8 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.error_playback_no_connection
 import me.knighthat.kreate3.composeapp.resources.percent
+import me.knighthat.kreate3.composeapp.resources.screen_download_queue_status_nothing
+import me.knighthat.kreate3.composeapp.resources.screen_title_download_queue
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
 import me.knighthat.kreate3.download.UnfinishedDownload
@@ -99,7 +101,7 @@ private fun DownloadQueueContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) = DetailScaffold(
-    title = stringResource(R.string.screen_title_download_queue),
+    title = stringResource(Res.string.screen_title_download_queue),
     onBack = onBack,
     modifier = modifier,
     contentPadding = contentPadding,
@@ -114,7 +116,7 @@ private fun DownloadQueueContent(
         if (unfinished.isEmpty()) {
             item(key = "empty") {
                 Text(
-                    stringResource(R.string.screen_download_queue_status_nothing),
+                    stringResource(Res.string.screen_download_queue_status_nothing),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

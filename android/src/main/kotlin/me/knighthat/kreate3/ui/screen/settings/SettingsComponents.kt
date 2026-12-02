@@ -71,6 +71,12 @@ import me.knighthat.kreate3.KreateApplication
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
+import me.knighthat.kreate3.composeapp.resources.action_ok
+import me.knighthat.kreate3.composeapp.resources.action_save
+import me.knighthat.kreate3.composeapp.resources.dialog_body_restart_the_app
+import me.knighthat.kreate3.composeapp.resources.dialog_title_restart_the_app
+import me.knighthat.kreate3.composeapp.resources.setting_description_between
+import me.knighthat.kreate3.composeapp.resources.status_not_set
 import me.knighthat.kreate3.ui.component.CountSlider
 import me.knighthat.kreate3.ui.component.LufsSlider
 import me.knighthat.kreate3.ui.component.MinuteSlider
@@ -135,9 +141,9 @@ fun SettingsPage(
 private fun RestartAppDialog(onRestart: () -> Unit, onDismiss: () -> Unit) =
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_restart_the_app)) },
-        text = { Text(stringResource(R.string.dialog_body_restart_the_app)) },
-        confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(R.string.action_ok)) } },
+        title = { Text(stringResource(Res.string.dialog_title_restart_the_app)) },
+        text = { Text(stringResource(Res.string.dialog_body_restart_the_app)) },
+        confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(Res.string.action_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) } },
     )
 
@@ -770,7 +776,7 @@ fun TextSetting(
     SettingsItem(
         title = title,
         modifier = if (enabled) modifier else modifier.alpha(DISABLED_ALPHA),
-        summary = summary.ifEmpty { stringResource(R.string.status_not_set) },
+        summary = summary.ifEmpty { stringResource(Res.string.status_not_set) },
         onClick = if (enabled) ({ open = true }) else null,
     )
 
@@ -819,7 +825,7 @@ fun TextSetting(
                         onSave(text)
                         open = false
                     },
-                ) { Text(stringResource(R.string.action_save)) }
+                ) { Text(stringResource(Res.string.action_save)) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -847,7 +853,7 @@ fun NumberSetting(
     note: @Composable (Long) -> String? = { null },
     enabled: Boolean = true,
 ) {
-    val outOfRange = stringResource(R.string.setting_description_between, min, max)
+    val outOfRange = stringResource(Res.string.setting_description_between, min, max)
 
     TextSetting(
         title = title,

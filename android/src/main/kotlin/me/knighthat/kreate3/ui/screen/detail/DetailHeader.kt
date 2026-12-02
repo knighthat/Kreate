@@ -62,6 +62,9 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_less
+import me.knighthat.kreate3.composeapp.resources.section_header_disc
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.ExplicitBadge
@@ -69,6 +72,7 @@ import me.knighthat.kreate3.ui.component.OriginBadge
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.downloadable
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Lines of [DetailDescription] shown until it is opened. */
@@ -233,7 +237,7 @@ fun DetailDescription(
                 label = "descriptionToggle"
             ) { isExpanded ->
                 Text(
-                    text = if (isExpanded) stringResource(R.string.action_less) else stringResource(
+                    text = if (isExpanded) stringResource(Res.string.action_less) else stringResource(
                         R.string.action_more
                     ),
                     style = MaterialTheme.typography.labelLarge,
@@ -285,7 +289,7 @@ internal fun AlbumTrack(
 /** The heading of a disc of an album with several. */
 @Composable
 internal fun DiscHeader(number: Int, modifier: Modifier = Modifier) = Text(
-    stringResource(R.string.section_header_disc, number),
+    stringResource(Res.string.section_header_disc, number),
     style = MaterialTheme.typography.titleSmall,
     color = MaterialTheme.colorScheme.primary,
     modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),

@@ -31,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +39,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_reset
+import me.knighthat.kreate3.composeapp.resources.setting_description_font
+import me.knighthat.kreate3.composeapp.resources.setting_header_font
+import me.knighthat.kreate3.composeapp.resources.setting_title_app_font
+import me.knighthat.kreate3.composeapp.resources.setting_title_lyrics_font
 import me.knighthat.kreate3.font.FontFiles
 import me.knighthat.kreate3.font.FontSlot
 import me.knighthat.kreate3.notification.Notifier
@@ -51,6 +56,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.theme.INTER_NAME
 import me.knighthat.kreate3.ui.theme.preference
 import me.knighthat.kreate3.ui.theme.rememberInstalledFont
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import java.io.IOException
 
@@ -188,20 +194,20 @@ fun FontSettings(
     onPick: (FontSlot) -> Unit,
     onReset: (FontSlot) -> Unit,
 ) {
-    SettingsSection(stringResource(R.string.setting_header_font))
+    SettingsSection(stringResource(Res.string.setting_header_font))
     ButtonSetting(
-        title = stringResource(R.string.setting_title_app_font),
-        summary = stringResource(R.string.setting_description_font, appName),
+        title = stringResource(Res.string.setting_title_app_font),
+        summary = stringResource(Res.string.setting_description_font, appName),
         onClick = { onPick(FontSlot.APP) },
-        action = stringResource(R.string.action_reset),
+        action = stringResource(Res.string.action_reset),
         onAction = { onReset(FontSlot.APP) },
         showAction = appCustom,
     )
     ButtonSetting(
-        title = stringResource(R.string.setting_title_lyrics_font),
-        summary = stringResource(R.string.setting_description_font, lyricsName),
+        title = stringResource(Res.string.setting_title_lyrics_font),
+        summary = stringResource(Res.string.setting_description_font, lyricsName),
         onClick = { onPick(FontSlot.LYRICS) },
-        action = stringResource(R.string.action_reset),
+        action = stringResource(Res.string.action_reset),
         onAction = { onReset(FontSlot.LYRICS) },
         showAction = lyricsCustom,
     )

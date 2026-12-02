@@ -50,6 +50,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_recognize_song
+import me.knighthat.kreate3.composeapp.resources.screen_songs_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_songs
+import me.knighthat.kreate3.composeapp.resources.status_disabled_in_settings
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
@@ -69,6 +74,7 @@ import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /**
@@ -160,7 +166,7 @@ private fun HomeSongsContent(
 
     ProvideDownloadProgress(downloadButtons) {
         HomeScaffold(
-            title = stringResource(R.string.screen_title_songs),
+            title = stringResource(Res.string.screen_title_songs),
             modifier = modifier,
             contentPadding = contentPadding,
             onSearch = onSearch,
@@ -188,7 +194,7 @@ private fun HomeSongsContent(
                 FilterField(
                     text = query,
                     onTextChange = onQueryChange,
-                    hint = stringResource(R.string.screen_songs_hint_search),
+                    hint = stringResource(Res.string.screen_songs_hint_search),
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
@@ -338,12 +344,12 @@ private fun SongsSheet(
         { close ->
             ConfigEntry(
                 R.drawable.mic,
-                stringResource(R.string.menu_recognize_song),
+                stringResource(Res.string.menu_recognize_song),
                 enabled = recognitionEnabled,
                 summary = if (recognitionEnabled)
                     null
                 else
-                    stringResource(R.string.status_disabled_in_settings),
+                    stringResource(Res.string.status_disabled_in_settings),
             ) { close(onRecognize) }
         }
     },

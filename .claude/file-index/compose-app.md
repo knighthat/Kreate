@@ -241,8 +241,9 @@ Also in `commonMain`: `LanguageSelector.kt` (takes a BCP 47 tag, not a `Locale`)
 
 Texts (`commonMain/composeResources/values/`, see `strings.md`): the shared code's strings and
 plurals,
-read as `Res.string.x`; `androidMain/res/values/` holds Android-resource copies of the ones
-`R.string` readers still need, in the files of the same names (`*.strings.xml`, `plurals.xml`). New
+read as `Res.string.x`; `androidMain/res/values/` holds the texts code reads as `R.string`
+(notifications, enum labels, services, `MediaItem` subtitles) and copies of the ones `R.string`
+readers still need, in the files of the same names (`*.strings.xml`, `plurals.xml`). New
 in `commonMain` for them: `ui/component/UiText.kt` (`UiText`
 `Res`/`Plural`/`Plain`/`Join`, `asString()` in a composition, `get()` in a coroutine),
 `ui/component/DecimalText.kt` (`decimalText`, `expect`, actuals in `androidMain` and `jvmMain`).

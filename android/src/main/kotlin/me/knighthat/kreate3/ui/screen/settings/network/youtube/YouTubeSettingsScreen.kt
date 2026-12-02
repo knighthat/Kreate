@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -40,7 +39,20 @@ import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_sign_out
 import me.knighthat.kreate3.composeapp.resources.dialog_body_sign_out_of_youtube
 import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
+import me.knighthat.kreate3.composeapp.resources.setting_description_account_status_session_ended
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_youtube
+import me.knighthat.kreate3.composeapp.resources.setting_header_library
+import me.knighthat.kreate3.composeapp.resources.setting_header_playback
+import me.knighthat.kreate3.composeapp.resources.setting_header_requests
+import me.knighthat.kreate3.composeapp.resources.setting_title_account
+import me.knighthat.kreate3.composeapp.resources.setting_title_login_for_playback
+import me.knighthat.kreate3.composeapp.resources.setting_title_region
+import me.knighthat.kreate3.composeapp.resources.setting_title_searches_per_second
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_checking
+import me.knighthat.kreate3.composeapp.resources.status_system
+import me.knighthat.kreate3.composeapp.resources.unit_search
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.preferences.Preferences
@@ -67,6 +79,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import java.text.Collator
@@ -192,11 +205,11 @@ private fun YouTubeSettingsContent(
         // The session stays when hidden, it is used again once the setting is back on
         if (enabled) {
 
-            SettingsSection(stringResource(R.string.setting_title_account))
+            SettingsSection(stringResource(Res.string.setting_title_account))
             when (val state = account) {
                 YouTubeAccountState.SignedOut -> SettingsItem(
-                    title = stringResource(R.string.setting_title_sign_in),
-                    summary = stringResource(R.string.setting_description_sign_in_youtube),
+                    title = stringResource(Res.string.setting_title_sign_in),
+                    summary = stringResource(Res.string.setting_description_sign_in_youtube),
                     onClick = onSignIn,
                     trailing = {
                         Icon(painterResource(R.drawable.chevron_right), contentDescription = null)
@@ -205,8 +218,8 @@ private fun YouTubeSettingsContent(
 
                 YouTubeAccountState.Checking ->
                     SettingsItem(
-                        title = stringResource(R.string.setting_title_account),
-                        summary = stringResource(R.string.status_checking)
+                        title = stringResource(Res.string.setting_title_account),
+                        summary = stringResource(Res.string.status_checking)
                     )
 
                 is YouTubeAccountState.SignedIn -> SettingsItem(
@@ -225,7 +238,7 @@ private fun YouTubeSettingsContent(
                         R.string.status_signed_out,
                         stringResource(Res.string.source_ytm)
                     ),
-                    summary = stringResource(R.string.setting_description_account_status_session_ended),
+                    summary = stringResource(Res.string.setting_description_account_status_session_ended),
                     onClick = onSignIn,
                     trailing = {
                         Icon(painterResource(R.drawable.chevron_right), contentDescription = null)
@@ -233,7 +246,7 @@ private fun YouTubeSettingsContent(
                 )
 
                 is YouTubeAccountState.Failed -> SettingsItem(
-                    title = stringResource(R.string.setting_title_account),
+                    title = stringResource(Res.string.setting_title_account),
                     summary = stringResource(
                         R.string.setting_description_account_status_failed,
                         state.reason ?: stringResource(
@@ -245,7 +258,7 @@ private fun YouTubeSettingsContent(
                 )
             }
             if (account != YouTubeAccountState.SignedOut) {
-                SettingsSection(stringResource(R.string.setting_header_library))
+                SettingsSection(stringResource(Res.string.setting_header_library))
                 library()
             }
             if (pickChannel && canSwitch)
@@ -297,16 +310,16 @@ private fun YouTubeSettingsContent(
         }
 
         // Signed out requests are sent with it too
-        SettingsSection(stringResource(R.string.setting_title_region))
+        SettingsSection(stringResource(Res.string.setting_title_region))
         RegionSetting(region)
 
         // Searches of many songs wait their turn, see BatchSearches
-        SettingsSection(stringResource(R.string.setting_header_requests))
+        SettingsSection(stringResource(Res.string.setting_header_requests))
         CountSetting(
-            title = stringResource(R.string.setting_title_searches_per_second),
+            title = stringResource(Res.string.setting_title_searches_per_second),
             value = searchesPerSecond,
             range = 1..5,
-            unit = { pluralStringResource(R.plurals.unit_search, it) },
+            unit = { pluralStringResource(Res.plurals.unit_search, it) },
             summary = stringResource(
                 R.string.setting_description_searches_per_second,
                 stringResource(Res.string.source_ytm),
@@ -315,10 +328,10 @@ private fun YouTubeSettingsContent(
         )
 
         // YouTube plays signed out too, only Original needs the account
-        SettingsSection(stringResource(R.string.setting_header_playback))
+        SettingsSection(stringResource(Res.string.setting_header_playback))
         quality(enabled && account is YouTubeAccountState.SignedIn)
         ChoiceSetting(
-            title = stringResource(R.string.setting_title_login_for_playback),
+            title = stringResource(Res.string.setting_title_login_for_playback),
             value = playbackLogin,
             options = PlaybackLogin.entries,
             label = labelsOf(PlaybackLogin.entries) { it.labelRes },
@@ -350,9 +363,9 @@ private fun RegionSetting(region: String) {
         val collator = Collator.getInstance(locale)
         listOf("") + YOUTUBE_REGIONS.sortedWith(compareBy(collator) { name(it, locale) })
     }
-    val system = stringResource(R.string.status_system)
+    val system = stringResource(Res.string.status_system)
     ChoiceSetting(
-        title = stringResource(R.string.setting_title_region),
+        title = stringResource(Res.string.setting_title_region),
         value = region,
         options = regions,
         label = { if (it.isEmpty()) system else name(it, locale) },

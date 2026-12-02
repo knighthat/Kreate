@@ -42,6 +42,7 @@ import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.screen_playlist_hint_search
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
@@ -396,7 +397,7 @@ private fun YouTubePlaylistDetailContent(
                     FilterField(
                         text = query,
                         onTextChange = onQueryChange,
-                        hint = stringResource(R.string.screen_playlist_hint_search),
+                        hint = stringResource(Res.string.screen_playlist_hint_search),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),

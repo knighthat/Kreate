@@ -95,6 +95,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_save
+import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
+import me.knighthat.kreate3.composeapp.resources.semantic_add_to_library
+import me.knighthat.kreate3.composeapp.resources.semantic_delete_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_edit_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_export_playlist
+import me.knighthat.kreate3.composeapp.resources.semantic_remove_songs
+import me.knighthat.kreate3.composeapp.resources.semantic_unlock_to_move_songs
+import me.knighthat.kreate3.composeapp.resources.status_playlist_empty
 import me.knighthat.kreate3.constant.PlaylistButton
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
@@ -132,6 +142,7 @@ import me.knighthat.kreate3.ui.component.rememberContentsAfterPictureBelow
 import me.knighthat.kreate3.ui.component.rememberPlaylistExport
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
+import org.jetbrains.compose.resources.stringResource
 
 /** Share of the screen's width the framed cover takes. */
 private const val FRAMED_COVER_WIDTH = 0.62f
@@ -912,14 +923,14 @@ fun PlaylistMenu(
                     enabled = true,
                     setIcon = R.drawable.bookmark_filled,
                     unsetIcon = R.drawable.bookmark_outline,
-                    label = stringResource(R.string.menu_shortcut_save),
-                    description = stringResource(R.string.semantic_add_to_library),
+                    label = stringResource(Res.string.menu_shortcut_save),
+                    description = stringResource(Res.string.semantic_add_to_library),
                     onClick = onToggleSaved,
                 )
             if (canShare)
                 LabeledIconButton(
                     icon = R.drawable.share,
-                    label = stringResource(R.string.menu_shortcut_share),
+                    label = stringResource(Res.string.menu_shortcut_share),
                     enabled = share != null && linkShare.enabled,
                     loading = linkShare.sharing,
                     // A link of the server can take a moment, the sheet stays until it is there
@@ -951,7 +962,7 @@ fun PlaylistMenu(
             if (mode != null && onEdit != null)
                 ConfigEntry(
                     icon = R.drawable.edit,
-                    label = stringResource(R.string.semantic_edit_playlist),
+                    label = stringResource(Res.string.semantic_edit_playlist),
                     enabled = busy != true,
                 ) { close { onEdit() } }
             if (exportId != null) {
@@ -962,7 +973,7 @@ fun PlaylistMenu(
                 )
                 ConfigEntry(
                     icon = R.drawable.upload,
-                    label = stringResource(R.string.semantic_export_playlist),
+                    label = stringResource(Res.string.semantic_export_playlist),
                     enabled = busy != true,
                     loading = exporting.loading,
                 ) { exporting.start() }
@@ -970,7 +981,7 @@ fun PlaylistMenu(
             if (mode != null && onDelete != null)
                 ConfigEntry(
                     icon = R.drawable.delete,
-                    label = stringResource(R.string.semantic_delete_playlist),
+                    label = stringResource(Res.string.semantic_delete_playlist),
                     enabled = canDelete && busy != true,
                 ) { close { onDelete() } }
         },
@@ -993,7 +1004,7 @@ private fun PlaylistModeToggles(
     var tapped by remember { mutableStateOf<CoverEditMode?>(null) }
     ConfigToggle(
         icon = if (unlocked) R.drawable.lock_open else R.drawable.lock,
-        label = stringResource(R.string.semantic_unlock_to_move_songs),
+        label = stringResource(Res.string.semantic_unlock_to_move_songs),
         checked = unlocked,
         enabled = canEdit && !waiting,
         loading = waiting && tapped == CoverEditMode.REORDER,
@@ -1004,7 +1015,7 @@ private fun PlaylistModeToggles(
     if (canRemove)
         ConfigToggle(
             icon = R.drawable.playlist_remove,
-            label = stringResource(R.string.semantic_remove_songs),
+            label = stringResource(Res.string.semantic_remove_songs),
             checked = removing,
             enabled = canEdit && !waiting,
             loading = waiting && tapped == CoverEditMode.REMOVE,
@@ -1017,7 +1028,7 @@ private fun PlaylistModeToggles(
 /** What a playlist with no songs shows in place of them. */
 @Composable
 internal fun EmptyPlaylist() = Text(
-    text = stringResource(R.string.status_playlist_empty),
+    text = stringResource(Res.string.status_playlist_empty),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     textAlign = TextAlign.Center,

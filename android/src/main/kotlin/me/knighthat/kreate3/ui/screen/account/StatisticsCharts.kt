@@ -55,8 +55,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -94,6 +92,10 @@ import com.patrykandpatrick.vico.compose.pie.PieSize
 import com.patrykandpatrick.vico.compose.pie.data.PieChartModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_most_listened
+import me.knighthat.kreate3.composeapp.resources.unit_hour
+import me.knighthat.kreate3.composeapp.resources.unit_minute
 import me.knighthat.kreate3.database.model.OriginTime
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.ui.component.Thumbnail
@@ -102,6 +104,7 @@ import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.theme.chartColors
 import me.knighthat.kreate3.ui.theme.onChart
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -243,7 +246,7 @@ internal fun ArtistColumns(artists: List<RankedItem>, onOpen: (MediaItem) -> Uni
                         if (index == 0)
                             Icon(
                                 painterResource(R.drawable.crown),
-                                contentDescription = stringResource(R.string.semantic_most_listened),
+                                contentDescription = stringResource(Res.string.semantic_most_listened),
                                 tint = CROWN_COLOR,
                                 modifier = Modifier.size(CROWN_SIZE),
                             )
@@ -287,9 +290,9 @@ private fun TimeAxisTitle(ticks: List<Duration>, modifier: Modifier = Modifier) 
     val title =
         if (inHours(ticks)) {
             top.inWholeHours.toInt()
-                .let { pluralStringResource(R.plurals.unit_hour, it) }
+                .let { pluralStringResource(Res.plurals.unit_hour, it) }
         } else {
-            top.inWholeMinutes.toInt().let { pluralStringResource(R.plurals.unit_minute, it) }
+            top.inWholeMinutes.toInt().let { pluralStringResource(Res.plurals.unit_minute, it) }
         }
     Box(contentAlignment = Alignment.Center, modifier = modifier.height(BAR_HEIGHT)) {
         Text(

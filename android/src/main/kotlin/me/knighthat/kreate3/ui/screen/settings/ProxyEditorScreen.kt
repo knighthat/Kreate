@@ -42,14 +42,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_clear
+import me.knighthat.kreate3.composeapp.resources.action_save
+import me.knighthat.kreate3.composeapp.resources.optional
+import me.knighthat.kreate3.composeapp.resources.screen_title_proxy
+import me.knighthat.kreate3.composeapp.resources.setting_description_host_only
+import me.knighthat.kreate3.composeapp.resources.setting_description_host_scheme
+import me.knighthat.kreate3.composeapp.resources.setting_description_port_range
+import me.knighthat.kreate3.composeapp.resources.setting_proxy_title_host
+import me.knighthat.kreate3.composeapp.resources.setting_proxy_title_port
 import me.knighthat.kreate3.composeapp.resources.setting_title_password
 import me.knighthat.kreate3.composeapp.resources.setting_title_username
 import me.knighthat.kreate3.constant.ProxyType
@@ -91,8 +97,8 @@ internal fun ProxyType.label(): String = when (this) {
  */
 @Composable
 private fun hostValidator(): (String) -> String? {
-    val scheme = stringResource(R.string.setting_description_host_scheme)
-    val hostOnly = stringResource(R.string.setting_description_host_only)
+    val scheme = stringResource(Res.string.setting_description_host_scheme)
+    val hostOnly = stringResource(Res.string.setting_description_host_only)
     return { host ->
         when {
             "://" in host -> scheme
@@ -104,7 +110,7 @@ private fun hostValidator(): (String) -> String? {
 
 @Composable
 private fun portValidator(): (String) -> String? {
-    val range = stringResource(R.string.setting_description_port_range)
+    val range = stringResource(Res.string.setting_description_port_range)
     return { port -> if (port.isEmpty() || port.toIntOrNull() in 1..65535) null else range }
 }
 
@@ -158,7 +164,7 @@ private fun ProxyEditorContent(
             password.isEmpty()
 
     DetailScaffold(
-        title = stringResource(R.string.screen_title_proxy),
+        title = stringResource(Res.string.screen_title_proxy),
         onBack = onBack,
         modifier = modifier,
         actions = {
@@ -181,7 +187,7 @@ private fun ProxyEditorContent(
                     )
                 },
                 enabled = hostError == null && portError == null,
-            ) { Text(stringResource(R.string.action_save)) }
+            ) { Text(stringResource(Res.string.action_save)) }
         },
     ) { padding ->
         Column(
@@ -217,7 +223,7 @@ private fun ProxyEditorContent(
                 OutlinedTextField(
                     value = host,
                     onValueChange = { host = it },
-                    label = { Text(stringResource(R.string.setting_proxy_title_host)) },
+                    label = { Text(stringResource(Res.string.setting_proxy_title_host)) },
                     placeholder = { Text("proxy.example.com") },
                     singleLine = true,
                     isError = hostError != null,
@@ -232,7 +238,7 @@ private fun ProxyEditorContent(
                 OutlinedTextField(
                     value = port,
                     onValueChange = { port = it },
-                    label = { Text(stringResource(R.string.setting_proxy_title_port)) },
+                    label = { Text(stringResource(Res.string.setting_proxy_title_port)) },
                     singleLine = true,
                     isError = portError != null,
                     supportingText = portError?.let { { Text(it) } },
@@ -256,7 +262,7 @@ private fun ProxyEditorContent(
                 onValueChange = { password = it },
                 hidden = true,
                 imeAction = ImeAction.Done,
-                placeholder = stringResource(R.string.optional),
+                placeholder = stringResource(Res.string.optional),
                 enabled = username.isNotBlank(),
             )
         }

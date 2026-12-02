@@ -59,6 +59,17 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_search
+import me.knighthat.kreate3.composeapp.resources.details_aliases
+import me.knighthat.kreate3.composeapp.resources.details_area
+import me.knighthat.kreate3.composeapp.resources.details_genres
+import me.knighthat.kreate3.composeapp.resources.details_isni
+import me.knighthat.kreate3.composeapp.resources.details_musicbrainz_id
+import me.knighthat.kreate3.composeapp.resources.details_type
+import me.knighthat.kreate3.composeapp.resources.dialog_body_find_artist_no_matches
+import me.knighthat.kreate3.composeapp.resources.dialog_title_find_artist
+import me.knighthat.kreate3.composeapp.resources.screen_artist_details_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_title_details
+import me.knighthat.kreate3.composeapp.resources.section_header_links
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtist
@@ -126,7 +137,7 @@ private fun ArtistDetailsContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) = DetailScaffold(
-    title = name.ifBlank { stringResource(R.string.screen_title_details) },
+    title = name.ifBlank { stringResource(Res.string.screen_title_details) },
     onBack = onBack,
     modifier = modifier,
     contentPadding = contentPadding,
@@ -150,7 +161,7 @@ private fun ArtistDetailsContent(
                     artist
                 )
             )
-            SearchHint(stringResource(R.string.screen_artist_details_hint_search, SEARCH_MARK))
+            SearchHint(stringResource(Res.string.screen_artist_details_hint_search, SEARCH_MARK))
         }
 
         is ArtistDetailsState.Failed -> Notice(padding) {
@@ -166,7 +177,7 @@ private fun ArtistDetailsContent(
             item(key = "facts") { ArtistFacts(state.artist, onOpenLink) }
             if (state.artist.links.isNotEmpty()) {
                 item(key = "linksTitle") {
-                    SectionTitle(stringResource(R.string.section_header_links))
+                    SectionTitle(stringResource(Res.string.section_header_links))
                 }
                 items(state.artist.links, key = { "link:${it.url}" }) {
                     LinkRow(it, onClick = { onOpenLink(it.url) })
@@ -206,22 +217,22 @@ private fun ArtistFacts(artist: MusicBrainzArtist, onOpenLink: (String) -> Unit)
         else -> R.string.details_began to R.string.details_ended
     }
 
-    artist.type?.let { Fact(stringResource(R.string.details_type), it) }
-    artist.area?.let { Fact(stringResource(R.string.details_area), it) }
+    artist.type?.let { Fact(stringResource(Res.string.details_type), it) }
+    artist.area?.let { Fact(stringResource(Res.string.details_area), it) }
     whenAndWhere(artist.began, artist.beganIn)?.let { Fact(stringResource(beganLabel), it) }
     whenAndWhere(artist.ended, artist.endedIn)?.let { Fact(stringResource(endedLabel), it) }
     if (artist.aliases.isNotEmpty())
         Fact(
-            stringResource(R.string.details_aliases),
+            stringResource(Res.string.details_aliases),
             artist.aliases.take(MAX_ALIASES).joinToString(", "),
         )
     if (artist.genres.isNotEmpty())
-        Fact(stringResource(R.string.details_genres), artist.genres.joinToString(", "))
+        Fact(stringResource(Res.string.details_genres), artist.genres.joinToString(", "))
     if (artist.isnis.isNotEmpty())
-        Fact(stringResource(R.string.details_isni), artist.isnis.joinToString("\n"))
+        Fact(stringResource(Res.string.details_isni), artist.isnis.joinToString("\n"))
     Fact(
         label = stringResource(
-            R.string.details_musicbrainz_id,
+            Res.string.details_musicbrainz_id,
             stringResource(Res.string.source_musicbrainz)
         ),
         value = artist.id,
@@ -274,7 +285,7 @@ private fun ArtistSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_title_find_artist)) },
+        title = { Text(stringResource(Res.string.dialog_title_find_artist)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -319,7 +330,7 @@ private fun ArtistMatchList(
         )
 
         matches.isEmpty() -> Text(
-            stringResource(R.string.dialog_body_find_artist_no_matches),
+            stringResource(Res.string.dialog_body_find_artist_no_matches),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 

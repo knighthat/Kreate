@@ -58,10 +58,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Translations are merged into src/crowdin/res/ before each release (crowdin.yml), a
-        // resource dir of every platform. This only counts the supported languages: English
-        // and every folder with texts, "values-pt-rBR" as "pt-BR", "values-b+sr+Latn" as "sr-Latn"
-        val languages = file("src/crowdin/res")
+        // Translations are merged into :composeApp's composeResources before each release
+        // (crowdin.yml). This only counts the supported languages: English and every folder with
+        // texts, "values-pt-rBR" as "pt-BR", "values-b+sr+Latn" as "sr-Latn"
+        val languages = file("../composeApp/src/commonMain/composeResources")
             .listFiles { dir ->
                 dir.name.startsWith("values-")
                         && dir.listFiles { f -> f.name.endsWith(".strings.xml") }.orEmpty()
@@ -178,8 +178,6 @@ android {
             // The platforms that update themselves, each from its own releases
             getByName(it).kotlin.directories.add("src/updater/kotlin")
         }
-        // The translations Crowdin merges, in every platform
-        getByName("main").res.directories.add("src/crowdin/res")
     }
 
     compileOptions {
