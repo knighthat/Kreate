@@ -20,11 +20,15 @@ package me.knighthat.kreate3.ui.screen.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_reset
@@ -46,8 +50,10 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_data
 import me.knighthat.kreate3.composeapp.resources.setting_description_general
 import me.knighthat.kreate3.composeapp.resources.setting_description_player
 import me.knighthat.kreate3.composeapp.resources.setting_description_reset_settings
+import me.knighthat.kreate3.composeapp.resources.setting_description_supporter
 import me.knighthat.kreate3.composeapp.resources.setting_description_ui
 import me.knighthat.kreate3.composeapp.resources.setting_title_reset_settings
+import me.knighthat.kreate3.composeapp.resources.setting_title_supporter
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Profile
@@ -68,7 +74,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
 /**
- * The settings pages to pick from, and a row that resets the active profile's settings once
+ * The settings pages to pick from, a row offering ways to support the project (not in the patreon
+ * build) and a row that resets the active profile's settings once
  * confirmed.
  *
  * @param onOpen called with the route of the page the user picked
@@ -93,6 +100,8 @@ fun SettingsScreen(
         backupAllowed = activeId == Profile.DEFAULT_ID,
         defaultProfileName = defaultUser?.name,
         server = openSubsonicName(),
+        // The patreon build's users may be supporting already
+        showSupporter = BuildConfig.FLAVOR != "patreon",
         onReset = { viewModel.reset() },
         modifier = modifier,
     )
@@ -102,6 +111,7 @@ fun SettingsScreen(
  * @param backupAllowed whether the profile may open Backup; the row is grayed out otherwise,
  * naming [defaultProfileName] (`null` while it loads, the note stays hidden)
  * @param server what the OpenSubsonic server is called, see [openSubsonicName]
+ * @param showSupporter whether the "Become a supporter" row is there, see [SupporterSheet]
  */
 @Composable
 private fun SettingsContent(
@@ -110,9 +120,12 @@ private fun SettingsContent(
     backupAllowed: Boolean,
     defaultProfileName: String?,
     server: String,
+    showSupporter: Boolean,
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showSupporterSheet by rememberSaveable { mutableStateOf(false) }
+
     SettingsPage(stringResource(Res.string.screen_title_settings), onBack, modifier) {
         SettingsItem(
             title = stringResource(Res.string.screen_title_general),
@@ -163,6 +176,13 @@ private fun SettingsContent(
             summary = stringResource(Res.string.setting_description_about),
             onClick = { onOpen(About) },
         )
+        if (showSupporter) {
+            SettingsItem(
+                title = stringResource(Res.string.setting_title_supporter),
+                summary = stringResource(Res.string.setting_description_supporter),
+                onClick = { showSupporterSheet = true },
+            )
+        }
         ConfirmSetting(
             title = stringResource(Res.string.setting_title_reset_settings),
             summary = stringResource(Res.string.setting_description_reset_settings),
@@ -171,6 +191,10 @@ private fun SettingsContent(
             action = stringResource(Res.string.action_reset),
             onConfirm = onReset,
         )
+    }
+
+    if (showSupporterSheet) {
+        SupporterSheet(onDismiss = { showSupporterSheet = false })
     }
 }
 
@@ -191,6 +215,7 @@ private fun SettingsSample(backupAllowed: Boolean) {
         backupAllowed = backupAllowed,
         defaultProfileName = "Default",
         server = "Navidrome",
+        showSupporter = true,
         onReset = {},
     )
 }

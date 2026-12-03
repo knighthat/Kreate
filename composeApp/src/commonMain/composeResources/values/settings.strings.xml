@@ -102,6 +102,14 @@
     <string name="setting_description_source_code">See how the app is made, on GitHub</string>
     <string name="setting_title_report_issue">Report issue</string>
     <string name="setting_description_report_issue">Tell about a bug or ask for a feature, on GitHub</string>
+    <!-- Support: the row on the main Settings screen opening the donation links, also the title of what it opens -->
+    <string name="setting_title_supporter">Become a supporter</string>
+    <string name="setting_description_supporter">Help keep the project running</string>
+    <string name="setting_description_supporter_patreon">Unlock advanced features, like cloud backup and early betas</string>
+    <!-- About Liberapay, the donation platform itself -->
+    <string name="setting_description_supporter_liberapay">A truly open source, non-profit way to donate</string>
+    <string name="setting_title_supporter_crypto">Cryptocurrency</string>
+    <string name="setting_description_supporter_crypto">Donate with Monero or Bitcoin</string>
     <!-- common -->
     <!-- Two whole numbers: %1$d is the smallest and %2$d the largest value the user may enter. Shown when the entered number is out of range -->
     <string name="setting_description_between">Between %1$d and %2$d</string>

@@ -127,7 +127,8 @@ by** [opening a ticket](https://github.com/knighthat/Kreate/issues/new?template=
 # 💸 Donation
 
 > Help me keep the project running longer.
-> This is completely optional, you don't have to pay to use/unlock any feature.
+> This is completely optional, the free builds stay free. Supporting on Patreon also unlocks extras,
+> like cloud backup and early betas.
 
 | Platform  | Address                                                                                         |
 |-----------|-------------------------------------------------------------------------------------------------|

@@ -173,9 +173,11 @@ fun SettingsItem(
     summary: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
+    leading: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         content = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingContent = leading,
         supportingContent = summary?.let { { SettingsSummary(it) } },
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

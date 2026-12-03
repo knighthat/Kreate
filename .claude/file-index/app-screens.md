@@ -373,7 +373,8 @@ ui/screen/
   the screen restores and saves `Preferences.SEARCH_ORIGIN`, falling back to LOCAL while the server
   is off), `SearchResultsScreen.kt` + `SearchResultsViewModel.kt`.
 - settings/ — one subpackage per page; shared bits stay at the root: `SettingsScreen.kt` (page
-  list, Backup grayed with a note for other profiles, then Reset to default) +
+  list, Backup grayed with a note for other profiles, "Become a supporter" except in patreon, then
+  Reset to default), `SupporterSheet.kt` (its sheet of Patreon, Liberapay and crypto links) +
   `SettingsViewModel.kt` (`reset`: every `ServiceSignOut`,
   `Secrets.clearAll`, `Preferences.reset`, deletes the profile's fonts, device language when it had
   its own), `SettingsComponents.kt` (`ConfirmSetting`
