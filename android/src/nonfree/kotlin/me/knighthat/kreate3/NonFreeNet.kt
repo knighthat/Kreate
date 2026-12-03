@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3
 
+import me.knighthat.kreate3.lyrics.nonFreeLyricsModule
 import me.knighthat.kreate3.presence.presenceModule
 import me.knighthat.kreate3.recognition.ShazamSongRecognizer
 import me.knighthat.kreate3.recognition.SongRecognizer
@@ -27,14 +28,15 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 /**
- * What talks to non-free network services, left out of the foss build: Discord's presence and
- * Shazam's song recognition.
+ * What talks to non-free network services, left out of the foss build: Discord's presence,
+ * Shazam's song recognition, and the BetterLyrics and LyricsPlus lyrics sources.
  *
  * @param isSetup whether the setup wizard was finished, see [presenceModule]
  */
 fun nonFreeNetModules(isSetup: Boolean): List<Module> = listOf(
     presenceModule(isSetup),
     shazamModule,
+    nonFreeLyricsModule,
     module {
         // Hold the Songs tab to name a song, see SongRecognitionViewModel
         single<SongRecognizer> { ShazamSongRecognizer(androidContext(), get()) }

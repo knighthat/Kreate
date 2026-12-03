@@ -44,7 +44,7 @@ YouTube Music for music playback, OpenSubsonic server and local songs are fully 
 
 - **Multiple sources**: Supports **YouTube Music**, **OpenSubsonicAPI**, and **local songs**
 - **Lyrics**: synced and plain lyrics from several sources (**BetterLyrics**, **LyricsPlus**,
-  **LRCLIB** and others)
+  **LRCLIB** and others). FOSS builds and KreateTV leave out BetterLyrics and LyricsPlus
 - **Downloads**: offline songs, a download queue (pause, resume, retry, cancel)
 - **Song cache**: streamed songs are kept per quality and can be replayed offline.
 - **Radio**: songs similar to a given song.

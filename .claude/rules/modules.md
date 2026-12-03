@@ -137,7 +137,9 @@ checking
 its
 license and what it phones home.
 
-`foss` also leaves out non-free network services (F-Droid's NonFreeNet): `:discord` and `:shazam`
+`foss` also leaves out non-free network services (F-Droid's NonFreeNet), strictly: one that only
+fronts proprietary services counts (BetterLyrics, LyricsPlus: `:lyrics`' `nonFreeLyricsModule`,
+which `:tv` leaves out too; YouTube Music's lyrics stay). `:discord` and `:shazam`
 are `githubImplementation`/`patreonImplementation` only, and the app code using them sits in
 `android/src/nonfree/`, a source dir of `github` and `patreon`. What `main` calls from there exists
 in `android/src/foss/` too (same name, a stand-in); `main` checks `BuildConfig.NON_FREE_NET` for UI

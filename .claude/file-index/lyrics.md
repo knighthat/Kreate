@@ -27,9 +27,9 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
 - Sources: `BetterLyricsSource.kt` (TTML), `LyricsPlusSource.kt` (mirrors, JSON),
   `LrcLibSource.kt` (/api/search, LRC) — see `.claude/rules/lyrics.md`. The YouTube one is
   `android/.../source/youtube/YouTubeLyricsSource.kt` (needs `:provider`), bound in
-  `KreateApplication`'
-  s Koin module.
-- `LyricsModule.kt` — Koin `lyricsModule`: each source `bind LyricsSource::class`;
+  `KreateApplication`'s Koin module.
+- `LyricsModule.kt` — Koin `lyricsModule`: each source `bind LyricsSource::class`
+  (BetterLyrics and LyricsPlus in `nonFreeLyricsModule`; not in foss or TV);
   `LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider })`.
 - App side: `ui/screen/player/SyncedLyricsList.kt` (LazyColumn, position every frame while playing,
   lit lines, word fill drawn with clipRect + drawText from the TextLayoutResult in the draw phase,

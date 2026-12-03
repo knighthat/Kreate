@@ -36,9 +36,11 @@ Root
 - `ServiceSignOut.kt` — sign out of a service that must be told first; every Koin one runs before
   a settings reset deletes the profile's secrets (Discord's in nonfree).
 - `NonFreeNet.kt` — two copies, one per platform set: `android/src/nonfree/…` (github, patreon:
-  `nonFreeNetModules(isSetup)` = `presenceModule` + `shazamModule` + the `SongRecognizer` binding)
+  `nonFreeNetModules(isSetup)` = `presenceModule` + `shazamModule` + `nonFreeLyricsModule` + the
+  `SongRecognizer` binding)
   and `android/src/foss/…` (`NonFreeNetOff`, created at start: turns `DISCORD_ENABLED` and
-  `SHAZAM_ENABLED` off in each profile once it's active and loaded, and again whenever they come
+  `SHAZAM_ENABLED` off, and moves `LYRICS_SOURCE` off the left-out sources, in each profile once
+  it's active and loaded, and again whenever they come
   back on, like after a settings reset); `KreateApplication` adds them.
   `BuildConfig.NON_FREE_NET` says
   which build it is. `android/src/foss/AndroidManifest.xml` removes `DiscordCallbackActivity`,

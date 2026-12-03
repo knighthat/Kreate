@@ -30,9 +30,16 @@ import org.koin.dsl.module
  * known, bound to [LyricsSource]: the finder takes every one, in the order of [LyricsProvider].
  */
 val lyricsModule = module {
-    single { BetterLyricsSource(get<HttpClient>(), get<Json>()) } bind LyricsSource::class
-    single { LyricsPlusSource(get(), get()) } bind LyricsSource::class
     single { LrcLibSource(get(), get()) } bind LyricsSource::class
 
     single { LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider }) }
+}
+
+/**
+ * The sources that get their lyrics from proprietary services. Pass it to `initKoin` beside
+ * [lyricsModule], except in a foss build.
+ */
+val nonFreeLyricsModule = module {
+    single { BetterLyricsSource(get<HttpClient>(), get<Json>()) } bind LyricsSource::class
+    single { LyricsPlusSource(get(), get()) } bind LyricsSource::class
 }
