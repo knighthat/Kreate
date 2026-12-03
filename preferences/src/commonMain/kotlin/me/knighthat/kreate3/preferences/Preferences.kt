@@ -678,6 +678,12 @@ object Preferences : KoinComponent {
     val LYRICS_TEXT_SIZE by lazy { int("lyrics_text_size", 100) }
 
     /**
+     * Width in dp of the outline around the full player's title, artists and seek bar times, `0`
+     * (no outline) by default. Read by `NowPlayingInfo`.
+     */
+    val PLAYER_TEXT_OUTLINE_WIDTH by lazy { int("player_text_outline_width", 0) }
+
+    /**
      * Leaving the app while a song plays opens a small picture-in-picture window: the cover, or the
      * lyrics when the lyrics page is open and they are timed. Off by default; read by
      * `KreateActivity`, Android 11 (API 30) and up only.

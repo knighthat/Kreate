@@ -275,6 +275,12 @@ aboutLibraries {
     export.excludeFields.addAll("description", "funding", "scm")
 }
 
+// composeApp brings it for Studio's previews, no release build may ship it
+configurations.configureEach {
+    if (name.endsWith("ReleaseRuntimeClasspath"))
+        exclude(group = "androidx.compose.ui", module = "ui-tooling")
+}
+
 dependencies {
     implementation(projects.model)
     // The code phone and TV share

@@ -106,6 +106,12 @@ android {
     }
 }
 
+// composeApp brings it for Studio's previews, no release build may ship it
+configurations.configureEach {
+    if (name.endsWith("ReleaseRuntimeClasspath"))
+        exclude(group = "androidx.compose.ui", module = "ui-tooling")
+}
+
 dependencies {
     implementation(projects.composeApp)
 

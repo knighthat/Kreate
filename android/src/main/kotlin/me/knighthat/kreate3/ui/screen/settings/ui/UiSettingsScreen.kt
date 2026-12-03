@@ -39,9 +39,12 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_ui
 import me.knighthat.kreate3.composeapp.resources.setting_description_binary_sizes
 import me.knighthat.kreate3.composeapp.resources.setting_description_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_description_request_language
+import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_translate_language
 import me.knighthat.kreate3.composeapp.resources.setting_header_launcher
 import me.knighthat.kreate3.composeapp.resources.setting_header_layout
+import me.knighthat.kreate3.composeapp.resources.setting_header_player
 import me.knighthat.kreate3.composeapp.resources.setting_title_app_icon
 import me.knighthat.kreate3.composeapp.resources.setting_title_binary_sizes
 import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
@@ -49,9 +52,11 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_title_language
 import me.knighthat.kreate3.composeapp.resources.setting_title_playlist_initial
 import me.knighthat.kreate3.composeapp.resources.setting_title_request_language
+import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.composeapp.resources.setting_title_translate_language
 import me.knighthat.kreate3.composeapp.resources.status_system
+import me.knighthat.kreate3.composeapp.resources.stroke_width
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.preferences.Preferences
@@ -65,6 +70,7 @@ import me.knighthat.kreate3.ui.component.labelsOfResources
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
+import me.knighthat.kreate3.ui.screen.settings.CountSetting
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
@@ -89,6 +95,7 @@ fun UiSettingsScreen(
     val iconOnly by Preferences.ICON_ONLY.collectAsStateWithLifecycle()
     val playlistInitial by Preferences.PLAYLIST_INITIAL.collectAsStateWithLifecycle()
     val binarySizes by Preferences.BINARY_SIZES.collectAsStateWithLifecycle()
+    val textOutline by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var appIcon by remember { mutableStateOf(AppIcon.current(context)) }
     val language by Preferences.LANGUAGE.collectAsStateWithLifecycle()
@@ -100,6 +107,7 @@ fun UiSettingsScreen(
         iconOnly = iconOnly,
         playlistInitial = playlistInitial,
         binarySizes = binarySizes,
+        textOutline = textOutline,
         appIcon = appIcon,
         onAppIconChange = {
             it.apply(context)
@@ -121,6 +129,7 @@ private fun UiSettingsContent(
     iconOnly: Boolean,
     playlistInitial: Boolean,
     binarySizes: Boolean,
+    textOutline: Int,
     appIcon: AppIcon,
     onAppIconChange: (AppIcon) -> Unit,
     language: Locale?,
@@ -200,6 +209,21 @@ private fun UiSettingsContent(
 
         fontSettings()
 
+        SettingsSection(stringResource(Res.string.setting_header_player))
+        CountSetting(
+            title = stringResource(Res.string.setting_title_text_outline),
+            value = textOutline,
+            range = 0..10,
+            unit = { stringResource(Res.string.stroke_width) },
+            onSelect = { Preferences.PLAYER_TEXT_OUTLINE_WIDTH.update(it) },
+            summary = stringResource(
+                if (textOutline == 0)
+                    Res.string.setting_description_text_outline_off
+                else
+                    Res.string.setting_description_text_outline_on
+            ),
+        )
+
         SettingsSection(stringResource(Res.string.setting_header_launcher))
         ChoiceSetting(
             title = stringResource(Res.string.setting_title_app_icon),
@@ -220,6 +244,7 @@ private fun UiSettingsPreview() = PreviewTheme {
         iconOnly = false,
         playlistInitial = true,
         binarySizes = true,
+        textOutline = 3,
         appIcon = AppIcon.BLACK,
         onAppIconChange = {},
         language = Locale.forLanguageTag("vi"),

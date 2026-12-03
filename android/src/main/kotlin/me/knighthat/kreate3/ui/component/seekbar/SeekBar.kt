@@ -31,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -56,6 +55,7 @@ import me.knighthat.kreate3.playback.SleepTimer
 import me.knighthat.kreate3.playback.SleepTimerAction
 import me.knighthat.kreate3.ui.component.ComponentPreviews
 import me.knighthat.kreate3.ui.component.PinheadThumb
+import me.knighthat.kreate3.ui.component.PlayerText
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.previewItem
@@ -70,7 +70,12 @@ import kotlin.time.Duration
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SeekBar(item: MediaItem, isPlaying: Boolean, controller: PlaybackController) {
+fun SeekBar(
+    item: MediaItem,
+    isPlaying: Boolean,
+    controller: PlaybackController,
+    outlineWidth: Int = 0,
+) {
     var position by remember { mutableLongStateOf(controller.position()) }
     var duration by remember { mutableStateOf(controller.duration()) }
     var dragged by remember { mutableStateOf<Float?>(null) }
@@ -140,13 +145,14 @@ fun SeekBar(item: MediaItem, isPlaying: Boolean, controller: PlaybackController)
         ) {
             val style = MaterialTheme.typography.labelMedium
             val color = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(formatDuration(shown) ?: "0:00", style = style, color = color)
-            Text(
+            PlayerText(formatDuration(shown) ?: "0:00", outlineWidth, color, style)
+            PlayerText(
                 text = total?.let { formatDuration(it - shown)?.let { left -> "-$left" } } ?: "",
-                style = style,
+                outlineWidth = outlineWidth,
                 color = color,
+                style = style,
             )
-            Text(formatDuration(total) ?: "--:--", style = style, color = color)
+            PlayerText(formatDuration(total) ?: "--:--", outlineWidth, color, style)
         }
     }
 }
@@ -234,5 +240,13 @@ private fun SeekBarDisabled() = PreviewTheme {
 private fun SeekBarTenth() = PreviewTheme {
     val song = previewSongs()[1]
     SeekBar(song, isPlaying = false, controller = PreviewController(5000, null))
+}
+
+@ComponentPreviews
+@Composable
+private fun SeekBarOutlined() = PreviewTheme {
+    val song = previewSongs().first()
+    val controller = PreviewController(82_000, 214_000)
+    SeekBar(song, isPlaying = false, controller = controller, outlineWidth = 4)
 }
 //</editor-fold>

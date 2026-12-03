@@ -135,12 +135,15 @@ import me.knighthat.kreate3.composeapp.resources.semantic_shuffle_on
 import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.RepeatMode
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.source.youtube.HEADER_ARTWORK
 import me.knighthat.kreate3.ui.component.Blur
 import me.knighthat.kreate3.ui.component.BlurredCover
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.ItemBadges
 import me.knighthat.kreate3.ui.component.MessageHost
+import me.knighthat.kreate3.ui.component.PlayerText
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.Tooltip
@@ -1046,6 +1049,7 @@ private fun NowPlayingInfo(
 ) {
     val metadata = item.mediaMetadata
     val reaction = rememberSongReaction(item)
+    val outlineWidth by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         ReactionButton(
@@ -1062,7 +1066,8 @@ private fun NowPlayingInfo(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.weight(1f),
         ) {
-            Text(
+            PlayerText(
+                outlineWidth = outlineWidth,
                 text = metadata.title?.toString().orEmpty(),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
@@ -1070,7 +1075,8 @@ private fun NowPlayingInfo(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
+            PlayerText(
+                outlineWidth = outlineWidth,
                 text = (metadata.artist ?: metadata.subtitle)?.toString().orEmpty(),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1097,7 +1103,7 @@ private fun NowPlayingInfo(
         size = BADGE_SIZE,
         modifier = Modifier.overlapBelow(BADGES_OVERLAP),
     )
-    SeekBar(item, isPlaying, controller)
+    SeekBar(item, isPlaying, controller, outlineWidth)
 }
 
 /** The buttons to shuffle, go back, play or pause, skip and repeat, spread across the width. */

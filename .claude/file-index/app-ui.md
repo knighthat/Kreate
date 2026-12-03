@@ -182,6 +182,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `PreviewSamples.kt` (sample data, `previewItem` with album/media type/reaction for badges,
   `PreviewTheme`, `@ScreenPreviews` phone-sized light+dark, `@ComponentPreviews` wrap-content
   light+dark, `previewCover()` a made-up cover drawn as a `Bitmap`).
+- `PlayerText.kt` — `PlayerText`, a full player text outlined while its `outlineWidth` (dp) is
+  above 0 (`OutlinedText` of `:composeApp`).
 - `SecureScreen.kt` — `SecureScreen()`: `FLAG_SECURE` on the activity window while the calling
   screen is composed (no screenshots, recordings or recents preview), counted so overlapping
   screens in a transition don't clear it early, off while `Preferences.SCREENSHOT_CREDENTIALS`

@@ -97,6 +97,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.compose.ui.tooling.preview)
             implementation(libs.androidx.work.runtime)
             implementation(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
@@ -123,6 +124,12 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
     }
+}
+
+dependencies {
+    // Android Studio renders this module's previews with it. The module has no debug variant, so
+    // the apps leave it out of their release builds
+    "androidRuntimeClasspath"(libs.androidx.compose.ui.tooling)
 }
 
 // Robolectric sets up Android's file descriptors through JDK internals
