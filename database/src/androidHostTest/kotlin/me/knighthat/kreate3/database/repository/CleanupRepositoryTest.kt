@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.database.repository
 
 import androidx.room.useReaderConnection
+import androidx.room.useWriterConnection
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest
@@ -38,6 +39,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 internal class CleanupRepositoryTest : DatabaseTest() {
 
@@ -221,6 +223,72 @@ internal class CleanupRepositoryTest : DatabaseTest() {
             result.playlists
         )
         assertEquals(1, ids("SELECT playlist_id FROM user_playlist").size)
+    }
+
+    @Test
+    fun duplicatePlaysGoButTheLongest() = runBlocking {
+        addSong("song")
+        addSong("other")
+        suspend fun play(song: String, seconds: Int, user: String = USER, at: Instant = EPOCH) =
+            database.playbackHistoryDao().insert(
+                PlaybackHistoryEntity(
+                    songId = song,
+                    userId = user,
+                    timeSpent = seconds.seconds,
+                    createdAt = at,
+                )
+            )
+        play("song", 5)
+        val longest = play("song", 9)
+        play("song", 9)
+        val later = play("song", 5, at = EPOCH + 1.seconds)
+        val otherUser = play("song", 5, user = OTHER)
+        val otherSong = play("other", 5)
+
+        val result = repository.cleanUp()
+
+        assertEquals(2, result.duplicatePlays)
+        assertEquals(
+            listOf(longest, later, otherUser, otherSong).map(Long::toString),
+            ids("SELECT id FROM playback_history ORDER BY id"),
+        )
+    }
+
+    @Test
+    fun albumArtistsRepeatingTheTitleAreCleared() = runBlocking {
+        listOf("repeats", "selfTitled", "other", "device").forEach {
+            addAlbum(it, if (it == "device") Origin.LOCAL else Origin.YOUTUBE)
+            database.userAlbumDao().upsert(
+                UserAlbumEntity(
+                    USER,
+                    it,
+                    bookmarkedAt = EPOCH,
+                    createdAt = EPOCH,
+                    updatedAt = EPOCH
+                )
+            )
+        }
+        database.useWriterConnection { connection ->
+            listOf(
+                """UPDATE album SET name = id, artists = '["' || id || '"]'""",
+                """UPDATE album SET artists = '["someone"]' WHERE id = 'other'""",
+            ).forEach { sql -> connection.usePrepared(sql) { it.step() } }
+        }
+        addSong("song", Origin.YOUTUBE)
+        addArtist("selfTitled", Origin.YOUTUBE)
+        database.useWriterConnection { connection ->
+            listOf(
+                "UPDATE song SET album_id = 'selfTitled' WHERE id = 'song'",
+                "UPDATE artist SET name = 'selfTitled' WHERE id = 'selfTitled'",
+                "INSERT INTO song_artist_map (song_id, artist_id) VALUES ('song', 'selfTitled')",
+            ).forEach { sql -> connection.usePrepared(sql) { it.step() } }
+        }
+        keep("song") { it.copy(likedAt = EPOCH) }
+
+        val result = repository.cleanUp()
+
+        assertEquals(1, result.albumArtists)
+        assertEquals(listOf("repeats"), ids("SELECT id FROM album WHERE artists IS NULL"))
     }
 
     @Test

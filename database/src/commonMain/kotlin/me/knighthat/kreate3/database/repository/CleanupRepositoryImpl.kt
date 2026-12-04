@@ -33,6 +33,9 @@ internal class CleanupRepositoryImpl(
 
     override suspend fun cleanUp(): CleanupRepository.Result {
         val result = database.inTransaction {
+            val duplicatePlays = dao.deleteDuplicatePlays()
+            // Before the unused songs and artists go, they tell the self-titled albums apart
+            val albumArtists = dao.clearTitleAsAlbumArtists()
             // Library rows first, the songs, albums and artists they leave unused go after
             val librarySongs = dao.deleteUnusedUserSongs()
             val libraryAlbums = dao.deleteUnusedUserAlbums()
@@ -50,6 +53,8 @@ internal class CleanupRepositoryImpl(
                 songs = songs,
                 albums = dao.deleteUnusedAlbums(),
                 artists = dao.deleteUnusedArtists(),
+                duplicatePlays = duplicatePlays,
+                albumArtists = albumArtists,
             )
         }
         // Outside a transaction, SQLite can't compact inside one

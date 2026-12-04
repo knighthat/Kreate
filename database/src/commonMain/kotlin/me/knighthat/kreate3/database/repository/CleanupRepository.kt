@@ -28,7 +28,7 @@ interface CleanupRepository {
     /** A playlist [cleanUp] deleted, the owner of its picture deletes the file. */
     data class RemovedPlaylist(val userId: String, val playlistId: Long, val thumbnail: Uri?)
 
-    /** What [cleanUp] deleted, by kind. */
+    /** What [cleanUp] deleted or cleared, by kind. */
     data class Result(
         val librarySongs: Int,
         val libraryAlbums: Int,
@@ -37,10 +37,12 @@ interface CleanupRepository {
         val songs: Int,
         val albums: Int,
         val artists: Int,
+        val duplicatePlays: Int,
+        val albumArtists: Int,
     ) {
         val isEmpty: Boolean
             get() = librarySongs + libraryAlbums + libraryArtists + playlists.size +
-                    songs + albums + artists == 0
+                    songs + albums + artists + duplicatePlays + albumArtists == 0
     }
 
     /**
@@ -48,7 +50,9 @@ interface CleanupRepository {
      * played and have in none of their playlists; of albums and artists they changed nothing of
      * (no bookmark or follow either); playlists without songs. Then songs, albums and artists
      * nobody keeps anymore (in a library, a playlist, a saved queue or the plays; songs with
-     * lyrics imported from a file stay). Device songs, albums and artists are left to the
+     * lyrics imported from a file stay). Also plays recorded more than once for the same user,
+     * song and time (the longest stays), and album artists that only repeat the album's title
+     * (self-titled albums keep theirs). Device songs, albums and artists are left to the
      * library scan. The file is compacted after, giving the room back.
      */
     suspend fun cleanUp(): Result

@@ -297,7 +297,7 @@
     <string name="setting_title_clear_search_history">Clear search history</string>
     <string name="setting_title_clear_listening_history">Clear listening history</string>
     <string name="setting_title_clean_up_database">Clean up database</string>
-    <string name="setting_description_clean_up_database">Remove songs, albums, artists and empty playlists nothing uses</string>
+    <string name="setting_description_clean_up_database">Remove unused songs, albums, artists, empty playlists and duplicates</string>
     <!-- Settings header of the app's own updates, in the builds that update themselves -->
     <string name="setting_header_updates">Updates</string>
     <string name="setting_title_auto_update_mode">Auto update mode</string>

@@ -48,7 +48,8 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   shared value; songs with `unavailable_since` hidden).
 - dao/ — one DAO per table (internal). `UserPlaylistDao.kt` also has `UserPlaylistRow` (a
   playlist + its `covers` JSON, for `PlaylistRepository.all`). `CleanupDao.kt` has no table of its
-  own: deletes unused rows of every user for `CleanupRepository` (`EmptyPlaylistRow`).
+  own: deletes unused rows of every user, duplicate plays and album artists repeating the title for
+  `CleanupRepository` (`EmptyPlaylistRow`).
 - model/ — public models mirroring entities/views (`Origin`/`LyricsSync` now come from `:model`);
   `ReleaseType.kt` (album/EP/single, read from the source, never stored); `SongClip.kt` (the part of
   a song the user has it play, `user_song.clip_start_ms`/`clip_end_ms`,

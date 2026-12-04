@@ -96,6 +96,47 @@ internal interface CleanupDao {
     )
     suspend fun deleteUnusedUserArtists(): Int
 
+    /**
+     * Plays of a user, song and time that is recorded more than once, but for the one listened
+     * the longest (the first of them on a tie).
+     */
+    @Query(
+        """
+        DELETE FROM playback_history
+        WHERE EXISTS (
+            SELECT 1 FROM playback_history o
+            WHERE o.user_id = playback_history.user_id
+              AND o.song_id = playback_history.song_id
+              AND o.created_at = playback_history.created_at
+              AND (o.time_spent > playback_history.time_spent
+                  OR (o.time_spent = playback_history.time_spent AND o.id < playback_history.id))
+        )
+        """
+    )
+    suspend fun deleteDuplicatePlays(): Int
+
+    /**
+     * Clears the artists of albums that only repeat the title, unless a song on the album is by
+     * an artist of that name, like on a self-titled album. Artists a user typed (`user_album`)
+     * and device albums are left alone.
+     */
+    @Query(
+        """
+        UPDATE album SET artists = NULL
+        WHERE origin != 'LOCAL'
+          AND json_array_length(artists) = 1
+          AND json_extract(artists, '$[0]') = name
+          AND NOT EXISTS (
+              SELECT 1 FROM song s
+              JOIN song_artist_map m ON m.song_id = s.id
+              JOIN artist ar ON ar.id = m.artist_id
+              WHERE s.album_id = album.id
+                AND ar.name = album.name
+          )
+        """
+    )
+    suspend fun clearTitleAsAlbumArtists(): Int
+
     @Query(
         """
         SELECT playlist_id, user_id, thumbnail FROM user_playlist
