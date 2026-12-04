@@ -169,6 +169,16 @@ class JellyfinClientTest {
     }
 
     @Test
+    fun anAddressThatCantBeReadIsAFailureNotACrash() {
+        val client = client(FakeSettings(url = "http://media.example.com:8096st:8443"))
+
+        assertThrows(JellyfinException.Unreachable::class.java) {
+            runBlocking { client.signIn("me", "") }
+        }
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test
     fun addressesForThePlayerAndCovers() = runBlocking {
         val client = client()
 

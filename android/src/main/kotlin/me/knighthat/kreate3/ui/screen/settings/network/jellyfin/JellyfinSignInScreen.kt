@@ -50,6 +50,7 @@ import me.knighthat.kreate3.composeapp.resources.dialog_title_sign_out
 import me.knighthat.kreate3.composeapp.resources.screen_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_host
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_url_scheme
+import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_untrusted_certificate
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_wrong_credentials
 import me.knighthat.kreate3.composeapp.resources.setting_title_password
 import me.knighthat.kreate3.composeapp.resources.setting_title_server_address
@@ -101,10 +102,18 @@ fun JellyfinSignInScreen(
         username = username,
         signingIn = signingIn,
         failure = failure?.let {
-            if (it is ServerCheck.Rejected && it.code == 401)
-                stringResource(Res.string.setting_description_sign_in_status_wrong_credentials)
-            else
-                it.jellyfinSummary()
+            when {
+                it is ServerCheck.Rejected && it.code == 401 ->
+                    stringResource(Res.string.setting_description_sign_in_status_wrong_credentials)
+
+                // The server's row says "below", the switch isn't on this screen
+                it is ServerCheck.UntrustedCertificate -> stringResource(
+                    Res.string.setting_description_sign_in_status_untrusted_certificate,
+                    stringResource(Res.string.source_jellyfin),
+                )
+
+                else -> it.jellyfinSummary()
+            }
         },
         onSignIn = { address, user, password -> viewModel.signIn(address, user, password, onBack) },
         onSignOut = {

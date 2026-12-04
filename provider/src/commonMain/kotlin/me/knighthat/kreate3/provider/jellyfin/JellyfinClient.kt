@@ -286,9 +286,10 @@ class JellyfinClient(
         query: List<Pair<String, String>> = emptyList(),
         body: String? = null,
     ): JsonObject = withContext(Dispatchers.Default) {
-        val address = urlOf(base, path, query)
         val self = device()
         val (status, text) = try {
+            // Inside: an address the user mistyped, like a port that isn't a number, throws here
+            val address = urlOf(base, path, query)
             val response =
                 if (body == null)
                     client().get(address) { authorize(self, token) }

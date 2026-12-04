@@ -163,7 +163,7 @@
     <string name="snackbar_search_history_not_cleared">Couldn't clear search history</string>
     <string name="snackbar_listening_history_cleared">Listening history cleared</string>
     <string name="snackbar_listening_history_not_cleared">Couldn't clear listening history</string>
-    <string name="snackbar_database_cleaned_up">Unused data removed</string>
+    <string name="snackbar_database_cleaned_up">Database cleaned up</string>
     <string name="snackbar_database_nothing_to_clean_up">Nothing to clean up</string>
     <string name="snackbar_database_not_cleaned_up">Couldn't clean up the database</string>
     <string name="error_file_unavailable">storage is full or unavailable</string>
