@@ -118,9 +118,9 @@ import me.knighthat.kreate3.ui.screen.settings.NumberSetting
 import me.knighthat.kreate3.ui.screen.settings.PercentSetting
 import me.knighthat.kreate3.ui.screen.settings.SecondSetting
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
+import me.knighthat.kreate3.ui.screen.settings.SettingsNote
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
-import me.knighthat.kreate3.ui.screen.settings.SettingsSummary
 import me.knighthat.kreate3.ui.screen.settings.SliderSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.update.AppUpdater
@@ -457,7 +457,7 @@ private fun GeneralSettingsContent(
 
         SettingsSection(stringResource(Res.string.setting_header_logging))
         if (!appWide && defaultProfileName != null)
-            SettingsSummary(
+            SettingsNote(
                 stringResource(
                     R.string.setting_description_default_profile_only,
                     stringResource(Res.string.quoted, defaultProfileName)

@@ -162,6 +162,21 @@ fun SettingsSection(title: String) =
     )
 
 /**
+ * A line about a whole group of settings, under its [SettingsSection]. It looks like a row's
+ * summary and lines up with the rows.
+ */
+@Composable
+fun SettingsNote(text: String) =
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    )
+
+/**
  * One row of a settings page: the [title], what it is set to or does as [summary], and [onClick]
  * for what a tap does. [trailing] sits at the end of the row. The title keeps to one line and the
  * summary to two, see [SettingsSummary].

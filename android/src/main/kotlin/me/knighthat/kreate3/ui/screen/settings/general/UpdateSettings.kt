@@ -43,8 +43,8 @@ import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.DISABLED_ALPHA
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
+import me.knighthat.kreate3.ui.screen.settings.SettingsNote
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
-import me.knighthat.kreate3.ui.screen.settings.SettingsSummary
 import me.knighthat.kreate3.update.AppUpdater
 import me.knighthat.kreate3.update.UpdateState
 import org.jetbrains.compose.resources.stringResource
@@ -141,7 +141,7 @@ internal fun UpdateSettings(
 ) {
     SettingsSection(stringResource(Res.string.setting_header_updates))
     if (!appWide && defaultProfileName != null)
-        SettingsSummary(
+        SettingsNote(
             stringResource(
                 R.string.setting_description_default_profile_only,
                 stringResource(R.string.quoted, defaultProfileName)
