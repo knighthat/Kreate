@@ -35,6 +35,7 @@ import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.model.SongFormat
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.ServerStream
 import me.knighthat.kreate3.provider.youtube.YouTubeException
@@ -144,6 +145,7 @@ fun MediaItem.withSongUri(): MediaItem? {
  * [OpenSubsonicProvider.stream]
  * @param answered runs once the server answered a stream of a song whose format it didn't say
  * before, with the media type it answered, like [SongFormatRecorder.recordAnswered]
+ * @param isOff whether the source of an origin is switched off now, see [requireOn]
  */
 @OptIn(UnstableApi::class)
 class DataSourceResolver internal constructor(
@@ -164,12 +166,14 @@ class DataSourceResolver internal constructor(
                 ?.let { ServerStream(it, null, null) }
         },
     private val answered: suspend (QueuedSong, ServerStream, String?) -> Unit = { _, _, _ -> },
+    private val isOff: (Origin) -> Boolean = { false },
 ) : ResolvingDataSource.Resolver {
 
     constructor(
         providers: Providers,
         youTube: YouTubeProvider,
         openSubsonic: OpenSubsonicProvider,
+        jellyfin: JellyfinProvider,
         formats: SongFormatRecorder,
         caches: SongCaches,
         quality: suspend (Origin) -> StreamQuality,
@@ -183,6 +187,13 @@ class DataSourceResolver internal constructor(
         quality,
         openSubsonic::stream,
         formats::recordAnswered,
+        { origin ->
+            when (origin) {
+                Origin.OPEN_SUBSONIC -> openSubsonic.serverUrl == null
+                Origin.JELLYFIN -> jellyfin.serverUrl == null
+                Origin.YOUTUBE, Origin.LOCAL -> false
+            }
+        },
     )
 
     /** What is known of YouTube songs, the least recently read first. */
@@ -228,6 +239,9 @@ class DataSourceResolver internal constructor(
             "Resolving ${song.origin} ${song.id} from ${dataSpec.position}, copy ${song.quality}"
         }
 
+        // An address found earlier is not read once its source is off
+        requireOn(song.origin)
+
         if (song.origin == Origin.YOUTUBE) {
             val stream = streamOf(song, dataSpec.position)
             return dataSpec.buildUpon()
@@ -248,6 +262,15 @@ class DataSourceResolver internal constructor(
             ?: throw unavailable(song.origin)
         runBlocking { beforeRead(song, null) }
         return dataSpec.buildUpon().setUri(uri.toString()).setCustomData(song).build()
+    }
+
+    /**
+     * Nothing contacts a server that is switched off, an address given while it was on neither.
+     *
+     * @throws DataSourceException when the source of [origin] is off
+     */
+    fun requireOn(origin: Origin) {
+        if (isOff(origin)) throw unavailable(origin)
     }
 
     /**

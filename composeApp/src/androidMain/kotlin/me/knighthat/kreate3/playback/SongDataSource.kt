@@ -74,9 +74,10 @@ fun songDataSourceFactory(
     copies: CacheCopies,
     directPlay: () -> Boolean = { Preferences.OPEN_SUBSONIC_DIRECT_PLAY.value },
     jellyfin: Call.Factory = client,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ): DataSource.Factory {
     val network = streamDataSourceFactory(
-        context, client, openSubsonic, youTube, jellyfin, resolver, caches::lengthen
+        context, client, openSubsonic, youTube, jellyfin, resolver, caches::lengthen, now = now
     )
 
     // Read only, downloads are written by the downloader: any write would throw
@@ -187,6 +188,7 @@ private fun streamDataSourceFactory(
     resolver: DataSourceResolver,
     sized: (key: String, length: Long) -> Unit = { _, _ -> },
     tellsGuess: Boolean = true,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ): DataSource.Factory {
     val app = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(client))
     val server = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(openSubsonic))
@@ -202,6 +204,7 @@ private fun streamDataSourceFactory(
                 resolver = resolver,
                 sized = sized,
                 tellsGuess = tellsGuess,
+                now = now,
             )
         },
         resolver,
@@ -396,6 +399,8 @@ private class StreamDataSource(
      * [source] opened with.
      */
     private fun openAgain(source: DataSource, spec: DataSpec): Long {
+        // The address was found before, its source may be switched off by now
+        (spec.customData as? QueuedSong)?.let { resolver.requireOn(it.origin) }
         source.close()
         return open(source, spec.subrange(bytesRead), spec.customData as? QueuedSong)
     }

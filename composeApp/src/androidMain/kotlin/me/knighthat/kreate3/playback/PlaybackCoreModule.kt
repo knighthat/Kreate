@@ -67,6 +67,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
             get<Providers>(),
             youTube,
             get<OpenSubsonicProvider>(),
+            get<JellyfinProvider>(),
             get<SongFormatRecorder>(),
             get<SongCaches>(),
             { origin -> context.streamQuality(origin, youTube) },
