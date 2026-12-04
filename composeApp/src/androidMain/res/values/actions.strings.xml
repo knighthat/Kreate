@@ -24,6 +24,8 @@
     <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
     <string name="action_cancel">Cancel</string>
     <string name="action_close">Close</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_export">Export</string>
     <string name="action_retry">Retry</string>
     <string name="action_show_matches">Show matches</string>
     <string name="action_view_on">View on %1$s</string>

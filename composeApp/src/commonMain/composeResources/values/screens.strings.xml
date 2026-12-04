@@ -130,8 +130,6 @@
     <string name="screen_download_queue_status_nothing">Nothing is being downloaded</string>
     <string name="screen_player_status_timer_on_hold_song_end">On hold, until the song ends</string>
     <string name="screen_player_status_timer_song_end">Pauses when the song ends</string>
-    <string name="screen_crash_hint">Something went wrong. Share the log below when you report it.</string>
-    <string name="screen_crash_status_no_log">The crash log could not be read.</string>
     <string name="screen_title_new_playlist">New playlist</string>
     <string name="screen_title_edit_playlist">Edit playlist</string>
     <string name="screen_edit_hint_artists">One artist per line</string>

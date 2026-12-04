@@ -88,4 +88,6 @@
     <string name="screen_title_edit_artist">Edit artist</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it) -->
     <string name="screen_old_app_downloads_status_failed">Couldn\'t load the rest of the songs from %1$s.</string>
+    <string name="screen_crash_hint">Something went wrong. Share the log below when you report it.</string>
+    <string name="screen_crash_status_no_log">The crash log could not be read.</string>
 </resources>

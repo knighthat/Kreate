@@ -68,24 +68,19 @@ import androidx.compose.ui.unit.sp
 import me.knighthat.kreate3.AppLanguage
 import me.knighthat.kreate3.KreateActivity
 import me.knighthat.kreate3.R
-import me.knighthat.kreate3.composeapp.resources.Res
-import me.knighthat.kreate3.composeapp.resources.action_copy
-import me.knighthat.kreate3.composeapp.resources.action_export
-import me.knighthat.kreate3.composeapp.resources.screen_crash_hint
-import me.knighthat.kreate3.composeapp.resources.screen_crash_status_no_log
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import me.knighthat.kreate3.utils.IS_ANDROID_13_AND_UP
 import okio.FileSystem
 import okio.Path.Companion.toPath
-import org.jetbrains.compose.resources.stringResource
 import kotlin.system.exitProcess
 
 /**
  * Shown after a crash, see [CrashHandler]. Runs in its own process (`:crash`), so it works
  * whatever state the app's died in, and touches neither Koin nor the settings: the theme follows
- * the system, the text is the crash log it is given.
+ * the system, the text is the crash log it is given. Its own texts are Android resources:
+ * compose resources have no context in this process and throw.
  */
 class CrashActivity : ComponentActivity() {
 
@@ -205,7 +200,7 @@ private fun CrashContent(
                     .align(Alignment.CenterHorizontally),
             )
             Text(
-                stringResource(Res.string.screen_crash_hint),
+                stringResource(R.string.screen_crash_hint),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
@@ -216,7 +211,7 @@ private fun CrashContent(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     Text(
-                        log.ifEmpty { stringResource(Res.string.screen_crash_status_no_log) },
+                        log.ifEmpty { stringResource(R.string.screen_crash_status_no_log) },
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         lineHeight = 14.sp,
@@ -231,10 +226,10 @@ private fun CrashContent(
 
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onCopy, Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.action_copy), maxLines = 1)
+                    Text(stringResource(R.string.action_copy), maxLines = 1)
                 }
                 OutlinedButton(onExport, Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.action_export), maxLines = 1)
+                    Text(stringResource(R.string.action_export), maxLines = 1)
                 }
             }
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
