@@ -64,7 +64,7 @@ class JellyfinClient(
     private val client: suspend () -> HttpClient,
     private val json: Json,
     private val settings: JellyfinSettings,
-    private val device: JellyfinDevice,
+    private val device: suspend () -> JellyfinDevice,
 ) {
 
     /** Address of the server without a trailing `/`, `null` while off or not set. */
@@ -229,7 +229,7 @@ class JellyfinClient(
             .apply { query.forEach { (name, value) -> parameters.append(name, value) } }
             .buildString()
 
-    private fun HttpRequestBuilder.authorize(token: String?) {
+    private fun HttpRequestBuilder.authorize(device: JellyfinDevice, token: String?) {
         val values = buildList {
             add("Client" to CLIENT_NAME)
             add("Device" to device.name)
@@ -256,13 +256,14 @@ class JellyfinClient(
         body: String? = null,
     ): JsonObject = withContext(Dispatchers.Default) {
         val address = urlOf(base, path, query)
+        val self = device()
         val (status, text) = try {
             val response =
                 if (body == null)
-                    client().get(address) { authorize(token) }
+                    client().get(address) { authorize(self, token) }
                 else
                     client().post(address) {
-                        authorize(token)
+                        authorize(self, token)
                         setBody(TextContent(body, ContentType.Application.Json))
                     }
             response.status to response.bodyAsText()

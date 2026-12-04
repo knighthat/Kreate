@@ -22,13 +22,13 @@ import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
-import me.knighthat.kreate3.provider.SourceProxy
+import me.knighthat.kreate3.provider.ServerConnection
 import me.knighthat.kreate3.provider.sourceProxy
 
 /**
  * What the user set up for the server, read at the time of each request so a change applies at once.
  */
-interface OpenSubsonicSettings {
+interface OpenSubsonicSettings : ServerConnection {
 
     /** Nothing may contact the server while this is `false`, whatever else is set. */
     val enabled: Boolean
@@ -46,18 +46,6 @@ interface OpenSubsonicSettings {
 
     /** Waits for the saved API key to be read, see [Secrets]. */
     suspend fun apiKey(): String
-
-    /** Whether a server with a self-signed certificate may be trusted, see [CertificatePin]. */
-    val allowSelfSigned: Boolean
-
-    /** The self-signed certificate trusted for the server, `null` when none is. */
-    val pinnedCertificate: CertificatePin?
-
-    /** Trusts [pin] from now on, `null` forgets the trusted certificate. */
-    fun pin(pin: CertificatePin?)
-
-    /** The proxy every request to the server goes through, waits for its sign in to be read. */
-    suspend fun proxy(): SourceProxy = SourceProxy.Off
 }
 
 /**

@@ -34,10 +34,13 @@ package:
   saves a song reaction, sends it, takes it back on failure; keeps a liked-songs pull that
   overlapped one from being stored; `isLike`/`isDislike`).
 - local/`LocalProvider.kt` — reads device songs back from DB.
+- `ServerConnection.kt` (how to reach a server the user set up: self-signed trust, proxy).
 - jellyfin/ (not wired to the app yet) — `JellyfinClient.kt` (HTTP API: server version, sign in,
   songs/albums, album artists, stream and picture addresses; `JellyfinType`),
   `JellyfinSettings.kt` (interface, `JellyfinSession`, `JellyfinDevice`), `JellyfinItem.kt`
-  (`JellyfinItem` and its JSON reading, `JellyfinPage`), `JellyfinException.kt`.
+  (`JellyfinItem` and its JSON reading, `JellyfinPage`), `JellyfinException.kt`; the profile's
+  settings are `ProfileJellyfinSettings`, and `JellyfinClients.kt` (androidMain and jvmMain) makes the
+  client, on `OpenSubsonicClients`.
 - opensubsonic/ — `OpenSubsonicProvider.kt` (API client: ping, auth check, library, details, shares,
   cover URLs, `stream(id, quality)` via transcode decision or maxBitRate, `extensions()`; gated by
   `OPEN_SUBSONIC_ENABLED` — `.claude/rules/sources.md`), `OpenSubsonicLibrary.kt` (starred-song

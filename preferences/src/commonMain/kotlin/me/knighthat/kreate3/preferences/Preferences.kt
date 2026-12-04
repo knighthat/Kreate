@@ -388,6 +388,36 @@ object Preferences : KoinComponent {
     val OPEN_SUBSONIC_PROXY_PORT by lazy { int("open_subsonic_proxy_port", 0) }
 
     /**
+     * Whether the Jellyfin server is in use. Off by default. While it is off nothing may contact
+     * the server, check it before every request.
+     */
+    val JELLYFIN_ENABLED by lazy { boolean("jellyfin_enabled", false) }
+
+    /** Address of the Jellyfin server, with the base path it is served under. */
+    val JELLYFIN_URL by lazy { string("jellyfin_url", "") }
+
+    /** Like [OPEN_SUBSONIC_ALLOW_SELF_SIGNED], for the Jellyfin server. */
+    val JELLYFIN_ALLOW_SELF_SIGNED by lazy { boolean("jellyfin_allow_self_signed", false) }
+
+    /** Like [OPEN_SUBSONIC_CERTIFICATE_HOST], for [JELLYFIN_ALLOW_SELF_SIGNED]. */
+    val JELLYFIN_CERTIFICATE_HOST by lazy { string("jellyfin_certificate_host", "") }
+
+    /** Like [OPEN_SUBSONIC_CERTIFICATE_SHA256], for [JELLYFIN_ALLOW_SELF_SIGNED]. */
+    val JELLYFIN_CERTIFICATE_SHA256 by lazy { string("jellyfin_certificate_sha256", "") }
+
+    /** Like [OPEN_SUBSONIC_PROXY_ENABLED], for the Jellyfin server. */
+    val JELLYFIN_PROXY_ENABLED by lazy { boolean("jellyfin_proxy_enabled", false) }
+
+    /** Like [YOUTUBE_PROXY_TYPE], for [JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_TYPE by lazy { enum("jellyfin_proxy_type", ProxyType.HTTP) }
+
+    /** Like [YOUTUBE_PROXY_HOST], for [JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_HOST by lazy { string("jellyfin_proxy_host", "") }
+
+    /** Like [YOUTUBE_PROXY_PORT], for [JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_PORT by lazy { int("jellyfin_proxy_port", 0) }
+
+    /**
      * Whether the YouTube account is in use. Off by default.
      *
      * While it is off every request to YouTube is sent signed out, whatever session is saved:

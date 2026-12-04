@@ -28,6 +28,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.provider.opensubsonic.CertificatePin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -45,7 +46,12 @@ class JellyfinClientTest {
         var saved: JellyfinSession? = JellyfinSession("user1", "token1"),
     ) : JellyfinSettings {
 
+        override val allowSelfSigned = false
+        override val pinnedCertificate: CertificatePin? = null
+
         override suspend fun session() = saved
+
+        override fun pin(pin: CertificatePin?) = Unit
     }
 
     private val requests = mutableListOf<HttpRequestData>()
@@ -60,7 +66,7 @@ class JellyfinClientTest {
             respond(answer(), status)
         }
         val http = HttpClient(engine)
-        return JellyfinClient({ http }, Json, settings, JellyfinDevice("Pixel \"6\"", "d1", "1.0"))
+        return JellyfinClient({ http }, Json, settings) { JellyfinDevice("Pixel \"6\"", "d1", "1.0") }
     }
 
     @Test

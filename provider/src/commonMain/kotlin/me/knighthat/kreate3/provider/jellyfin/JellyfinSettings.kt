@@ -18,11 +18,18 @@
 
 package me.knighthat.kreate3.provider.jellyfin
 
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.Secrets
+import me.knighthat.kreate3.provider.ServerConnection
+import me.knighthat.kreate3.provider.opensubsonic.CertificatePin
+import me.knighthat.kreate3.provider.sourceProxy
+import kotlin.uuid.Uuid
+
 /**
  * What a [JellyfinClient] needs to know, read at the time of each request so a change applies at
  * once.
  */
-interface JellyfinSettings {
+interface JellyfinSettings : ServerConnection {
 
     /** Nothing may contact the server while this is `false`, whatever else is set. */
     val enabled: Boolean
@@ -32,6 +39,55 @@ interface JellyfinSettings {
 
     /** The saved sign in, `null` when nobody is signed in. */
     suspend fun session(): JellyfinSession?
+}
+
+/**
+ * The settings of the active profile.
+ */
+internal object ProfileJellyfinSettings : JellyfinSettings {
+
+    override val enabled get() = Preferences.JELLYFIN_ENABLED.value
+    override val url get() = Preferences.JELLYFIN_URL.value
+    override val allowSelfSigned get() = Preferences.JELLYFIN_ALLOW_SELF_SIGNED.value
+
+    override val pinnedCertificate: CertificatePin?
+        get() {
+            val host = Preferences.JELLYFIN_CERTIFICATE_HOST.value
+            val fingerprint = Preferences.JELLYFIN_CERTIFICATE_SHA256.value
+            return if (host.isEmpty() || fingerprint.isEmpty())
+                null
+            else
+                CertificatePin(host, fingerprint)
+        }
+
+    override suspend fun session(): JellyfinSession? {
+        val userId = Secrets.JELLYFIN_USER_ID.current()
+        val token = Secrets.JELLYFIN_TOKEN.current()
+        return if (userId.isEmpty() || token.isEmpty())
+            null
+        else
+            JellyfinSession(userId, token)
+    }
+
+    override fun pin(pin: CertificatePin?) {
+        Preferences.JELLYFIN_CERTIFICATE_HOST.update(pin?.host.orEmpty())
+        Preferences.JELLYFIN_CERTIFICATE_SHA256.update(pin?.fingerprint.orEmpty())
+    }
+
+    override suspend fun proxy() = sourceProxy(
+        Preferences.JELLYFIN_PROXY_ENABLED,
+        Preferences.JELLYFIN_PROXY_TYPE,
+        Preferences.JELLYFIN_PROXY_HOST,
+        Preferences.JELLYFIN_PROXY_PORT,
+        Secrets.JELLYFIN_PROXY_USERNAME,
+        Secrets.JELLYFIN_PROXY_PASSWORD,
+    )
+
+    /** The device id of the profile, made and kept the first time it is asked for. */
+    suspend fun deviceId(): String =
+        Secrets.JELLYFIN_DEVICE_ID.current().ifEmpty {
+            Uuid.random().toString().also { Secrets.JELLYFIN_DEVICE_ID.update(it) }
+        }
 }
 
 /**
