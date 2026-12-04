@@ -236,6 +236,8 @@ settings, playback and the player screen are built.
   `OPEN_SUBSONIC_ENABLED` on. No sign out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.
+- `src/debug/res/xml/network_security_config.xml` — debug builds' copy of `:composeApp`'s, also
+  allowing plain HTTP to `10.0.2.2` (local test servers).
 - `res/` — `home`, `explore`, `account_circle`, player icons (`pause`, `skip_previous`,
   `skip_next`, `fast_rewind`, `fast_forward`, `lyrics`) and `semantic_rewind`,
   `semantic_fast_forward`, `semantic_now_playing` (`semantics.strings.xml`), `tab_*` and
