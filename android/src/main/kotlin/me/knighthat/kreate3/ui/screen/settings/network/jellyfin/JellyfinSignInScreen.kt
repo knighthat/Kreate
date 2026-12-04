@@ -191,7 +191,11 @@ private fun JellyfinSignInContent(
                 Text(stringResource(Res.string.action_sign_out))
             }
             TextButton(
-                onClick = { onSignIn(cleanUrl, shownUsername.trim(), password) },
+                onClick = {
+                    // A new address forgets the saved username before the server answers
+                    typedUsername = shownUsername
+                    onSignIn(cleanUrl, shownUsername.trim(), password)
+                },
                 enabled = canSignIn,
             ) {
                 Text(
