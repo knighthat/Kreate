@@ -21,7 +21,8 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
   (`stagedOpenSubsonicProvider`) to find a self-signed certificate before anything is saved.
 - Jellyfin is gated the same way by `Preferences.JELLYFIN_ENABLED`. Only a token is kept, never the
   password, and a new server address forgets it before anything is sent there. Stream addresses
-  carry the token (`ApiKey`): never store or log them. Not offered yet: favorites sync, server
+  carry the token (`ApiKey`): never store or log them, and read none (kept, paused or seeked) once
+  the source is off (`DataSourceResolver.requireOn`, OpenSubsonic too). Radio is the instant mix. Not offered yet: favorites sync, server
   playlists, transcoding, play reporting, TV, Android Auto, voice search.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**

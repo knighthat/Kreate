@@ -134,6 +134,16 @@ class JellyfinClientTest {
     }
 
     @Test
+    fun aRadioAsksForTheSongsInstantMix() = runBlocking {
+        client().instantMix("379a", limit = 20)
+
+        val url = requests.single().url
+        assertEquals("/jellyfin/Items/379a/InstantMix", url.encodedPath)
+        assertEquals("user1", url.parameters["userId"])
+        assertEquals("20", url.parameters["Limit"])
+    }
+
+    @Test
     fun songsAreRead() = runBlocking {
         val page = client(answer = { SONGS }).items(JellyfinType.SONG)!!
 

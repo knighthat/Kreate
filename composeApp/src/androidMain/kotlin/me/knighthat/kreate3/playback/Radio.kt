@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.withoutDisliked
@@ -42,6 +43,7 @@ const val RADIO_SIZE = 30
 class Radio(
     private val songs: UserSongRepository,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
     private val youTube: YouTubeProvider,
 ) {
 
@@ -84,7 +86,7 @@ class Radio(
         val found = when (origin) {
             Origin.LOCAL -> songs.similar(id, limit).mapNotNull { it.toMediaItem() }
 
-            Origin.JELLYFIN -> emptyList()
+            Origin.JELLYFIN -> jellyfin.similarSongs(id, limit).map { it.toLiveMediaItem() }
 
             Origin.OPEN_SUBSONIC ->
                 openSubsonic.similarSongs(id, limit)?.map { it.toLiveMediaItem() }.orEmpty()

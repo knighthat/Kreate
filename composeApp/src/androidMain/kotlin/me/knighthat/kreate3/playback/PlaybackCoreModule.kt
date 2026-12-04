@@ -77,7 +77,14 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
     single { SongClips(get<UserSongRepository>(), get<CoroutineScope>()) }
 
     single { QueueContinuationState() }
-    single { Radio(get<UserSongRepository>(), get<OpenSubsonicProvider>(), get<YouTubeProvider>()) }
+    single {
+        Radio(
+            get<UserSongRepository>(),
+            get<OpenSubsonicProvider>(),
+            get<JellyfinProvider>(),
+            get<YouTubeProvider>(),
+        )
+    }
 
     single {
         PlaybackControllerImpl(

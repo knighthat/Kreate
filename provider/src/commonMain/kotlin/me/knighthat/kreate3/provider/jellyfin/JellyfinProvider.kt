@@ -107,6 +107,10 @@ class JellyfinProvider(
         return list(page) { it.toAlbum(client::imageUrl) }
     }
 
+    /** Songs like [songId] for a radio, it may be among them. */
+    suspend fun similarSongs(songId: String, limit: Int): List<RemoteSong> =
+        list(client.instantMix(songId, limit)) { it.toRemoteSong(client::imageUrl) }.items
+
     /** The artists who have albums. */
     suspend fun findArtists(
         search: String? = null,

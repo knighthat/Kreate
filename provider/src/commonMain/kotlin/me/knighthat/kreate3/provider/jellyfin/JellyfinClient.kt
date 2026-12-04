@@ -162,6 +162,26 @@ class JellyfinClient(
     }
 
     /**
+     * Songs like [songId], the server's instant mix.
+     *
+     * @return `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun instantMix(songId: String, limit: Int): JellyfinPage? {
+        val url = serverUrl ?: return null
+        val session = settings.session() ?: return null
+        val parameters = listOf(
+            "userId" to session.userId,
+            "Fields" to SONG_FIELDS,
+            "Limit" to limit.toString(),
+        )
+
+        return pageOf(
+            answerOf(url, listOf("Items", songId, "InstantMix"), session.token, parameters)
+        )
+    }
+
+    /**
      * The artists who have albums.
      *
      * @return `null` while the server is off or signed out
