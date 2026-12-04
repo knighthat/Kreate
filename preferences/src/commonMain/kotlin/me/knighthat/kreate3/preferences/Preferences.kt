@@ -21,6 +21,7 @@ package me.knighthat.kreate3.preferences
 import kotlinx.coroutines.flow.Flow
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.ContrastLevel
+import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.PlaybackLogin
@@ -592,6 +593,22 @@ object Preferences : KoinComponent {
      * `PlaybackModule` reads it when the player is made, a change applies to the next player.
      */
     val PLAYBACK_KEEP_PLAYED by lazy { boolean("playback_keep_played", false) }
+
+    /**
+     * What a new player repeats, [DefaultRepeat.OFF] by default. [DefaultRepeat.ONE] and
+     * [PLAYBACK_DEFAULT_SHUFFLE] exclude each other. `PlayerModes` gives it to each new player.
+     */
+    val PLAYBACK_DEFAULT_REPEAT by lazy { enum("playback_default_repeat", DefaultRepeat.OFF) }
+
+    /** Whether a new player shuffles, off by default, see [PLAYBACK_DEFAULT_REPEAT]. */
+    val PLAYBACK_DEFAULT_SHUFFLE by lazy { boolean("playback_default_shuffle", false) }
+
+    /**
+     * Saves repeat and shuffle changed while playing as [PLAYBACK_DEFAULT_REPEAT] and
+     * [PLAYBACK_DEFAULT_SHUFFLE], off by default: a change then lasts as long as its player.
+     * Quick actions turning both off are never saved.
+     */
+    val PLAYBACK_REMEMBER_MODES by lazy { boolean("playback_remember_modes", false) }
 
     /**
      * Keeps the queue in the database, with where the song playing was, and puts it back in the

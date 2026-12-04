@@ -48,6 +48,16 @@ class KreatePlayer(
 
     private val placement = NextPlacement()
 
+    /** Run when the app or a media control changes what is repeated. */
+    var onRepeatChosen: (repeatMode: Int) -> Unit = {}
+
+    /** Run when the app or a media control turns shuffling on or off. */
+    var onShuffleChosen: (shuffle: Boolean) -> Unit = {}
+
+    /** Whether repeating or shuffling were set since the player was made, besides [applyModes]. */
+    var modesChosen = false
+        private set
+
     init {
         player.shuffleOrder = KreateShuffleOrder(placement)
     }
@@ -79,19 +89,40 @@ class KreatePlayer(
     }
 
     override fun setRepeatMode(repeatMode: Int) {
+        modesChosen = true
         if (repeatMode == Player.REPEAT_MODE_ONE) shuffleModeEnabled = false
+        if (repeatMode == player.repeatMode) return
+
         player.repeatMode = repeatMode
+        onRepeatChosen(repeatMode)
     }
 
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
-        if (shuffleModeEnabled && player.repeatMode == Player.REPEAT_MODE_ONE)
+        modesChosen = true
+        if (shuffleModeEnabled && player.repeatMode == Player.REPEAT_MODE_ONE) {
             player.repeatMode = Player.REPEAT_MODE_OFF
+            onRepeatChosen(Player.REPEAT_MODE_OFF)
+        }
         if (shuffleModeEnabled == player.shuffleModeEnabled) return
 
-        // The order changes while it's not used, so the next song doesn't change under the player
-        if (shuffleModeEnabled) scramblePinned()
-        player.shuffleModeEnabled = shuffleModeEnabled
-        if (!shuffleModeEnabled) scramblePinned()
+        shuffle(shuffleModeEnabled)
+        onShuffleChosen(shuffleModeEnabled)
+    }
+
+    /**
+     * Sets both without it counting as a choice, see [onRepeatChosen]. Repeating one wins over
+     * shuffling.
+     */
+    fun applyModes(@Player.RepeatMode repeatMode: Int, shuffle: Boolean) {
+        player.repeatMode = repeatMode
+        val shuffled = shuffle && repeatMode != Player.REPEAT_MODE_ONE
+        if (shuffled != player.shuffleModeEnabled) shuffle(shuffled)
+    }
+
+    /** Turns shuffling and repeating off, as the app does before starting a list. */
+    fun resetModes() {
+        modesChosen = true
+        applyModes(Player.REPEAT_MODE_OFF, false)
     }
 
     /**
@@ -152,6 +183,13 @@ class KreatePlayer(
     fun restoreShuffledOrder(positions: IntArray) {
         val order = player.shuffleOrder as? KreateShuffleOrder ?: return
         player.shuffleOrder = order.restored(positions)
+    }
+
+    private fun shuffle(enabled: Boolean) {
+        // The order changes while it's not used, so the next song doesn't change under the player
+        if (enabled) scramblePinned()
+        player.shuffleModeEnabled = enabled
+        if (!enabled) scramblePinned()
     }
 
     /** Hands the songs added with [playNext] over to the shuffle. */

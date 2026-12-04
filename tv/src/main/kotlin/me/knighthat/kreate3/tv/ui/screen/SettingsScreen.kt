@@ -68,6 +68,9 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_high
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_medium
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_normal
+import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_all
+import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_off
+import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_one
 import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_line
 import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_none
 import me.knighthat.kreate3.composeapp.resources.constant_lyrics_sync_word
@@ -88,16 +91,22 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_network
 import me.knighthat.kreate3.composeapp.resources.screen_title_player
 import me.knighthat.kreate3.composeapp.resources.screen_title_ui
 import me.knighthat.kreate3.composeapp.resources.semantic_settings
+import me.knighthat.kreate3.composeapp.resources.setting_description_allow_change_in_player_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_allow_change_in_player_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_default_shuffle
 import me.knighthat.kreate3.composeapp.resources.setting_description_even_out_loudness
 import me.knighthat.kreate3.composeapp.resources.setting_description_pause_history_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_pause_history_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
 import me.knighthat.kreate3.composeapp.resources.setting_header_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_allow_change_in_player
 import me.knighthat.kreate3.composeapp.resources.setting_title_always_fetch_lyrics
 import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_repeat
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_shuffle
 import me.knighthat.kreate3.composeapp.resources.setting_title_even_out_loudness
 import me.knighthat.kreate3.composeapp.resources.setting_title_lyrics_source
 import me.knighthat.kreate3.composeapp.resources.setting_title_pause_history
@@ -111,12 +120,14 @@ import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
 import me.knighthat.kreate3.constant.ContrastLevel
+import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.lyrics.LyricsFinder
 import me.knighthat.kreate3.model.LyricsSync
+import me.knighthat.kreate3.playback.DefaultModes
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -486,6 +497,9 @@ private fun PlayerPage(firstRow: Modifier, finder: LyricsFinder = koinInject()) 
     val homeTapRadio by Preferences.HOME_SONGS_TAP_RADIO.collectAsStateWithLifecycle()
     val searchTapRadio by Preferences.SEARCH_SONGS_TAP_RADIO.collectAsStateWithLifecycle()
     val failureAction by Preferences.PLAYBACK_FAILURE_ACTION.collectAsStateWithLifecycle()
+    val defaultRepeat by Preferences.PLAYBACK_DEFAULT_REPEAT.collectAsStateWithLifecycle()
+    val defaultShuffle by Preferences.PLAYBACK_DEFAULT_SHUFFLE.collectAsStateWithLifecycle()
+    val rememberModes by Preferences.PLAYBACK_REMEMBER_MODES.collectAsStateWithLifecycle()
     val loudness by Preferences.LOUDNESS_NORMALIZATION.collectAsStateWithLifecycle()
     val historyPaused by Preferences.PLAYBACK_HISTORY_PAUSED.collectAsStateWithLifecycle()
     val lyricsSource by Preferences.LYRICS_SOURCE.collectAsStateWithLifecycle()
@@ -511,6 +525,30 @@ private fun PlayerPage(firstRow: Modifier, finder: LyricsFinder = koinInject()) 
         options = PlaybackFailureAction.entries,
         label = { stringResource(it.labelRes) },
         onSelect = Preferences.PLAYBACK_FAILURE_ACTION::update
+    )
+    SettingsChoice(
+        title = stringResource(Res.string.setting_title_default_repeat),
+        selected = defaultRepeat,
+        options = DefaultRepeat.entries,
+        label = { stringResource(it.labelRes) },
+        onSelect = DefaultModes::setRepeat
+    )
+    SettingsSwitch(
+        title = stringResource(Res.string.setting_title_default_shuffle),
+        summary = stringResource(Res.string.setting_description_default_shuffle),
+        checked = defaultShuffle,
+        onCheckedChange = DefaultModes::setShuffle
+    )
+    SettingsSwitch(
+        title = stringResource(Res.string.setting_title_allow_change_in_player),
+        summary = stringResource(
+            if (rememberModes)
+                Res.string.setting_description_allow_change_in_player_on
+            else
+                Res.string.setting_description_allow_change_in_player_off
+        ),
+        checked = rememberModes,
+        onCheckedChange = Preferences.PLAYBACK_REMEMBER_MODES::update
     )
     SettingsSwitch(
         title = stringResource(Res.string.setting_title_even_out_loudness),
@@ -650,6 +688,13 @@ private val ContrastLevel.labelRes: StringResource
         ContrastLevel.NORMAL -> Res.string.constant_contrast_level_normal
         ContrastLevel.MEDIUM -> Res.string.constant_contrast_level_medium
         ContrastLevel.HIGH -> Res.string.constant_contrast_level_high
+    }
+
+private val DefaultRepeat.labelRes: StringResource
+    get() = when (this) {
+        DefaultRepeat.OFF -> Res.string.constant_default_repeat_off
+        DefaultRepeat.ALL -> Res.string.constant_default_repeat_all
+        DefaultRepeat.ONE -> Res.string.constant_default_repeat_one
     }
 
 private val PlaybackFailureAction.labelRes: StringResource

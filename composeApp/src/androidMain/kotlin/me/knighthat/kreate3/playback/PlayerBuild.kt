@@ -19,7 +19,8 @@
 package me.knighthat.kreate3.playback
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.preferences.Preferences
 
 /**
@@ -27,15 +28,30 @@ import me.knighthat.kreate3.preferences.Preferences
  * [PlaybackLifecycle.restartPlayer]. The other settings of playback apply while it plays.
  *
  * @param keepPlayed see [Preferences.PLAYBACK_KEEP_PLAYED]
+ * @param repeat see [Preferences.PLAYBACK_DEFAULT_REPEAT]
+ * @param shuffle see [Preferences.PLAYBACK_DEFAULT_SHUFFLE]
  */
-data class PlayerBuild(val keepPlayed: Boolean) {
+data class PlayerBuild(
+    val keepPlayed: Boolean,
+    val repeat: DefaultRepeat,
+    val shuffle: Boolean,
+) {
 
     companion object {
 
         /** What the settings ask for now. */
-        fun now(): PlayerBuild = PlayerBuild(Preferences.PLAYBACK_KEEP_PLAYED.value)
+        fun now(): PlayerBuild = PlayerBuild(
+            Preferences.PLAYBACK_KEEP_PLAYED.value,
+            Preferences.PLAYBACK_DEFAULT_REPEAT.value,
+            Preferences.PLAYBACK_DEFAULT_SHUFFLE.value,
+        )
 
         /** [now], whenever a setting changes. */
-        val changes: Flow<PlayerBuild> = Preferences.PLAYBACK_KEEP_PLAYED.state.map(::PlayerBuild)
+        val changes: Flow<PlayerBuild> = combine(
+            Preferences.PLAYBACK_KEEP_PLAYED.state,
+            Preferences.PLAYBACK_DEFAULT_REPEAT.state,
+            Preferences.PLAYBACK_DEFAULT_SHUFFLE.state,
+            ::PlayerBuild,
+        )
     }
 }

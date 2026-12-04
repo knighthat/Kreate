@@ -40,8 +40,8 @@ import org.koin.core.component.get
  * ([LoudnessNormalizer]), failures ([PlaybackRecovery]), history ([PlaybackHistoryRecorder]), the
  * saved queue ([PersistentQueue]), the queue's next part ([QueueExtender]), the songs stored as
  * they play ([PlayedSongRecorder]), changes to the songs' starts and ends ([SongClips]) and what
- * the app's [Scrobbler]s are told ([ScrobbleRecorder]). Made with the session, [release] before
- * its player.
+ * the app's [Scrobbler]s are told ([ScrobbleRecorder]). Made with the session, which
+ * gives its player the default repeat and shuffle ([PlayerModes]), [release] before its player.
  *
  * @param context the service, failures are told in its language
  * @param scope the session's, on the main thread like the player
@@ -83,6 +83,7 @@ class SessionListeners(
     private val clipping: Job
 
     init {
+        PlayerModes(player, get(), scope)
         val youTube = get<YouTubeProvider>()
         val catalog = get<RemoteCatalogRepository>()
         recovery = PlaybackRecovery(player, get(), context, scope) { item ->

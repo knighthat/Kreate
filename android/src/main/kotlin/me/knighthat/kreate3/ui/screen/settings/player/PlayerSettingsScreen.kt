@@ -55,8 +55,11 @@ import me.knighthat.kreate3.composeapp.resources.minute
 import me.knighthat.kreate3.composeapp.resources.screen_title_player
 import me.knighthat.kreate3.composeapp.resources.screen_title_voice_search
 import me.knighthat.kreate3.composeapp.resources.second
+import me.knighthat.kreate3.composeapp.resources.setting_description_allow_change_in_player_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_allow_change_in_player_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_default_shuffle
 import me.knighthat.kreate3.composeapp.resources.setting_description_even_out_loudness
 import me.knighthat.kreate3.composeapp.resources.setting_description_give_up_loading_after_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_keep_the_queue
@@ -69,11 +72,15 @@ import me.knighthat.kreate3.composeapp.resources.setting_header_android_auto
 import me.knighthat.kreate3.composeapp.resources.setting_header_buffering
 import me.knighthat.kreate3.composeapp.resources.setting_header_history
 import me.knighthat.kreate3.composeapp.resources.setting_header_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_header_playback
 import me.knighthat.kreate3.composeapp.resources.setting_header_queue
 import me.knighthat.kreate3.composeapp.resources.setting_header_sleep_timer
 import me.knighthat.kreate3.composeapp.resources.setting_header_sound
 import me.knighthat.kreate3.composeapp.resources.setting_title_add_button
+import me.knighthat.kreate3.composeapp.resources.setting_title_allow_change_in_player
 import me.knighthat.kreate3.composeapp.resources.setting_title_always_fetch_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_repeat
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_shuffle
 import me.knighthat.kreate3.composeapp.resources.setting_title_even_out_loudness
 import me.knighthat.kreate3.composeapp.resources.setting_title_fetch_more_songs
 import me.knighthat.kreate3.composeapp.resources.setting_title_give_up_loading_after
@@ -100,12 +107,14 @@ import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.composeapp.resources.unit_song
 import me.knighthat.kreate3.constant.AutoTapAction
+import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.SleepTimerStep
 import me.knighthat.kreate3.lyrics.LyricsFinder
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.playback.DefaultModes
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.PlaybackLifecycle
 import me.knighthat.kreate3.playback.PlayerBuild
@@ -162,6 +171,9 @@ fun PlayerSettingsScreen(
     val queueSaveInterval by Preferences.PERSISTENT_QUEUE_SAVE_INTERVAL.collectAsStateWithLifecycle()
     val queueFetchAhead by Preferences.QUEUE_FETCH_AHEAD_SONGS.collectAsStateWithLifecycle()
     val failureAction by Preferences.PLAYBACK_FAILURE_ACTION.collectAsStateWithLifecycle()
+    val defaultRepeat by Preferences.PLAYBACK_DEFAULT_REPEAT.collectAsStateWithLifecycle()
+    val defaultShuffle by Preferences.PLAYBACK_DEFAULT_SHUFFLE.collectAsStateWithLifecycle()
+    val rememberModes by Preferences.PLAYBACK_REMEMBER_MODES.collectAsStateWithLifecycle()
     val stallSeconds by Preferences.PLAYBACK_STALL_SECONDS.collectAsStateWithLifecycle()
     val loudnessNormalization by Preferences.LOUDNESS_NORMALIZATION.collectAsStateWithLifecycle()
     val loudnessTarget by Preferences.LOUDNESS_TARGET_LUFS.collectAsStateWithLifecycle()
@@ -190,6 +202,9 @@ fun PlayerSettingsScreen(
         queueSaveInterval = queueSaveInterval,
         queueFetchAhead = queueFetchAhead,
         failureAction = failureAction,
+        defaultRepeat = defaultRepeat,
+        defaultShuffle = defaultShuffle,
+        rememberModes = rememberModes,
         stallSeconds = stallSeconds,
         loudnessNormalization = loudnessNormalization,
         loudnessTarget = loudnessTarget,
@@ -237,6 +252,9 @@ private fun PlayerSettingsContent(
     queueSaveInterval: Int,
     queueFetchAhead: Int,
     failureAction: PlaybackFailureAction,
+    defaultRepeat: DefaultRepeat,
+    defaultShuffle: Boolean,
+    rememberModes: Boolean,
     stallSeconds: Int,
     loudnessNormalization: Boolean,
     loudnessTarget: Float,
@@ -348,6 +366,32 @@ private fun PlayerSettingsContent(
                 )
             },
             onSelect = { Preferences.PLAYBACK_STALL_SECONDS.update(it) },
+        )
+
+        SettingsSection(stringResource(Res.string.setting_header_playback))
+        ChoiceSetting(
+            title = stringResource(Res.string.setting_title_default_repeat),
+            value = defaultRepeat,
+            options = DefaultRepeat.entries,
+            label = labelsOfResources(DefaultRepeat.entries) { it.labelRes },
+            onSelect = DefaultModes::setRepeat,
+        )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_default_shuffle),
+            checked = defaultShuffle,
+            onCheckedChange = DefaultModes::setShuffle,
+            summary = stringResource(Res.string.setting_description_default_shuffle),
+        )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_allow_change_in_player),
+            checked = rememberModes,
+            onCheckedChange = { Preferences.PLAYBACK_REMEMBER_MODES.update(it) },
+            summary = stringResource(
+                if (rememberModes)
+                    Res.string.setting_description_allow_change_in_player_on
+                else
+                    Res.string.setting_description_allow_change_in_player_off
+            ),
         )
 
         SettingsSection(stringResource(Res.string.setting_header_sound))
@@ -559,6 +603,9 @@ private fun PlayerSettingsPreview() = PreviewTheme {
         queueSaveInterval = 10,
         queueFetchAhead = 5,
         failureAction = PlaybackFailureAction.SKIP,
+        defaultRepeat = DefaultRepeat.OFF,
+        defaultShuffle = false,
+        rememberModes = false,
         stallSeconds = 15,
         loudnessNormalization = true,
         loudnessTarget = -13.5f,

@@ -49,6 +49,7 @@ import me.knighthat.kreate3.playback.PlaybackLifecycle
 import me.knighthat.kreate3.playback.PlaybackLogger
 import me.knighthat.kreate3.playback.PlayerBuild
 import me.knighthat.kreate3.playback.QueueContinuationState
+import me.knighthat.kreate3.playback.ResetModesCommand
 import me.knighthat.kreate3.playback.SessionListeners
 import me.knighthat.kreate3.playback.SetContinuationCommand
 import me.knighthat.kreate3.playback.SongClips
@@ -186,6 +187,7 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
                 .buildUpon()
                 .add(PlayNextCommand.COMMAND)
+                .add(ResetModesCommand.COMMAND)
                 .add(SetContinuationCommand.COMMAND)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
@@ -201,6 +203,11 @@ class PlaybackService : MediaSessionService(), PlaybackHost, KoinComponent {
         ): ListenableFuture<SessionResult> = scope.future {
             when (customCommand) {
                 PlayNextCommand.COMMAND -> playNext(args)
+                ResetModesCommand.COMMAND -> {
+                    player.resetModes()
+                    SessionResult(SessionResult.RESULT_SUCCESS)
+                }
+
                 SetContinuationCommand.COMMAND -> {
                     get<QueueContinuationState>().set(
                         SetContinuationCommand.continuationOf(args),

@@ -75,6 +75,12 @@
     <string name="setting_header_requests">Requests</string>
     <string name="setting_header_sources">Sources</string>
     <string name="setting_header_queue">Queue</string>
+    <string name="setting_title_default_repeat">Default repeat</string>
+    <string name="setting_title_default_shuffle">Default shuffle</string>
+    <string name="setting_description_default_shuffle">Start a new player shuffled</string>
+    <string name="setting_title_allow_change_in_player">Allow change in player</string>
+    <string name="setting_description_allow_change_in_player_on">Repeat and shuffle changed while playing become the defaults</string>
+    <string name="setting_description_allow_change_in_player_off">Repeat and shuffle changed while playing last until the player closes</string>
     <string name="setting_header_sound">Sound</string>
     <string name="setting_header_buffering">Buffering</string>
     <string name="setting_header_sleep_timer">Sleep timer</string>

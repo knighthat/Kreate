@@ -65,7 +65,12 @@ playback/
   the audio session id in the session extras (`EXTRA_AUDIO_SESSION_ID`).
 - `KreatePlayer.kt` — `ExoPlayer` delegate wrapper; enforces repeat-one ⇄ shuffle exclusion for
   every controller (app and system media controls); `playNext` (songs after the current one, also
-  next in the shuffled order while shuffling) and scrambling those on every shuffle toggle.
+  next in the shuffled order while shuffling) and scrambling those on every shuffle toggle;
+  `onRepeatChosen`/`onShuffleChosen` report changes, `applyModes`/`resetModes` don't.
+- `PlayerModes.kt` — made by `SessionListeners`: gives a new player the default repeat and shuffle,
+  saves chosen ones while `PLAYBACK_REMEMBER_MODES` is on.
+- `DefaultModes.kt` — writes the default repeat/shuffle, keeping repeat one and shuffle apart.
+- `ResetModesCommand.kt` — session command of the controller's `resetModes` (never saved).
 - `PositionSmoother.kt` — runs the shown position on the clock and eases it toward the controller's
   (whose guess is corrected every 3 s), so the seek bars and the countdown neither jump nor stall;
   `PlaybackControllerImpl.position()` uses it.
@@ -189,8 +194,9 @@ playback/
   scope) does the same with no block, handing the queue to the next player as a `CarriedQueue`;
   `restartNeeded` = the session's player was made with another `PlayerBuild` than now (Player
   settings' top bar restart button).
-- `PlayerBuild.kt` — the settings a player is made with (`keepPlayed`), `now()` / `changes`.
-- `CarriedQueue.kt` — a player's queue, shuffled order, song + position, repeat, prepared and
+- `PlayerBuild.kt` — the settings a player is made with (`keepPlayed`, default `repeat`/`shuffle`),
+  `now()` / `changes`.
+- `CarriedQueue.kt` — a player's queue, shuffled order, song + position, prepared and
   playWhenReady, applied to the next player in `createSession` before `PersistentQueue` restores.
 - `PlaybackModule.kt` — includes `:composeApp`'s `playbackCoreModule` (player factory,
   controller, resolver, `SongLoadErrorPolicy`: no Media3 load retries for

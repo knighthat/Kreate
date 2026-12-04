@@ -178,8 +178,7 @@ class PlaybackControllerImpl(
     }
 
     override fun resetModes() = run("reset shuffle and repeat") {
-        it.shuffleModeEnabled = false
-        it.repeatMode = Player.REPEAT_MODE_OFF
+        it.sendCustomCommand(ResetModesCommand.COMMAND, Bundle.EMPTY)
     }
 
     override fun stop() {

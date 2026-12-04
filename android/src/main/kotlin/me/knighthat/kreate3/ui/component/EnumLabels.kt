@@ -26,6 +26,9 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_high
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_medium
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_normal
+import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_all
+import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_off
+import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_one
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_skip
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_stop
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
@@ -41,6 +44,7 @@ import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.ContrastLevel
+import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.constant.LogLevel
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.PlaybackLogin
@@ -197,6 +201,13 @@ val LogLevel.labelRes: Int
         LogLevel.INFO -> R.string.constant_log_level_info
         LogLevel.WARNING -> R.string.constant_log_level_warning
         LogLevel.ERROR -> R.string.constant_log_level_error
+    }
+
+val DefaultRepeat.labelRes: StringResource
+    get() = when (this) {
+        DefaultRepeat.OFF -> Res.string.constant_default_repeat_off
+        DefaultRepeat.ALL -> Res.string.constant_default_repeat_all
+        DefaultRepeat.ONE -> Res.string.constant_default_repeat_one
     }
 
 val PlaybackFailureAction.labelRes: StringResource

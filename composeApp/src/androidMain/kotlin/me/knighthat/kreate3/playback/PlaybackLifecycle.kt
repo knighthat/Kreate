@@ -26,6 +26,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -79,6 +80,11 @@ class PlaybackLifecycle(
 
     fun playerMade(build: PlayerBuild) {
         made.value = build
+    }
+
+    /** The player took [change] while playing, see [PlayerModes]. */
+    internal fun modesTaken(change: (PlayerBuild) -> PlayerBuild) {
+        made.update { it?.let(change) }
     }
 
     fun playerReleased() {

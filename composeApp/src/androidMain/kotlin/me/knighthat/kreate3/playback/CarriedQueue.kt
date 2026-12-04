@@ -27,16 +27,15 @@ import androidx.media3.common.util.UnstableApi
 /**
  * What a player plays, handed over to the next one when the player restarts, see
  * [PlaybackLifecycle.restartPlayer]: the queue in its shuffled order, the song and where it is,
- * the repeat mode, and whether it was playing. The saved queue may be off or behind, so it isn't
- * read back from the database.
+ * and whether it was playing. Repeat and shuffle aren't carried, the new player takes the
+ * defaults, see [PlayerModes]. The saved queue may be off or behind, so it isn't read back from
+ * the database.
  */
 class CarriedQueue private constructor(
     private val items: List<MediaItem>,
     private val index: Int,
     private val positionMs: Long,
     private val shuffledOrder: IntArray,
-    private val shuffle: Boolean,
-    private val repeatMode: Int,
     private val prepared: Boolean,
     private val playWhenReady: Boolean,
 ) {
@@ -47,8 +46,6 @@ class CarriedQueue private constructor(
         player.setMediaItems(items, index, positionMs)
         // Setting the items made a new order
         if (shuffledOrder.size == items.size) player.restoreShuffledOrder(shuffledOrder)
-        player.repeatMode = repeatMode
-        player.shuffleModeEnabled = shuffle
         player.playWhenReady = playWhenReady
         if (prepared) player.prepare()
     }
@@ -72,8 +69,6 @@ class CarriedQueue private constructor(
                 index = player.currentMediaItemIndex,
                 positionMs = player.currentPosition,
                 shuffledOrder = shuffledOrder.toIntArray(),
-                shuffle = player.shuffleModeEnabled,
-                repeatMode = player.repeatMode,
                 prepared = player.playbackState != Player.STATE_IDLE,
                 playWhenReady = player.playWhenReady,
             )
