@@ -121,6 +121,9 @@ class LoudnessGainProcessor(private val gains: LoudnessGains) : BaseAudioProcess
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        // Before the first sound the output is the same empty buffer, which can't take itself
+        if (!inputBuffer.hasRemaining()) return
+
         val song = songId
         val target = dbToFactor(gains.dbFor(song))
         // A new song starts at its own level, never ramped from the last one's

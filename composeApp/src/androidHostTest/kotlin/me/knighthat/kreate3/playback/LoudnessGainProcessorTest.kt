@@ -52,6 +52,13 @@ class LoudnessGainProcessorTest {
     }
 
     @Test
+    fun emptyInputBeforeAnySoundIsTaken() {
+        // The processor before it may have nothing yet, like one trimming the start of a song
+        processor.queueInput(AudioProcessor.EMPTY_BUFFER)
+        assertEquals(0, processor.output.remaining())
+    }
+
+    @Test
     fun songWithoutGainYetIsSilent() {
         processor.songId = "a"
         assertEquals(listOf(0, 0), run(1000, -1000))
