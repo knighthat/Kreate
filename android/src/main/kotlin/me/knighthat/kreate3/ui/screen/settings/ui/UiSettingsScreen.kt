@@ -39,8 +39,7 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_ui
 import me.knighthat.kreate3.composeapp.resources.setting_description_binary_sizes
 import me.knighthat.kreate3.composeapp.resources.setting_description_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_description_request_language
-import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline_off
-import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline
 import me.knighthat.kreate3.composeapp.resources.setting_description_translate_language
 import me.knighthat.kreate3.composeapp.resources.setting_header_launcher
 import me.knighthat.kreate3.composeapp.resources.setting_header_layout
@@ -216,12 +215,7 @@ private fun UiSettingsContent(
             range = 0..10,
             unit = { stringResource(Res.string.stroke_width) },
             onSelect = { Preferences.PLAYER_TEXT_OUTLINE_WIDTH.update(it) },
-            summary = stringResource(
-                if (textOutline == 0)
-                    Res.string.setting_description_text_outline_off
-                else
-                    Res.string.setting_description_text_outline_on
-            ),
+            summary = stringResource(Res.string.setting_description_text_outline),
         )
 
         SettingsSection(stringResource(Res.string.setting_header_launcher))

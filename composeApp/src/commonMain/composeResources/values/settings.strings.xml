@@ -69,8 +69,7 @@
     <string name="setting_header_layout">Layout</string>
     <string name="setting_header_player">Player</string>
     <string name="setting_title_text_outline">Text outline</string>
-    <string name="setting_description_text_outline_on">Increase text visibility on high-contrast thumbnails. Currently enabled</string>
-    <string name="setting_description_text_outline_off">Increase text visibility on high-contrast thumbnails. Currently disabled</string>
+    <string name="setting_description_text_outline">Outline text to make it more visible on high-contrast thumbnails</string>
     <string name="setting_header_launcher">Launcher</string>
     <string name="setting_header_font">Font</string>
     <string name="setting_header_requests">Requests</string>
