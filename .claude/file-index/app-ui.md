@@ -61,8 +61,10 @@ ui/component/ (shared composables; each file that draws something ends with its 
   queue).
 - `OpenLink.kt` — `rememberOpenLink()`: opens a link, posts `error_no_browser` when no app can.
 - `DeviceWarning.kt` — `DeviceWarning()` (in `KreateApp`): on a TV (`isTelevision`), while
-  `Preferences.DEVICE_WARNING` is on, a dialog saying the app is made for phones: Get app
-  (KreateTV's F-Droid page), Don't show again (turns the setting off), Close (until next launch).
+  `Preferences.DEVICE_WARNING` is on, its own side sheet from the end (private,
+  nothing else uses it) saying the app is made for phones, with full-width buttons for a remote
+  (filled with the cursor, which starts on Close): Get app (KreateTV's F-Droid page), Don't show
+  again (turns the setting off), Close (until next launch).
 - `LoadPlaylistDialog.kt` — `LoadPlaylistDialog(name, onConfirm, onDismiss)`: asks before the
   rest of a YouTube playlist is loaded (its page's order button, move and remove), warns on a
   metered network.

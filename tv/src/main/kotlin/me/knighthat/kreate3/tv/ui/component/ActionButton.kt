@@ -24,8 +24,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,12 +47,15 @@ private const val DISABLED_ALPHA = 0.3f
  * A button without a fill: it only gets an outline and its text brightens while it has the cursor.
  * The buttons of a row are as wide as each other. One that isn't [enabled] is dimmed further and
  * the cursor skips it.
+ *
+ * @param contentPadding room between the label and the outline, for a button as wide as its label
  */
 @Composable
 fun RowScope.ActionButton(
     label: String,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -81,6 +86,6 @@ fun RowScope.ActionButton(
             ),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = text)
+        Text(label, color = text, modifier = Modifier.padding(contentPadding))
     }
 }

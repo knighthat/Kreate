@@ -19,11 +19,13 @@
 package me.knighthat.kreate3.tv.ui.component
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -98,13 +101,16 @@ private fun DeviceWarningPanel(
     color = MaterialTheme.colorScheme.surfaceContainer,
     modifier = Modifier.widthIn(max = 560.dp)
 ) {
-    Column(Modifier.padding(24.dp)) {
+    Column(
+        horizontalAlignment = Alignment.End,
+        modifier = Modifier.padding(24.dp)
+    ) {
         Text(
             text = stringResource(R.string.dialog_body_device_warning),
             style = MaterialTheme.typography.bodyLarge
         )
         Spacer(Modifier.height(16.dp))
-        // Stacked, each as wide as the panel
+        // Stacked at the end, each as wide as its label
         DialogButton(resString(Res.string.action_get_app), onGetApp)
         DialogButton(resString(Res.string.action_dont_show_again), onDontShowAgain)
         DialogButton(resString(Res.string.action_close), onClose)
@@ -115,11 +121,11 @@ private fun DeviceWarningPanel(
 @Composable
 private fun DialogButton(label: String, onClick: () -> Unit) = Row(
     Modifier
-        .fillMaxWidth()
+        .width(IntrinsicSize.Max)
         .padding(top = 8.dp)
         .height(48.dp)
 ) {
-    ActionButton(label, onClick = onClick)
+    ActionButton(label, contentPadding = PaddingValues(horizontal = 16.dp), onClick = onClick)
 }
 
 //<editor-fold defaultstate="collapsed" desc="Previews">
