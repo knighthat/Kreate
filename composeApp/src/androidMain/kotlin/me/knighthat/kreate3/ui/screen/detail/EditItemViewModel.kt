@@ -41,6 +41,7 @@ import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.PickedCovers
@@ -292,6 +293,7 @@ class EditSongViewModel(
     private val songStore: SongStore,
     private val youTube: YouTubeProvider,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
 ) : EditItemViewModel(savedStateHandle, pictures, "song") {
 
     override val hasArtists = true
@@ -313,7 +315,7 @@ class EditSongViewModel(
             draftOf(shared.name, artists, shared.thumbnail)
         } else {
             // Not stored, so it is fetched, and stored only when applied
-            val remote = songDetails(origin, itemId, youTube, openSubsonic) ?: return null
+            val remote = songDetails(origin, itemId, youTube, openSubsonic, jellyfin) ?: return null
             length = remote.song.duration
             draftOf(remote.song.name, remote.artists.mapNotNull { it.name }, remote.song.thumbnail)
         }

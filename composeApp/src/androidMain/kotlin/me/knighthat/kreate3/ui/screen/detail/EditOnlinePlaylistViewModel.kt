@@ -144,7 +144,7 @@ class EditOnlinePlaylistViewModel(
                 )
             }
 
-        Origin.LOCAL -> null
+        Origin.LOCAL, Origin.JELLYFIN -> null
     }
 
     /** Changes the draft. */
@@ -208,7 +208,7 @@ class EditOnlinePlaylistViewModel(
                 privacy?.let { it == PlaylistPrivacy.PUBLIC },
             )
 
-            Origin.LOCAL -> false
+            Origin.LOCAL, Origin.JELLYFIN -> false
         }
     }
 }

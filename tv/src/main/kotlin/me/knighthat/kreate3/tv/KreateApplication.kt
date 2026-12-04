@@ -20,6 +20,7 @@ package me.knighthat.kreate3.tv
 
 import android.app.Application
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import androidx.media3.common.MediaItem
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -55,6 +56,8 @@ import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.provider.HttpClientFactory
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
+import me.knighthat.kreate3.provider.jellyfin.jellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeAccountStore
@@ -70,6 +73,7 @@ import me.knighthat.kreate3.source.KmpUriMapper
 import me.knighthat.kreate3.source.PickedCovers
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.SourceNetworkClient
+import me.knighthat.kreate3.source.jellyfin.JellyfinCoverFetcher
 import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
 import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
@@ -113,6 +117,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 // Before the network fetcher, server covers look like any address but need the
                 // sign in, and nothing reaches the server while it is off
                 add(OpenSubsonicCoverFetcher.Factory(get<OpenSubsonicProvider>()))
+                add(JellyfinCoverFetcher.Factory(get<JellyfinProvider>()))
                 // YouTube's pictures go through its client, any other through the app's
                 add(
                     NetworkFetcher.Factory(
@@ -173,6 +178,17 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 // neither
                 module {
                     single { OpenSubsonicProvider(get<OkHttpClient>(), get<Json>()) }
+                    // No Jellyfin screens on TV yet, the shared player still asks for it
+                    single {
+                        val context = androidContext()
+                        val app = context.packageManager.getPackageInfo(context.packageName, 0)
+                        jellyfinProvider(
+                            get<OkHttpClient>(),
+                            get<Json>(),
+                            Build.MODEL,
+                            app.versionName.orEmpty(),
+                        )
+                    }
                     single {
                         YouTubeProvider(
                             get<OkHttpClient>(),
@@ -184,7 +200,13 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     }
                     // Songs of the device aren't played on TV
                     single {
-                        Providers(listOf(get<YouTubeProvider>(), get<OpenSubsonicProvider>()))
+                        Providers(
+                            listOf(
+                                get<YouTubeProvider>(),
+                                get<OpenSubsonicProvider>(),
+                                get<JellyfinProvider>(),
+                            )
+                        )
                     }
                     // Bring the likes of the sources into the library, like on the phone
                     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
@@ -198,7 +220,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     includes(playbackCoreModule(PlaybackService::class.java))
                     single { SongCaches.streamingOnly(androidContext()) }
                     // Stores a song played live in the catalog before the saved queue points at it
-                    single { SongStore(get(), get(), get(), get()) }
+                    single { SongStore(get(), get(), get(), get(), get()) }
                     single { YouTubeLyricsSource(get()) } bind LyricsSource::class
                 },
                 lyricsModule,

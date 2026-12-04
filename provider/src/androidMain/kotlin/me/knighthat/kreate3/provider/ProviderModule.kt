@@ -19,7 +19,10 @@
 package me.knighthat.kreate3.provider
 
 import android.content.Context
+import android.os.Build
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
+import me.knighthat.kreate3.provider.jellyfin.jellyfinProvider
 import me.knighthat.kreate3.provider.local.LocalProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -47,6 +50,11 @@ val providerModule = module {
         )
     }
     single { OpenSubsonicProvider(get(), get()) }
+    single {
+        val context = get<Context>()
+        val app = context.packageManager.getPackageInfo(context.packageName, 0)
+        jellyfinProvider(get(), get(), Build.MODEL, app.versionName.orEmpty())
+    }
     // The scope is the app's long lived one
     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
     single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
@@ -60,7 +68,8 @@ val providerModule = module {
             listOf(
                 get<LocalProvider>(),
                 get<YouTubeProvider>(),
-                get<OpenSubsonicProvider>()
+                get<OpenSubsonicProvider>(),
+                get<JellyfinProvider>(),
             )
         )
     }

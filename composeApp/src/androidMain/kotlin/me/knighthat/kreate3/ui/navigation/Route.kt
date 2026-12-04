@@ -432,6 +432,44 @@ data class OpenSubsonicAlbum(
     override val screen: Any get() = copy(name = null, picture = null)
 }
 
+/** The Jellyfin server: whether it is used, where it is and how to reach it. */
+@Serializable
+data object JellyfinSettings : Route
+
+/** The Jellyfin server's address and sign in, opened from [JellyfinSettings]. */
+@Serializable
+data object JellyfinSignIn : Route
+
+/**
+ * An album of the Jellyfin server, fetched when it opens and never stored.
+ */
+@Serializable
+data class JellyfinAlbum(
+    val id: String,
+    val name: String? = null,
+    val picture: String? = null,
+) : Route {
+
+    override val arguments: Bundle get() = openedArguments(LocalAlbum.ID, id, name, picture)
+
+    override val screen: Any get() = copy(name = null, picture = null)
+}
+
+/**
+ * An artist of the Jellyfin server, fetched when they open and never stored.
+ */
+@Serializable
+data class JellyfinArtist(
+    val id: String,
+    val name: String? = null,
+    val picture: String? = null,
+) : Route {
+
+    override val arguments: Bundle get() = openedArguments(LocalArtist.ID, id, name, picture)
+
+    override val screen: Any get() = copy(name = null, picture = null)
+}
+
 /**
  * An artist of the OpenSubsonic server, fetched when they open and never stored.
  */
@@ -582,6 +620,7 @@ fun albumRoute(item: MediaItem): Route {
     val picture = item.mediaMetadata.artworkUri?.toString()
     return when (item.origin) {
         Origin.OPEN_SUBSONIC -> OpenSubsonicAlbum(item.mediaId, name, picture)
+        Origin.JELLYFIN -> JellyfinAlbum(item.mediaId, name, picture)
         Origin.YOUTUBE -> YouTubeAlbum(item.mediaId, name, picture)
         else -> LocalAlbum(item.mediaId, name, picture)
     }
@@ -590,6 +629,7 @@ fun albumRoute(item: MediaItem): Route {
 /** The screen of the album [id] of [origin], like the album of a song. */
 fun albumRoute(origin: Origin?, id: String): Route = when (origin) {
     Origin.OPEN_SUBSONIC -> OpenSubsonicAlbum(id)
+    Origin.JELLYFIN -> JellyfinAlbum(id)
     Origin.YOUTUBE -> YouTubeAlbum(id)
     else -> LocalAlbum(id)
 }
@@ -603,6 +643,7 @@ fun artistRoute(item: MediaItem): Route {
     val picture = item.mediaMetadata.artworkUri?.toString()
     return when (item.origin) {
         Origin.OPEN_SUBSONIC -> OpenSubsonicArtist(item.mediaId, name, picture)
+        Origin.JELLYFIN -> JellyfinArtist(item.mediaId, name, picture)
         Origin.YOUTUBE -> YouTubeArtist(item.mediaId, name, picture)
         else -> LocalArtist(item.mediaId, name, picture)
     }
@@ -611,6 +652,7 @@ fun artistRoute(item: MediaItem): Route {
 /** The screen of the artist [id] of [origin], like an artist of a song. */
 fun artistRoute(origin: Origin?, id: String): Route = when (origin) {
     Origin.OPEN_SUBSONIC -> OpenSubsonicArtist(id)
+    Origin.JELLYFIN -> JellyfinArtist(id)
     Origin.YOUTUBE -> YouTubeArtist(id)
     else -> LocalArtist(id)
 }

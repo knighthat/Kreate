@@ -419,6 +419,11 @@ class DataSourceResolver internal constructor(
             ERROR_CODE_SOURCE_OFF,
         )
 
+        Origin.JELLYFIN -> DataSourceException(
+            "The Jellyfin server isn't set up",
+            ERROR_CODE_SOURCE_OFF,
+        )
+
         Origin.YOUTUBE -> DataSourceException(
             "YouTube has nothing to play for the song",
             ERROR_CODE_NOT_PLAYABLE,

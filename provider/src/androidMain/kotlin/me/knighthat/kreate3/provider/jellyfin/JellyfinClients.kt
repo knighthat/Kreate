@@ -23,20 +23,22 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicClients
 import okhttp3.OkHttpClient
 
 /**
- * A client for the server of the active profile.
+ * The provider of the server of the active profile.
  *
  * @param base the app's client, this one derives its own from it
  * @param deviceName what the server lists the sign in as, like the phone's model
  * @param version the app's version
  */
-fun JellyfinClient(
+fun jellyfinProvider(
     base: OkHttpClient,
     json: Json,
     deviceName: String,
     version: String,
-): JellyfinClient {
+): JellyfinProvider {
     val clients = OpenSubsonicClients(base, ProfileJellyfinSettings, source = "jellyfin")
-    return JellyfinClient(clients::current, json, ProfileJellyfinSettings) {
+    val client = JellyfinClient(clients::current, json, ProfileJellyfinSettings) {
         JellyfinDevice(deviceName, ProfileJellyfinSettings.deviceId(), version)
     }
+
+    return JellyfinProvider(client, ProfileJellyfinSettings, clients::currentOkHttp)
 }

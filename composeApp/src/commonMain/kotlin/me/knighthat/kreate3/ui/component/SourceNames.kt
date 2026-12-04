@@ -21,6 +21,7 @@ package me.knighthat.kreate3.ui.component
 import androidx.compose.runtime.Composable
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.source_better_lyrics
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_lrclib
 import me.knighthat.kreate3.composeapp.resources.source_lyrics_file
@@ -40,6 +41,7 @@ val Origin.sourceRes: StringResource
         Origin.LOCAL -> Res.string.source_local
         Origin.YOUTUBE -> Res.string.source_ytm
         Origin.OPEN_SUBSONIC -> Res.string.source_opensubsonic
+        Origin.JELLYFIN -> Res.string.source_jellyfin
     }
 
 /**

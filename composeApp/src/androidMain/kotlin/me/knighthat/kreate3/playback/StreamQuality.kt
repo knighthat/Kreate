@@ -37,7 +37,8 @@ suspend fun Context.streamQuality(
     youTube: YouTubeProvider,
 ): StreamQuality {
     val (wifi, mobile) = when (origin) {
-        Origin.LOCAL -> return StreamQuality.ORIGINAL
+        // Only the file as it is, no transcoding yet
+        Origin.LOCAL, Origin.JELLYFIN -> return StreamQuality.ORIGINAL
         Origin.YOUTUBE ->
             // The session Original is asked in, so its settings follow it
             if (youTube.isSignedIn()) {

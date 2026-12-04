@@ -206,7 +206,8 @@ private fun CreatePlaylistContent(
             when (shown) {
                 Origin.YOUTUBE -> NewPlaylist.YouTube(name, description, privacy)
                 Origin.OPEN_SUBSONIC -> NewPlaylist.OpenSubsonic(name, description, public)
-                Origin.LOCAL -> NewPlaylist.Local(name, pinned)
+                // Jellyfin is not among the places
+                Origin.LOCAL, Origin.JELLYFIN -> NewPlaylist.Local(name, pinned)
             }
         )
     }
@@ -311,6 +312,8 @@ private fun CreatePlaylistContent(
                         enabled = !creating,
                         onChange = { public = it },
                     )
+
+                    Origin.JELLYFIN -> Unit
 
                     Origin.LOCAL -> SwitchRow(
                         title = stringResource(Res.string.setting_title_pin_playlist),

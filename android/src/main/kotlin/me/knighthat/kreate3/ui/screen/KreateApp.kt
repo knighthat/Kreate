@@ -122,6 +122,10 @@ import me.knighthat.kreate3.ui.navigation.ExitConfirmation
 import me.knighthat.kreate3.ui.navigation.FontPreview
 import me.knighthat.kreate3.ui.navigation.GeneralSettings
 import me.knighthat.kreate3.ui.navigation.History
+import me.knighthat.kreate3.ui.navigation.JellyfinAlbum
+import me.knighthat.kreate3.ui.navigation.JellyfinArtist
+import me.knighthat.kreate3.ui.navigation.JellyfinSettings
+import me.knighthat.kreate3.ui.navigation.JellyfinSignIn
 import me.knighthat.kreate3.ui.navigation.LanguageSettings
 import me.knighthat.kreate3.ui.navigation.LegacyDownloadsSelect
 import me.knighthat.kreate3.ui.navigation.Liked
@@ -184,6 +188,8 @@ import me.knighthat.kreate3.ui.screen.detail.EditArtistScreen
 import me.knighthat.kreate3.ui.screen.detail.EditOnlinePlaylistScreen
 import me.knighthat.kreate3.ui.screen.detail.EditPlaylistScreen
 import me.knighthat.kreate3.ui.screen.detail.EditSongScreen
+import me.knighthat.kreate3.ui.screen.detail.JellyfinAlbumDetailScreen
+import me.knighthat.kreate3.ui.screen.detail.JellyfinArtistDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistButtons
@@ -225,6 +231,8 @@ import me.knighthat.kreate3.ui.screen.settings.data.DataSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.general.GeneralSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.NetworkSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.discord.discordSettingsEntry
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.JellyfinSettingsScreen
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.JellyfinSignInScreen
 import me.knighthat.kreate3.ui.screen.settings.network.listenbrainz.ListenBrainzSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSignInScreen
@@ -257,7 +265,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
 private val Route.hasMiniPlayer: Boolean
     get() = when (this) {
         Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, LanguageSettings, NetworkSettings, YouTubeSettings,
-        OpenSubsonicSettings, OpenSubsonicSignIn, DiscordSettings, ListenBrainzSettings,
+        OpenSubsonicSettings, OpenSubsonicSignIn, JellyfinSettings, JellyfinSignIn, DiscordSettings, ListenBrainzSettings,
         PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
         Search -> false
 
@@ -785,6 +793,15 @@ fun KreateApp(
                                                 topLevel::pop
                                             )
                                         }
+                                        entry<JellyfinSettings> {
+                                            JellyfinSettingsScreen(
+                                                onBack = topLevel::pop,
+                                                onSignIn = { topLevel.push(JellyfinSignIn) },
+                                            )
+                                        }
+                                        entry<JellyfinSignIn> {
+                                            JellyfinSignInScreen(topLevel::pop)
+                                        }
                                         discordSettingsEntry(topLevel::pop)
                                         entry<ListenBrainzSettings> {
                                             ListenBrainzSettingsScreen(topLevel::pop)
@@ -946,6 +963,25 @@ fun KreateApp(
                                                             Origin.OPEN_SUBSONIC
                                                         )
                                                     )
+                                                },
+                                                modifier = edgeModifier,
+                                                contentPadding = contentPadding,
+                                                viewModel = routeViewModel(it),
+                                            )
+                                        }
+                                        entry<JellyfinAlbum>(metadata = pictureFirst()) {
+                                            JellyfinAlbumDetailScreen(
+                                                onBack = topLevel::pop,
+                                                modifier = edgeModifier,
+                                                contentPadding = contentPadding,
+                                                viewModel = routeViewModel(it),
+                                            )
+                                        }
+                                        entry<JellyfinArtist>(metadata = pictureFirst()) {
+                                            JellyfinArtistDetailScreen(
+                                                onBack = topLevel::pop,
+                                                onOpenAlbum = { item ->
+                                                    topLevel.push(albumRoute(item))
                                                 },
                                                 modifier = edgeModifier,
                                                 contentPadding = contentPadding,

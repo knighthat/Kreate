@@ -22,6 +22,7 @@
     <string name="quoted">\"%1$s\"</string>
     <string name="source_ytm" translatable="false">YouTube Music</string>
     <string name="source_opensubsonic" translatable="false">OpenSubsonic</string>
+    <string name="source_jellyfin" translatable="false">Jellyfin</string>
     <string name="source_local">On device</string>
     <!-- %1$d is a whole number, the percentage sign follows it -->
     <string name="percent">%1$d%%</string>

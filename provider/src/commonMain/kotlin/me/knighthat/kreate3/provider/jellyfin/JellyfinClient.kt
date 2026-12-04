@@ -25,6 +25,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLBuilder
@@ -51,6 +52,7 @@ private const val SONG_FIELDS = "MediaSources"
 enum class JellyfinType(internal val apiName: String) {
     SONG("Audio"),
     ALBUM("MusicAlbum"),
+    ARTIST("MusicArtist"),
 }
 
 /**
@@ -217,6 +219,35 @@ class JellyfinClient(
         }
 
         return urlOf(url, listOf("Items", itemId, "Images", "Primary"), parameters)
+    }
+
+    /**
+     * What an address [imageUrl] built answers with, through the client that trusts what the user
+     * chose to trust.
+     *
+     * @return `null` while the server is off or [address] isn't one of its pictures
+     * @throws JellyfinException
+     */
+    suspend fun image(address: String): ByteArray? = withContext(Dispatchers.Default) {
+        if (serverUrl == null || !isImageUrl(address)) return@withContext null
+        val self = device()
+        val (status, bytes) = try {
+            val response = client().get(address) { authorize(self, token = null) }
+            response.status to response.readRawBytes()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw JellyfinException.Unreachable(e)
+        }
+        if (!status.isSuccess()) throw JellyfinException.Refused(status.value)
+
+        bytes
+    }
+
+    /** Whether [address] is a picture of the server as it is set up, even while it is off. */
+    fun isImageUrl(address: String): Boolean {
+        val base = settings.url.trim().trimEnd('/')
+        return base.isNotEmpty() && address.startsWith("$base/Items/") && "/Images/" in address
     }
 
     private fun urlOf(

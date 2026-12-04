@@ -50,10 +50,13 @@ import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinException
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.source.jellyfin.suggestions
 import me.knighthat.kreate3.source.opensubsonic.suggestions
 import me.knighthat.kreate3.source.withoutDislikedSongs
 import me.knighthat.kreate3.source.youtube.tab
@@ -87,6 +90,7 @@ class SearchViewModel(
     private val historyRepository: HistoryRepository,
     private val youtube: YouTubeProvider,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
 ) : ViewModel() {
 
     private val _text = MutableStateFlow("")
@@ -132,6 +136,7 @@ class SearchViewModel(
                 Origin.LOCAL -> LiveSuggestions.EMPTY
                 Origin.YOUTUBE -> youTubeSuggestions(query)
                 Origin.OPEN_SUBSONIC -> serverSuggestions(query)
+                Origin.JELLYFIN -> jellyfinSuggestions(query)
             }
         }
         .combine(songRepository.dislikedIds()) { suggestions, disliked ->
@@ -166,6 +171,14 @@ class SearchViewModel(
             LiveSuggestions(queries = emptyList(), items = openSubsonic.suggestions(query))
         } catch (e: ServerException) {
             Logger.w(e, TAG) { "Couldn't get suggestions from the server" }
+            LiveSuggestions.EMPTY
+        }
+
+    private suspend fun jellyfinSuggestions(query: String): LiveSuggestions =
+        try {
+            LiveSuggestions(queries = emptyList(), items = jellyfin.suggestions(query))
+        } catch (e: JellyfinException) {
+            Logger.w(e, TAG) { "Couldn't get suggestions from Jellyfin" }
             LiveSuggestions.EMPTY
         }
 

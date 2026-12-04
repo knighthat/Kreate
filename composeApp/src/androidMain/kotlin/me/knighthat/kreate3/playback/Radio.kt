@@ -84,6 +84,8 @@ class Radio(
         val found = when (origin) {
             Origin.LOCAL -> songs.similar(id, limit).mapNotNull { it.toMediaItem() }
 
+            Origin.JELLYFIN -> emptyList()
+
             Origin.OPEN_SUBSONIC ->
                 openSubsonic.similarSongs(id, limit)?.map { it.toLiveMediaItem() }.orEmpty()
 

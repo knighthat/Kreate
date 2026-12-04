@@ -28,6 +28,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.CertificatePin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -179,6 +180,32 @@ class JellyfinClientTest {
             client.imageUrl("al", tag = "x", size = 96),
         )
         assertTrue(requests.isEmpty())
+    }
+
+    @Test
+    fun songsBecomeModelsWithTheirAlbumsPicture() = runBlocking {
+        val provider = JellyfinProvider(client(answer = { SONGS }), FakeSettings())
+
+        val found = provider.findSongs()
+
+        val remote = found.items.single()
+        assertEquals(7, found.total)
+        assertEquals(Origin.JELLYFIN, remote.song.origin)
+        assertEquals("13a6", remote.song.albumId)
+        assertEquals(
+            "https://media.example.com/jellyfin/Items/13a6/Images/Primary?tag=2c6f",
+            remote.song.thumbnail.toString(),
+        )
+        assertEquals(listOf("71c2"), remote.artists.map { it.id })
+    }
+
+    @Test
+    fun onlyPicturesOfTheServerAreRecognised() {
+        val client = client()
+
+        assertTrue(client.isImageUrl("https://media.example.com/jellyfin/Items/a/Images/Primary"))
+        assertFalse(client.isImageUrl("https://other.example.com/jellyfin/Items/a/Images/Primary"))
+        assertFalse(client.isImageUrl("https://media.example.com/jellyfin/Audio/a/stream"))
     }
 
     @Test

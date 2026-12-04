@@ -231,6 +231,8 @@ internal class AutoLibrary(
         val key = collection.key
         val found = when (collection.tab) {
             Tab.ALBUMS -> when (collection.origin) {
+                // Android Auto has no Jellyfin yet
+                Origin.JELLYFIN -> emptyList()
                 Origin.LOCAL -> songs.listOfAlbum(key).mapNotNull { it.toMediaItem() }
                 Origin.OPEN_SUBSONIC -> openSubsonic.albumWithSongs(key)?.second
                     ?.map { it.toLiveMediaItem() }.orEmpty()
@@ -241,6 +243,8 @@ internal class AutoLibrary(
             }
 
             Tab.ARTISTS -> when (collection.origin) {
+                // Android Auto has no Jellyfin yet
+                Origin.JELLYFIN -> emptyList()
                 Origin.LOCAL -> songs.listOfArtist(key).mapNotNull { it.toMediaItem() }
                 Origin.OPEN_SUBSONIC -> openSubsonic.artistWithSongs(key)?.songs
                     ?.map { it.toLiveMediaItem() }.orEmpty()
@@ -251,6 +255,8 @@ internal class AutoLibrary(
             }
 
             Tab.PLAYLISTS -> when (collection.origin) {
+                // Android Auto has no Jellyfin yet
+                Origin.JELLYFIN -> emptyList()
                 Origin.LOCAL -> key.toLongOrNull()
                     ?.let { songs.listOfPlaylist(it) }
                     ?.mapNotNull { it.toMediaItem() }.orEmpty()

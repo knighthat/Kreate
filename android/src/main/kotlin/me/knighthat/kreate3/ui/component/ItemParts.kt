@@ -81,6 +81,7 @@ import me.knighthat.kreate3.composeapp.resources.semantic_disliked
 import me.knighthat.kreate3.composeapp.resources.semantic_explicit
 import me.knighthat.kreate3.composeapp.resources.semantic_from_youtube
 import me.knighthat.kreate3.composeapp.resources.semantic_on_this_device
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
@@ -107,6 +108,8 @@ internal val Origin.icon: Int
         Origin.LOCAL -> R.drawable.mobile
         Origin.YOUTUBE -> R.drawable.youtube_music
         Origin.OPEN_SUBSONIC -> R.drawable.open_subsonic
+        // A generic icon, not the project's logo
+        Origin.JELLYFIN -> R.drawable.dns
     }
 
 /**
@@ -331,6 +334,12 @@ fun OriginBadge(
         Origin.LOCAL -> stringResource(Res.string.semantic_on_this_device)
         Origin.YOUTUBE ->
             stringResource(Res.string.semantic_from_youtube, stringResource(Res.string.source_ytm))
+
+        Origin.JELLYFIN ->
+            stringResource(
+                R.string.semantic_from_opensubsonic,
+                stringResource(Res.string.source_jellyfin),
+            )
 
         Origin.OPEN_SUBSONIC ->
             stringResource(

@@ -32,9 +32,11 @@ import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.hidingDisliked
+import me.knighthat.kreate3.source.jellyfin.searchJellyfin
 import me.knighthat.kreate3.source.opensubsonic.searchOpenSubsonic
 import me.knighthat.kreate3.source.youtube.searchYouTube
 import me.knighthat.kreate3.ui.component.toMediaItem
@@ -54,6 +56,7 @@ class SearchResultsViewModel(
     playlistRepository: PlaylistRepository,
     private val youtube: YouTubeProvider,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
 ) : ViewModel() {
 
     val query: String = checkNotNull(savedStateHandle[SearchResults.QUERY]) {
@@ -91,5 +94,6 @@ class SearchResultsViewModel(
             Origin.LOCAL -> local()
             Origin.YOUTUBE -> searchYouTube(youtube, query, tab)
             Origin.OPEN_SUBSONIC -> searchOpenSubsonic(openSubsonic, query, tab)
+            Origin.JELLYFIN -> searchJellyfin(jellyfin, query, tab)
         }.cachedIn(viewModelScope)
 }

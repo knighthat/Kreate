@@ -45,6 +45,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_connect_timeout
 import me.knighthat.kreate3.composeapp.resources.setting_title_read_timeout
 import me.knighthat.kreate3.composeapp.resources.setting_title_retries
 import me.knighthat.kreate3.composeapp.resources.shazam
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_certificate_changed
@@ -74,6 +75,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SliderIcon
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.navigation.DiscordSettings
+import me.knighthat.kreate3.ui.navigation.JellyfinSettings
 import me.knighthat.kreate3.ui.navigation.ListenBrainzSettings
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicSettings
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
@@ -211,6 +213,8 @@ fun NetworkSettingsScreen(
     val youtubeEnabled by Preferences.YOUTUBE_ACCOUNT_ENABLED.collectAsStateWithLifecycle()
     val openSubsonicEnabled by Preferences.OPEN_SUBSONIC_ENABLED.collectAsStateWithLifecycle()
     val url by Preferences.OPEN_SUBSONIC_URL.collectAsStateWithLifecycle()
+    val jellyfinEnabled by Preferences.JELLYFIN_ENABLED.collectAsStateWithLifecycle()
+    val jellyfinUser by Secrets.JELLYFIN_USERNAME.collectAsStateWithLifecycle()
     val connectTimeout by Preferences.NETWORK_CONNECT_TIMEOUT.collectAsStateWithLifecycle()
     val readTimeout by Preferences.NETWORK_READ_TIMEOUT.collectAsStateWithLifecycle()
     val maxRetries by Preferences.NETWORK_MAX_RETRIES.collectAsStateWithLifecycle()
@@ -230,6 +234,8 @@ fun NetworkSettingsScreen(
         openSubsonicEnabled = openSubsonicEnabled,
         url = url,
         server = server,
+        jellyfinEnabled = jellyfinEnabled,
+        jellyfinUser = jellyfinUser,
         serverName = openSubsonicName(),
         discord = discordSummary(),
         listenBrainz = listenBrainzSummary(),
@@ -278,6 +284,8 @@ private fun NetworkSettingsContent(
     openSubsonicEnabled: Boolean,
     url: String,
     server: CheckState,
+    jellyfinEnabled: Boolean,
+    jellyfinUser: String,
     serverName: String,
     discord: String,
     listenBrainz: String,
@@ -345,6 +353,21 @@ private fun NetworkSettingsContent(
                 else -> server.serverName(serverName)
             },
             onClick = { onOpen(OpenSubsonicSettings) },
+        )
+        SettingsItem(
+            title = stringResource(
+                R.string.setting_title_configure_source,
+                stringResource(Res.string.source_jellyfin)
+            ),
+            summary = when {
+                !jellyfinEnabled -> stringResource(Res.string.status_off)
+                jellyfinUser.isEmpty() -> stringResource(Res.string.status_not_signed_in)
+                else -> stringResource(
+                    Res.string.setting_description_sign_in_status_signed_in_as,
+                    jellyfinUser,
+                )
+            },
+            onClick = { onOpen(JellyfinSettings) },
         )
 
         SettingsSection(stringResource(Res.string.setting_header_integrations))
@@ -428,6 +451,8 @@ private fun NetworkSettingsPreview() = PreviewTheme {
         server = CheckState.Done(
             ServerCheck.Success(ServerInfo("1.16.1", "navidrome", "0.58.0", isOpenSubsonic = true))
         ),
+        jellyfinEnabled = false,
+        jellyfinUser = "",
         serverName = "Navidrome",
         discord = "Signed in as neoncoast",
         listenBrainz = "Signed in as neoncoast",

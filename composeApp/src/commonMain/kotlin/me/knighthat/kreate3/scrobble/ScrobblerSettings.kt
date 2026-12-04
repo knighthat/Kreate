@@ -91,6 +91,8 @@ class PreferencesScrobblerSettings(
             Origin.YOUTUBE -> youTube
             Origin.OPEN_SUBSONIC -> openSubsonic
             Origin.LOCAL -> local
+            // Not offered for Jellyfin yet
+            Origin.JELLYFIN -> return false
         }.value
 
     override suspend fun profileId(): String = profiles.activeId.filterNotNull().first()
