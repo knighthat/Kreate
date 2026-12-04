@@ -45,6 +45,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultTransitionSpec
+import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -84,7 +85,6 @@ private val TOP_GAP = 16.dp
 
 @Composable
 fun KreateApp() {
-    val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
 
     val backStack = remember { mutableStateListOf<Route>(Home) }
@@ -108,7 +108,7 @@ fun KreateApp() {
     val discover = remember { mutableStateOf<DiscoverState>(DiscoverState.Loading) }
 
     KreateTheme(
-        themeMode = themeMode,
+        themeMode = ThemeMode.PITCH_BLACK,
         contrastLevel = contrastLevel,
         colorSeed = Color.Unspecified,
     ) {

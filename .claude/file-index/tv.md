@@ -37,7 +37,8 @@ settings, playback and the player screen are built.
   Without `TV_BACKGROUND_PLAYBACK` it stops the music and empties the queue on `onUserLeaveHint`
   (Home, another app;
   not `onStop`, the screen saver stops it too) and when finishing.
-- `ui/screen/KreateApp.kt` — `KreateTheme` (theme mode and contrast from `Preferences`), the top bar
+- `ui/screen/KreateApp.kt` — `KreateTheme` (always pitch black, contrast from `Preferences`), the
+  top bar
   and a navigation3 `NavDisplay` over a plain back stack that starts at `Home`; a top tab replaces
   the
   stack's one entry. `Settings` and the screens it opens are pushed on top of the tab's, full screen

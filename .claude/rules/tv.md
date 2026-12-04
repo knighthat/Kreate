@@ -7,6 +7,8 @@ paths:
 
 ## Look
 
+- Always `ThemeMode.PITCH_BLACK`, with no theme setting: `Preferences.THEME_MODE` isn't read on TV
+  (maintainer, 2026-12-04). Contrast stays a setting.
 - No filled backgrounds (but for a choice's selected row, below) and no primary color to show
   selection. Unselected icons and text are
   dimmed (`onSurface` at `UNSELECTED_ALPHA`), selected ones are plain `onSurface`, and the item with

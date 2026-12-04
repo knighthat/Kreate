@@ -82,10 +82,6 @@ import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_high
 import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_low
 import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_medium
 import me.knighthat.kreate3.composeapp.resources.constant_stream_quality_original
-import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic
-import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark
-import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light
-import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_pitch_black
 import me.knighthat.kreate3.composeapp.resources.screen_title_general
 import me.knighthat.kreate3.composeapp.resources.screen_title_network
 import me.knighthat.kreate3.composeapp.resources.screen_title_player
@@ -114,7 +110,6 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_preferred_timing
 import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_search
 import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_songs
 import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
-import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.composeapp.resources.setting_title_when_a_song_fails
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
@@ -124,7 +119,6 @@ import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.StreamQuality
-import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.lyrics.LyricsFinder
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.playback.DefaultModes
@@ -472,23 +466,15 @@ private fun signInStatus(signedIn: Boolean): String =
 
 @Composable
 private fun UiPage(firstRow: Modifier) {
-    val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
 
-    SettingsChoice(
-        title = stringResource(Res.string.setting_title_theme),
-        selected = themeMode.onTv,
-        options = TV_THEME_MODES,
-        label = { stringResource(it.labelRes) },
-        onSelect = Preferences.THEME_MODE::update,
-        modifier = firstRow
-    )
     SettingsChoice(
         title = stringResource(Res.string.setting_title_contrast),
         selected = contrastLevel,
         options = ContrastLevel.entries,
         label = { stringResource(it.labelRes) },
-        onSelect = Preferences.CONTRAST_LEVEL::update
+        onSelect = Preferences.CONTRAST_LEVEL::update,
+        modifier = firstRow
     )
 }
 
@@ -657,31 +643,6 @@ private fun SectionHeader(title: String) {
         modifier = Modifier.padding(start = 16.dp, top = 8.dp)
     )
 }
-
-// Thumbnail has no cover to take colors from on the TV, and the dynamic ones aren't offered
-private val TV_THEME_MODES = listOf(
-    ThemeMode.AUTOMATIC,
-    ThemeMode.LIGHT,
-    ThemeMode.DARK,
-    ThemeMode.PITCH_BLACK,
-)
-
-/** The one of [TV_THEME_MODES] this looks like on the TV, [ThemeMode.THUMBNAIL] is the default. */
-private val ThemeMode.onTv: ThemeMode
-    get() = when (this) {
-        ThemeMode.AUTOMATIC, ThemeMode.AUTOMATIC_DYNAMIC, ThemeMode.THUMBNAIL -> ThemeMode.AUTOMATIC
-        ThemeMode.LIGHT, ThemeMode.LIGHT_DYNAMIC -> ThemeMode.LIGHT
-        ThemeMode.DARK, ThemeMode.DARK_DYNAMIC -> ThemeMode.DARK
-        ThemeMode.PITCH_BLACK -> ThemeMode.PITCH_BLACK
-    }
-
-private val ThemeMode.labelRes: StringResource
-    get() = when (onTv) {
-        ThemeMode.LIGHT -> Res.string.constant_theme_mode_light
-        ThemeMode.DARK -> Res.string.constant_theme_mode_dark
-        ThemeMode.PITCH_BLACK -> Res.string.constant_theme_mode_pitch_black
-        else -> Res.string.constant_theme_mode_automatic
-    }
 
 private val ContrastLevel.labelRes: StringResource
     get() = when (this) {
