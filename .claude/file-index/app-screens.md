@@ -469,7 +469,9 @@ ui/screen/
     account
     page + always-shown Region choice and Playback quality sliders, `YouTubeAccountViewModel.kt`,
     `YouTubeSignInScreen.kt` WebView sign-in (`YouTubeSignInContent` takes callbacks, the wizard
-    reuses it), `YouTubeChannelPicker.kt`), `network/opensubsonic/` (
+    reuses it), `YouTubeChannelPicker.kt`), `network/jellyfin/ (`JellyfinSettingsScreen.kt`, `JellyfinSignInScreen.kt`,
+    `JellyfinSettingsViewModel.kt` in `:composeApp`), detail/`JellyfinDetailScreens.kt` and
+    `JellyfinDetailViewModels.kt` (album and artist pages), network/opensubsonic/` (
     `OpenSubsonicSettingsScreen.kt` + `OpenSubsonicSettingsViewModel.kt`: server, cert trust, "Sign
     in" row with the check's status, direct play (disabled while the song cache is Off, value kept),
     quality sliders, ReplayGain reference (LUFS), "Report plays to the server", library;

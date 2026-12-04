@@ -35,7 +35,8 @@ package:
   overlapped one from being stored; `isLike`/`isDislike`).
 - local/`LocalProvider.kt` — reads device songs back from DB.
 - `ServerConnection.kt` (how to reach a server the user set up: self-signed trust, proxy).
-- jellyfin/ (not wired to the app yet) — `JellyfinClient.kt` (HTTP API: server version, sign in,
+- jellyfin/ — `JellyfinProvider.kt` (the `Provider`: paged finds, `check`, sign in, certificate
+trust, pictures, `streamClient`), `JellyfinMappers.kt` (items → models), `JellyfinClient.kt` (HTTP API: server version, sign in,
   songs/albums, album artists, stream and picture addresses; `JellyfinType`),
   `JellyfinSettings.kt` (interface, `JellyfinSession`, `JellyfinDevice`), `JellyfinItem.kt`
   (`JellyfinItem` and its JSON reading, `JellyfinPage`), `JellyfinException.kt`; the profile's
