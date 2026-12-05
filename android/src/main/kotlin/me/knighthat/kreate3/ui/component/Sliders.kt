@@ -58,9 +58,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -527,10 +532,13 @@ fun PinheadThumb() = Box(
 
 /**
  * An icon at an end of a slider, with [badge] small over its bottom corner when given, cut out of
- * the icon by the surface's color.
+ * the icon so whatever is behind shows around it.
  */
 @Composable
-fun SliderIcon(@DrawableRes icon: Int, @DrawableRes badge: Int? = null) = Box {
+fun SliderIcon(@DrawableRes icon: Int, @DrawableRes badge: Int? = null) = Box(
+    // Own layer, so the cut-out clears the icon only and not what's behind it
+    Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+) {
     Icon(painterResource(icon), contentDescription = null)
     badge?.let {
         Icon(
@@ -539,7 +547,7 @@ fun SliderIcon(@DrawableRes icon: Int, @DrawableRes badge: Int? = null) = Box {
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .offset(x = 2.dp, y = 2.dp)
-                .background(MaterialTheme.colorScheme.surface, CircleShape)
+                .drawBehind { drawCircle(Color.Black, blendMode = BlendMode.Clear) }
                 .size(ICON_BADGE_SIZE),
         )
     }
