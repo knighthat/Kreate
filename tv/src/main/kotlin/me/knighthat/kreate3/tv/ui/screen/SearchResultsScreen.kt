@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +68,7 @@ import me.knighthat.kreate3.tv.ui.component.LibraryRail
 import me.knighthat.kreate3.tv.ui.component.LocalContentPadding
 import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
 import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
+import me.knighthat.kreate3.tv.ui.component.rememberFocusReturn
 import me.knighthat.kreate3.tv.ui.component.rememberSongClick
 import me.knighthat.kreate3.tv.ui.component.verticalPageSlide
 import me.knighthat.kreate3.ui.component.sourceRes
@@ -159,8 +159,8 @@ private fun SearchResultsContent(
         bottom = insets.calculateBottomPadding(),
     )
 
-    // The cursor starts on the rail, like the home screen's
-    LaunchedEffect(Unit) { railFocus.requestFocus() }
+    // The cursor starts on the rail and returns to the card opened before, like the home screen's
+    val focusReturn = rememberFocusReturn(fallback = railFocus)
 
     Box(modifier.fillMaxSize()) {
         // A later kind's page comes up from the bottom, an earlier one down from the top
@@ -196,7 +196,8 @@ private fun SearchResultsContent(
                     // The rail's focus follows the results above, they change after a load
                     onEmptyChange = {},
                     onOpen = onOpen,
-                    onSongClick = onSongClick
+                    onSongClick = onSongClick,
+                    focusReturn = focusReturn
                 )
             }
         }

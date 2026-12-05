@@ -113,6 +113,10 @@ settings, playback and the player screen are built.
 - `ui/component/NextUpPill.kt` — `NextUpPill(item, millisLeft, lead, onClick)`: round cover dimmed
   under the seconds left, in a ring filling over the lead, title over artists (a line each);
   outlined with the cursor, which it keeps (D-pad keys are consumed).
+- `ui/component/FocusReturn.kt` — `FocusReturn` and `Modifier` from `target(key)`: the cursor goes
+  back to the item that opened another screen (home's Discover tiles and library cards,
+  search results' cards). `rememberFocusReturn(fallback)` gives the rail the cursor on a first
+  visit, or after 1 s if the item is gone.
 - `ui/component/PageSlide.kt` — `verticalPageSlide(forward)` (library pages, `HomeScreen`'s
   `AnimatedContent`) and `horizontalPageSlide(forward)` (top tabs, `KreateApp`'s `NavDisplay`;
   other pushes fade): 500 ms, `EaseInOutCubic`.

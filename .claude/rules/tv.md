@@ -39,6 +39,8 @@ paths:
   selected page. OK on a name shows its page; only Left and Right change panes; Back returns from a
   row to its page's name, then leaves. Coming back from a screen a row opened, the cursor is on that
   row.
+- Coming back to a screen, the cursor is on the item that opened the other one
+  (`rememberFocusReturn` and `target`), not on the screen's first-visit target.
 - Only a tab's screen has the top bar; search results (`SearchResults`) count as the search tab's
   and lay out like Home (rail + pages). Settings, the screens opened from it, and the album, artist
   and playlist pages (`Detail`), take the whole screen inside the overscan padding, and Back pops

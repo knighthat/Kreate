@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +70,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
 import me.knighthat.kreate3.tv.R
+import me.knighthat.kreate3.tv.ui.component.FocusReturn
 import me.knighthat.kreate3.tv.ui.component.fadeUnderBars
+import me.knighthat.kreate3.tv.ui.component.target
 import me.knighthat.kreate3.composeapp.R as AppR
 
 private val SHELF_TILE_SIZE = 160.dp
@@ -85,7 +88,8 @@ private const val HEADER_HEIGHT = 0.45f
  *
  * The picture fills the whole page, edge to edge; [contentPadding] only keeps the header and the
  * rows clear of what floats over it (the top bar, the navigation) and of the overscan. The rows
- * scroll sideways under the end padding. [focusRequester] gives the cursor to the first row.
+ * scroll sideways under the end padding. [focusRequester] gives the cursor to the first row,
+ * [focusReturn] back to the item opened before.
  */
 @Composable
 fun DiscoverScreen(
@@ -95,6 +99,7 @@ fun DiscoverScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester = remember { FocusRequester() },
+    focusReturn: FocusReturn? = null,
 ) {
     // Only the id is kept over a rotation, the item is looked up again
     var focusedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -127,7 +132,7 @@ fun DiscoverScreen(
             // Room for the picture to show above the first row; scrolls away with the rows
             item { Spacer(Modifier.fillParentMaxHeight(HEADER_HEIGHT)) }
 
-            items(content.shelves) { shelf ->
+            itemsIndexed(content.shelves) { index, shelf ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = shelf.title,
@@ -144,7 +149,17 @@ fun DiscoverScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(shelf.items, key = { it.id }) {
-                            ShelfTile(it, onFocusChange, onClick = { onItemClick(it) })
+                            // An item can be on more than one shelf
+                            val key = "$index/${it.id}"
+                            ShelfTile(
+                                item = it,
+                                onFocusChange = onFocusChange,
+                                onClick = {
+                                    if (it.route != null) focusReturn?.onOpen(key)
+                                    onItemClick(it)
+                                },
+                                modifier = focusReturn.target(key)
+                            )
                         }
                         // The row has more than it lists
                         if (shelf.more != null)
@@ -203,6 +218,7 @@ private fun ShelfTile(
     item: DiscoverItem,
     onFocusChange: (String, Boolean) -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -214,7 +230,7 @@ private fun ShelfTile(
     Column(Modifier.width(SHELF_TILE_SIZE)) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
+            modifier = modifier
                 .size(SHELF_TILE_SIZE)
                 .clip(RoundedCornerShape(8.dp))
                 .border(3.dp, outline, RoundedCornerShape(8.dp))

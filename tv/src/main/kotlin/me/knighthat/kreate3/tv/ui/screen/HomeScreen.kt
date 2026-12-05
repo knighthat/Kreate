@@ -51,6 +51,7 @@ import me.knighthat.kreate3.tv.ui.component.LibraryRail
 import me.knighthat.kreate3.tv.ui.component.LibraryTab
 import me.knighthat.kreate3.tv.ui.component.LocalContentPadding
 import me.knighthat.kreate3.tv.ui.component.LocalPageFocus
+import me.knighthat.kreate3.tv.ui.component.rememberFocusReturn
 import me.knighthat.kreate3.tv.ui.component.verticalPageSlide
 import org.koin.mp.KoinPlatform
 import me.knighthat.kreate3.ui.navigation.Route as AppRoute
@@ -110,8 +111,9 @@ fun HomeScreen(
     )
 
     // The cursor starts on the rail, not on the first item of the page: that one would fill the
-    // header and the backdrop before anyone chose it
-    LaunchedEffect(Unit) { railFocus.requestFocus() }
+    // header and the backdrop before anyone chose it. Back from a page, it returns to the item
+    // that opened it
+    val focusReturn = rememberFocusReturn(fallback = railFocus)
 
     // The discover page's picture runs under the top bar and the rail, edge to edge
     Box(modifier.fillMaxSize()) {
@@ -148,20 +150,26 @@ fun HomeScreen(
                         onItemClick = { it.route?.let(onOpen) },
                         onMoreClick = {},
                         contentPadding = pagePadding,
-                        focusRequester = pageFocus
+                        focusRequester = pageFocus,
+                        focusReturn = focusReturn
                     )
                 }
             else
                 when (tab) {
-                    LibraryTab.SONGS -> SongsPage(pagePadding, pageFocus, { emptyPages[tab] = it })
-                    LibraryTab.ALBUMS ->
-                        AlbumsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen)
+                    LibraryTab.SONGS ->
+                        SongsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, focusReturn)
 
-                    LibraryTab.ARTISTS ->
-                        ArtistsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen)
+                    LibraryTab.ALBUMS -> AlbumsPage(
+                        pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen, focusReturn
+                    )
 
-                    LibraryTab.PLAYLISTS ->
-                        PlaylistsPage(pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen)
+                    LibraryTab.ARTISTS -> ArtistsPage(
+                        pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen, focusReturn
+                    )
+
+                    LibraryTab.PLAYLISTS -> PlaylistsPage(
+                        pagePadding, pageFocus, { emptyPages[tab] = it }, onOpen, focusReturn
+                    )
 
                     // Shown above
                     LibraryTab.DISCOVER -> Unit

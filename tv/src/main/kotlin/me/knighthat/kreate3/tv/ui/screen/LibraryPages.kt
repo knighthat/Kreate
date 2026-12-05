@@ -66,10 +66,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.tv.ui.component.FocusReturn
 import me.knighthat.kreate3.tv.ui.component.LibraryCard
 import me.knighthat.kreate3.tv.ui.component.LibraryTab
 import me.knighthat.kreate3.tv.ui.component.fadeUnderBars
 import me.knighthat.kreate3.tv.ui.component.rememberSongClick
+import me.knighthat.kreate3.tv.ui.component.target
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.home.HomeAlbumsViewModel
 import me.knighthat.kreate3.ui.screen.home.HomeArtistsViewModel
@@ -89,6 +91,7 @@ fun SongsPage(
     contentPadding: PaddingValues,
     focusRequester: FocusRequester,
     onEmptyChange: (Boolean) -> Unit,
+    focusReturn: FocusReturn,
     modifier: Modifier = Modifier,
     viewModel: HomeSongsViewModel = koinViewModel(),
 ) {
@@ -111,7 +114,8 @@ fun SongsPage(
         onEmptyChange = onEmptyChange,
         // Like the phone's tab: the library from the song, or a radio when its setting says so
         onSongClick = rememberSongClick(Preferences.HOME_SONGS_TAP_RADIO, viewModel::allSongs),
-        modifier = modifier
+        modifier = modifier,
+        focusReturn = focusReturn
     )
 }
 
@@ -122,6 +126,7 @@ fun AlbumsPage(
     focusRequester: FocusRequester,
     onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit,
+    focusReturn: FocusReturn,
     modifier: Modifier = Modifier,
     viewModel: HomeAlbumsViewModel = koinViewModel(),
 ) {
@@ -144,7 +149,8 @@ fun AlbumsPage(
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
         onOpen = onOpen,
-        modifier = modifier
+        modifier = modifier,
+        focusReturn = focusReturn
     )
 }
 
@@ -155,6 +161,7 @@ fun ArtistsPage(
     focusRequester: FocusRequester,
     onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit,
+    focusReturn: FocusReturn,
     modifier: Modifier = Modifier,
     viewModel: HomeArtistsViewModel = koinViewModel(),
 ) {
@@ -177,7 +184,8 @@ fun ArtistsPage(
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
         onOpen = onOpen,
-        modifier = modifier
+        modifier = modifier,
+        focusReturn = focusReturn
     )
 }
 
@@ -188,6 +196,7 @@ fun PlaylistsPage(
     focusRequester: FocusRequester,
     onEmptyChange: (Boolean) -> Unit,
     onOpen: (AppRoute) -> Unit,
+    focusReturn: FocusReturn,
     modifier: Modifier = Modifier,
     viewModel: HomePlaylistsViewModel = koinViewModel(),
 ) {
@@ -210,7 +219,8 @@ fun PlaylistsPage(
         focusRequester = focusRequester,
         onEmptyChange = onEmptyChange,
         onOpen = onOpen,
-        modifier = modifier
+        modifier = modifier,
+        focusReturn = focusReturn
     )
 }
 
@@ -219,7 +229,8 @@ fun PlaylistsPage(
  * [live] ones of the sources, like the phone's tabs. The origin chips sit above them while there
  * is a choice ([choices] not empty). [focusRequester] gives the cursor to the first chip or card;
  * [onEmptyChange] tells whether there is neither.
- * [onOpen] gets the page of a card picked, [onSongClick] a song. Search results show their
+ * [onOpen] gets the page of a card picked, [onSongClick] a song; [focusReturn] gives the cursor
+ * back to that card afterwards. Search results show their
  * matches on it too, without chips or live items.
  */
 @Composable
@@ -236,8 +247,10 @@ internal fun LibraryPage(
     onOpen: (AppRoute) -> Unit = {},
     onSongClick: (MediaItem) -> Unit = {},
     modifier: Modifier = Modifier,
+    focusReturn: FocusReturn? = null,
 ) {
-    val open: (MediaItem) -> Unit = {
+    val open: (MediaItem, String) -> Unit = { it, key ->
+        focusReturn?.onOpen(key)
         if (tab == LibraryTab.SONGS)
             onSongClick(it)
         else
@@ -305,7 +318,8 @@ internal fun LibraryPage(
             // in the middle of what's on screen (the first item would scroll the page back up)
             .focusProperties {
                 onEnter = {
-                    if (gridState.canScrollBackward) {
+                    // Not while the cursor returns to a card
+                    if (focusReturn?.pending == null && gridState.canScrollBackward) {
                         val cards =
                             gridState.layoutInfo.visibleItemsInfo.filter { it.key in cardFocus }
                         val rows = cards.map { it.row }.distinct()
@@ -338,11 +352,12 @@ internal fun LibraryPage(
                 LibraryCard(
                     it,
                     tab.icon,
-                    onClick = { open(it) },
+                    onClick = { open(it, it.mediaId) },
                     modifier = Modifier
                         .animateItem()
                         .onFocusChanged { state -> if (state.hasFocus) focusedCard = it.mediaId }
                         .focusRequester(cardFocus.getOrPut(it.mediaId) { FocusRequester() })
+                        .then(focusReturn.target(it.mediaId))
                 )
             }
         }
@@ -350,11 +365,12 @@ internal fun LibraryPage(
             LibraryCard(
                 it,
                 tab.icon,
-                onClick = { open(it) },
+                onClick = { open(it, it.liveKey) },
                 modifier = Modifier
                     .animateItem()
                     .onFocusChanged { state -> if (state.hasFocus) focusedCard = it.liveKey }
                     .focusRequester(cardFocus.getOrPut(it.liveKey) { FocusRequester() })
+                    .then(focusReturn.target(it.liveKey))
             )
         }
     }
