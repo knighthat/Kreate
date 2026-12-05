@@ -246,7 +246,7 @@ ui/theme/ — (`Theme.kt`, `ChartColors.kt` and `Type.kt` moved to `:composeApp`
 `extractSeed` are in `:composeApp`'s `CoverSeed.kt`),
 `CoverTheme.kt` (`CoverTheme(models)`: an album, artist or playlist page seeds its own colors from
 its cover
-while the theme is Thumbnail and the player is empty; `seedContrast` in `Theme.kt`),
+while the theme is a Thumbnail one and the player is empty; `seedContrast` in `Theme.kt`),
 `Fonts.kt` (`rememberInstalledFont(slot)`, `fontFamilyOf(file)` (all weights when the font is
 variable),
 `LocalLyricsFont` + `forLyrics()` applied by the lyrics pages),

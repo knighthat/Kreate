@@ -65,7 +65,6 @@ import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_save_credentia
 import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_save_global_settings
 import me.knighthat.kreate3.composeapp.resources.snackbar_couldnt_save_settings
 import me.knighthat.kreate3.constant.PlaylistButton
-import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.download.LegacyDownloads
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.font.FontSlot
@@ -153,6 +152,7 @@ import me.knighthat.kreate3.ui.navigation.SongStatistics
 import me.knighthat.kreate3.ui.navigation.Songs
 import me.knighthat.kreate3.ui.navigation.Statistics
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.navigation.ThemeSettings
 import me.knighthat.kreate3.ui.navigation.UiSettings
 import me.knighthat.kreate3.ui.navigation.VoiceSearchSettings
 import me.knighthat.kreate3.ui.navigation.YouTubeAlbum
@@ -234,6 +234,7 @@ import me.knighthat.kreate3.ui.screen.settings.player.PlayerSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.player.VoiceSearchSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.FontPreviewScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.LanguageSettingsScreen
+import me.knighthat.kreate3.ui.screen.settings.ui.ThemeSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.UiSettingsScreen
 import me.knighthat.kreate3.ui.screen.update.UpdateDialogs
 import me.knighthat.kreate3.ui.theme.KreateTheme
@@ -256,7 +257,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
  */
 private val Route.hasMiniPlayer: Boolean
     get() = when (this) {
-        Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, LanguageSettings, NetworkSettings, YouTubeSettings,
+        Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, ThemeSettings, LanguageSettings, NetworkSettings, YouTubeSettings,
         OpenSubsonicSettings, OpenSubsonicSignIn, DiscordSettings, ListenBrainzSettings,
         PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
         Search -> false
@@ -305,7 +306,11 @@ fun KreateApp(
     val topLevel = rememberTopLevelBackStack()
     val playback = koinInject<PlaybackController>()
     val playing by playback.state.collectFlowAsState()
-    val seed = rememberThumbnailSeed(playing.current, themeMode == ThemeMode.THUMBNAIL)
+    // The theme screen previews the thumbnail modes' colors, so it needs the seed in any mode
+    val seed = rememberThumbnailSeed(
+        item = playing.current,
+        enabled = themeMode.isThumbnail || topLevel.backStack.lastOrNull() == ThemeSettings,
+    )
 
     val notifier = koinInject<Notifier>()
     // Screens only this build has, see PlatformEntries
@@ -742,12 +747,18 @@ fun KreateApp(
                                         entry<UiSettings> {
                                             UiSettingsScreen(
                                                 onBack = topLevel::pop,
+                                                onOpenTheme = {
+                                                    topLevel.push(ThemeSettings)
+                                                },
                                                 onOpenLanguages = {
                                                     topLevel.push(
                                                         LanguageSettings
                                                     )
                                                 },
                                             )
+                                        }
+                                        entry<ThemeSettings> {
+                                            ThemeSettingsScreen(topLevel::pop)
                                         }
                                         entry<LanguageSettings> {
                                             LanguageSettingsScreen(

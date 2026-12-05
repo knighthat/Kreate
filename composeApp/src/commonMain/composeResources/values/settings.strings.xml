@@ -308,4 +308,15 @@
     <string name="setting_title_scrobbler_enabled">Send listens to %1$s</string>
     <string name="setting_description_token_rejected">Tap to enter a new one</string>
     <string name="setting_title_unsent_listens">Unsent listens</string>
+    <string name="setting_description_contrast_wallpaper">Wallpaper themes have no contrast levels</string>
+    <string name="setting_description_theme_automatic">Follows system's light/dark mode</string>
+    <string name="setting_description_theme_pitch_black">White text and accents on a black screen</string>
+    <string name="setting_description_theme_light">Always light</string>
+    <string name="setting_description_theme_dark">Always dark</string>
+    <string name="setting_description_theme_automatic_dynamic">Wallpaper's colors, follows system's light/dark mode</string>
+    <string name="setting_description_theme_light_dynamic">Wallpaper's colors, always light</string>
+    <string name="setting_description_theme_dark_dynamic">Wallpaper's colors, always dark</string>
+    <string name="setting_description_theme_thumbnail">Playing song's cover colors, follows system's light/dark mode</string>
+    <string name="setting_description_theme_thumbnail_light">Playing song's cover colors, always light</string>
+    <string name="setting_description_theme_thumbnail_dark">Playing song's cover colors, always dark</string>
 </resources>

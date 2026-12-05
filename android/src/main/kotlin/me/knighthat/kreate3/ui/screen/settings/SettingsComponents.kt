@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.ui.screen.settings
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,6 +103,7 @@ fun SettingsPage(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     restartApp: Boolean = false,
+    scrollState: ScrollState = rememberScrollState(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -129,7 +131,7 @@ fun SettingsPage(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
         ) { content() }
     }
 }

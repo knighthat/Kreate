@@ -421,11 +421,17 @@ ui/screen/
     `AUTO_*_TAP` choices and a Voice search row), `player/VoiceSearchSettingsScreen.kt` (voice
     search origins: drag to reorder via `ReorderableColumn`, switch to skip; OpenSubsonic dimmed,
     not movable or switchable while `OPEN_SUBSONIC_ENABLED` is off),
-    `ui/UiSettingsScreen.kt` (theme, contrast; language row opening `LanguageSettings` + "Translate
+    `ui/UiSettingsScreen.kt` (theme row describing the current theme, opening `ThemeSettings`,
+    contrast slider between two icons,
+    locked and saying why
+    for the wallpaper themes;
+    language row opening `LanguageSettings` + "Translate
     this language" and
     "Request new language" rows (both open the Crowdin project; translate hidden while System or
     English is picked); Layout: icon only, playlist
     initial, binary units; Font: `FontSettings`; app icon),
+    `ui/ThemeSettingsScreen.kt` (radio list, rows drawn in each theme's colors; a picked theme
+    spreads over the page from the tap; holding a row says what the theme does in a snackbar),
     `ui/LanguageSettingsScreen.kt` (radio list of System + `AppLanguage.available`),
     `ui/FontSettings.kt` (App font / Lyrics font rows, `ButtonSetting`, Reset shown only once a
     font is kept: tap → file picker (.ttf/.otf by name) → `FontFiles.stage` →

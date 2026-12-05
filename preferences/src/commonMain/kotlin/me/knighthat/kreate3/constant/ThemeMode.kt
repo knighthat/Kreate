@@ -17,18 +17,44 @@
  */
 package me.knighthat.kreate3.constant
 
+/** Declared in the order the theme choices list them. */
 enum class ThemeMode {
-    /** Follows the system's light/dark mode. */
-    AUTOMATIC,
-    AUTOMATIC_DYNAMIC,
-    LIGHT,
-    LIGHT_DYNAMIC,
-    DARK,
-    DARK_DYNAMIC,
-
     /** White text and accents on a black screen. */
     PITCH_BLACK,
 
-    /** Builds the palette from a seed color, using it as the primary color. */
+    /** Follows the system's light/dark mode. */
+    AUTOMATIC,
+    LIGHT,
+    DARK,
+
+    /**
+     * The `_DYNAMIC` modes take the wallpaper's colors and are shown as "Wallpaper", "Wallpaper
+     * light" and "Wallpaper dark". Don't rename them to match: preferences store the enum's name.
+     */
+    AUTOMATIC_DYNAMIC,
+    LIGHT_DYNAMIC,
+    DARK_DYNAMIC,
+
+    /**
+     * Builds the palette from a seed color, using it as the primary color. Follows the system's
+     * light/dark mode, the two below don't.
+     */
     THUMBNAIL,
+    THUMBNAIL_LIGHT,
+    THUMBNAIL_DARK;
+
+    /** Whether the colors come from a cover, in whichever light/dark mode. */
+    val isThumbnail: Boolean
+        get() = this == THUMBNAIL || this == THUMBNAIL_LIGHT || this == THUMBNAIL_DARK
+
+    /** Whether the colors come from the wallpaper, in whichever light/dark mode. */
+    val isWallpaper: Boolean
+        get() = this == AUTOMATIC_DYNAMIC || this == LIGHT_DYNAMIC || this == DARK_DYNAMIC
+
+    /** The contrast this mode shows when [chosen] is picked, wallpaper colors have only one. */
+    fun contrast(chosen: ContrastLevel): ContrastLevel =
+        if (isWallpaper)
+            ContrastLevel.NORMAL
+        else
+            chosen
 }

@@ -133,6 +133,7 @@ import me.knighthat.kreate3.composeapp.resources.action_next
 import me.knighthat.kreate3.composeapp.resources.action_skip
 import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.quoted
+import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_wallpaper
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_invalid_api_key
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_wrong_credentials
 import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
@@ -873,11 +874,15 @@ private fun Settings(
             style = MaterialTheme.typography.titleMedium
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // THUMBNAIL needs a playing song, it isn't a choice to make up front
-            ThemeMode.entries.filter { it != ThemeMode.THUMBNAIL }.forEach {
+            // Thumbnail modes need a playing song, they aren't a choice to make up front
+            ThemeMode.entries.filterNot { it.isThumbnail }.forEach {
                 FilterChip(
                     selected = it == themeMode,
-                    onClick = { onThemeModeChange(it) },
+                    onClick = {
+                        // Reset for the wallpaper modes, which have no contrast levels
+                        onContrastLevelChange(it.contrast(contrastLevel))
+                        onThemeModeChange(it)
+                    },
                     label = { Text(themeLabels(it)) },
                 )
             }
@@ -887,11 +892,17 @@ private fun Settings(
             stringResource(Res.string.setting_title_contrast),
             style = MaterialTheme.typography.titleMedium
         )
+        if (themeMode.isWallpaper)
+            Text(
+                stringResource(Res.string.setting_description_contrast_wallpaper),
+                style = MaterialTheme.typography.bodyMedium
+            )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ContrastLevel.entries.forEach {
                 FilterChip(
-                    selected = it == contrastLevel,
+                    selected = it == themeMode.contrast(contrastLevel),
                     onClick = { onContrastLevelChange(it) },
+                    enabled = !themeMode.isWallpaper,
                     label = { Text(stringResource(it.labelRes)) },
                 )
             }

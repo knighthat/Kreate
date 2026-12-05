@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.font.FontFamily
@@ -180,9 +181,58 @@ private fun ColorScheme.pitchBlack(contrastLevel: ContrastLevel): ColorScheme {
     )
 }
 
+/** The seed the app was themed with, for previews of the thumbnail modes' colors. */
+val LocalColorSeed = staticCompositionLocalOf { Color.Unspecified }
+
+/** Whether this mode shows dark colors now, the automatic ones follow the system. */
+@Composable
+fun ThemeMode.isDark(): Boolean =
+    when (this) {
+        ThemeMode.AUTOMATIC, ThemeMode.AUTOMATIC_DYNAMIC, ThemeMode.THUMBNAIL -> isSystemInDarkTheme()
+        ThemeMode.LIGHT, ThemeMode.LIGHT_DYNAMIC, ThemeMode.THUMBNAIL_LIGHT -> false
+        ThemeMode.DARK, ThemeMode.DARK_DYNAMIC, ThemeMode.PITCH_BLACK, ThemeMode.THUMBNAIL_DARK -> true
+    }
+
 /**
- * @param colorSeed color used as primary by [ThemeMode.THUMBNAIL], [Color.Unspecified] means no seed
+ * The colors [KreateTheme] shows for these choices, also what the settings preview them with.
+ *
+ * @param colorSeed color used as primary by the thumbnail modes, [Color.Unspecified] means no seed
  * yet and the static scheme is used. It is runtime-only, never store it.
+ */
+@Composable
+fun kreateColorScheme(
+    themeMode: ThemeMode,
+    contrastLevel: ContrastLevel,
+    colorSeed: Color,
+): ColorScheme {
+    val darkTheme = themeMode.isDark()
+    val contrast = themeMode.contrast(contrastLevel)
+
+    // The platform's wallpaper colors, `null` where it has none
+    val dynamicScheme =
+        if (themeMode.isWallpaper)
+            dynamicColorScheme(darkTheme)
+        else
+            null
+
+    return when {
+        themeMode.isThumbnail && colorSeed.isSpecified -> seededColorScheme(
+            seedColor = colorSeed,
+            isDark = darkTheme,
+            contrastLevel = contrast.seedContrast,
+        )
+
+        themeMode == ThemeMode.PITCH_BLACK ->
+            staticColorScheme(darkTheme = true, contrast).pitchBlack(contrast)
+
+        dynamicScheme != null -> dynamicScheme
+
+        else -> staticColorScheme(darkTheme, contrast)
+    }
+}
+
+/**
+ * @param colorSeed see [kreateColorScheme]
  * @param fontFamily the font of every text style, the bundled Inter unless the app gives one
  */
 @Composable
@@ -193,41 +243,15 @@ fun KreateTheme(
     fontFamily: FontFamily = rememberInterFontFamily(),
     content: @Composable () -> Unit
 ) {
-    val darkTheme = when (themeMode) {
-        ThemeMode.AUTOMATIC, ThemeMode.AUTOMATIC_DYNAMIC, ThemeMode.THUMBNAIL -> isSystemInDarkTheme()
-        ThemeMode.LIGHT, ThemeMode.LIGHT_DYNAMIC -> false
-        ThemeMode.DARK, ThemeMode.DARK_DYNAMIC, ThemeMode.PITCH_BLACK -> true
-    }
-    val dynamicColor = themeMode == ThemeMode.AUTOMATIC_DYNAMIC
-            || themeMode == ThemeMode.LIGHT_DYNAMIC
-            || themeMode == ThemeMode.DARK_DYNAMIC
-
-    // The platform's wallpaper colors, `null` where it has none, it has no contrast levels
-    val dynamicScheme =
-        if (dynamicColor && contrastLevel == ContrastLevel.NORMAL)
-            dynamicColorScheme(darkTheme)
-        else
-            null
-
-    val colorScheme = when {
-        themeMode == ThemeMode.THUMBNAIL && colorSeed.isSpecified -> seededColorScheme(
-            seedColor = colorSeed,
-            isDark = darkTheme,
-            contrastLevel = contrastLevel.seedContrast,
-        )
-
-        themeMode == ThemeMode.PITCH_BLACK ->
-            staticColorScheme(darkTheme = true, contrastLevel).pitchBlack(contrastLevel)
-
-        // It has no contrast levels
-        dynamicScheme != null -> dynamicScheme
-
-        else -> staticColorScheme(darkTheme, contrastLevel)
-    }
+    val darkTheme = themeMode.isDark()
+    val colorScheme = kreateColorScheme(themeMode, contrastLevel, colorSeed)
 
     SystemBarIcons(darkTheme)
 
-    CompositionLocalProvider(LocalChartColors provides chartColors(darkTheme)) {
+    CompositionLocalProvider(
+        LocalChartColors provides chartColors(darkTheme),
+        LocalColorSeed provides colorSeed,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = remember(fontFamily) { appTypography(fontFamily) },
@@ -236,7 +260,7 @@ fun KreateTheme(
     }
 }
 
-/** How a seeded scheme, like [ThemeMode.THUMBNAIL]'s, takes this level. */
+/** How a seeded scheme, like the thumbnail modes', takes this level. */
 val ContrastLevel.seedContrast: Double
     get() = when (this) {
         ContrastLevel.NORMAL -> 0.0

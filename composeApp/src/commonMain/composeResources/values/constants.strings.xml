@@ -46,7 +46,9 @@
     <string name="constant_lyrics_sync_line">Line by line</string>
     <string name="constant_lyrics_sync_none">Plain text</string>
     <string name="constant_theme_mode_automatic_dynamic">Wallpaper</string>
-    <string name="constant_theme_mode_light_dynamic">Light dynamic</string>
-    <string name="constant_theme_mode_dark_dynamic">Dark dynamic</string>
+    <string name="constant_theme_mode_light_dynamic">Wallpaper light</string>
+    <string name="constant_theme_mode_dark_dynamic">Wallpaper dark</string>
     <string name="constant_theme_mode_thumbnail">Thumbnail</string>
+    <string name="constant_theme_mode_thumbnail_light">Thumbnail light</string>
+    <string name="constant_theme_mode_thumbnail_dark">Thumbnail dark</string>
 </resources>

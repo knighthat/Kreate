@@ -34,7 +34,7 @@ import com.materialkolor.dynamicColorScheme as seededColorScheme
 
 /**
  * The colors of [content] seeded by its own cover, [models], like an album's or an artist's page.
- * Only while the theme is [ThemeMode.THUMBNAIL] and nothing is in the player, whose song seeds
+ * Only while the theme is a thumbnail one ([ThemeMode.isThumbnail]) and nothing is in the player, whose song seeds
  * the whole app otherwise; the app's colors stay meanwhile and until the cover's color is known.
  * The seed lives only as long as the screen.
  */
@@ -43,9 +43,13 @@ fun CoverTheme(models: List<Any>, content: @Composable () -> Unit) {
     val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
     val playing by koinInject<PlaybackController>().state.collectFlowAsState()
-    val enabled = themeMode == ThemeMode.THUMBNAIL && playing.current == null
+    val enabled = themeMode.isThumbnail && playing.current == null
     val seed = rememberCoverSeed(if (enabled) models else emptyList())
-    val isDark = isSystemInDarkTheme()
+    val isDark = when (themeMode) {
+        ThemeMode.THUMBNAIL_LIGHT -> false
+        ThemeMode.THUMBNAIL_DARK -> true
+        else -> isSystemInDarkTheme()
+    }
     val app = MaterialTheme.colorScheme
 
     // Always wrapped, so the screen keeps its state when the colors change

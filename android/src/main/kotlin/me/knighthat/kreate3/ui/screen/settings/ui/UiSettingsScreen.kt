@@ -37,6 +37,7 @@ import me.knighthat.kreate3.composeapp.resources.mb
 import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.composeapp.resources.screen_title_ui
 import me.knighthat.kreate3.composeapp.resources.setting_description_binary_sizes
+import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_wallpaper
 import me.knighthat.kreate3.composeapp.resources.setting_description_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_description_request_language
 import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline
@@ -63,16 +64,17 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.presence.DiscordCovers
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SliderIcon
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.labelsOfResources
 import me.knighthat.kreate3.ui.component.rememberOpenLink
-import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.CountSetting
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
+import me.knighthat.kreate3.ui.screen.settings.SliderSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
@@ -86,6 +88,7 @@ private const val CROWDIN_PROJECT_URL = "https://translate.kreate.knighthat.me/p
 @Composable
 fun UiSettingsScreen(
     onBack: () -> Unit,
+    onOpenTheme: () -> Unit,
     onOpenLanguages: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -113,6 +116,7 @@ fun UiSettingsScreen(
             appIcon = it
         },
         language = AppLanguage.of(language),
+        onOpenTheme = onOpenTheme,
         onOpenLanguages = onOpenLanguages,
         onOpenCrowdin = { openLink(CROWDIN_PROJECT_URL) },
         fontSettings = { FontSettings() },
@@ -132,6 +136,7 @@ private fun UiSettingsContent(
     appIcon: AppIcon,
     onAppIconChange: (AppIcon) -> Unit,
     language: Locale?,
+    onOpenTheme: () -> Unit,
     onOpenLanguages: () -> Unit,
     onOpenCrowdin: () -> Unit,
     fontSettings: @Composable () -> Unit,
@@ -140,19 +145,29 @@ private fun UiSettingsContent(
 ) {
     SettingsPage(stringResource(Res.string.screen_title_ui), onBack, modifier) {
         SettingsSection(stringResource(Res.string.setting_title_theme))
-        ChoiceSetting(
+        // A page of its own, which previews the colors (ThemeSettingsScreen)
+        SettingsItem(
             title = stringResource(Res.string.setting_title_theme),
-            value = themeMode,
-            options = ThemeMode.entries,
-            label = themeModeLabels(),
-            onSelect = { Preferences.THEME_MODE.update(it) },
+            summary = stringResource(themeMode.description),
+            onClick = onOpenTheme,
         )
-        ChoiceSetting(
+        val contrastNames = labelsOfResources(ContrastLevel.entries) { it.labelRes }
+        // Wallpaper colors have no levels, the locked slider says so where the level's name goes
+        val noContrast = stringResource(Res.string.setting_description_contrast_wallpaper)
+        SliderSetting(
             title = stringResource(Res.string.setting_title_contrast),
-            value = contrastLevel,
+            value = themeMode.contrast(contrastLevel),
             options = ContrastLevel.entries,
-            label = labelsOfResources(ContrastLevel.entries) { it.labelRes },
+            label = {
+                if (themeMode.isWallpaper)
+                    noContrast
+                else
+                    contrastNames(it)
+            },
             onSelect = { Preferences.CONTRAST_LEVEL.update(it) },
+            enabled = !themeMode.isWallpaper,
+            leadingIcon = { SliderIcon(R.drawable.contrast, R.drawable.remove) },
+            trailingIcon = { SliderIcon(R.drawable.contrast, R.drawable.add) },
         )
 
         SettingsSection(stringResource(Res.string.setting_title_language))
@@ -242,6 +257,7 @@ private fun UiSettingsPreview() = PreviewTheme {
         appIcon = AppIcon.BLACK,
         onAppIconChange = {},
         language = Locale.forLanguageTag("vi"),
+        onOpenTheme = {},
         onOpenLanguages = {},
         onOpenCrowdin = {},
         fontSettings = {

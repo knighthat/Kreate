@@ -138,7 +138,7 @@ private fun KreateThemePreview() {
                     Preferences.THEME_MODE::update
                 )
 
-                if (themeMode == ThemeMode.THUMBNAIL)
+                if (themeMode.isThumbnail)
                     OutlinedTextField(
                         value = seedHex,
                         onValueChange = { seedHex = it.take(7) },

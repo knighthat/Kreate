@@ -41,6 +41,8 @@ import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_pitch_black
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail_dark
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail_light
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.ContrastLevel
@@ -123,6 +125,8 @@ fun themeModeLabels(): (ThemeMode) -> String {
                 org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_pitch_black)
 
             ThemeMode.THUMBNAIL -> stringResource(Res.string.constant_theme_mode_thumbnail)
+            ThemeMode.THUMBNAIL_LIGHT -> stringResource(Res.string.constant_theme_mode_thumbnail_light)
+            ThemeMode.THUMBNAIL_DARK -> stringResource(Res.string.constant_theme_mode_thumbnail_dark)
         }
     }
     return { labels.getValue(it) }
