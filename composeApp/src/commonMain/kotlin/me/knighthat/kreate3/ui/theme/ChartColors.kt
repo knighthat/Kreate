@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.luminance
 
 /**
  * The colors of charts whose parts stand for different things (sources, storage parts). They
- * don't follow the theme: the theme's roles come from one seed, and pitch black makes them all
+ * don't follow the theme: the theme's roles come from one seed, and Dark makes them all
  * white, so its parts would look alike. Each mode has its own steps, checked against
  * color-blindness in this order (neighbors apart) on the app's surfaces.
  */

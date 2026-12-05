@@ -204,6 +204,7 @@ import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeSignInCont
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.keepYouTubeSession
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import me.knighthat.kreate3.utils.AUDIO_PERMISSION
+import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
 import me.knighthat.kreate3.utils.hasMicrophonePermission
@@ -876,7 +877,10 @@ private fun Settings(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Thumbnail modes need a playing song, they aren't a choice to make up front, and the
             // presets are picked on a screen of their own
-            ThemeMode.entries.filterNot { it.isThumbnail || it == ThemeMode.PRESETS }.forEach {
+            ThemeMode.entries.filterNot {
+                it.isThumbnail || it == ThemeMode.PRESETS ||
+                        !IS_ANDROID_12_AND_UP && it.isWallpaper
+            }.forEach {
                 FilterChip(
                     selected = it == themeMode,
                     onClick = {

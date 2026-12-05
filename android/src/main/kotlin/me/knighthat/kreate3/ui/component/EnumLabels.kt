@@ -40,7 +40,6 @@ import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light_dynamic
-import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_pitch_black
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_presets
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail_dark
@@ -135,9 +134,6 @@ fun themeModeLabels(): (ThemeMode) -> String {
                 org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_dark)
 
             ThemeMode.DARK_DYNAMIC -> stringResource(Res.string.constant_theme_mode_dark_dynamic)
-            ThemeMode.PITCH_BLACK ->
-                org.jetbrains.compose.resources.stringResource(Res.string.constant_theme_mode_pitch_black)
-
             ThemeMode.THUMBNAIL -> stringResource(Res.string.constant_theme_mode_thumbnail)
             ThemeMode.THUMBNAIL_LIGHT -> stringResource(Res.string.constant_theme_mode_thumbnail_light)
             ThemeMode.THUMBNAIL_DARK -> stringResource(Res.string.constant_theme_mode_thumbnail_dark)

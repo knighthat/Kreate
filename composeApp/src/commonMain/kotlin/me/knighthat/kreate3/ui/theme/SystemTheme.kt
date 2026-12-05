@@ -27,7 +27,7 @@ expect fun dynamicColorScheme(darkTheme: Boolean): ColorScheme?
 
 /**
  * Makes the system's bars readable on [darkTheme]: edge-to-edge picks their icons from the
- * system's mode, a theme forced to dark or light (Pitch black on a light phone) would get
+ * system's mode, a theme forced to dark or light (Dark on a light phone) would get
  * unreadable icons. Does nothing where there are no bars.
  */
 @Composable

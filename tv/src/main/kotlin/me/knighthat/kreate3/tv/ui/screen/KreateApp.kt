@@ -108,7 +108,7 @@ fun KreateApp() {
     val discover = remember { mutableStateOf<DiscoverState>(DiscoverState.Loading) }
 
     KreateTheme(
-        themeMode = ThemeMode.PITCH_BLACK,
+        themeMode = ThemeMode.DARK,
         contrastLevel = contrastLevel,
         colorSeed = Color.Unspecified,
     ) {

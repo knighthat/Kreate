@@ -194,7 +194,7 @@ ui/theme/ (`commonMain`)
   dark × normal, medium, high), what `colors.xml` held before.
 - `Theme.kt` — `KreateTheme(themeMode, contrastLevel, colorSeed, fontFamily)`, `kreateColorScheme`
   (its colors, for previews), `LocalColorSeed`: palette → Material 3
-  scheme, thumbnail seed (material-kolor), Pitch black, dynamic color through `SystemTheme.kt`;
+  scheme, thumbnail seed (material-kolor), the black and white schemes, dynamic color through `SystemTheme.kt`;
   `ColorFamily`, `seedContrast`.
 - `ThemePresetColors.kt` — each `ThemePreset`'s hand-picked light and dark colors and the scheme
   mixed from them

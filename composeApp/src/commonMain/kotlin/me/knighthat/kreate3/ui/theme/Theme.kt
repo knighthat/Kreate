@@ -132,12 +132,12 @@ private fun staticColorScheme(darkTheme: Boolean, contrastLevel: ContrastLevel):
     ColorPalettes.of(darkTheme, contrastLevel).toColorScheme(darkTheme)
 
 /**
- * The scheme with white on black only, for [ThemeMode.PITCH_BLACK]: text and accents are white on
- * a black screen. Containers are a few shades above black, so cards, bars and selected items
- * still stand out, and their text is white too. Secondary text and outlines are neutral greys that
- * get lighter with [contrastLevel]. Errors keep their red, so they aren't missed.
+ * The app's dark scheme, white on black only: text and accents are white on a black screen.
+ * Containers are a few shades above black, so cards, bars and selected items still stand out, and
+ * their text is white too. Secondary text and outlines are neutral greys that get lighter with
+ * [contrastLevel]. Errors keep their red, so they aren't missed.
  */
-private fun ColorScheme.pitchBlack(contrastLevel: ContrastLevel): ColorScheme {
+private fun ColorScheme.onBlack(contrastLevel: ContrastLevel): ColorScheme {
     val container = Color(0xFF2E2E2E)
 
     return copy(
@@ -183,6 +183,55 @@ private fun ColorScheme.pitchBlack(contrastLevel: ContrastLevel): ColorScheme {
     )
 }
 
+/**
+ * The app's light scheme, [onBlack] the other way around: black on white.
+ */
+private fun ColorScheme.onWhite(contrastLevel: ContrastLevel): ColorScheme {
+    val container = Color(0xFFD1D1D1)
+
+    return copy(
+        primary = Color.Black,
+        onPrimary = Color.White,
+        primaryContainer = container,
+        onPrimaryContainer = Color.Black,
+        inversePrimary = Color.White,
+        secondary = Color.Black,
+        onSecondary = Color.White,
+        secondaryContainer = container,
+        onSecondaryContainer = Color.Black,
+        tertiary = Color.Black,
+        onTertiary = Color.White,
+        tertiaryContainer = container,
+        onTertiaryContainer = Color.Black,
+        background = Color.White,
+        onBackground = Color.Black,
+        surface = Color.White,
+        onSurface = Color.Black,
+        surfaceVariant = Color(0xFFE0E0E0),
+        onSurfaceVariant = when (contrastLevel) {
+            ContrastLevel.NORMAL -> Color(0xFF424242)
+            ContrastLevel.MEDIUM -> Color(0xFF292929)
+            ContrastLevel.HIGH -> Color(0xFF111111)
+        },
+        surfaceTint = Color.White,
+        inverseSurface = Color.Black,
+        inverseOnSurface = Color.White,
+        outline = when (contrastLevel) {
+            ContrastLevel.NORMAL -> Color(0xFF757575)
+            ContrastLevel.MEDIUM -> Color(0xFF595959)
+            ContrastLevel.HIGH -> Color(0xFF333333)
+        },
+        outlineVariant = Color(0xFFC5C5C5),
+        surfaceDim = Color(0xFFE6E6E6),
+        surfaceBright = Color.White,
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = Color(0xFFF5F5F5),
+        surfaceContainer = Color(0xFFEDEDED),
+        surfaceContainerHigh = Color(0xFFE5E5E5),
+        surfaceContainerHighest = Color(0xFFDDDDDD),
+    )
+}
+
 /** The seed the app was themed with, for previews of the thumbnail modes' colors. */
 val LocalColorSeed = staticCompositionLocalOf { Color.Unspecified }
 
@@ -209,14 +258,14 @@ fun ThemeMode.isDark(brightness: PresetBrightness = LocalPresetBrightness.curren
 
 
         ThemeMode.LIGHT, ThemeMode.LIGHT_DYNAMIC, ThemeMode.THUMBNAIL_LIGHT -> false
-        ThemeMode.DARK, ThemeMode.DARK_DYNAMIC, ThemeMode.PITCH_BLACK, ThemeMode.THUMBNAIL_DARK -> true
+        ThemeMode.DARK, ThemeMode.DARK_DYNAMIC, ThemeMode.THUMBNAIL_DARK -> true
     }
 
 /**
  * The colors [KreateTheme] shows for these choices, also what the settings preview them with.
  *
  * @param colorSeed color used as primary by the thumbnail modes, [Color.Unspecified] means no seed
- * yet and the static scheme is used. It is runtime-only, never store it.
+ * yet and the app's own colors are used. It is runtime-only, never store it.
  * @param preset what [ThemeMode.PRESETS] shows, the other modes don't read it
  * @param brightness see [isDark]
  */
@@ -247,12 +296,12 @@ fun kreateColorScheme(
 
         themeMode == ThemeMode.PRESETS -> preset.colorScheme(darkTheme)
 
-        themeMode == ThemeMode.PITCH_BLACK ->
-            staticColorScheme(darkTheme = true, contrast).pitchBlack(contrast)
-
         dynamicScheme != null -> dynamicScheme
 
-        else -> staticColorScheme(darkTheme, contrast)
+        // The app's own colors, also the thumbnail modes' without a seed
+        darkTheme -> staticColorScheme(darkTheme = true, contrast).onBlack(contrast)
+
+        else -> staticColorScheme(darkTheme = false, contrast).onWhite(contrast)
     }
 }
 

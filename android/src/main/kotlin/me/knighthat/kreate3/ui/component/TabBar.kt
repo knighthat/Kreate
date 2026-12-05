@@ -22,7 +22,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationItemColors
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuite
@@ -61,6 +65,26 @@ fun tabNavigationColors() = NavigationSuiteDefaults.colors(
 )
 
 /**
+ * The colors of a tab's button: the bar's usual ones, but the selected label in the normal text
+ * color, as some themes' accents are hard to read there. The rail's buttons take them too.
+ */
+@Composable
+private fun tabItemColors(): NavigationItemColors {
+    val defaults = NavigationBarItemDefaults.colors()
+
+    return ShortNavigationBarItemDefaults.colors(
+        selectedIconColor = defaults.selectedIconColor,
+        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+        selectedIndicatorColor = defaults.selectedIndicatorColor,
+        unselectedIconColor = defaults.unselectedIconColor,
+        unselectedTextColor = defaults.unselectedTextColor,
+        disabledIconColor = defaults.disabledIconColor,
+        disabledTextColor = defaults.disabledTextColor,
+    )
+}
+
+/**
  * One button for each [Tab], for a navigation suite of [type] (see [tabNavigationType]). With
  * [LocalIconOnly], only the icons show.
  *
@@ -78,6 +102,7 @@ fun TabNavigationItems(
     iconOverlay: @Composable (Tab) -> Unit = {},
 ) {
     val iconOnly = LocalIconOnly.current
+    val colors = tabItemColors()
     Tab.entries.forEach {
         NavigationSuiteItem(
             selected = it == selected,
@@ -89,6 +114,7 @@ fun TabNavigationItems(
             label = if (iconOnly) null else ({ Text(stringResource(it.title)) }),
             modifier = itemModifier(it),
             navigationSuiteType = type,
+            colors = colors,
         )
     }
 }

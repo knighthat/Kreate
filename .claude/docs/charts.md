@@ -24,7 +24,7 @@ module: every chart passes the theme's colors itself. Statistics' charts live in
 - One series in the theme's primary (other users' part of a size bar: the same color fainter).
 - Parts that stand for different things take fixed colors from `MaterialTheme.chartColors`
   (`ui/theme/ChartColors.kt`), never the theme's primary/secondary/tertiary: those share one seed
-  and are all white in pitch black. Light and dark have their own steps, checked against
+  and are all white in Dark. Light and dark have their own steps, checked against
   color-blindness in their order (neighbors apart); text on a part uses `Color.onChart()`. A color
   follows the entity, never its rank (`SourcesPie`: YouTube orange, OpenSubsonic blue, local aqua;
   the device storage bar: its parts in `StoragePart` order take the palette in order, 2dp gaps,

@@ -19,9 +19,6 @@ package me.knighthat.kreate3.constant
 
 /** Declared in the order the theme choices list them. */
 enum class ThemeMode {
-    /** White text and accents on a black screen. */
-    PITCH_BLACK,
-
     /** Follows the system's light/dark mode. */
     AUTOMATIC,
     LIGHT,

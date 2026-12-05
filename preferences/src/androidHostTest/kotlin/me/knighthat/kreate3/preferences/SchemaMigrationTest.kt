@@ -137,6 +137,19 @@ class SchemaMigrationTest {
     }
 
     @Test
+    fun pitchBlackBecomesDark() = runBlocking {
+        val theme = stringPreferencesKey("theme_mode")
+        fun migrated(stored: String) = runBlocking {
+            SchemaMigration(PROFILE_STEPS.take(3), "test").migrate(
+                preferencesOf(version to 2, theme to stored)
+            )[theme]
+        }
+
+        assertEquals("DARK", migrated("PITCH_BLACK"))
+        assertEquals("PRESETS", migrated("PRESETS"))
+    }
+
+    @Test
     fun withoutStepsAFileIsOnlyStamped() = runBlocking {
         val migrated = SchemaMigration(emptyList(), "test").migrate(preferencesOf(name to "kept"))
 

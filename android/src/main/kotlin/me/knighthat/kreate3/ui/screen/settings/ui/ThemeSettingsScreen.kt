@@ -27,7 +27,6 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_theme_dark
 import me.knighthat.kreate3.composeapp.resources.setting_description_theme_dark_dynamic
 import me.knighthat.kreate3.composeapp.resources.setting_description_theme_light
 import me.knighthat.kreate3.composeapp.resources.setting_description_theme_light_dynamic
-import me.knighthat.kreate3.composeapp.resources.setting_description_theme_pitch_black
 import me.knighthat.kreate3.composeapp.resources.setting_description_theme_presets
 import me.knighthat.kreate3.composeapp.resources.setting_description_theme_thumbnail
 import me.knighthat.kreate3.composeapp.resources.setting_description_theme_thumbnail_dark
@@ -45,6 +44,7 @@ import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.theme.LocalColorSeed
 import me.knighthat.kreate3.ui.theme.isDark
 import me.knighthat.kreate3.ui.theme.kreateColorScheme
+import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +54,6 @@ import org.koin.compose.koinInject
 internal val ThemeMode.description: StringResource
     get() = when (this) {
         ThemeMode.AUTOMATIC -> Res.string.setting_description_theme_automatic
-        ThemeMode.PITCH_BLACK -> Res.string.setting_description_theme_pitch_black
         ThemeMode.LIGHT -> Res.string.setting_description_theme_light
         ThemeMode.DARK -> Res.string.setting_description_theme_dark
         ThemeMode.AUTOMATIC_DYNAMIC -> Res.string.setting_description_theme_automatic_dynamic
@@ -104,7 +103,8 @@ private fun ThemeSettingsContent(
 
     ColorChoicesPage(
         title = stringResource(Res.string.setting_title_theme),
-        choices = ThemeMode.entries,
+        // Wallpaper colors came with Android 12
+        choices = ThemeMode.entries.filter { IS_ANDROID_12_AND_UP || !it.isWallpaper },
         selected = themeMode,
         label = themeModeLabels(),
         // At the contrast the picked mode leaves

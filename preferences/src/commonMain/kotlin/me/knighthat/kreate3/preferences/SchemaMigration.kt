@@ -67,6 +67,12 @@ internal val PROFILE_STEPS: List<SchemaStep> = listOf(
         preferences[key] =
             if (seconds <= 0) 300 else ((seconds + 5) / 10 * 10).coerceIn(30, 300)
     },
+    // 2 → 3: "Pitch black" was removed, "Dark" shows its colors
+    SchemaStep { preferences ->
+        val key = stringPreferencesKey("theme_mode")
+        if (preferences[key] == "PITCH_BLACK")
+            preferences[key] = "DARK"
+    },
 )
 
 /**

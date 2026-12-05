@@ -311,7 +311,6 @@
     <string name="setting_description_contrast_presets">Presets have no contrast levels</string>
     <string name="setting_description_contrast_wallpaper">Wallpaper themes have no contrast levels</string>
     <string name="setting_description_theme_automatic">Follows system's light/dark mode</string>
-    <string name="setting_description_theme_pitch_black">White text and accents on a black screen</string>
     <string name="setting_description_theme_light">Always light</string>
     <string name="setting_description_theme_dark">Always dark</string>
     <string name="setting_description_theme_automatic_dynamic">Wallpaper's colors, follows system's light/dark mode</string>

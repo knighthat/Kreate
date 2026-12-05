@@ -31,7 +31,6 @@
     <string name="constant_theme_mode_automatic">System</string>
     <string name="constant_theme_mode_light">Light</string>
     <string name="constant_theme_mode_dark">Dark</string>
-    <string name="constant_theme_mode_pitch_black">Pitch black</string>
     <string name="constant_contrast_level_normal">Normal</string>
     <string name="constant_contrast_level_medium">Medium</string>
     <string name="constant_contrast_level_high">High</string>

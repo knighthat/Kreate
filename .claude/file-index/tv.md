@@ -37,7 +37,7 @@ settings, playback and the player screen are built.
   Without `TV_BACKGROUND_PLAYBACK` it stops the music and empties the queue on `onUserLeaveHint`
   (Home, another app;
   not `onStop`, the screen saver stops it too) and when finishing.
-- `ui/screen/KreateApp.kt` — `KreateTheme` (always pitch black, contrast from `Preferences`), the
+- `ui/screen/KreateApp.kt` — `KreateTheme` (always the Dark theme, contrast from `Preferences`), the
   top bar
   and a navigation3 `NavDisplay` over a plain back stack that starts at `Home`; a top tab replaces
   the
@@ -185,7 +185,7 @@ settings, playback and the player screen are built.
   under its title. General: Background playback. Accounts: the two sign-ins (signed in to YouTube
   Music, its row shows the channel's name and opens `YouTubeAccountModal`; signed out or ended, it
   opens the sign-in screen) and Report plays. UI:
-  Theme (System, Light, Dark, Pitch black; the default Thumbnail shows as System), Contrast.
+  Contrast.
   Player: Radio from Songs / search, When a song fails, Even out loudness, Pause history, and under
   Lyrics the source, preferred timing and Always fetch lyrics. Network: each source's streaming
   quality, the Wi-Fi (unmetered) one only; YouTube's signed in one (with Original, which is asked
