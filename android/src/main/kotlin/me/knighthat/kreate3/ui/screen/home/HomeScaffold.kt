@@ -114,8 +114,7 @@ private fun HomeTopBar(
                 SettingsButton(onSettings)
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceDim,
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceDim,
+                scrolledContainerColor = MaterialTheme.colorScheme.background,
             ),
             scrollBehavior = scrollBehavior,
         )
@@ -171,7 +170,7 @@ private fun HomeToolbar(
                 }
             }
             // The list scrolls under the bar
-            .background(MaterialTheme.colorScheme.surfaceDim)
+            .background(MaterialTheme.colorScheme.background)
             .padding(end = 4.dp),
     ) {
         search?.let {
@@ -236,7 +235,6 @@ fun HomeScaffold(
                 )
             }
         },
-        containerColor = MaterialTheme.colorScheme.surfaceDim,
         // The title collapses first, then the toolbar hides
         // The pull is outside the bars' scroll, so a swipe up takes it back before they react
         modifier = modifier

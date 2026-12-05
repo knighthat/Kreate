@@ -247,7 +247,6 @@ fun ArtistDetailScaffold(
 
     // No bar of its own, the insets it leaves are the room under the list
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceDim,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
         modifier = modifier,
@@ -357,7 +356,7 @@ private fun VerticalArtistLayout(
     actions: @Composable RowScope.() -> Unit,
     content: LazyListScope.() -> Unit,
 ) = Box(Modifier.fillMaxSize()) {
-    val background = MaterialTheme.colorScheme.surfaceDim
+    val background = MaterialTheme.colorScheme.background
     val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
             TopAppBarDefaults.TopAppBarExpandedHeight
     val direction = LocalLayoutDirection.current

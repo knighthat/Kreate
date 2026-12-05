@@ -804,7 +804,7 @@ private fun Import(
 
         val ready = imported && !importing
         // The theme has no green, so it is picked by how dark the theme is
-        val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         TileButton(
             icon = if (ready) R.drawable.check else R.drawable.database,
             title = when {
@@ -961,8 +961,7 @@ private fun TermOfService() {
 @Composable
 private fun WizardTopBar(page: Int) {
     Surface(
-        modifier = Modifier.padding(WindowInsets.statusBars.asPaddingValues()),
-        color = MaterialTheme.colorScheme.surface
+        modifier = Modifier.padding(WindowInsets.statusBars.asPaddingValues())
     ) {
         Column {
             Row(
@@ -1014,8 +1013,7 @@ private fun WizardBottomBar(
     onDone: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
-        color = MaterialTheme.colorScheme.surface
+        modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues())
     ) {
         Row(
             modifier = Modifier

@@ -196,8 +196,7 @@ internal fun ListPaneBar(
         windowInsets = TopAppBarDefaults.windowInsets
             .only(WindowInsetsSides.Top + WindowInsetsSides.End),
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceDim,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceDim,
+            scrolledContainerColor = MaterialTheme.colorScheme.background,
         ),
         modifier = modifier,
     )

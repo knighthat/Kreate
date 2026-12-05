@@ -445,7 +445,6 @@ fun KreateApp(
                     navigationSuiteType =
                         if (hasTabBar) tabNavigation else NavigationSuiteType.None,
                     navigationSuiteColors = tabNavigationColors(),
-                    containerColor = MaterialTheme.colorScheme.surfaceDim,
                 ) {
                     Scaffold(
                         bottomBar = {
@@ -470,7 +469,6 @@ fun KreateApp(
                             val route = topLevel.backStack.lastOrNull() as? Route
                             if (route?.showsMessages != false) MessageHost()
                         },
-                        containerColor = MaterialTheme.colorScheme.surfaceDim,
                         modifier = Modifier.fillMaxSize(),
                     ) { barPadding ->
                         // Before the screens, so their own handling of going back comes first

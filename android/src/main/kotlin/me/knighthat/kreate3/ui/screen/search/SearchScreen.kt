@@ -50,7 +50,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -457,9 +456,6 @@ private fun SearchContent(
                 TopAppBar(
                     title = { Text(stringResource(Res.string.screen_title_search)) },
                     navigationIcon = { BackButton(onBack) },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceDim,
-                    ),
                 )
             }
         },
@@ -487,7 +483,6 @@ private fun SearchContent(
         },
         // Above the search bar, the app's scaffold would put messages over it
         snackbarHost = { MessageHost() },
-        containerColor = MaterialTheme.colorScheme.surfaceDim,
         modifier = modifier,
     ) { innerPadding ->
         if (suggestions.isEmpty() && live.queries.isEmpty() && recent.isEmpty()) {

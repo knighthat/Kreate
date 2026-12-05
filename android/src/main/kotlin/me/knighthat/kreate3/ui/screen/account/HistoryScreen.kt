@@ -314,7 +314,7 @@ private fun GroupHeader(
     val summaryColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Rows scroll under it
-    Column(Modifier.background(MaterialTheme.colorScheme.surfaceDim)) {
+    Column(Modifier.background(MaterialTheme.colorScheme.background)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

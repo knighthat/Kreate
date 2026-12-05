@@ -295,7 +295,6 @@ fun PlaylistDetailScaffold(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceDim,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
         modifier = modifier,
@@ -467,7 +466,7 @@ private fun HorizontalPlaylistLayout(
     val direction = LocalLayoutDirection.current
     val paneWidth = headerPaneWidth(width)
     val start = insets.calculateStartPadding(direction)
-    val background = MaterialTheme.colorScheme.surfaceDim
+    val background = MaterialTheme.colorScheme.background
 
     SidePanes(
         paneWidth = paneWidth,
@@ -560,7 +559,7 @@ private fun FramedHeader(
     onNameBottom: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) = Box(modifier.fillMaxWidth()) {
-    val background = MaterialTheme.colorScheme.surfaceDim
+    val background = MaterialTheme.colorScheme.background
 
     BlurredCover(
         models = models.ifEmpty { songCovers.take(1) },

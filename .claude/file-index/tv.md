@@ -68,10 +68,10 @@ settings, playback and the player screen are built.
   never focused; its contents keep only the overscan from its edges, the same on both sides) by
   `HeaderStyle`: ALBUM = `rememberCoverShade` fill, name + details at the top-start, cover (up to
   45% of the height, shadow) centered with artists · year under it in white; PLAYLIST = blurred
-  cover (`BlurredField`, 16 px, 48 dp blur) under `surfaceDim` at 55%, cover with name, details
+  cover (`BlurredField`, 16 px, 48 dp blur) under `background` at 55%, cover with name, details
   and owner (primary) under it, all centered; ARTIST = picture fills the pane, shaded top and
   bottom, name + subtitle at the bottom-start, left aligned, 24 dp from the pane's sides. Content
-  pane on `surfaceDim`: `QuickActionButton`s (Play all, Shuffle, Play next, Add to queue
+  pane on `background`: `QuickActionButton`s (Play all, Shuffle, Play next, Add to queue
   with the page's `songs`, Play/Shuffle open the player; More alone at the row's end without
   expanding, does nothing; cursor starts on the first),
   then a `LazyColumn` (spinner / failure reason

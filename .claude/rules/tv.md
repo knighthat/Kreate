@@ -49,7 +49,7 @@ paths:
 - A detail page wraps the phone's route (`Detail(page)`) and reads the phone's view model through
   `routeViewModel`; a route without a TV page (`hasTvPage`) isn't opened. It follows the phone's
   landscape layout per kind (album shade, playlist blurred cover, artist full picture): a header
-  pane at the start that never takes the cursor, and the content beside it on `surfaceDim`: quick
+  pane at the start that never takes the cursor, and the content beside it on `background`: quick
   actions on top, the description box (opens a scrolling dialog), then the list. Unlike the phone,
   the description sits in the content, not the header pane.
 

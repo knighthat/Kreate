@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -79,15 +78,11 @@ fun DetailScaffold(
                         BackButton(onBack)
                     },
                     actions = actions,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceDim,
-                    ),
                 )
             }
         },
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
-        containerColor = MaterialTheme.colorScheme.surfaceDim,
         modifier = modifier,
     ) { content(it + contentPadding) }
 }

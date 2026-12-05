@@ -106,7 +106,8 @@ fun PictureInPictureView(
         CompositionLocalProvider(LocalDensity provides scaled) {
             Box(modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)) {
+                .background(MaterialTheme.colorScheme.background)
+            ) {
                 SyncedLyricsList(
                     lyrics = lyrics,
                     footer = "",
@@ -134,7 +135,7 @@ private fun PictureInPictureCover(
     contentAlignment = Alignment.Center,
     modifier = modifier
         .fillMaxSize()
-        .background(MaterialTheme.colorScheme.surface),
+        .background(MaterialTheme.colorScheme.background),
 ) {
     if (filled) {
         Thumbnail(models = covers, shape = RectangleShape, modifier = Modifier.fillMaxSize())

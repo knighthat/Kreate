@@ -162,7 +162,7 @@ fun DiscoverScreen(
  */
 @Composable
 private fun Backdrop(cover: String?) {
-    val surface = MaterialTheme.colorScheme.surface
+    val background = MaterialTheme.colorScheme.background
     Crossfade(cover, label = "discover backdrop", modifier = Modifier.fillMaxSize()) { model ->
         if (model != null)
             AsyncImage(
@@ -176,19 +176,19 @@ private fun Backdrop(cover: String?) {
                         drawContent()
                         drawRect(
                             Brush.horizontalGradient(
-                                0.15f to surface,
+                                0.15f to background,
                                 0.75f to Color.Transparent,
                             )
                         )
                         drawRect(
                             Brush.verticalGradient(
                                 0.35f to Color.Transparent,
-                                0.65f to surface,
+                                0.65f to background,
                             )
                         )
                         drawRect(
                             Brush.verticalGradient(
-                                0f to surface.copy(alpha = 0.6f),
+                                0f to background.copy(alpha = 0.6f),
                                 0.2f to Color.Transparent,
                             )
                         )

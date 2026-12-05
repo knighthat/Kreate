@@ -263,7 +263,6 @@ fun AlbumDetailScaffold(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surfaceDim,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
         modifier = modifier,

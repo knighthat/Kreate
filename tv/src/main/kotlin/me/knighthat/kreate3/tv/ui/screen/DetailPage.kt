@@ -225,7 +225,7 @@ private val PANE_TITLE_HEIGHT = 88.dp
 /**
  * An album, artist or playlist laid out like the phone's page on a wide screen: a header pane at
  * the start, edge to edge, that never takes the cursor, and the content beside it on the page's
- * dim surface: the quick action buttons at its top (the cursor starts on the first), then the
+ * background: the quick action buttons at its top (the cursor starts on the first), then the
  * [description] in a box that opens it whole, then what [content] lists. The spinner or the
  * reason of [status] takes the list's place while it isn't [DetailStatus.Ready].
  *
@@ -303,7 +303,7 @@ fun DetailPage(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.surfaceDim),
+                    .background(MaterialTheme.colorScheme.background),
                 content = content
             )
         }
@@ -351,7 +351,7 @@ private fun HeaderPane(
         }
 
         HeaderStyle.PLAYLIST -> {
-            val background = MaterialTheme.colorScheme.surfaceDim
+            val background = MaterialTheme.colorScheme.background
 
             Box(
                 Modifier

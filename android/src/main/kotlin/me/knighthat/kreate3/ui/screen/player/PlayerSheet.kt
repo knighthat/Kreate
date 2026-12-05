@@ -456,7 +456,7 @@ private fun FullPlayer(
     isShuffled: Boolean,
     controller: PlaybackController,
     modifier: Modifier = Modifier,
-) = Surface(color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxSize()) {
+) = Surface(modifier = modifier.fillMaxSize()) {
     // Not straight in the surface, which would stretch every layer to its whole size
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val wide = isSideBySide(maxWidth, maxHeight)
@@ -639,7 +639,7 @@ private fun VerticalPlayer(
     page: @Composable (PlayerTab, PaddingValues) -> Unit,
     pageButtons: @Composable (Modifier) -> Unit,
 ) = Box(Modifier.fillMaxSize()) {
-    val background = MaterialTheme.colorScheme.surface
+    val background = MaterialTheme.colorScheme.background
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -739,7 +739,7 @@ private fun HorizontalPlayer(
     page: @Composable (PlayerTab, PaddingValues) -> Unit,
     pageButtons: @Composable (Modifier) -> Unit,
 ) = Box(Modifier.fillMaxSize()) {
-    val background = MaterialTheme.colorScheme.surface
+    val background = MaterialTheme.colorScheme.background
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     BlurredCover(covers, HEAVY_BLUR, Modifier.matchParentSize())
