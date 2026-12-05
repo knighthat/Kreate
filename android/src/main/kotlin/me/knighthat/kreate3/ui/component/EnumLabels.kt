@@ -33,6 +33,7 @@ import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_actio
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_stop
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_stop
+import me.knighthat.kreate3.composeapp.resources.constant_preset_brightness_auto
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark
@@ -40,9 +41,20 @@ import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_dark_dynami
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_light_dynamic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_pitch_black
+import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_presets
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail_dark
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_thumbnail_light
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_amethyst
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_blush
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_bubblegum
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_ember
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_indigo
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_lagoon
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_neon
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_peacock
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_tangerine
+import me.knighthat.kreate3.composeapp.resources.constant_theme_preset_violet
 import me.knighthat.kreate3.constant.AutoTapAction
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.ContrastLevel
@@ -51,10 +63,12 @@ import me.knighthat.kreate3.constant.LogLevel
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.PlaylistButton
+import me.knighthat.kreate3.constant.PresetBrightness
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.constant.ThemeMode
+import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.database.model.ReleaseType
 import me.knighthat.kreate3.playlist.ImportStep
@@ -127,6 +141,7 @@ fun themeModeLabels(): (ThemeMode) -> String {
             ThemeMode.THUMBNAIL -> stringResource(Res.string.constant_theme_mode_thumbnail)
             ThemeMode.THUMBNAIL_LIGHT -> stringResource(Res.string.constant_theme_mode_thumbnail_light)
             ThemeMode.THUMBNAIL_DARK -> stringResource(Res.string.constant_theme_mode_thumbnail_dark)
+            ThemeMode.PRESETS -> stringResource(Res.string.constant_theme_mode_presets)
         }
     }
     return { labels.getValue(it) }
@@ -274,4 +289,25 @@ val StreamQuality.openSubsonicLabelRes: Int
         StreamQuality.MEDIUM -> R.string.constant_stream_quality_opensubsonic_medium
         StreamQuality.HIGH -> R.string.constant_stream_quality_opensubsonic_high
         StreamQuality.ORIGINAL -> R.string.constant_stream_quality_opensubsonic_original
+    }
+
+val ThemePreset.labelRes: StringResource
+    get() = when (this) {
+        ThemePreset.EMBER -> Res.string.constant_theme_preset_ember
+        ThemePreset.LAGOON -> Res.string.constant_theme_preset_lagoon
+        ThemePreset.AMETHYST -> Res.string.constant_theme_preset_amethyst
+        ThemePreset.TANGERINE -> Res.string.constant_theme_preset_tangerine
+        ThemePreset.INDIGO -> Res.string.constant_theme_preset_indigo
+        ThemePreset.BUBBLEGUM -> Res.string.constant_theme_preset_bubblegum
+        ThemePreset.PEACOCK -> Res.string.constant_theme_preset_peacock
+        ThemePreset.NEON -> Res.string.constant_theme_preset_neon
+        ThemePreset.BLUSH -> Res.string.constant_theme_preset_blush
+        ThemePreset.VIOLET -> Res.string.constant_theme_preset_violet
+    }
+
+val PresetBrightness.labelRes: StringResource
+    get() = when (this) {
+        PresetBrightness.LIGHT -> Res.string.constant_theme_mode_light
+        PresetBrightness.AUTO -> Res.string.constant_preset_brightness_auto
+        PresetBrightness.DARK -> Res.string.constant_theme_mode_dark
     }

@@ -37,6 +37,7 @@ import me.knighthat.kreate3.composeapp.resources.mb
 import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.composeapp.resources.screen_title_ui
 import me.knighthat.kreate3.composeapp.resources.setting_description_binary_sizes
+import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_presets
 import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_wallpaper
 import me.knighthat.kreate3.composeapp.resources.setting_description_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_description_request_language
@@ -54,11 +55,13 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_playlist_initial
 import me.knighthat.kreate3.composeapp.resources.setting_title_request_language
 import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme
+import me.knighthat.kreate3.composeapp.resources.setting_title_theme_presets
 import me.knighthat.kreate3.composeapp.resources.setting_title_translate_language
 import me.knighthat.kreate3.composeapp.resources.status_system
 import me.knighthat.kreate3.composeapp.resources.stroke_width
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.ThemeMode
+import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.presence.DiscordCovers
@@ -89,11 +92,13 @@ private const val CROWDIN_PROJECT_URL = "https://translate.kreate.knighthat.me/p
 fun UiSettingsScreen(
     onBack: () -> Unit,
     onOpenTheme: () -> Unit,
+    onOpenThemePresets: () -> Unit,
     onOpenLanguages: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
+    val themePreset by Preferences.THEME_PRESET.collectAsStateWithLifecycle()
     val iconOnly by Preferences.ICON_ONLY.collectAsStateWithLifecycle()
     val playlistInitial by Preferences.PLAYLIST_INITIAL.collectAsStateWithLifecycle()
     val binarySizes by Preferences.BINARY_SIZES.collectAsStateWithLifecycle()
@@ -106,6 +111,7 @@ fun UiSettingsScreen(
     UiSettingsContent(
         themeMode = themeMode,
         contrastLevel = contrastLevel,
+        themePreset = themePreset,
         iconOnly = iconOnly,
         playlistInitial = playlistInitial,
         binarySizes = binarySizes,
@@ -117,6 +123,7 @@ fun UiSettingsScreen(
         },
         language = AppLanguage.of(language),
         onOpenTheme = onOpenTheme,
+        onOpenThemePresets = onOpenThemePresets,
         onOpenLanguages = onOpenLanguages,
         onOpenCrowdin = { openLink(CROWDIN_PROJECT_URL) },
         fontSettings = { FontSettings() },
@@ -129,6 +136,7 @@ fun UiSettingsScreen(
 private fun UiSettingsContent(
     themeMode: ThemeMode,
     contrastLevel: ContrastLevel,
+    themePreset: ThemePreset,
     iconOnly: Boolean,
     playlistInitial: Boolean,
     binarySizes: Boolean,
@@ -137,6 +145,7 @@ private fun UiSettingsContent(
     onAppIconChange: (AppIcon) -> Unit,
     language: Locale?,
     onOpenTheme: () -> Unit,
+    onOpenThemePresets: () -> Unit,
     onOpenLanguages: () -> Unit,
     onOpenCrowdin: () -> Unit,
     fontSettings: @Composable () -> Unit,
@@ -151,21 +160,32 @@ private fun UiSettingsContent(
             summary = stringResource(themeMode.description),
             onClick = onOpenTheme,
         )
+        if (themeMode == ThemeMode.PRESETS)
+            SettingsItem(
+                title = stringResource(Res.string.setting_title_theme_presets),
+                summary = stringResource(themePreset.labelRes),
+                onClick = onOpenThemePresets,
+            )
         val contrastNames = labelsOfResources(ContrastLevel.entries) { it.labelRes }
-        // Wallpaper colors have no levels, the locked slider says so where the level's name goes
-        val noContrast = stringResource(Res.string.setting_description_contrast_wallpaper)
+        // Some themes have no levels, the locked slider says so where the level's name goes
+        val noContrast = stringResource(
+            if (themeMode.isWallpaper)
+                Res.string.setting_description_contrast_wallpaper
+            else
+                Res.string.setting_description_contrast_presets
+        )
         SliderSetting(
             title = stringResource(Res.string.setting_title_contrast),
             value = themeMode.contrast(contrastLevel),
             options = ContrastLevel.entries,
             label = {
-                if (themeMode.isWallpaper)
-                    noContrast
-                else
+                if (themeMode.hasContrastLevels)
                     contrastNames(it)
+                else
+                    noContrast
             },
             onSelect = { Preferences.CONTRAST_LEVEL.update(it) },
-            enabled = !themeMode.isWallpaper,
+            enabled = themeMode.hasContrastLevels,
             leadingIcon = { SliderIcon(R.drawable.contrast, R.drawable.remove) },
             trailingIcon = { SliderIcon(R.drawable.contrast, R.drawable.add) },
         )
@@ -250,6 +270,7 @@ private fun UiSettingsPreview() = PreviewTheme {
     UiSettingsContent(
         themeMode = ThemeMode.THUMBNAIL,
         contrastLevel = ContrastLevel.NORMAL,
+        themePreset = ThemePreset.EMBER,
         iconOnly = false,
         playlistInitial = true,
         binarySizes = true,
@@ -258,6 +279,7 @@ private fun UiSettingsPreview() = PreviewTheme {
         onAppIconChange = {},
         language = Locale.forLanguageTag("vi"),
         onOpenTheme = {},
+        onOpenThemePresets = {},
         onOpenLanguages = {},
         onOpenCrowdin = {},
         fontSettings = {

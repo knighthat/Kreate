@@ -152,6 +152,7 @@ import me.knighthat.kreate3.ui.navigation.SongStatistics
 import me.knighthat.kreate3.ui.navigation.Songs
 import me.knighthat.kreate3.ui.navigation.Statistics
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.navigation.ThemePresets
 import me.knighthat.kreate3.ui.navigation.ThemeSettings
 import me.knighthat.kreate3.ui.navigation.UiSettings
 import me.knighthat.kreate3.ui.navigation.VoiceSearchSettings
@@ -234,6 +235,7 @@ import me.knighthat.kreate3.ui.screen.settings.player.PlayerSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.player.VoiceSearchSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.FontPreviewScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.LanguageSettingsScreen
+import me.knighthat.kreate3.ui.screen.settings.ui.ThemePresetsScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.ThemeSettingsScreen
 import me.knighthat.kreate3.ui.screen.settings.ui.UiSettingsScreen
 import me.knighthat.kreate3.ui.screen.update.UpdateDialogs
@@ -257,7 +259,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsSt
  */
 private val Route.hasMiniPlayer: Boolean
     get() = when (this) {
-        Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, ThemeSettings, LanguageSettings, NetworkSettings, YouTubeSettings,
+        Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, ThemeSettings, ThemePresets,
+        LanguageSettings, NetworkSettings, YouTubeSettings,
         OpenSubsonicSettings, OpenSubsonicSignIn, DiscordSettings, ListenBrainzSettings,
         PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
         Search -> false
@@ -290,6 +293,8 @@ fun KreateApp(
 ) {
     val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
+    val themePreset by Preferences.THEME_PRESET.collectAsStateWithLifecycle()
+    val presetBrightness by Preferences.THEME_PRESET_BRIGHTNESS.collectAsStateWithLifecycle()
     val iconOnly by Preferences.ICON_ONLY.collectAsStateWithLifecycle()
     val playlistInitial by Preferences.PLAYLIST_INITIAL.collectAsStateWithLifecycle()
     val firstButton by Preferences.PLAYLIST_FIRST_BUTTON.collectAsStateWithLifecycle()
@@ -391,6 +396,8 @@ fun KreateApp(
         contrastLevel = contrastLevel,
         colorSeed = seed,
         fontFamily = appFontFamily,
+        preset = themePreset,
+        brightness = presetBrightness,
     ) {
         if (offered.isNotEmpty() && currentRoute != LegacyDownloadsSelect)
             LegacyDownloadsDialog(
@@ -750,6 +757,9 @@ fun KreateApp(
                                                 onOpenTheme = {
                                                     topLevel.push(ThemeSettings)
                                                 },
+                                                onOpenThemePresets = {
+                                                    topLevel.push(ThemePresets)
+                                                },
                                                 onOpenLanguages = {
                                                     topLevel.push(
                                                         LanguageSettings
@@ -759,6 +769,9 @@ fun KreateApp(
                                         }
                                         entry<ThemeSettings> {
                                             ThemeSettingsScreen(topLevel::pop)
+                                        }
+                                        entry<ThemePresets> {
+                                            ThemePresetsScreen(topLevel::pop)
                                         }
                                         entry<LanguageSettings> {
                                             LanguageSettingsScreen(

@@ -41,7 +41,10 @@ enum class ThemeMode {
      */
     THUMBNAIL,
     THUMBNAIL_LIGHT,
-    THUMBNAIL_DARK;
+    THUMBNAIL_DARK,
+
+    /** The colors of the picked [ThemePreset], light or dark as [PresetBrightness] says. */
+    PRESETS;
 
     /** Whether the colors come from a cover, in whichever light/dark mode. */
     val isThumbnail: Boolean
@@ -51,10 +54,14 @@ enum class ThemeMode {
     val isWallpaper: Boolean
         get() = this == AUTOMATIC_DYNAMIC || this == LIGHT_DYNAMIC || this == DARK_DYNAMIC
 
-    /** The contrast this mode shows when [chosen] is picked, wallpaper colors have only one. */
+    /** Whether the contrast can be picked: wallpaper colors and the presets have only one. */
+    val hasContrastLevels: Boolean
+        get() = !isWallpaper && this != PRESETS
+
+    /** The contrast this mode shows when [chosen] is picked. */
     fun contrast(chosen: ContrastLevel): ContrastLevel =
-        if (isWallpaper)
-            ContrastLevel.NORMAL
-        else
+        if (hasContrastLevels)
             chosen
+        else
+            ContrastLevel.NORMAL
 }

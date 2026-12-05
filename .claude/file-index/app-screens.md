@@ -424,12 +424,15 @@ ui/screen/
     `ui/UiSettingsScreen.kt` (theme row describing the current theme, opening `ThemeSettings`,
     contrast slider between two icons,
     locked and saying why
-    for the wallpaper themes;
+    for the wallpaper and presets themes;
     language row opening `LanguageSettings` + "Translate
     this language" and
     "Request new language" rows (both open the Crowdin project; translate hidden while System or
     English is picked); Layout: icon only, playlist
     initial, binary units; Font: `FontSettings`; app icon),
+    `ui/ColorChoicesPage.kt` (radio rows drawn in each choice's colors, the picked ones spreading
+    from the tap), `ui/ThemePresetsScreen.kt` (the presets theme's color schemes under
+    Light/Auto/Dark pills),
     `ui/ThemeSettingsScreen.kt` (radio list, rows drawn in each theme's colors; a picked theme
     spreads over the page from the tap; holding a row says what the theme does in a snackbar),
     `ui/LanguageSettingsScreen.kt` (radio list of System + `AppLanguage.available`),

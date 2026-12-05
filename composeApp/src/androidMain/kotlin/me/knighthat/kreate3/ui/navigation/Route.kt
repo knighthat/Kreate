@@ -110,6 +110,10 @@ data object UiSettings : Route
 @Serializable
 data object ThemeSettings : Route
 
+/** The color schemes of the presets theme, opened from [UiSettings]. */
+@Serializable
+data object ThemePresets : Route
+
 /** The app's language, opened from [UiSettings]. */
 @Serializable
 data object LanguageSettings : Route

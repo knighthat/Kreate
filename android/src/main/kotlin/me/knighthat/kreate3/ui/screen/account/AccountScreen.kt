@@ -77,7 +77,9 @@ fun AccountScreen(
                 ProfilesActivity.intent(
                     context,
                     Preferences.THEME_MODE.value,
-                    Preferences.CONTRAST_LEVEL.value
+                    Preferences.CONTRAST_LEVEL.value,
+                    Preferences.THEME_PRESET.value,
+                    Preferences.THEME_PRESET_BRIGHTNESS.value
                 )
             )
         },

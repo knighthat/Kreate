@@ -42,7 +42,8 @@ atomicfu lock).
   `FileSystems.kt` (`FileSystem.isFile`),
   `DataStorePreferenceStorage.kt` (per-profile DataStore), `PreferencesDataStore.kt`, `Codec.kt`,
   `SchemaMigration.kt` (GLOBAL/PROFILE/SECRET steps), `PreferencesModule.kt`.
-- constant/ — `ThemeMode`, `ContrastLevel`, `OpenSubsonicAuth`, `StreamQuality` (
+- constant/ — `ThemeMode`, `ThemePreset`, `PresetBrightness`, `ContrastLevel`, `OpenSubsonicAuth`,
+  `StreamQuality` (
   LOW/MEDIUM/HIGH/ORIGINAL, order = ordinal), `SyncMode` (OFF/LIKED/ALL), `SleepTimerStep` (sleep
   timer add/remove amounts), `ProxyType` (HTTP/SOCKS), `AutoTapAction`
   (OPEN/PLAY_FROM_START/PLAY_RANDOMLY, Android Auto), `PlaybackFailureAction`

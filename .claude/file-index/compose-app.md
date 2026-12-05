@@ -196,6 +196,8 @@ ui/theme/ (`commonMain`)
   (its colors, for previews), `LocalColorSeed`: palette → Material 3
   scheme, thumbnail seed (material-kolor), Pitch black, dynamic color through `SystemTheme.kt`;
   `ColorFamily`, `seedContrast`.
+- `ThemePresetColors.kt` — each `ThemePreset`'s hand-picked light and dark colors and the scheme
+  mixed from them
 - `SystemTheme.kt` — `expect` `dynamicColorScheme(darkTheme)` (Android 12+ wallpaper colors, `null`
   elsewhere) and `SystemBarIcons(darkTheme)`; actuals in `androidMain` and `jvmMain`.
 - `ChartColors.kt` — fixed chart palette per light/dark, `MaterialTheme.chartColors`,

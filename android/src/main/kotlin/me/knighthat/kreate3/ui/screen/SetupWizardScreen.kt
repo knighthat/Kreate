@@ -874,8 +874,9 @@ private fun Settings(
             style = MaterialTheme.typography.titleMedium
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Thumbnail modes need a playing song, they aren't a choice to make up front
-            ThemeMode.entries.filterNot { it.isThumbnail }.forEach {
+            // Thumbnail modes need a playing song, they aren't a choice to make up front, and the
+            // presets are picked on a screen of their own
+            ThemeMode.entries.filterNot { it.isThumbnail || it == ThemeMode.PRESETS }.forEach {
                 FilterChip(
                     selected = it == themeMode,
                     onClick = {

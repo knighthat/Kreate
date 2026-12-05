@@ -115,9 +115,19 @@ private fun KreateThemePreview() {
     val contrastLevel by Preferences.CONTRAST_LEVEL.collectAsStateWithLifecycle()
     val themeMode by Preferences.THEME_MODE.collectAsStateWithLifecycle()
 
+    val themePreset by Preferences.THEME_PRESET.collectAsStateWithLifecycle()
+
+    val presetBrightness by Preferences.THEME_PRESET_BRIGHTNESS.collectAsStateWithLifecycle()
+
     var seedHex by rememberSaveable { mutableStateOf("") }
 
-    KreateTheme(themeMode, contrastLevel, parseHexColor(seedHex)) {
+    KreateTheme(
+        themeMode = themeMode,
+        contrastLevel = contrastLevel,
+        colorSeed = parseHexColor(seedHex),
+        preset = themePreset,
+        brightness = presetBrightness,
+    ) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier

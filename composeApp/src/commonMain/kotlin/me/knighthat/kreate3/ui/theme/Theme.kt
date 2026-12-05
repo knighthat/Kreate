@@ -32,7 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.font.FontFamily
 import me.knighthat.kreate3.constant.ContrastLevel
+import me.knighthat.kreate3.constant.PresetBrightness
 import me.knighthat.kreate3.constant.ThemeMode
+import me.knighthat.kreate3.constant.ThemePreset
 import com.materialkolor.dynamicColorScheme as seededColorScheme
 
 private fun ColorPalette.toColorScheme(isDark: Boolean): ColorScheme =
@@ -184,11 +186,28 @@ private fun ColorScheme.pitchBlack(contrastLevel: ContrastLevel): ColorScheme {
 /** The seed the app was themed with, for previews of the thumbnail modes' colors. */
 val LocalColorSeed = staticCompositionLocalOf { Color.Unspecified }
 
-/** Whether this mode shows dark colors now, the automatic ones follow the system. */
+/** The preset the app was themed with, for previews of [ThemeMode.PRESETS]'s colors. */
+val LocalThemePreset = staticCompositionLocalOf { ThemePreset.EMBER }
+
+/** The brightness the app was themed with, for [ThemeMode.PRESETS]. */
+val LocalPresetBrightness = staticCompositionLocalOf { PresetBrightness.AUTO }
+
+/**
+ * Whether this mode shows dark colors now, the automatic ones follow the system.
+ *
+ * @param brightness what [ThemeMode.PRESETS] goes by, the other modes don't read it
+ */
 @Composable
-fun ThemeMode.isDark(): Boolean =
+fun ThemeMode.isDark(brightness: PresetBrightness = LocalPresetBrightness.current): Boolean =
     when (this) {
         ThemeMode.AUTOMATIC, ThemeMode.AUTOMATIC_DYNAMIC, ThemeMode.THUMBNAIL -> isSystemInDarkTheme()
+        ThemeMode.PRESETS -> when (brightness) {
+            PresetBrightness.LIGHT -> false
+            PresetBrightness.AUTO -> isSystemInDarkTheme()
+            PresetBrightness.DARK -> true
+        }
+
+
         ThemeMode.LIGHT, ThemeMode.LIGHT_DYNAMIC, ThemeMode.THUMBNAIL_LIGHT -> false
         ThemeMode.DARK, ThemeMode.DARK_DYNAMIC, ThemeMode.PITCH_BLACK, ThemeMode.THUMBNAIL_DARK -> true
     }
@@ -198,14 +217,18 @@ fun ThemeMode.isDark(): Boolean =
  *
  * @param colorSeed color used as primary by the thumbnail modes, [Color.Unspecified] means no seed
  * yet and the static scheme is used. It is runtime-only, never store it.
+ * @param preset what [ThemeMode.PRESETS] shows, the other modes don't read it
+ * @param brightness see [isDark]
  */
 @Composable
 fun kreateColorScheme(
     themeMode: ThemeMode,
     contrastLevel: ContrastLevel,
     colorSeed: Color,
+    preset: ThemePreset = LocalThemePreset.current,
+    brightness: PresetBrightness = LocalPresetBrightness.current,
 ): ColorScheme {
-    val darkTheme = themeMode.isDark()
+    val darkTheme = themeMode.isDark(brightness)
     val contrast = themeMode.contrast(contrastLevel)
 
     // The platform's wallpaper colors, `null` where it has none
@@ -222,6 +245,8 @@ fun kreateColorScheme(
             contrastLevel = contrast.seedContrast,
         )
 
+        themeMode == ThemeMode.PRESETS -> preset.colorScheme(darkTheme)
+
         themeMode == ThemeMode.PITCH_BLACK ->
             staticColorScheme(darkTheme = true, contrast).pitchBlack(contrast)
 
@@ -233,6 +258,8 @@ fun kreateColorScheme(
 
 /**
  * @param colorSeed see [kreateColorScheme]
+ * @param preset see [kreateColorScheme]
+ * @param brightness see [isDark]
  * @param fontFamily the font of every text style, the bundled Inter unless the app gives one
  */
 @Composable
@@ -241,16 +268,21 @@ fun KreateTheme(
     contrastLevel: ContrastLevel,
     colorSeed: Color,
     fontFamily: FontFamily = rememberInterFontFamily(),
+    preset: ThemePreset = ThemePreset.EMBER,
+    brightness: PresetBrightness = PresetBrightness.AUTO,
     content: @Composable () -> Unit
 ) {
-    val darkTheme = themeMode.isDark()
-    val colorScheme = kreateColorScheme(themeMode, contrastLevel, colorSeed)
+    val darkTheme = themeMode.isDark(brightness)
+    val colorScheme =
+        kreateColorScheme(themeMode, contrastLevel, colorSeed, preset, brightness)
 
     SystemBarIcons(darkTheme)
 
     CompositionLocalProvider(
         LocalChartColors provides chartColors(darkTheme),
         LocalColorSeed provides colorSeed,
+        LocalThemePreset provides preset,
+        LocalPresetBrightness provides brightness,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

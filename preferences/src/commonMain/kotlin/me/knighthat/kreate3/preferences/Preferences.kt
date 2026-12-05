@@ -26,12 +26,14 @@ import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.PlaybackFailureAction
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.PlaylistButton
+import me.knighthat.kreate3.constant.PresetBrightness
 import me.knighthat.kreate3.constant.ProxyType
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.constant.SleepTimerStep
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.constant.ThemeMode
+import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import org.koin.core.component.KoinComponent
@@ -65,6 +67,14 @@ object Preferences : KoinComponent {
 
     val THEME_MODE by lazy { enum("theme_mode", ThemeMode.THUMBNAIL) }
     val CONTRAST_LEVEL by lazy { enum("contrast_level", ContrastLevel.NORMAL) }
+
+    /** The color scheme [ThemeMode.PRESETS] shows. */
+    val THEME_PRESET by lazy { enum("theme_preset", ThemePreset.EMBER) }
+
+    /** Whether [ThemeMode.PRESETS] is light or dark. */
+    val THEME_PRESET_BRIGHTNESS by lazy {
+        enum("theme_preset_brightness", PresetBrightness.AUTO)
+    }
 
     /**
      * The bottom bar, the origin chips and the quick actions of detail screens show only their

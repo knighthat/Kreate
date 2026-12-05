@@ -66,7 +66,9 @@ import me.knighthat.kreate3.composeapp.resources.action_account_switch
 import me.knighthat.kreate3.composeapp.resources.action_add
 import me.knighthat.kreate3.composeapp.resources.screen_profiles_hint_search_or_add
 import me.knighthat.kreate3.constant.ContrastLevel
+import me.knighthat.kreate3.constant.PresetBrightness
 import me.knighthat.kreate3.constant.ThemeMode
+import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.database.model.User
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Profile
@@ -82,6 +84,8 @@ class ProfilesActivity : ComponentActivity() {
 
     private lateinit var themeMode: ThemeMode
     private lateinit var contrastLevel: ContrastLevel
+    private lateinit var themePreset: ThemePreset
+    private lateinit var presetBrightness: PresetBrightness
 
     private val profileManager: ProfileManager by inject()
     private val profileUserSync: ProfileUserSync by inject()
@@ -228,6 +232,12 @@ class ProfilesActivity : ComponentActivity() {
         contrastLevel = intent.getStringExtra(EXTRA_CONTRAST_LEVEL)
             ?.let { name -> ContrastLevel.entries.firstOrNull { it.name == name } }
             ?: ContrastLevel.NORMAL
+        themePreset = intent.getStringExtra(EXTRA_THEME_PRESET)
+            ?.let { name -> ThemePreset.entries.firstOrNull { it.name == name } }
+            ?: ThemePreset.EMBER
+        presetBrightness = intent.getStringExtra(EXTRA_PRESET_BRIGHTNESS)
+            ?.let { name -> PresetBrightness.entries.firstOrNull { it.name == name } }
+            ?: PresetBrightness.AUTO
     }
 
     override fun onStart() {
@@ -238,6 +248,8 @@ class ProfilesActivity : ComponentActivity() {
                 themeMode = themeMode,
                 contrastLevel = contrastLevel,
                 colorSeed = Color.Unspecified,
+                preset = themePreset,
+                brightness = presetBrightness,
             ) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Profiles(modifier = Modifier.padding(innerPadding))
@@ -250,13 +262,23 @@ class ProfilesActivity : ComponentActivity() {
 
         private const val EXTRA_THEME_MODE = "theme_mode"
         private const val EXTRA_CONTRAST_LEVEL = "contrast_level"
+        private const val EXTRA_THEME_PRESET = "theme_preset"
+        private const val EXTRA_PRESET_BRIGHTNESS = "preset_brightness"
 
         /**
          * Starts the screen with the colors it keeps for its whole life.
          */
-        fun intent(context: Context, themeMode: ThemeMode, contrastLevel: ContrastLevel) =
+        fun intent(
+            context: Context,
+            themeMode: ThemeMode,
+            contrastLevel: ContrastLevel,
+            themePreset: ThemePreset,
+            presetBrightness: PresetBrightness,
+        ) =
             Intent(context, ProfilesActivity::class.java)
                 .putExtra(EXTRA_THEME_MODE, themeMode.name)
                 .putExtra(EXTRA_CONTRAST_LEVEL, contrastLevel.name)
+                .putExtra(EXTRA_THEME_PRESET, themePreset.name)
+                .putExtra(EXTRA_PRESET_BRIGHTNESS, presetBrightness.name)
     }
 }
