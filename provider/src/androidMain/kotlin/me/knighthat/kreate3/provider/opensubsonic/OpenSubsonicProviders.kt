@@ -42,14 +42,22 @@ fun OpenSubsonicProvider(base: OkHttpClient, json: Json): OpenSubsonicProvider {
  * with [OpenSubsonicProvider.checkCredentials], see [StagedOpenSubsonicSettings].
  *
  * @param base the app's client, see the provider's main constructor
+ * @param certificateHost the host of the self-signed certificate the user accepted
+ * @param certificateFingerprint its SHA-256, empty while none was accepted
  */
 fun stagedOpenSubsonicProvider(
     base: OkHttpClient,
     json: Json,
     url: String,
     auth: OpenSubsonicAuth,
+    certificateHost: String = "",
+    certificateFingerprint: String = "",
 ): OpenSubsonicProvider {
-    val settings = StagedOpenSubsonicSettings(url, auth)
+    val pin = if (certificateFingerprint.isEmpty())
+        null
+    else
+        CertificatePin(certificateHost, certificateFingerprint)
+    val settings = StagedOpenSubsonicSettings(url, auth, pin)
     val clients = OpenSubsonicClients(base, settings)
     return OpenSubsonicProvider(
         clients::current,

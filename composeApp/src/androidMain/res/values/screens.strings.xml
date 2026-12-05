@@ -33,7 +33,6 @@
     <string name="screen_title_welcome">Welcome</string>
     <string name="screen_title_permissions">Permissions</string>
     <string name="screen_title_import">Import</string>
-    <string name="screen_title_basic_settings">Basic settings</string>
     <string name="screen_title_terms_of_service">Terms of service</string>
     <string name="tab_lyrics">Lyrics</string>
     <string name="tab_player">Player</string>

@@ -38,12 +38,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -59,14 +57,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -76,6 +72,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -109,14 +106,13 @@ import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.KreateActivity
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_AUTO_UPDATE
-import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_CONTRAST_LEVEL
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_DONE_ACTION
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_AUTH
+import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST
+import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_SHA256
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_QUALITY_MOBILE
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_QUALITY_WIFI
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_URL
-import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_PROFILE_NAME
-import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_THEME_MODE
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_TOS_CHECKSUM
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_YOUTUBE_QUALITY_MOBILE
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_YOUTUBE_QUALITY_WIFI
@@ -132,16 +128,15 @@ import me.knighthat.kreate3.composeapp.resources.action_grant
 import me.knighthat.kreate3.composeapp.resources.action_next
 import me.knighthat.kreate3.composeapp.resources.action_skip
 import me.knighthat.kreate3.composeapp.resources.app_name
-import me.knighthat.kreate3.composeapp.resources.quoted
-import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_wallpaper
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_invalid_api_key
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_wrong_credentials
-import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
-import me.knighthat.kreate3.composeapp.resources.setting_title_theme
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
+import me.knighthat.kreate3.composeapp.resources.status_certificate_changed
 import me.knighthat.kreate3.composeapp.resources.status_checking_server
 import me.knighthat.kreate3.composeapp.resources.status_granted
+import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_unreachable
 import me.knighthat.kreate3.composeapp.resources.wizard_backup_ready
@@ -161,22 +156,17 @@ import me.knighthat.kreate3.composeapp.resources.wizard_music_description
 import me.knighthat.kreate3.composeapp.resources.wizard_notifications
 import me.knighthat.kreate3.composeapp.resources.wizard_notifications_description
 import me.knighthat.kreate3.composeapp.resources.wizard_permissions_intro
-import me.knighthat.kreate3.composeapp.resources.wizard_profile_entry
-import me.knighthat.kreate3.composeapp.resources.wizard_profile_intro_migrated
-import me.knighthat.kreate3.composeapp.resources.wizard_quality_intro
 import me.knighthat.kreate3.composeapp.resources.wizard_reading_the_backup
 import me.knighthat.kreate3.composeapp.resources.wizard_restore_a_backup
 import me.knighthat.kreate3.composeapp.resources.wizard_restore_a_backup_description
 import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_entry
 import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_intro
-import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_status_certificate_untrusted
 import me.knighthat.kreate3.composeapp.resources.wizard_sign_in_tile_description
 import me.knighthat.kreate3.composeapp.resources.wizard_start_listening
 import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.ThemeMode
-import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.StagedOpenSubsonic
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -190,21 +180,20 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.TileButton
-import me.knighthat.kreate3.ui.component.icon
-import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.openSubsonicLabelRes
-import me.knighthat.kreate3.ui.component.themeModeLabels
 import me.knighthat.kreate3.ui.component.youTubeLabelRes
 import me.knighthat.kreate3.ui.screen.recognition.NO_PROMPT_MILLIS
+import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
+import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSignInContent
+import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.SelfSignedCertificateDialog
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeChannelPicker
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeSignInContent
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.keepYouTubeSession
 import me.knighthat.kreate3.ui.theme.KreateTheme
 import me.knighthat.kreate3.utils.AUDIO_PERMISSION
-import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
 import me.knighthat.kreate3.utils.hasMicrophonePermission
@@ -221,9 +210,6 @@ import java.io.IOException
 import java.security.MessageDigest
 
 
-// Same name the profile manager gives the profile it creates
-private const val DEFAULT_PROFILE_NAME = "Default"
-
 private const val LICENSE_URL = "https://opensource.org/license/gpl-3.0"
 
 private const val LICENSE_NAME = "GPL 3.0 License"
@@ -232,15 +218,13 @@ private const val PAGE_WELCOME = 0
 private const val PAGE_PERMISSIONS = 1
 private const val PAGE_IMPORT = 2
 private const val PAGE_SIGN_IN = 3
-private const val PAGE_PROFILE = 4
-private const val PAGE_TERMS = 5
+private const val PAGE_TERMS = 4
 
 private val PAGE_TITLES = listOf(
     R.string.screen_title_welcome,
     R.string.screen_title_permissions,
     R.string.screen_title_import,
     R.string.screen_title_sign_in,
-    R.string.screen_title_basic_settings,
     R.string.screen_title_terms_of_service,
 )
 
@@ -372,10 +356,6 @@ private fun Welcome() {
             Entry(
                 stringResource(PAGE_TITLES[PAGE_SIGN_IN]),
                 stringResource(Res.string.wizard_sign_in_entry)
-            )
-            Entry(
-                stringResource(PAGE_TITLES[PAGE_PROFILE]),
-                stringResource(Res.string.wizard_profile_entry)
             )
             Entry(stringResource(PAGE_TITLES[PAGE_TERMS]), "")
         }
@@ -546,58 +526,38 @@ private fun Permissions() {
 }
 
 /**
- * One tile per source to sign in to, the account is kept at once but only used after setup.
+ * A source's sign in, laid out like [ProxySettings]: the switch says whether the account is used,
+ * a tap on the texts (while on) signs in. The quality sliders of the source go under it.
  *
- * @param youTubeSignedIn whether a YouTube Music session is kept
- * @param youTubeChannelChoice whether its account has several channels, a tap changes the one used
- * @param openSubsonicStatus how the sign in kept for OpenSubsonic went when its server was asked,
- * `null` while none is kept
+ * @param status how the sign in went, `null` while none is kept
  */
 @Composable
-private fun SignIn(
-    youTubeSignedIn: Boolean,
-    youTubeChannelChoice: Boolean,
-    openSubsonicStatus: String?,
-    onYouTube: () -> Unit,
-    onOpenSubsonic: () -> Unit,
-) {
-    @Composable
-    fun Tile(origin: Origin, name: String, status: String?, onClick: () -> Unit) =
-        TileButton(
-            icon = origin.icon,
-            title = name,
-            subtitle = status ?: stringResource(Res.string.wizard_sign_in_tile_description),
-            onClick = onClick,
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-    StepColumn {
-        Text(stringResource(Res.string.wizard_sign_in_intro))
-        Tile(
-            Origin.YOUTUBE,
-            stringResource(Res.string.source_ytm),
-            when {
-                !youTubeSignedIn -> null
-                youTubeChannelChoice ->
-                    stringResource(R.string.setting_description_tap_to_change_channel)
-
-                else -> stringResource(Res.string.status_signed_in)
-            },
-            onYouTube,
-        )
-        Tile(
-            Origin.OPEN_SUBSONIC,
-            stringResource(Res.string.source_opensubsonic),
-            openSubsonicStatus,
-            onOpenSubsonic
-        )
-    }
+private fun SourceSignIn(
+    source: String,
+    on: Boolean,
+    status: String?,
+    onToggle: (Boolean) -> Unit,
+    onSignIn: () -> Unit,
+    quality: @Composable () -> Unit,
+) = Column {
+    SettingsSection(source)
+    SwitchPageSetting(
+        title = stringResource(Res.string.setting_title_sign_in),
+        summary = when {
+            on -> status ?: stringResource(Res.string.wizard_sign_in_tile_description)
+            status == null -> stringResource(Res.string.status_not_signed_in)
+            else -> null
+        },
+        checked = on,
+        onCheckedChange = onToggle,
+        onClick = onSignIn,
+    )
+    quality()
 }
 
 /**
- * What the server said to the sign in kept in the wizard, for its tile: signed in only once the
- * server took it, else why not. The certificate can't be allowed in the wizard, the settings do it.
+ * What the server said to the sign in kept in the wizard, for its row: signed in only once the
+ * server took it, else why not.
  */
 @Composable
 private fun CheckState.wizardSummary(): String {
@@ -622,8 +582,11 @@ private fun CheckState.wizardSummary(): String {
             }
 
             is ServerCheck.Unreachable -> stringResource(Res.string.status_unreachable, server)
-            is ServerCheck.UntrustedCertificate, is ServerCheck.CertificateChanged ->
-                stringResource(Res.string.wizard_sign_in_status_certificate_untrusted, server)
+            is ServerCheck.UntrustedCertificate ->
+                stringResource(R.string.status_certificate_untrusted, server)
+
+            is ServerCheck.CertificateChanged ->
+                stringResource(Res.string.status_certificate_changed, server)
 
             ServerCheck.NotSubsonic -> stringResource(
                 R.string.setting_description_configure_opensubsonic_status_not_opensubsonic,
@@ -736,54 +699,6 @@ private fun OpenSubsonicSignInStep(
 }
 
 /**
- * The quality sliders of the sources, the same preferences as their settings pages. YouTube Music
- * always shows, Original is its top step only while [youTubeSignedIn]. OpenSubsonic shows only
- * while [openSubsonicSignedIn].
- */
-@Composable
-private fun QualityChoices(
-    youTubeSignedIn: Boolean,
-    youTubeWifi: StreamQuality,
-    youTubeMobile: StreamQuality,
-    onYouTubeWifi: (StreamQuality) -> Unit,
-    onYouTubeMobile: (StreamQuality) -> Unit,
-    openSubsonicSignedIn: Boolean,
-    openSubsonicWifi: StreamQuality,
-    openSubsonicMobile: StreamQuality,
-    onOpenSubsonicWifi: (StreamQuality) -> Unit,
-    onOpenSubsonicMobile: (StreamQuality) -> Unit,
-) {
-    Text(stringResource(Res.string.wizard_quality_intro))
-
-    Text(stringResource(Res.string.source_ytm), style = MaterialTheme.typography.titleMedium)
-    StreamQualitySettings(
-        wifi = youTubeWifi,
-        mobile = youTubeMobile,
-        label = labelsOf(StreamQuality.entries) { it.youTubeLabelRes },
-        onWifiChange = onYouTubeWifi,
-        onMobileChange = onYouTubeMobile,
-        options = if (youTubeSignedIn)
-            StreamQuality.entries
-        else
-            StreamQuality.entries - StreamQuality.ORIGINAL,
-    )
-
-    if (openSubsonicSignedIn) {
-        Text(
-            stringResource(Res.string.source_opensubsonic),
-            style = MaterialTheme.typography.titleMedium
-        )
-        StreamQualitySettings(
-            wifi = openSubsonicWifi,
-            mobile = openSubsonicMobile,
-            label = labelsOf(StreamQuality.entries) { it.openSubsonicLabelRes },
-            onWifiChange = onOpenSubsonicWifi,
-            onMobileChange = onOpenSubsonicMobile,
-        )
-    }
-}
-
-/**
  * @param imported whether a backup is kept to be restored
  * @param importing whether the chosen backup is being read
  * @param message why the last chosen backup can't be restored
@@ -835,85 +750,27 @@ private fun Import(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * The sign in to the sources.
+ *
+ * @param sources a [SourceSignIn] per source
+ */
 @Composable
-private fun Settings(
-    name: String,
-    onNameChange: (String) -> Unit,
-    themeMode: ThemeMode,
-    onThemeModeChange: (ThemeMode) -> Unit,
-    contrastLevel: ContrastLevel,
-    onContrastLevelChange: (ContrastLevel) -> Unit,
-    quality: @Composable () -> Unit,
-    migrated: Boolean = false,
+private fun SignIn(
+    sources: @Composable () -> Unit,
+    scrollState: ScrollState = rememberScrollState(),
 ) {
-    StepColumn {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(vertical = 16.dp),
+    ) {
         Text(
-            if (migrated) {
-                stringResource(Res.string.wizard_profile_intro_migrated)
-            } else {
-                stringResource(
-                    R.string.wizard_profile_intro,
-                    stringResource(Res.string.quoted, DEFAULT_PROFILE_NAME)
-                )
-            }
+            text = stringResource(Res.string.wizard_sign_in_intro),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
-
-        OutlinedTextField(
-            value = name,
-            onValueChange = onNameChange,
-            label = { Text(stringResource(R.string.name)) },
-            // The migrated profile has a name of its own, which the wizard can't know yet
-            placeholder = { if (!migrated) Text(DEFAULT_PROFILE_NAME) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        val themeLabels = themeModeLabels()
-        Text(
-            stringResource(Res.string.setting_title_theme),
-            style = MaterialTheme.typography.titleMedium
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Thumbnail modes need a playing song, they aren't a choice to make up front, and the
-            // presets are picked on a screen of their own
-            ThemeMode.entries.filterNot {
-                it.isThumbnail || it == ThemeMode.PRESETS ||
-                        !IS_ANDROID_12_AND_UP && it.isWallpaper
-            }.forEach {
-                FilterChip(
-                    selected = it == themeMode,
-                    onClick = {
-                        // Reset for the wallpaper modes, which have no contrast levels
-                        onContrastLevelChange(it.contrast(contrastLevel))
-                        onThemeModeChange(it)
-                    },
-                    label = { Text(themeLabels(it)) },
-                )
-            }
-        }
-
-        Text(
-            stringResource(Res.string.setting_title_contrast),
-            style = MaterialTheme.typography.titleMedium
-        )
-        if (themeMode.isWallpaper)
-            Text(
-                stringResource(Res.string.setting_description_contrast_wallpaper),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ContrastLevel.entries.forEach {
-                FilterChip(
-                    selected = it == themeMode.contrast(contrastLevel),
-                    onClick = { onContrastLevelChange(it) },
-                    enabled = !themeMode.isWallpaper,
-                    label = { Text(stringResource(it.labelRes)) },
-                )
-            }
-        }
-
-        quality()
+        sources()
     }
 }
 
@@ -1080,8 +937,8 @@ private fun Context.termsChecksum(): String {
 }
 
 /**
- * Asks the first questions of a new install: access to music, old data, signing in to the sources
- * (a backup's server address is filled in), profile name, stream quality, and the terms and license.
+ * Asks the first questions of a new install: access to music, old data, signing in to the sources (a backup's server address is filled in) with their stream quality, and
+ * the terms and license.
  *
  * Nothing is loaded or started while it is open: no preferences, no database, no music scan.
  * The answers are kept in memory and handed to [KreateActivity], which applies them under its
@@ -1094,49 +951,72 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var profileName by rememberSaveable { mutableStateOf("") }
-    var themeMode by rememberSaveable { mutableStateOf(ThemeMode.AUTOMATIC_DYNAMIC) }
-    var contrastLevel by rememberSaveable { mutableStateOf(ContrastLevel.NORMAL) }
     var imported by rememberSaveable { mutableStateOf(false) }
-    // The old app's data has no settings, so profile and quality are still asked
+    // The old app's data has no settings, so quality is still asked
     var migrated by rememberSaveable { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     var importMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var signingIn by rememberSaveable { mutableStateOf<WizardSource?>(null) }
-    var youTubeSignedIn by rememberSaveable { mutableStateOf(false) }
+    // The switch of a source and whether a sign in is kept for it, both are needed to use it
+    var youTubeOn by rememberSaveable { mutableStateOf(false) }
+    var youTubeKept by rememberSaveable { mutableStateOf(false) }
+    val youTubeSignedIn = youTubeOn && youTubeKept
     var youTubeChannelChoice by rememberSaveable { mutableStateOf(false) }
     var changingChannel by remember { mutableStateOf<List<YouTubeChannel>?>(null) }
     val youTubeProvider = rememberWizardYouTubeProvider()
-    var openSubsonicSignedIn by rememberSaveable { mutableStateOf(false) }
+    var openSubsonicOn by rememberSaveable { mutableStateOf(false) }
+    var openSubsonicKept by rememberSaveable { mutableStateOf(false) }
+    val openSubsonicSignedIn = openSubsonicOn && openSubsonicKept
+    // Counts the saves, so new credentials alone are checked too
+    var openSubsonicSaves by rememberSaveable { mutableIntStateOf(0) }
+    // The self-signed certificate the user accepted, empty while there is none
+    var certificateHost by rememberSaveable { mutableStateOf("") }
+    var certificateFingerprint by rememberSaveable { mutableStateOf("") }
+    var certificateDenied by rememberSaveable { mutableStateOf(false) }
     var openSubsonicUrl by rememberSaveable { mutableStateOf("") }
     var openSubsonicAuth by rememberSaveable { mutableStateOf(OpenSubsonicAuth.PASSWORD) }
     var openSubsonicCheck by remember { mutableStateOf<CheckState>(CheckState.Idle) }
     val base = koinInject<OkHttpClient>()
     val json = koinInject<Json>()
-    // The server is asked once the sign in is kept, its tile says whether it took it
-    LaunchedEffect(openSubsonicSignedIn, openSubsonicUrl, openSubsonicAuth) {
+    // The server is asked once the sign in is kept, its row says whether it took it
+    LaunchedEffect(
+        openSubsonicSignedIn,
+        openSubsonicUrl,
+        openSubsonicAuth,
+        openSubsonicSaves,
+        certificateFingerprint,
+    ) {
         if (!openSubsonicSignedIn) {
             openSubsonicCheck = CheckState.Idle
             return@LaunchedEffect
         }
         openSubsonicCheck = CheckState.Checking
-        val provider = stagedOpenSubsonicProvider(base, json, openSubsonicUrl, openSubsonicAuth)
+        val provider = stagedOpenSubsonicProvider(
+            base = base,
+            json = json,
+            url = openSubsonicUrl,
+            auth = openSubsonicAuth,
+            certificateHost = certificateHost,
+            certificateFingerprint = certificateFingerprint,
+        )
         openSubsonicCheck = CheckState.Done(provider.checkCredentials())
     }
+    val openSubsonicAccepted =
+        (openSubsonicCheck as? CheckState.Done)?.result is ServerCheck.Success
+    // Kept here, the page leaves the screen while a sign in page is over it
+    val signInScroll = rememberScrollState()
     var youTubeWifi by rememberSaveable { mutableStateOf(StreamQuality.HIGH) }
     var youTubeMobile by rememberSaveable { mutableStateOf(StreamQuality.MEDIUM) }
     var openSubsonicWifi by rememberSaveable { mutableStateOf(StreamQuality.ORIGINAL) }
     var openSubsonicMobile by rememberSaveable { mutableStateOf(StreamQuality.HIGH) }
 
-    // Shown live, so the choices on the profile page can be judged right away
-    KreateTheme(themeMode, contrastLevel, Color.Unspecified) {
+    // No preferences are loaded yet, so the default theme
+    KreateTheme(ThemeMode.AUTOMATIC_DYNAMIC, ContrastLevel.NORMAL, Color.Unspecified) {
         val state = rememberPagerState { PAGE_TITLES.size }
         val page = state.currentPage
 
-        // A restored backup of this app brings its profile and settings, so that page is skipped
+        // A restored backup of this app brings its settings, so no quality is asked
         val skipsSettings = imported && !migrated
-        val next = if (page == PAGE_SIGN_IN && skipsSettings) PAGE_TERMS else page + 1
-        val previous = if (page == PAGE_TERMS && skipsSettings) PAGE_SIGN_IN else page - 1
 
         fun goTo(target: Int) {
             scope.launch { state.animateScrollToPage(target) }
@@ -1144,7 +1024,7 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
 
         // Pages stay put while a backup is read, "next" depends on whether it can be restored
         BackHandler(enabled = signingIn == null && (page > PAGE_WELCOME || importing)) {
-            if (!importing) goTo(previous)
+            if (!importing) goTo(page - 1)
         }
         BackHandler(enabled = signingIn != null) { signingIn = null }
 
@@ -1154,7 +1034,7 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                     provider = youTubeProvider,
                     onChannels = { youTubeChannelChoice = it.size > 1 },
                     onSignedIn = {
-                        youTubeSignedIn = true
+                        youTubeKept = true
                         signingIn = null
                     },
                     onBack = { signingIn = null },
@@ -1167,13 +1047,19 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                     url = openSubsonicUrl,
                     auth = openSubsonicAuth,
                     onSaved = { address, method ->
+                        // A certificate is only trusted for the server it was accepted from
+                        if (address != openSubsonicUrl) {
+                            certificateHost = ""
+                            certificateFingerprint = ""
+                        }
                         openSubsonicUrl = address
                         openSubsonicAuth = method
-                        openSubsonicSignedIn = true
+                        openSubsonicKept = true
+                        openSubsonicSaves++
                         signingIn = null
                     },
                     onSignedOut = {
-                        openSubsonicSignedIn = false
+                        openSubsonicKept = false
                         signingIn = null
                     },
                     onBack = { signingIn = null },
@@ -1186,6 +1072,18 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
 
         changingChannel?.let { YouTubeChannelStep(it) { changingChannel = null } }
 
+        val offered = ((openSubsonicCheck as? CheckState.Done)?.result
+                as? ServerCheck.UntrustedCertificate)?.selfSigned
+        if (offered != null && !certificateDenied && offered.fingerprint != certificateFingerprint)
+            SelfSignedCertificateDialog(
+                certificate = offered,
+                onAccept = {
+                    certificateHost = offered.host
+                    certificateFingerprint = offered.fingerprint
+                },
+                onDeny = { certificateDenied = true },
+            )
+
         Scaffold(
             modifier = modifier,
             topBar = {
@@ -1195,8 +1093,8 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                 WizardBottomBar(
                     page = page,
                     locked = importing,
-                    onBack = { goTo(previous) },
-                    onForward = { goTo(next) },
+                    onBack = { goTo(page - 1) },
+                    onForward = { goTo(page + 1) },
                     onSkip = { goTo(PAGE_TERMS) },
                     onDone = {
                         FileSystem.SYSTEM.write(context.setupCompletedFile()) {}
@@ -1211,14 +1109,21 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                                 if (openSubsonicSignedIn) {
                                     putExtra(SETUP_WIZARD_OPEN_SUBSONIC_URL, openSubsonicUrl)
                                     putExtra(SETUP_WIZARD_OPEN_SUBSONIC_AUTH, openSubsonicAuth.name)
+                                    if (certificateFingerprint.isNotEmpty()) {
+                                        putExtra(
+                                            SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST,
+                                            certificateHost
+                                        )
+                                        putExtra(
+                                            SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_SHA256,
+                                            certificateFingerprint
+                                        )
+                                    }
                                 }
                                 if (context.mayInstallUpdates())
                                     putExtra(SETUP_WIZARD_AUTO_UPDATE, true)
-                                // A restored backup brings its own profile and settings
+                                // A restored backup brings its own settings
                                 if (skipsSettings) return@restart
-                                putExtra(SETUP_WIZARD_PROFILE_NAME, profileName)
-                                putExtra(SETUP_WIZARD_THEME_MODE, themeMode.name)
-                                putExtra(SETUP_WIZARD_CONTRAST_LEVEL, contrastLevel.name)
                                 // Original is only offered to a signed in account
                                 fun youTubeQuality(quality: StreamQuality) =
                                     if (!youTubeSignedIn && quality == StreamQuality.ORIGINAL)
@@ -1233,7 +1138,7 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                                     SETUP_WIZARD_YOUTUBE_QUALITY_MOBILE,
                                     youTubeQuality(youTubeMobile).name
                                 )
-                                if (openSubsonicSignedIn) {
+                                if (openSubsonicSignedIn && openSubsonicAccepted) {
                                     putExtra(
                                         SETUP_WIZARD_OPEN_SUBSONIC_QUALITY_WIFI,
                                         openSubsonicWifi.name
@@ -1258,31 +1163,6 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                 when (page) {
                     PAGE_WELCOME -> Welcome()
                     PAGE_PERMISSIONS -> Permissions()
-                    PAGE_SIGN_IN -> SignIn(
-                        youTubeSignedIn = youTubeSignedIn,
-                        youTubeChannelChoice = youTubeChannelChoice,
-                        openSubsonicStatus = if (openSubsonicSignedIn)
-                            openSubsonicCheck.wizardSummary()
-                        else
-                            null,
-                        onYouTube = {
-                            if (youTubeSignedIn && youTubeChannelChoice) {
-                                scope.launch {
-                                    val channels = youTubeProvider.channelsOrNone()
-                                    youTubeChannelChoice = channels.size > 1
-                                    // A lookup that failed leaves the sign in to try again
-                                    if (channels.size > 1)
-                                        changingChannel = channels
-                                    else
-                                        signingIn = WizardSource.YOUTUBE_MUSIC
-                                }
-                            } else {
-                                signingIn = WizardSource.YOUTUBE_MUSIC
-                            }
-                        },
-                        onOpenSubsonic = { signingIn = WizardSource.OPEN_SUBSONIC },
-                    )
-
                     PAGE_IMPORT -> Import(
                         imported = imported,
                         importing = importing,
@@ -1297,7 +1177,7 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                                     imported = true
                                     migrated = result.legacy
                                     // What was typed stays, an account was signed in to it
-                                    if (!openSubsonicSignedIn) {
+                                    if (!openSubsonicKept) {
                                         openSubsonicUrl = result.server?.url.orEmpty()
                                         openSubsonicAuth =
                                             result.server?.auth ?: OpenSubsonicAuth.PASSWORD
@@ -1307,27 +1187,73 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                             }
                         },
                     )
-                    PAGE_PROFILE -> Settings(
-                        name = profileName,
-                        onNameChange = { profileName = it },
-                        themeMode = themeMode,
-                        onThemeModeChange = { themeMode = it },
-                        contrastLevel = contrastLevel,
-                        onContrastLevelChange = { contrastLevel = it },
-                        migrated = migrated,
-                        quality = {
-                            QualityChoices(
-                                youTubeSignedIn = youTubeSignedIn,
-                                youTubeWifi = youTubeWifi,
-                                youTubeMobile = youTubeMobile,
-                                onYouTubeWifi = { youTubeWifi = it },
-                                onYouTubeMobile = { youTubeMobile = it },
-                                openSubsonicSignedIn = openSubsonicSignedIn,
-                                openSubsonicWifi = openSubsonicWifi,
-                                openSubsonicMobile = openSubsonicMobile,
-                                onOpenSubsonicWifi = { openSubsonicWifi = it },
-                                onOpenSubsonicMobile = { openSubsonicMobile = it },
-                            )
+
+                    PAGE_SIGN_IN -> SignIn(
+                        scrollState = signInScroll,
+                        sources = {
+                            SourceSignIn(
+                                source = stringResource(Res.string.source_ytm),
+                                on = youTubeOn,
+                                status = when {
+                                    !youTubeKept -> null
+                                    youTubeChannelChoice ->
+                                        stringResource(R.string.setting_description_tap_to_change_channel)
+
+                                    else -> stringResource(Res.string.status_signed_in)
+                                },
+                                onToggle = { youTubeOn = it },
+                                onSignIn = {
+                                    if (youTubeKept && youTubeChannelChoice) {
+                                        scope.launch {
+                                            val channels = youTubeProvider.channelsOrNone()
+                                            youTubeChannelChoice = channels.size > 1
+                                            // A lookup that failed leaves the sign in to try again
+                                            if (channels.size > 1)
+                                                changingChannel = channels
+                                            else
+                                                signingIn = WizardSource.YOUTUBE_MUSIC
+                                        }
+                                    } else {
+                                        signingIn = WizardSource.YOUTUBE_MUSIC
+                                    }
+                                },
+                            ) {
+                                // A restored backup brings its own qualities
+                                if (!skipsSettings)
+                                    StreamQualitySettings(
+                                        wifi = youTubeWifi,
+                                        mobile = youTubeMobile,
+                                        label = labelsOf(StreamQuality.entries) { it.youTubeLabelRes },
+                                        onWifiChange = { youTubeWifi = it },
+                                        onMobileChange = { youTubeMobile = it },
+                                        options = youTubeQualities(youTubeSignedIn),
+                                    )
+                            }
+                            SourceSignIn(
+                                source = stringResource(Res.string.source_opensubsonic),
+                                on = openSubsonicOn,
+                                status = when {
+                                    !openSubsonicKept -> null
+                                    openSubsonicOn -> openSubsonicCheck.wizardSummary()
+                                    else -> stringResource(Res.string.status_signed_in)
+                                },
+                                onToggle = { openSubsonicOn = it },
+                                onSignIn = {
+                                    // A denied certificate is asked about again afterwards
+                                    certificateDenied = false
+                                    signingIn = WizardSource.OPEN_SUBSONIC
+                                },
+                            ) {
+                                if (!skipsSettings)
+                                    StreamQualitySettings(
+                                        wifi = openSubsonicWifi,
+                                        mobile = openSubsonicMobile,
+                                        label = labelsOf(StreamQuality.entries) { it.openSubsonicLabelRes },
+                                        onWifiChange = { openSubsonicWifi = it },
+                                        onMobileChange = { openSubsonicMobile = it },
+                                        enabled = openSubsonicSignedIn && openSubsonicAccepted,
+                                    )
+                            }
                         },
                     )
 
@@ -1337,6 +1263,13 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Original is only offered to a signed in account. */
+private fun youTubeQualities(signedIn: Boolean): List<StreamQuality> =
+    if (signedIn)
+        StreamQuality.entries
+    else
+        StreamQuality.entries - StreamQuality.ORIGINAL
 
 fun Context.setupCompletedFile(): Path = filesDir.toOkioPath() / "setup_completed"
 
@@ -1369,47 +1302,47 @@ private fun WizardPermissionsPreview() = WizardPreview(PAGE_PERMISSIONS) { Permi
 
 @ScreenPreviews
 @Composable
-private fun WizardSignInPreview() = WizardPreview(PAGE_SIGN_IN) {
-    SignIn(
-        youTubeSignedIn = true,
-        youTubeChannelChoice = true,
-        openSubsonicStatus = null,
-        onYouTube = {},
-        onOpenSubsonic = {},
-    )
-}
-
-@ScreenPreviews
-@Composable
 private fun WizardImportPreview() = WizardPreview(PAGE_IMPORT) {
     Import(imported = false, importing = false, message = null, onImport = {})
 }
 
-/** Both sources signed in, as after a migration: the name is the imported profile's to change. */
+/** YouTube Music signed in, OpenSubsonic off with its sliders grayed out. */
 @ScreenPreviews
 @Composable
-private fun WizardProfilePreview() = WizardPreview(PAGE_PROFILE) {
-    Settings(
-        name = "",
-        onNameChange = {},
-        themeMode = ThemeMode.AUTOMATIC_DYNAMIC,
-        onThemeModeChange = {},
-        contrastLevel = ContrastLevel.NORMAL,
-        onContrastLevelChange = {},
-        migrated = true,
-        quality = {
-            QualityChoices(
-                youTubeSignedIn = true,
-                youTubeWifi = StreamQuality.ORIGINAL,
-                youTubeMobile = StreamQuality.MEDIUM,
-                onYouTubeWifi = {},
-                onYouTubeMobile = {},
-                openSubsonicSignedIn = true,
-                openSubsonicWifi = StreamQuality.ORIGINAL,
-                openSubsonicMobile = StreamQuality.HIGH,
-                onOpenSubsonicWifi = {},
-                onOpenSubsonicMobile = {},
-            )
+private fun WizardSignInPreview() = WizardPreview(PAGE_SIGN_IN) {
+    SignIn(
+        sources = {
+            SourceSignIn(
+                source = stringResource(Res.string.source_ytm),
+                on = true,
+                status = stringResource(Res.string.status_signed_in),
+                onToggle = {},
+                onSignIn = {},
+            ) {
+                StreamQualitySettings(
+                    wifi = StreamQuality.ORIGINAL,
+                    mobile = StreamQuality.MEDIUM,
+                    label = labelsOf(StreamQuality.entries) { it.youTubeLabelRes },
+                    onWifiChange = {},
+                    onMobileChange = {},
+                )
+            }
+            SourceSignIn(
+                source = stringResource(Res.string.source_opensubsonic),
+                on = false,
+                status = null,
+                onToggle = {},
+                onSignIn = {},
+            ) {
+                StreamQualitySettings(
+                    wifi = StreamQuality.ORIGINAL,
+                    mobile = StreamQuality.HIGH,
+                    label = labelsOf(StreamQuality.entries) { it.openSubsonicLabelRes },
+                    onWifiChange = {},
+                    onMobileChange = {},
+                    enabled = false,
+                )
+            }
         },
     )
 }

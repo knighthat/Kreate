@@ -54,7 +54,10 @@ fun StreamQualitySettings(
     )
 }
 
-/** [StreamQualitySettings] with the qualities given, each change goes to its callback. */
+/**
+ * [StreamQualitySettings] with the qualities given, each change goes to its callback. The sliders
+ * are grayed out while not [enabled].
+ */
 @Composable
 fun StreamQualitySettings(
     wifi: StreamQuality,
@@ -63,6 +66,7 @@ fun StreamQualitySettings(
     onWifiChange: (StreamQuality) -> Unit,
     onMobileChange: (StreamQuality) -> Unit,
     options: List<StreamQuality> = StreamQuality.entries,
+    enabled: Boolean = true,
 ) {
     SliderSetting(
         title = stringResource(Res.string.setting_title_on_wifi),
@@ -70,6 +74,7 @@ fun StreamQualitySettings(
         options = options,
         label = label,
         onSelect = onWifiChange,
+        enabled = enabled,
         leadingIcon = { Icon(painterResource(R.drawable.sd), contentDescription = null) },
         trailingIcon = { Icon(painterResource(R.drawable.hd), contentDescription = null) },
     )
@@ -79,6 +84,7 @@ fun StreamQualitySettings(
         options = options,
         label = label,
         onSelect = onMobileChange,
+        enabled = enabled,
         leadingIcon = { Icon(painterResource(R.drawable.sd), contentDescription = null) },
         trailingIcon = { Icon(painterResource(R.drawable.hd), contentDescription = null) },
     )

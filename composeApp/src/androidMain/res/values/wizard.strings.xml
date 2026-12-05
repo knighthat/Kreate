@@ -20,6 +20,4 @@
 <resources>
     <!-- %1$s is the name of this app, Kreate. A line on the setup wizard's start page about permissions -->
     <string name="wizard_permissions_entry">Control what %1$s can and cannot do or see.</string>
-    <!-- %1$s is the default profile name in quotes (the user's own text, a name made by the app, e.g. "Default"). A profile is a separate set of settings and library -->
-    <string name="wizard_profile_intro">Leave the name empty to keep %1$s. You can change all of this later.</string>
 </resources>

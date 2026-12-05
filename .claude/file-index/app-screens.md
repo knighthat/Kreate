@@ -21,11 +21,12 @@ ui/screen/
   back and posted to `LocalNotifier`). A song not in the library shows neutral and is added on its
   first reaction (`SongStore` first); `null` (buttons off) only while the lookup loads or the item
   has no origin. A dislike also calls `PlaybackController.remove(items)`.
-- `SetupWizardScreen.kt` — first-run wizard (permissions, import, sign-in to YouTube
-  Music/OpenSubsonic (a Kreate zip's server address is read from the staged backup and filled in),
-  profile name + theme + stream quality sliders, ToS); sign-in keeps
+- `SetupWizardScreen.kt` — first-run wizard (permissions, import, a sign-in page for YouTube
+  Music/OpenSubsonic (a switch row each with its quality sliders; a Kreate zip's server address is
+  read from the staged backup and filled in; self-signed certificate dialog), ToS; sign-in keeps
   secrets at once, address/switches/quality go to `KreateActivity` as extras and are written after
-  the restore; a migrated (old app) import still gets the profile page, a Kreate zip skips it;
+  the restore; a migrated (old app) import still gets the quality sliders, a Kreate zip only the
+  sign-in rows;
   `setupCompletedFile`.
 - details/ — `AlbumDetailsScreen.kt` + `AlbumDetailsViewModel.kt` (album menu's Details: best match
   of a MusicBrainz release-group search by title + artist, no search picker),

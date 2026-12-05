@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.provider.opensubsonic
 
-import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
@@ -100,17 +99,17 @@ internal object ProfileOpenSubsonicSettings : OpenSubsonicSettings {
 
 /**
  * A server not saved yet, like the one of the setup wizard: on at [url], signed in with [auth]
- * and the credentials kept as secrets. No preference is read, they aren't loaded then: no
- * self-signed certificate is trusted and no proxy of the source is used.
+ * and the credentials kept as secrets. No preference is read, they aren't loaded then: the only
+ * self-signed certificate trusted is [pinnedCertificate] and no proxy of the source is used.
  */
 internal class StagedOpenSubsonicSettings(
     override val url: String,
     override val auth: OpenSubsonicAuth,
+    override val pinnedCertificate: CertificatePin? = null,
 ) : OpenSubsonicSettings {
 
     override val enabled = true
-    override val allowSelfSigned = false
-    override val pinnedCertificate: CertificatePin? = null
+    override val allowSelfSigned = pinnedCertificate != null
 
     override suspend fun username() = Secrets.OPEN_SUBSONIC_USERNAME.current()
     override suspend fun password() = Secrets.OPEN_SUBSONIC_PASSWORD.current()

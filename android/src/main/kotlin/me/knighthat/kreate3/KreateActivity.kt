@@ -45,16 +45,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.constant.AutoUpdateMode
-import me.knighthat.kreate3.constant.ContrastLevel
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.constant.StreamQuality
-import me.knighthat.kreate3.constant.ThemeMode
-import me.knighthat.kreate3.database.ActiveUser
-import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.playback.OpenedFiles
 import me.knighthat.kreate3.playback.PlaybackController
@@ -107,9 +102,6 @@ class KreateActivity : ComponentActivity() {
         // The app was allowed to install its updates during setup
         const val SETUP_WIZARD_AUTO_UPDATE = "me.knighthat.kreate3.SETUP_WIZARD_AUTO_UPDATE"
         const val SETUP_WIZARD_TOS_CHECKSUM = "me.knighthat.kreate3.SETUP_WIZARD_TOS_CHECKSUM"
-        const val SETUP_WIZARD_PROFILE_NAME = "me.knighthat.kreate3.SETUP_WIZARD_PROFILE_NAME"
-        const val SETUP_WIZARD_THEME_MODE = "me.knighthat.kreate3.SETUP_WIZARD_THEME_MODE"
-        const val SETUP_WIZARD_CONTRAST_LEVEL = "me.knighthat.kreate3.SETUP_WIZARD_CONTRAST_LEVEL"
 
         // Signed in during setup: the session is already kept, what is left is turning the source on
         const val SETUP_WIZARD_YOUTUBE_SIGNED_IN =
@@ -118,6 +110,12 @@ class KreateActivity : ComponentActivity() {
             "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_URL"
         const val SETUP_WIZARD_OPEN_SUBSONIC_AUTH =
             "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_AUTH"
+
+        // The self-signed certificate accepted for the OpenSubsonic server
+        const val SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST =
+            "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST"
+        const val SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_SHA256 =
+            "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_SHA256"
 
         // Stream quality, the YouTube pair belongs to the signed in settings when signed in
         const val SETUP_WIZARD_YOUTUBE_QUALITY_WIFI =
@@ -197,23 +195,9 @@ class KreateActivity : ComponentActivity() {
             //<editor-fold defaultstate="collapsed" desc="Load values from wizard if available">
             if (savedInstanceState == null && intent.action == SETUP_WIZARD_DONE_ACTION) {
                 val tosChecksum = intent.getStringExtra(SETUP_WIZARD_TOS_CHECKSUM)
-                val profileName = intent.getStringExtra(SETUP_WIZARD_PROFILE_NAME)
-                val themeMode = ThemeMode.entries.firstOrNull {
-                    it.name == intent.getStringExtra(SETUP_WIZARD_THEME_MODE)
-                }
-                val contrastLevel = ContrastLevel.entries.firstOrNull {
-                    it.name == intent.getStringExtra(SETUP_WIZARD_CONTRAST_LEVEL)
-                }
-
-                // Each one alone, a restored backup brings its own profile and settings
+                // Each one alone, a restored backup brings its own settings
                 if (!tosChecksum.isNullOrBlank())
                     Preferences.TOS_CHECKSUM.update(tosChecksum)
-                if (!profileName.isNullOrBlank()) {
-                    val activeUserId = get<ActiveUser>().id.first { it != null }!!
-                    get<UserRepository>().rename(activeUserId, profileName)
-                }
-                themeMode?.let { Preferences.THEME_MODE.update(it) }
-                contrastLevel?.let { Preferences.CONTRAST_LEVEL.update(it) }
                 if (intent.getBooleanExtra(SETUP_WIZARD_AUTO_UPDATE, false))
                     GlobalPreferences.AUTO_UPDATE_MODE.update(AutoUpdateMode.AUTOMATIC)
 
@@ -227,6 +211,16 @@ class KreateActivity : ComponentActivity() {
                     OpenSubsonicAuth.entries.firstOrNull {
                         it.name == intent.getStringExtra(SETUP_WIZARD_OPEN_SUBSONIC_AUTH)
                     }?.let { Preferences.OPEN_SUBSONIC_AUTH.update(it) }
+                    // A self-signed certificate accepted in the wizard
+                    val host =
+                        intent.getStringExtra(SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST)
+                    val fingerprint =
+                        intent.getStringExtra(SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_SHA256)
+                    if (!host.isNullOrBlank() && !fingerprint.isNullOrBlank()) {
+                        Preferences.OPEN_SUBSONIC_CERTIFICATE_HOST.update(host)
+                        Preferences.OPEN_SUBSONIC_CERTIFICATE_SHA256.update(fingerprint)
+                        Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.update(true)
+                    }
                     Preferences.OPEN_SUBSONIC_ENABLED.update(true)
                 }
 

@@ -289,7 +289,7 @@ private fun CertificateChangedDialog(
  * Shows the self-signed certificate the server presents and asks whether to trust it.
  */
 @Composable
-private fun SelfSignedCertificateDialog(
+internal fun SelfSignedCertificateDialog(
     certificate: SelfSignedCertificate,
     onAccept: () -> Unit,
     onDeny: () -> Unit,
