@@ -32,6 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -188,6 +189,18 @@ internal class LocalCatalogRepositoryTest : DatabaseTest() {
         repository.sync(listOf(song("s1")))
 
         assertNull(database.songDao().get("remote")?.unavailableSince)
+    }
+
+    @Test
+    fun aScanTellsWhetherItChangedTheCatalog() = runBlocking {
+        val first = listOf(song("s1", artist = "A", album = "X"), song("s2"))
+
+        assertTrue(repository.sync(first))
+        assertFalse(repository.sync(first))
+        // A song goes missing, stays missing, then comes back
+        assertTrue(repository.sync(first.take(1)))
+        assertFalse(repository.sync(first.take(1)))
+        assertTrue(repository.sync(first))
     }
 
     @Test

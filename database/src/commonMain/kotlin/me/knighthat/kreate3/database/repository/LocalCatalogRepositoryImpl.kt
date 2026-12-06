@@ -56,15 +56,15 @@ internal class LocalCatalogRepositoryImpl(
 
     private val scope = UserScope(activeUser)
 
-    override suspend fun sync(songs: List<LocalSong>) {
-        if (songs.isEmpty()) return
+    override suspend fun sync(songs: List<LocalSong>): Boolean {
+        if (songs.isEmpty()) return false
 
         // Wait outside the transaction. Right after start-up the active user may not be known yet,
         // failing here makes the caller try again instead of leaving new songs without an owner.
         val userId = withTimeoutOrNull(ACTIVE_USER_TIMEOUT) { scope.awaitId() }
             ?: throw IllegalStateException("No active user to add the scanned songs to")
 
-        database.inTransaction {
+        return database.inTransaction {
             val now = clock.now()
 
             val artists = songs.mapNotNull { it.artist }.distinctBy { it.id }
@@ -105,59 +105,58 @@ internal class LocalCatalogRepositoryImpl(
 
             // Parents first, songs point at albums and links point at both
             val existingArtists = artistDao.withOrigin(Origin.LOCAL).associateBy { it.id }
-            artistDao.upsertAll(
-                changed(
-                    incoming = artists,
-                    existing = existingArtists,
-                    id = ArtistEntity::id,
-                    unchanged = { new, old ->
-                        new.copy(
-                            createdAt = old.createdAt,
-                            updatedAt = old.updatedAt
-                        ) == old
-                    },
-                    keepCreation = { new, old -> new.copy(createdAt = old.createdAt) },
-                )
+            val changedArtists = changed(
+                incoming = artists,
+                existing = existingArtists,
+                id = ArtistEntity::id,
+                unchanged = { new, old ->
+                    new.copy(
+                        createdAt = old.createdAt,
+                        updatedAt = old.updatedAt
+                    ) == old
+                },
+                keepCreation = { new, old -> new.copy(createdAt = old.createdAt) },
             )
+            artistDao.upsertAll(changedArtists)
 
             val existingAlbums = albumDao.withOrigin(Origin.LOCAL).associateBy { it.id }
-            albumDao.upsertAll(
-                changed(
-                    incoming = albums,
-                    existing = existingAlbums,
-                    id = AlbumEntity::id,
-                    unchanged = { new, old ->
-                        new.copy(
-                            createdAt = old.createdAt,
-                            updatedAt = old.updatedAt
-                        ) == old
-                    },
-                    keepCreation = { new, old -> new.copy(createdAt = old.createdAt) },
-                )
+            val changedAlbums = changed(
+                incoming = albums,
+                existing = existingAlbums,
+                id = AlbumEntity::id,
+                unchanged = { new, old ->
+                    new.copy(
+                        createdAt = old.createdAt,
+                        updatedAt = old.updatedAt
+                    ) == old
+                },
+                keepCreation = { new, old -> new.copy(createdAt = old.createdAt) },
             )
+            albumDao.upsertAll(changedAlbums)
 
             val existingSongs = songDao.withOrigin(Origin.LOCAL).associateBy { it.id }
-            songDao.upsertAll(
-                changed(
-                    incoming = songEntities,
-                    existing = existingSongs,
-                    id = SongEntity::id,
-                    unchanged = { new, old ->
-                        new.copy(
-                            createdAt = old.createdAt,
-                            updatedAt = old.updatedAt
-                        ) == old
-                    },
-                    keepCreation = { new, old -> new.copy(createdAt = old.createdAt) },
-                )
+            val changedSongs = changed(
+                incoming = songEntities,
+                existing = existingSongs,
+                id = SongEntity::id,
+                unchanged = { new, old ->
+                    new.copy(
+                        createdAt = old.createdAt,
+                        updatedAt = old.updatedAt
+                    ) == old
+                },
+                keepCreation = { new, old -> new.copy(createdAt = old.createdAt) },
             )
+            songDao.upsertAll(changedSongs)
 
             val wanted = songs.distinctBy { it.id }
                 .mapNotNull { song -> song.artist?.let { SongArtistMapEntity(song.id, it.id) } }
                 .toSet()
             val linked = songDao.linksOfOrigin(Origin.LOCAL).toSet()
-            (linked - wanted).takeIf { it.isNotEmpty() }?.let { songDao.unlinkAll(it.toList()) }
-            (wanted - linked).takeIf { it.isNotEmpty() }?.let { songDao.linkAll(it.toList()) }
+            val unlinked = linked - wanted
+            val newLinks = wanted - linked
+            unlinked.takeIf { it.isNotEmpty() }?.let { songDao.unlinkAll(it.toList()) }
+            newLinks.takeIf { it.isNotEmpty() }?.let { songDao.linkAll(it.toList()) }
 
             // Every found item gets a library row for the user unless it already has one, so the
             // user's own values on existing rows are kept
@@ -189,11 +188,13 @@ internal class LocalCatalogRepositoryImpl(
             // A song the scan didn't find may only be on a card that is out, keep it and its
             // users' data. The time it went missing is kept from the first scan that missed it.
             val found = songEntities.map { it.id }.toSet()
-            songDao.upsertAll(
-                existingSongs.values
-                    .filter { it.id !in found && it.unavailableSince == null }
-                    .map { it.copy(unavailableSince = now, updatedAt = now) },
-            )
+            val missed = existingSongs.values
+                .filter { it.id !in found && it.unavailableSince == null }
+                .map { it.copy(unavailableSince = now, updatedAt = now) }
+            songDao.upsertAll(missed)
+
+            listOf(changedArtists, changedAlbums, changedSongs, unlinked, newLinks, missed)
+                .any { it.isNotEmpty() }
         }
     }
 

@@ -30,9 +30,10 @@ interface LocalScanNotifier {
     /** The device's music is being read. */
     fun scanning()
 
-    /** [count] songs were found. */
+    /** [count] songs were found, and the library changed. */
     fun scanned(count: Int)
 
+    /** Takes the scan's notification away: it changed nothing, was stopped or failed. */
     fun cancelScan()
 
     /** [measured] of [total] songs were measured so far. */

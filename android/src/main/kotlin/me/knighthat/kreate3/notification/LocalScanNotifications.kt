@@ -62,7 +62,7 @@ class LocalScanNotifications(private val context: Context) : LocalScanNotifier {
             .build()
     )
 
-    /** Takes the scan's notification away, for a scan that was stopped or failed. */
+    /** Takes the scan's notification away, for a scan with nothing to report. */
     override fun cancelScan() = manager.cancel(SCAN_ID)
 
     /**

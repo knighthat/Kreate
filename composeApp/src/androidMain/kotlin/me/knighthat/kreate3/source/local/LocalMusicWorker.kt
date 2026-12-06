@@ -65,8 +65,10 @@ class LocalMusicWorker(
                 MediaStoreScanner(applicationContext.contentResolver).scan()
             }
             Logger.i(tag = TAG) { "Found ${songs.size} songs on the device" }
-            catalog.sync(songs)
-            notifications.scanned(songs.size)
+            if (catalog.sync(songs))
+                notifications.scanned(songs.size)
+            else
+                notifications.cancelScan()
             if (Preferences.LOCAL_LOUDNESS.value) {
                 LocalMusicScheduler.measureLoudness(applicationContext)
             }

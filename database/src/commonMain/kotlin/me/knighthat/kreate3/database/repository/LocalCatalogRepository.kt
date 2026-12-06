@@ -40,6 +40,9 @@ fun interface LocalCatalogRepository {
      *
      * Does nothing for an empty list, a failed scan looks the same as an empty device and must
      * not hide the whole catalog.
+     *
+     * Returns whether the catalog changed: a song, album, artist or link was added or changed,
+     * or a song went missing or came back. Library rows added for the user don't count.
      */
-    suspend fun sync(songs: List<LocalSong>)
+    suspend fun sync(songs: List<LocalSong>): Boolean
 }
