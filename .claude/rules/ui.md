@@ -130,6 +130,13 @@ charts: `.claude/docs/charts.md`.
   source, file size, in memory). Fields and direction live in the view model, never stored, so
   they reset on revisit. History keeps its newest/oldest arrows: its plays are grouped by day,
   another sort would break the groups (2026-12-06).
+- The grid tabs (Albums, Artists, Playlists) animate their items (`animateItem()`) and, while a
+  source syncs their kind of item (`albumsSynced` and the like), draw their first list only when
+  the sources have answered or after 1 s, whichever comes first (`LiveItems.awaitFirstFetch`),
+  so the stored items don't show alone and the live ones then come in among them; with no source
+  syncing they draw at once, and later lists never wait. What still comes in above the first
+  item of a grid at the top leaves it at the top (`KeepAtTopOnInsert`); a grid scrolled down keeps
+  its item in view (maintainer, 2026-12-06).
 - The OpenSubsonic "Songs by …" page has the same order button next to Config
   (`OpenSubsonicArtistSongsViewModel`): the
   sheet lists the fields of `OPEN_SUBSONIC_PLAYLIST_SORTS` only (no Not supported section), none on

@@ -10,7 +10,10 @@ Multiplatform modules: JUnit on the JVM, plus Robolectric in `:database`). `Test
 app, database and preferences
 tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 
-- app: `ProfileUserSyncTest`, auto/`AutoNodeTest`, `VoiceSearchTest`, `SongSubtitleTest`,
+- app: `ProfileUserSyncTest`, ui/screen/home/`KeepAtTopOnInsertTest` (the first Compose UI test,
+  Robolectric
+  with `GraphicsMode.NATIVE`, `v2.createComposeRule`), auto/`AutoNodeTest`, `VoiceSearchTest`,
+  `SongSubtitleTest`,
   `ServedArtworkTest`, backup/
   `BackupTest`, download/`SongDownloadsTest` (song kept in a request), musicbrainz/
   `MusicBrainzTest` (MockEngine: best match, query fallback, recording parsing), playback/
@@ -26,7 +29,7 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   orders), source/youtube/`PlaylistQueueTest` (what a playlist's queue actions take),
   `SourceToggleTest`, ui/screen/search/`SearchViewModelTest`,
   ui/screen/home/`OriginChoiceTest`, ui/screen/`SongFiltersTest`, ui/screen/`FuzzyIndexTest`,
-  `SearchTextTest`, `ItemSearchTest`, ui/screen/account/
+  `SearchTextTest`, `ItemSearchTest`, ui/screen/home/`LiveItemsTest`, ui/screen/account/
   `HistoryBucketsTest`, `DownloadedOrderTest`,
   `TimeTicksTest`,
   `UndislikedMessageTest`,

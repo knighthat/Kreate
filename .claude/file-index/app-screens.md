@@ -130,7 +130,8 @@ ui/screen/
   `RangePreset` chips and an inline `DateRangePicker` up to today; `sheetFilters` (a
   `ConfigSheet`'s `filters` without headers: the source chips and the other chips in one row, a
   space below, `null` with neither: the home tabs, Liked, Disliked, Downloaded)).
-- home/ — `HomeScaffold.kt` (collapsing title/toolbar, `contentPadding` added to its bars'; the
+- home/ — `HomeScaffold.kt` (`ScrollToTopOnOrder`, `KeepAtTopOnInsert` for the grid tabs; collapsing
+  title/toolbar, `contentPadding` added to its bars'; the
   toolbar's `ConfigButton` opens the tab's `sheet`, `actions` sit before it, a `search` bar
   (`FilterField`) fills the room left of them; no chips, every tab's are in its sheet),
   `Home{Songs,Albums,Artists,Playlists}Screen/ViewModel.kt` (each tab's `ConfigSheet`: Songs play
@@ -171,7 +172,8 @@ ui/screen/
   `OriginFilter.kt` (`OriginChoice`: shown + excluded origins, `next` off → shown → excluded → off
   (TV's chips skip excluded), `keeps`, `choices`; used by every source filter. `OriginFilter`: a
   home tab's choice kept in its two preferences),
-  `LiveItems.kt` (live items appended after DB items; `pull` = the user's pull to refresh). Pulling
+  `LiveItems.kt` (live items appended after DB items; `awaitFirstFetch` holds a tab's first list up
+  to 1 s while a source syncs; `pull` = the user's pull to refresh). Pulling
   a home tab refetches its live items; Songs syncs both libraries now (`refreshNow`, past the time
   gate).
 - detail/ — `AlbumDetail.kt` (`AlbumDetailScaffold`: header in a tone-30 shade of the cover's color

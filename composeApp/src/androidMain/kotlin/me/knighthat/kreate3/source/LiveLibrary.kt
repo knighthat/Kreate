@@ -45,6 +45,21 @@ import me.knighthat.kreate3.ui.component.toLiveMediaItem
 
 private const val TAG = "LiveLibrary"
 
+/** Whether a source's albums, artists or playlists are fetched at all: some setting is on. */
+fun albumsSynced(): Boolean =
+    Preferences.OPEN_SUBSONIC_SYNC_ALBUMS.value != SyncMode.OFF ||
+            LibrarySection.ALBUMS.youTubeSyncSetting.value
+
+/** See [albumsSynced]. */
+fun artistsSynced(): Boolean =
+    Preferences.OPEN_SUBSONIC_SYNC_ARTISTS.value != SyncMode.OFF ||
+            LibrarySection.ARTISTS.youTubeSyncSetting.value
+
+/** See [albumsSynced]. */
+fun playlistsSynced(): Boolean =
+    Preferences.OPEN_SUBSONIC_SYNC_PLAYLISTS.value ||
+            LibrarySection.PLAYLISTS.youTubeSyncSetting.value
+
 /** The albums saved on each source. */
 suspend fun liveAlbums(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProvider) = fetchEach(
     openSubsonicSection(Preferences.OPEN_SUBSONIC_SYNC_ALBUMS) { starredOnly ->

@@ -47,6 +47,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -54,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -273,5 +275,26 @@ internal fun ScrollToTopOnOrder(state: LazyGridState, order: String) {
         if (seen != null && seen != order)
             state.scrollToItem(0)
         seen = order
+    }
+}
+
+/**
+ * Keeps [state] at the top when [items] comes in with new ones above the first, if it was at the
+ * top. A grid keeps showing the item it showed when others arrive above it, so a page that opens
+ * on its stored items and gets the live ones after would end up scrolled down by them.
+ */
+@Composable
+internal fun KeepAtTopOnInsert(state: LazyGridState, items: List<*>) {
+    var shown by remember { mutableStateOf(items) }
+    // Read as the list changes, before the grid lays it out: it still says where the old one was
+    val atTop = Snapshot.withoutReadObservation {
+        state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
+    }
+    // After the composition, before the layout that would keep the first item in view
+    SideEffect {
+        if (shown !== items) {
+            if (atTop) state.requestScrollToItem(0)
+            shown = items
+        }
     }
 }

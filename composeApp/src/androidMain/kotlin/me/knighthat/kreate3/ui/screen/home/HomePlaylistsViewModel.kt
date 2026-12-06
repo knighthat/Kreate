@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -63,6 +64,7 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.livePlaylists
+import me.knighthat.kreate3.source.playlistsSynced
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.Tab
 import me.knighthat.kreate3.ui.screen.ItemSearch
@@ -85,7 +87,8 @@ class HomePlaylistsViewModel(
     createdPlaylists: CreatedPlaylists,
 ) : ViewModel() {
 
-    private val remote = LiveItems(viewModelScope) { livePlaylists(openSubsonic, youTube) }
+    private val remote =
+        LiveItems(viewModelScope, ::playlistsSynced) { livePlaylists(openSubsonic, youTube) }
 
     val filter = OriginFilter(
         viewModelScope,
@@ -206,6 +209,7 @@ class HomePlaylistsViewModel(
                 SortedItems(items, "$sorted/$reversed")
             }
         }
+        .onStart { remote.awaitFirstFetch() }
         .combine(search.request) { list, request ->
             list.copy(items = searcher.narrow(list.items, request))
         }

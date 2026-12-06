@@ -241,6 +241,7 @@ private fun HomeAlbumsContent(
     ) { padding ->
         val gridState = rememberLazyGridState()
         ScrollToTopOnOrder(gridState, albums.order)
+        KeepAtTopOnInsert(gridState, albums.items)
 
         LazyVerticalGrid(
             state = gridState,
@@ -253,7 +254,7 @@ private fun HomeAlbumsContent(
                 .padding(horizontal = 12.dp),
         ) {
             items(albums.items, key = { it.listKey }) {
-                AlbumItem(it, onClick = { onOpen(it) })
+                AlbumItem(it, onClick = { onOpen(it) }, modifier = Modifier.animateItem())
             }
         }
     }

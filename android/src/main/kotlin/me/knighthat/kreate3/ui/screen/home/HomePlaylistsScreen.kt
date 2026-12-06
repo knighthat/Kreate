@@ -456,6 +456,7 @@ private fun HomePlaylistsContent(
     ) { padding ->
         val gridState = rememberLazyGridState()
         ScrollToTopOnOrder(gridState, playlists.order)
+        KeepAtTopOnInsert(gridState, playlists.items)
         val waitingForYouTube = stringResource(
             R.string.status_waiting_for_source,
             stringResource(Res.string.source_ytm),
@@ -483,13 +484,13 @@ private fun HomePlaylistsContent(
                 .padding(horizontal = 12.dp),
         ) {
             items(importing, key = { "importing:${it.key}" }) {
-                ImportingPlaylistItem(it.name, it.step, it.searched)
+                ImportingPlaylistItem(it.name, it.step, it.searched, Modifier.animateItem())
             }
             items(created, key = { "created:${it.key}" }) {
-                PendingPlaylistItem(it.name, waitingForYouTube)
+                PendingPlaylistItem(it.name, waitingForYouTube, Modifier.animateItem())
             }
             items(playlists.items, key = { it.listKey }) {
-                PlaylistItem(it, onClick = { onOpen(it) })
+                PlaylistItem(it, onClick = { onOpen(it) }, modifier = Modifier.animateItem())
             }
         }
     }
