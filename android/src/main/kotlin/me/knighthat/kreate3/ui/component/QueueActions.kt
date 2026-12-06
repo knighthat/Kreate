@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -39,9 +40,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -274,7 +277,7 @@ fun rememberSongTap(
  * user should know about it.
  */
 @Composable
-fun rememberQueueActions(songs: suspend () -> List<MediaItem>): (QueueAction) -> Unit {
+fun rememberQueueActions(songs: suspend () -> List<MediaItem>): QueueActions {
     val playback = koinInject<PlaybackController>()
     val notifier = LocalNotifier.current
     val scope = rememberCoroutineScope()
@@ -283,16 +286,41 @@ fun rememberQueueActions(songs: suspend () -> List<MediaItem>): (QueueAction) ->
     val resources = LocalResources.current
 
     return remember(playback, notifier, scope, resources) {
-        { action ->
+        QueueActions { actions, action ->
             scope.launch {
-                val songs = currentSongs()
-                // The list can be a whole library, the controller can be called from any thread
-                withContext(Dispatchers.Default) { playback.queue(resources, action, songs) }
-                    ?.let(notifier::post)
+                actions.waiting = action
+                try {
+                    val songs = currentSongs()
+                    // The list can be a whole library, the controller can be called from any thread
+                    withContext(Dispatchers.Default) { playback.queue(resources, action, songs) }
+                        ?.let(notifier::post)
+                } finally {
+                    actions.waiting = null
+                }
             }
         }
     }
 }
+
+/**
+ * A [QueueAction] runner that knows which action is still getting its songs ([waiting]), so the
+ * button that started it can show a loading indicator, see [isWaiting].
+ */
+class QueueActions(private val start: (QueueActions, QueueAction) -> Unit) : (QueueAction) -> Unit {
+
+    /** The action waiting for its songs, `null` when none does. */
+    var waiting by mutableStateOf<QueueAction?>(null)
+        internal set
+
+    override fun invoke(action: QueueAction) {
+        // One at a time, a second tap would queue the songs twice
+        if (waiting == null) start(this, action)
+    }
+}
+
+/** Whether this runner is still getting the songs of [action], `false` for any other runner. */
+fun ((QueueAction) -> Unit)?.isWaiting(action: QueueAction): Boolean =
+    (this as? QueueActions)?.waiting == action
 
 /**
  * Like [rememberQueueActions], for a playlist of YouTube Music. Shuffle plays what the playlist's
@@ -418,10 +446,19 @@ fun QueueActionRow(
         .fillMaxWidth()
         .padding(horizontal = 16.dp),
 ) {
-    QueuePlayButton({ onAction(QueueAction.PLAY) })
-    ShuffleButton({ onAction(QueueAction.SHUFFLE) })
-    PlayNextButton({ onAction(QueueAction.PLAY_NEXT) })
-    AddToQueueButton({ onAction(QueueAction.ENQUEUE) })
+    QueuePlayButton({ onAction(QueueAction.PLAY) }, loading = onAction.isWaiting(QueueAction.PLAY))
+    ShuffleButton(
+        { onAction(QueueAction.SHUFFLE) },
+        loading = onAction.isWaiting(QueueAction.SHUFFLE)
+    )
+    PlayNextButton(
+        { onAction(QueueAction.PLAY_NEXT) },
+        loading = onAction.isWaiting(QueueAction.PLAY_NEXT)
+    )
+    AddToQueueButton(
+        { onAction(QueueAction.ENQUEUE) },
+        loading = onAction.isWaiting(QueueAction.ENQUEUE)
+    )
     menu?.let { MoreButton(items = it) }
 }
 
@@ -430,18 +467,22 @@ fun QueueActionRow(
  * while [LocalIconOnly], with a [Tooltip] either way.
  */
 @Composable
-fun QueuePlayButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QueuePlayButton(onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) {
     Tooltip(stringResource(R.string.semantic_play)) {
         if (LocalIconOnly.current) {
             // Play stays the main action, filled like its labeled button
             FilledIconButton(onClick = onClick, modifier = modifier) {
-                Icon(
-                    painterResource(R.drawable.play_arrow),
-                    contentDescription = stringResource(R.string.semantic_play)
-                )
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        painterResource(R.drawable.play_arrow),
+                        contentDescription = stringResource(R.string.semantic_play)
+                    )
+                }
             }
         } else {
-            LabeledButton("Play", R.drawable.play_arrow, onClick, modifier)
+            LabeledButton("Play", R.drawable.play_arrow, onClick, modifier, loading)
         }
     }
 }
@@ -468,17 +509,22 @@ private fun LabeledButton(
     @DrawableRes icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    loading: Boolean = false,
 ) =
     FilledTonalButton(
         onClick = onClick,
         modifier = modifier,
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
-        )
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+        }
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(label)
     }
@@ -503,6 +549,7 @@ private fun QueueActionRowPreview() = PreviewTheme {
             }
             Row(modifier = Modifier.padding(horizontal = 16.dp)) {
                 QueuePlayButton({})
+                QueuePlayButton({}, loading = true)
                 QueueMoreButton({})
             }
         }

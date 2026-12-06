@@ -61,6 +61,7 @@ import me.knighthat.kreate3.ui.component.LocalTooltipSide
 import me.knighthat.kreate3.ui.component.OriginBadge
 import me.knighthat.kreate3.ui.component.QueueActionButton
 import me.knighthat.kreate3.ui.component.TooltipSide
+import me.knighthat.kreate3.ui.component.isWaiting
 
 /** Narrowest page that puts its header beside its list, when it is also wider than tall. */
 private val SIDE_BY_SIDE_MIN_WIDTH = 600.dp
@@ -213,7 +214,12 @@ internal val LocalQueueButtonsInBar = staticCompositionLocalOf { false }
 internal fun RowScope.ListPaneQueueButtons(onAction: ((QueueAction) -> Unit)?) =
     listOf(QueueAction.PLAY, QueueAction.SHUFFLE, QueueAction.PLAY_NEXT, QueueAction.ENQUEUE)
         .forEach { action ->
-            QueueActionButton(action, { onAction?.invoke(action) }, enabled = onAction != null)
+            QueueActionButton(
+                action,
+                { onAction?.invoke(action) },
+                enabled = onAction != null,
+                loading = onAction.isWaiting(action),
+            )
         }
 
 /** Edge of the source's icon under the name in a header pane's bar. */

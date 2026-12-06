@@ -228,17 +228,22 @@ private fun IconAction(
     enabled: Boolean = true,
     iconSize: Dp = Dp.Unspecified,
     dimmed: Boolean = false,
+    loading: Boolean = false,
 ) = Tooltip(description) {
     IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
-        Icon(
-            painterResource(icon),
-            contentDescription = description,
-            tint = if (dimmed)
-                LocalContentColor.current.copy(alpha = UNSELECTED_FILTER_ALPHA)
-            else
-                LocalContentColor.current,
-            modifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier,
-        )
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                painterResource(icon),
+                contentDescription = description,
+                tint = if (dimmed)
+                    LocalContentColor.current.copy(alpha = UNSELECTED_FILTER_ALPHA)
+                else
+                    LocalContentColor.current,
+                modifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier,
+            )
+        }
     }
 }
 
@@ -568,32 +573,46 @@ fun DeleteAllDownloadsButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 
 /** Plays every song of a list, see [QueueAction.PLAY]. */
 @Composable
-fun PlayAllButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.play_arrow, stringResource(R.string.semantic_play_all), onClick, modifier)
+fun PlayAllButton(onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) =
+    IconAction(
+        R.drawable.play_arrow,
+        stringResource(R.string.semantic_play_all),
+        onClick,
+        modifier,
+        loading = loading
+    )
 
 /** Plays every song of a list in a random order, see [QueueAction.SHUFFLE]. */
 @Composable
-fun ShuffleButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
-    IconAction(R.drawable.shuffle, stringResource(R.string.semantic_shuffle), onClick, modifier)
+fun ShuffleButton(onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) =
+    IconAction(
+        R.drawable.shuffle,
+        stringResource(R.string.semantic_shuffle),
+        onClick,
+        modifier,
+        loading = loading
+    )
 
 /** Plays every song of a list after the song playing, see [QueueAction.PLAY_NEXT]. */
 @Composable
-fun PlayNextButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
+fun PlayNextButton(onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) =
     IconAction(
         R.drawable.queue_play_next,
         stringResource(R.string.semantic_play_next),
         onClick,
-        modifier
+        modifier,
+        loading = loading
     )
 
 /** Adds every song of a list to the end of the queue, see [QueueAction.ENQUEUE]. */
 @Composable
-fun AddToQueueButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
+fun AddToQueueButton(onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) =
     IconAction(
         R.drawable.playlist_add,
         stringResource(R.string.semantic_add_to_queue),
         onClick,
-        modifier
+        modifier,
+        loading = loading
     )
 
 /**
@@ -606,6 +625,7 @@ fun QueueActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    loading: Boolean = false,
 ) = when (action) {
     QueueAction.PLAY ->
         IconAction(
@@ -613,7 +633,8 @@ fun QueueActionButton(
             stringResource(R.string.semantic_play_all),
             onClick,
             modifier,
-            enabled
+            enabled,
+            loading = loading
         )
 
     QueueAction.SHUFFLE ->
@@ -622,7 +643,8 @@ fun QueueActionButton(
             stringResource(R.string.semantic_shuffle),
             onClick,
             modifier,
-            enabled
+            enabled,
+            loading = loading
         )
 
     QueueAction.PLAY_NEXT ->
@@ -631,7 +653,8 @@ fun QueueActionButton(
             stringResource(R.string.semantic_play_next),
             onClick,
             modifier,
-            enabled
+            enabled,
+            loading = loading
         )
 
     QueueAction.ENQUEUE ->
@@ -640,7 +663,8 @@ fun QueueActionButton(
             stringResource(R.string.semantic_add_to_queue),
             onClick,
             modifier,
-            enabled
+            enabled,
+            loading = loading
         )
 }
 
@@ -731,6 +755,10 @@ private fun IconButtonsPreview() = PreviewTheme {
                 ShareButton({})
                 ShareButton({}, enabled = false)
                 ShareButton({}, enabled = false, loading = true)
+                PlayAllButton({}, loading = true)
+                ShuffleButton({}, loading = true)
+                PlayNextButton({}, loading = true)
+                AddToQueueButton({}, loading = true)
                 FilterIconButton(R.drawable.date_range, "Filter", selected = true, onToggle = {})
                 FilterIconButton(R.drawable.date_range, "Filter", selected = false, onToggle = {})
             }

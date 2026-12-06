@@ -125,6 +125,8 @@ fun HistoryScreen(
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    // The group (`null` for every group) and action still getting their songs
+    var waiting by remember { mutableStateOf<Pair<Int?, QueueAction>?>(null) }
 
     HistoryContent(
         entries = entries,
@@ -148,12 +150,26 @@ fun HistoryScreen(
                 }?.let(notifier::post)
             }
         },
+        waiting = waiting,
         onQueue = { action, period ->
-            scope.launch {
-                val songs = viewModel.songs(period)
-                withContext(Dispatchers.Default) { playback.queue(resources, action, songs) }
-                    ?.let(notifier::post)
-            }
+            // One at a time, a second tap would queue the songs twice
+            if (waiting == null)
+                scope.launch {
+                    waiting = period to action
+                    try {
+                        val songs = viewModel.songs(period)
+                        withContext(Dispatchers.Default) {
+                            playback.queue(
+                                resources,
+                                action,
+                                songs
+                            )
+                        }
+                            ?.let(notifier::post)
+                    } finally {
+                        waiting = null
+                    }
+                }
         },
         onDelete = { viewModel.delete(it, notifier::post) },
         modifier = modifier,
@@ -164,6 +180,7 @@ fun HistoryScreen(
 /**
  * @param summaries how much was played in each group, by its index
  * @param onPlay plays the song of a row followed by the ones below it in its group
+ * @param waiting the group (`null` for every group) and action still getting their songs
  * @param onQueue does an action with the songs of a group, of every group for `null`
  */
 @Composable
@@ -181,6 +198,7 @@ private fun HistoryContent(
     onToggleOrder: () -> Unit,
     onResume: () -> Unit,
     onPlay: (HistoryRow) -> Unit,
+    waiting: Pair<Int?, QueueAction>?,
     onQueue: (QueueAction, period: Int?) -> Unit,
     onDelete: (HistoryRow) -> Unit,
     modifier: Modifier = Modifier,
@@ -254,6 +272,7 @@ private fun HistoryContent(
                             GroupHeader(
                                 bucket = entry.bucket,
                                 summary = summaries[entry.period],
+                                waiting = waiting?.takeIf { it.first == entry.period }?.second,
                                 onQueue = { onQueue(it, entry.period) },
                             )
                         }
@@ -292,6 +311,7 @@ private fun HistoryContent(
 private fun GroupHeader(
     bucket: HistoryBucket,
     summary: PeriodSummary?,
+    waiting: QueueAction?,
     onQueue: (QueueAction) -> Unit,
 ) {
     val resources = LocalResources.current
@@ -338,9 +358,15 @@ private fun GroupHeader(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            PlayAllButton({ onQueue(QueueAction.PLAY) })
-            PlayNextButton({ onQueue(QueueAction.PLAY_NEXT) })
-            AddToQueueButton({ onQueue(QueueAction.ENQUEUE) })
+            PlayAllButton({ onQueue(QueueAction.PLAY) }, loading = waiting == QueueAction.PLAY)
+            PlayNextButton(
+                { onQueue(QueueAction.PLAY_NEXT) },
+                loading = waiting == QueueAction.PLAY_NEXT
+            )
+            AddToQueueButton(
+                { onQueue(QueueAction.ENQUEUE) },
+                loading = waiting == QueueAction.ENQUEUE
+            )
         }
         HorizontalDivider(
             thickness = Dp.Hairline,
@@ -481,6 +507,7 @@ private fun HistoryPreview() = PreviewTheme {
         onToggleOrder = {},
         onResume = {},
         onPlay = {},
+        waiting = null,
         onQueue = { _, _ -> },
         onDelete = {},
     )

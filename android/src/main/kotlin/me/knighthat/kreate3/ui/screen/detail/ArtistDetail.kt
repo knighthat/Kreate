@@ -115,6 +115,7 @@ import me.knighthat.kreate3.ui.component.TextPlaceholder
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.TooltipSide
 import me.knighthat.kreate3.ui.component.artistPictureKey
+import me.knighthat.kreate3.ui.component.isWaiting
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
 import me.knighthat.kreate3.ui.component.thumbnailModel
@@ -235,7 +236,12 @@ fun ArtistDetailScaffold(
     )
     val actions: @Composable RowScope.() -> Unit = {
         action?.let {
-            QueueActionButton(it, { onAction?.invoke(it) }, enabled = onAction != null)
+            QueueActionButton(
+                it,
+                { onAction?.invoke(it) },
+                enabled = onAction != null,
+                loading = onAction.isWaiting(it),
+            )
         }
         if (menu != null) MoreSheetButton({ menuOpen = true })
     }

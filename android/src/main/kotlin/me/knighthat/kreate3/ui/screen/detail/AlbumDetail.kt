@@ -128,6 +128,7 @@ import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.TooltipSide
 import me.knighthat.kreate3.ui.component.albumPictureKey
+import me.knighthat.kreate3.ui.component.isWaiting
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.previewCover
@@ -252,7 +253,12 @@ fun AlbumDetailScaffold(
     )
     val actions: @Composable RowScope.() -> Unit = {
         action?.let {
-            QueueActionButton(it, { onAction?.invoke(it) }, enabled = onAction != null)
+            QueueActionButton(
+                it,
+                { onAction?.invoke(it) },
+                enabled = onAction != null,
+                loading = onAction.isWaiting(it),
+            )
         }
         if (menu != null) MoreSheetButton({ menuOpen = true })
     }

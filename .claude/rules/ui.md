@@ -22,6 +22,13 @@ charts: `.claude/docs/charts.md`.
   A `TooltipBox` places its bubble with `rememberTooltipPlacement`, never a `TooltipDefaults`
   position provider, whose pointer shows beside a button near a side of the window (material3
   1.5.0).
+- A button whose action takes time (a fetch from the internet or the database) shows a loading
+  indicator in its place, or beside its label, while it works, never nothing (maintainer,
+  2026-12-05). Shared buttons take a `loading: Boolean = false` for it (`ShareButton`: a 20 dp
+  `CircularProgressIndicator` with `strokeWidth = 2.dp` in place of the icon).
+  Queue buttons (Play, Add next, Add to queue) show it only when they have to reach the internet
+  or the database for their songs; one that works on songs already in memory, like a shuffle of
+  the queue, shows none (maintainer, 2026-12-05).
 - A text field for a password or secret (token, key, cookie) is masked and has a Show button that
   reveals and hides the text (maintainer, 2026-12-05). Use `CredentialField(hidden = true)`
   (`CredentialField.kt`), which has both.
