@@ -121,6 +121,10 @@ class LoudnessGainProcessor(private val gains: LoudnessGains) : BaseAudioProcess
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        // The sink drains the pipeline with the shared empty buffer. Until real sound came in, so
+        // does our own output, and putting a buffer into itself throws
+        if (!inputBuffer.hasRemaining()) return
+
         val song = songId
         val target = dbToFactor(gains.dbFor(song))
         // A new song starts at its own level, never ramped from the last one's

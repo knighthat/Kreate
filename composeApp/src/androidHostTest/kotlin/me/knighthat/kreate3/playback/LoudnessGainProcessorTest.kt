@@ -46,6 +46,19 @@ class LoudnessGainProcessorTest {
     }
 
     @Test
+    fun emptyInputBeforeAnySoundChangesNothing() {
+        // The sink drains the pipeline with the shared empty buffer, before any sound came in
+        processor.songId = null
+        processor.queueInput(AudioProcessor.EMPTY_BUFFER)
+        assertFalse(processor.output.hasRemaining())
+
+        processor.songId = "a"
+        gains.set("a", 0f)
+        processor.queueInput(AudioProcessor.EMPTY_BUFFER)
+        assertFalse(processor.output.hasRemaining())
+    }
+
+    @Test
     fun soundThatIsNoSongsPassesAsItIs() {
         processor.songId = null
         assertEquals(listOf(1000, -1000), run(1000, -1000))
