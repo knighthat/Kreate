@@ -58,6 +58,7 @@ import me.knighthat.kreate3.composeapp.resources.status_disabled_in_settings
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
@@ -98,6 +99,8 @@ fun HomeSongsScreen(
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val storageSongs by viewModel.storageSongs.collectAsStateWithLifecycle()
     val recognitionEnabled by Preferences.SHAZAM_ENABLED.state.collectAsStateWithLifecycle()
 
@@ -114,6 +117,9 @@ fun HomeSongsScreen(
         onFilter = viewModel::filter,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onAction = rememberQueueActions(viewModel::allSongs),
         onSongClick = rememberSongTap(
             Preferences.HOME_SONGS_TAP_RADIO,
@@ -147,6 +153,9 @@ private fun HomeSongsContent(
     onFilter: ((SongFilters) -> SongFilters) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onAction: (QueueAction) -> Unit,
     onSongClick: (MediaItem) -> Unit,
     onSearch: () -> Unit,
@@ -194,6 +203,9 @@ private fun HomeSongsContent(
                 FilterField(
                     text = query,
                     onTextChange = onQueryChange,
+                    fuzzy = fuzzy,
+                    onFuzzyChange = onFuzzyChange,
+                    minChars = minChars,
                     hint = stringResource(Res.string.screen_songs_hint_search),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -374,6 +386,9 @@ private fun HomeSongsPreview() = PreviewTheme {
         onFilter = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onAction = {},
         onSongClick = {},
         onSearch = {},

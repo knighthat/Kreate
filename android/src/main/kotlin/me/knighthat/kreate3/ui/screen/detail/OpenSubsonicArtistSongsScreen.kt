@@ -38,6 +38,8 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_songs
 import me.knighthat.kreate3.composeapp.resources.screen_title_songs_by
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
@@ -69,6 +71,8 @@ fun OpenSubsonicArtistSongsScreen(
     val state by viewModel.shown.collectAsStateWithLifecycle()
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     // What the list shows, the search's songs while it has one
     val songs: suspend () -> List<MediaItem> =
         { (viewModel.shown.value as? LiveState.Ready)?.value.orEmpty() }
@@ -81,6 +85,9 @@ fun OpenSubsonicArtistSongsScreen(
             onToggleSearching = viewModel::toggleSearching,
             query = query,
             onQueryChange = viewModel.search::type,
+            fuzzy = fuzzy,
+            onFuzzyChange = viewModel.search::setFuzzy,
+            minChars = minChars,
             onRetry = viewModel::load,
             onBack = onBack,
             onAction = rememberQueueActions(songs),
@@ -103,6 +110,9 @@ private fun OpenSubsonicArtistSongsContent(
     onToggleSearching: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onRetry: () -> Unit,
     onBack: () -> Unit,
     onAction: (QueueAction) -> Unit,
@@ -136,6 +146,9 @@ private fun OpenSubsonicArtistSongsContent(
                         FilterField(
                             text = query,
                             onTextChange = onQueryChange,
+                            fuzzy = fuzzy,
+                            onFuzzyChange = onFuzzyChange,
+                            minChars = minChars,
                             hint = stringResource(Res.string.screen_songs_by_hint_search),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -178,6 +191,9 @@ private fun OpenSubsonicArtistSongsPreview() = PreviewTheme {
         onToggleSearching = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onRetry = {},
         onBack = {},
         onAction = {},

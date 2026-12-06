@@ -68,6 +68,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.ui.component.CollectionKind
 import me.knighthat.kreate3.ui.component.CollectionSource
@@ -118,6 +119,8 @@ fun LocalPlaylistDetailScreen(
     val reversed by viewModel.reversed.collectAsStateWithLifecycle()
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val origins by viewModel.origins.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
@@ -182,6 +185,9 @@ fun LocalPlaylistDetailScreen(
                 onToggleSearching = viewModel::toggleSearching,
                 query = query,
                 onQueryChange = viewModel.search::type,
+                fuzzy = fuzzy,
+                onFuzzyChange = viewModel.search::setFuzzy,
+                minChars = minChars,
                 choices = choices,
                 origins = origins,
                 onToggleOrigin = viewModel::toggleOrigin,
@@ -275,6 +281,9 @@ private fun LocalPlaylistDetailContent(
     onToggleSearching: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     choices: List<Origin>,
     origins: OriginChoice,
     onToggleOrigin: (Origin) -> Unit,
@@ -388,6 +397,9 @@ private fun LocalPlaylistDetailContent(
                     FilterField(
                         text = query,
                         onTextChange = onQueryChange,
+                        fuzzy = fuzzy,
+                        onFuzzyChange = onFuzzyChange,
+                        minChars = minChars,
                         hint = stringResource(Res.string.screen_playlist_hint_search),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -542,6 +554,9 @@ private fun LocalPlaylistDetailPreview() = PreviewTheme {
         onToggleSearching = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         choices = Origin.entries,
         origins = OriginChoice(),
         onToggleOrigin = {},

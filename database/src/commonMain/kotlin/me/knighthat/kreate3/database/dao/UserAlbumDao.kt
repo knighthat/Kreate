@@ -49,6 +49,10 @@ internal interface UserAlbumDao {
     @RawQuery
     suspend fun list(query: RoomRawQuery): List<UserAlbumViewEntity>
 
+    /** [list], again each time the database changes. */
+    @RawQuery(observedEntities = [UserAlbumViewEntity::class])
+    fun observeList(query: RoomRawQuery): Flow<List<UserAlbumViewEntity>>
+
     /**
      * The first album of [query], which must select from `user_album_view`.
      */

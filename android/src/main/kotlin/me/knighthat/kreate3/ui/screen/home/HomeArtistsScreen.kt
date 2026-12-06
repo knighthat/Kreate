@@ -50,6 +50,8 @@ import me.knighthat.kreate3.composeapp.resources.semantic_open_random_artist
 import me.knighthat.kreate3.composeapp.resources.snackbar_nothing_to_pick_artists
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ArtistItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
@@ -80,10 +82,13 @@ fun HomeArtistsScreen(
     viewModel: HomeArtistsViewModel = koinViewModel(),
 ) {
     val live by viewModel.live.collectAsStateWithLifecycle()
+    val fuzzyArtists by viewModel.fuzzyArtists.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val followed by viewModel.followed.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
     val nothingToPick = stringResource(Res.string.snackbar_nothing_to_pick_artists)
@@ -94,6 +99,7 @@ fun HomeArtistsScreen(
 
     HomeArtistsContent(
         artists = viewModel.artists.collectAsLazyPagingItems(),
+        fuzzyArtists = fuzzyArtists,
         live = live,
         choices = choices,
         origins = origins,
@@ -101,6 +107,9 @@ fun HomeArtistsScreen(
         onToggleOrigin = viewModel.filter::toggle,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onToggleFollowed = viewModel::toggleFollowed,
         onOpen = onOpen,
         onRandom = {
@@ -128,6 +137,7 @@ fun HomeArtistsScreen(
 @Composable
 private fun HomeArtistsContent(
     artists: LazyPagingItems<MediaItem>,
+    fuzzyArtists: List<MediaItem>?,
     live: List<MediaItem>,
     choices: List<Origin>,
     origins: OriginChoice,
@@ -135,6 +145,9 @@ private fun HomeArtistsContent(
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onToggleFollowed: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
@@ -159,6 +172,9 @@ private fun HomeArtistsContent(
             FilterField(
                 text = query,
                 onTextChange = onQueryChange,
+                fuzzy = fuzzy,
+                onFuzzyChange = onFuzzyChange,
+                minChars = minChars,
                 hint = stringResource(Res.string.screen_artists_hint_search),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -179,7 +195,8 @@ private fun HomeArtistsContent(
                         R.drawable.casino,
                         stringResource(Res.string.menu_shortcut_random),
                         description = stringResource(Res.string.semantic_open_random_artist),
-                        enabled = artists.itemCount > 0 || live.isNotEmpty(),
+                        enabled = (fuzzyArtists?.isNotEmpty()
+                            ?: (artists.itemCount > 0)) || live.isNotEmpty(),
                     ) { close(onRandom) }
                 },
             )
@@ -194,8 +211,16 @@ private fun HomeArtistsContent(
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
         ) {
-            items(count = artists.itemCount, key = artists.itemKey { it.mediaId }) { index ->
-                artists[index]?.let { ArtistItem(it, onClick = { onOpen(it) }) }
+            if (fuzzyArtists == null) {
+                items(count = artists.itemCount, key = artists.itemKey { it.mediaId }) { index ->
+                    artists[index]?.let { ArtistItem(it, onClick = { onOpen(it) }) }
+                }
+            } else {
+                items(fuzzyArtists, key = { it.mediaId }) {
+                    ArtistItem(
+                        it,
+                        onClick = { onOpen(it) })
+                }
             }
             items(live, key = { it.liveKey }) {
                 ArtistItem(it, onClick = { onOpen(it) })
@@ -209,6 +234,7 @@ private fun HomeArtistsContent(
 private fun HomeArtistsPreview() = PreviewTheme {
     HomeArtistsContent(
         artists = flowOf(PagingData.from(previewArtists())).collectAsLazyPagingItems(),
+        fuzzyArtists = null,
         live = previewArtists(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
         origins = OriginChoice(),
@@ -216,6 +242,9 @@ private fun HomeArtistsPreview() = PreviewTheme {
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onToggleFollowed = {},
         onOpen = {},
         onRandom = {},

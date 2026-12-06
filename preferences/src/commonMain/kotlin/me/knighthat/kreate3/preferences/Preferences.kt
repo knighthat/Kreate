@@ -112,6 +112,25 @@ object Preferences : KoinComponent {
     val SCREENSHOT_CREDENTIALS by lazy { boolean("screenshot_credentials", false) }
 
     /**
+     * Whether a search bar that narrows its screen's own list starts as a fuzzy search (typos,
+     * accents and word order forgiven) instead of an exact one. The bar's own toggle changes it
+     * for that bar only; the next bar to show starts from this again.
+     */
+    val FUZZY_SEARCH_ALWAYS by lazy { boolean("fuzzy_search_always", false) }
+
+    /**
+     * Characters a fuzzy search needs before it looks at the list, from 1 to 10, 3 by default;
+     * with fewer, the list stays whole and the keyboard's Search key says so.
+     */
+    val FUZZY_SEARCH_MIN_CHARS by lazy { int("fuzzy_search_min_chars", 3) }
+
+    /**
+     * The lowest score, in percent from 50 to 100 (80 by default), a result needs to count as a
+     * match of a fuzzy search: the higher, the fewer and closer results.
+     */
+    val FUZZY_SEARCH_CUTOFF by lazy { int("fuzzy_search_cutoff", 80) }
+
+    /**
      * What the button beside ⋮ in the bar of an album's page does with its songs, set in the
      * General settings and read by the album screens.
      */

@@ -47,9 +47,11 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
+import me.knighthat.kreate3.ui.screen.keptBy
 
 /**
  * The songs in the active user's library, of the origins the filter shows, matching the search
@@ -77,21 +79,27 @@ class HomeSongsViewModel(
 
     /**
      * What the search bar holds: the tab shows only the songs whose title, artists or album
-     * contain it, every song while blank.
+     * contain it, or, while the bar's toggle is on fuzzy, match it roughly (then [storageSongs]
+     * holds them, best first); every song while blank.
      */
     val search = SearchText()
+
+    private val searcher = ItemSearch.forItems()
 
     private val _pulling = MutableStateFlow(false)
 
     /** Whether the user's pull to refresh is waiting for the libraries, see [pull]. */
     val pulling: StateFlow<Boolean> = _pulling.asStateFlow()
 
-    /** What the library is read by: the origins picked, the Disliked chip, the search. */
+    /**
+     * What the library is read by: the origins picked, the Disliked chip, the search. A fuzzy
+     * search reads every song, see [storageSongs].
+     */
     private val picks =
         combine(
             filter.choice,
             _filters.map { it.disliked }.distinctUntilChanged(),
-            search.query,
+            search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
             ::Triple,
         )
 
@@ -110,14 +118,19 @@ class HomeSongsViewModel(
             .cachedIn(viewModelScope)
 
     /**
-     * The songs shown while the Cached or Downloaded chip isn't neutral, all at once; `null`
-     * while both are, and until they are read. Where a song is kept isn't in the database, so it
-     * can't be paged by it. Picked from the pages instead, the list would collapse when the
-     * library changes, as a download makes it: only a stretch of it is loaded again, and few
-     * of those songs may be kept.
+     * The songs shown while the Cached or Downloaded chip isn't neutral or the search is a fuzzy
+     * one, all at once; `null` while neither is, and until they are read. Where a song is kept
+     * isn't in the database, so it can't be paged by it. Picked from the pages instead, the list
+     * would collapse when the library changes, as a download makes it: only a stretch of it is
+     * loaded again, and few of those songs may be kept. A fuzzy search ranks the whole library,
+     * which pages can't be.
      */
     val storageSongs: StateFlow<List<MediaItem>?> =
-        _filters.map { it.readsStorage }
+        combine(
+            _filters.map { it.readsStorage },
+            search.request.map { it.fuzzy }) { storage, fuzzy ->
+            storage || fuzzy
+        }
             .distinctUntilChanged()
             .flatMapLatest { reads -> if (reads) pickByStorage() else flowOf(null) }
             .flowOn(Dispatchers.Default)
@@ -157,12 +170,14 @@ class HomeSongsViewModel(
         withContext(Dispatchers.Default) {
             val filters = _filters.value
             val storage = keptSongs.songs.value
+            // A fuzzy search is what storageSongs holds
+            if (search.currentRequest.fuzzy) storageSongs.value?.let { return@withContext it }
             songRepository
                 .list(
                     origins = filter.choice.value.shown,
                     excluded = filter.choice.value.excluded,
                     disliked = filters.disliked,
-                    query = search.current,
+                    query = search.currentRequest.let { if (it.fuzzy) "" else it.query },
                 )
                 .mapNotNull { it.toMediaItem() }
                 .filter { filters.keeps(it, storage) }
@@ -182,8 +197,9 @@ class HomeSongsViewModel(
             // Turned into items once, not on every change of what is kept
             .map { songs -> songs.mapNotNull { it.toMediaItem() } }
 
-        return combine(library, _filters, keptSongs.songs) { songs, filters, storage ->
-            songs.filter { filters.keeps(it, storage) }
+        return combine(library, _filters, keptSongs.songs, search.request) { songs, filters,
+                                                                             storage, request ->
+            songs.keptBy(filters, storage, request, searcher)
         }
     }
 }

@@ -25,13 +25,16 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -43,10 +46,12 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.liveAlbums
 import me.knighthat.kreate3.ui.component.isBookmarked
-import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
+import me.knighthat.kreate3.ui.screen.fuzzyFound
 
 /**
  * The albums in the active user's library, then the ones saved on the external sources. Pages are kept while the screen lives.
@@ -83,7 +88,14 @@ class HomeAlbumsViewModel(
      */
     val search = SearchText()
 
-    val albums = combine(filter.choice, _bookmarked, search.query, ::Triple)
+    private val searcher = ItemSearch.forItems()
+
+    val albums = combine(
+        filter.choice,
+        _bookmarked,
+        search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
+        ::Triple
+    )
         .flatMapLatest { (picked, only, query) ->
             albumRepository.all(
                 origins = picked.shown,
@@ -95,10 +107,28 @@ class HomeAlbumsViewModel(
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
 
+    /**
+     * The stored albums a fuzzy search finds, best match first, all at once; `null` while the
+     * search isn't a fuzzy one, then albums pages them.
+     */
+    val fuzzyAlbums: StateFlow<List<MediaItem>?> =
+        combine(filter.choice, _bookmarked, ::Pair)
+            .flatMapLatest { (picked, only) ->
+                search.request.fuzzyFound(searcher) {
+                    albumRepository.observeList(
+                        origins = picked.shown,
+                        bookmarked = only,
+                        excluded = picked.excluded,
+                    ).map { list -> list.map { it.toMediaItem() } }
+                }
+            }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, WHILE_SHOWN, null)
+
     /** The albums of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
-        combine(filter.live, _bookmarked, search.query) { list, only, query ->
-            list.filter { only.keeps(it.isBookmarked) && it.matches(query) }
+        combine(filter.live, _bookmarked, search.request) { list, only, request ->
+            searcher.narrow(list.filter { only.keeps(it.isBookmarked) }, request)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /** Whether the user's pull to refresh is waiting for the items of the external sources. */
@@ -120,7 +150,11 @@ class HomeAlbumsViewModel(
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
         val only = _bookmarked.value
-        val query = search.current
+        val request = search.currentRequest
+        // A fuzzy search is what fuzzyAlbums and live hold
+        if (request.fuzzy)
+            return (fuzzyAlbums.value.orEmpty() + live.value).randomOrNull()
+        val query = request.query
         return pickRandom(
             albumRepository.count(picked.shown, only, picked.excluded, query),
             live.value

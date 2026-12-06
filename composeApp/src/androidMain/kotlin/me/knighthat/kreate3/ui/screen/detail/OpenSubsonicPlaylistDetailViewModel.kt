@@ -45,6 +45,7 @@ import me.knighthat.kreate3.source.withoutDisliked
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.narrowed
@@ -104,10 +105,13 @@ class OpenSubsonicPlaylistDetailViewModel(
     val searching: StateFlow<Boolean> = _searching.asStateFlow()
 
     /**
-     * What the search bar holds: [found] are the songs whose title, artists or album contain it.
-     * Emptied when the bar hides.
+     * What the search bar holds: [found] are the songs whose title, artists or album contain it,
+     * or, while the bar's toggle is on fuzzy, match it roughly, best first. It stays when the bar
+     * hides, and is emptied when the songs are moved.
      */
     val search = SearchText()
+
+    private val searcher = ItemSearch.forItems()
 
     private val _filters = MutableStateFlow(SongFilters())
 
@@ -123,11 +127,11 @@ class OpenSubsonicPlaylistDetailViewModel(
             unfiltered,
             disliked,
             combine(_filters, edit.mode, SongFilters::whileEditing),
-            search.query,
+            search.request,
             keptSongs.songs,
-        ) { fetched, hidden, filters, query, storage ->
-            (fetched as? LiveState.Ready)?.value?.songs.orEmpty()
-                .narrowed(filters, query, hidden, storage)
+        ) { fetched, hidden, filters, request, storage ->
+            val songs = (fetched as? LiveState.Ready)?.value?.songs.orEmpty()
+            songs.narrowed(filters, request, hidden, storage, searcher)
         }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -141,7 +145,7 @@ class OpenSubsonicPlaylistDetailViewModel(
      * actions play.
      */
     fun listed(): List<MediaItem> =
-        if (search.current.isEmpty() && _filters.value.whileEditing(edit.mode.value) == SongFilters())
+        if (search.currentRequest.isEmpty && _filters.value.whileEditing(edit.mode.value) == SongFilters())
             (state.value as? LiveState.Ready)?.value?.songs.orEmpty()
         else
             found.value
@@ -149,16 +153,20 @@ class OpenSubsonicPlaylistDetailViewModel(
     /** Changes what the menu's chips pick, at once. */
     fun filter(transform: (SongFilters) -> SongFilters) = _filters.update(transform)
 
-    /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
+    /** Shows or hides the search bar, see [searching]; the search stays, hidden or not. */
     fun toggleSearching() {
-        val on = !_searching.value
-        _searching.value = on
-        if (!on) search.clear()
+        _searching.value = !_searching.value
     }
 
-    /** Starts editing with [mode]. Moving songs moves the whole playlist: the search bar hides. */
+    /**
+     * Starts editing with [mode]. Moving songs moves the whole playlist: the search bar hides and
+     * the search is emptied.
+     */
     fun startEditing(mode: CoverEditMode) {
-        if (mode == CoverEditMode.REORDER && _searching.value) toggleSearching()
+        if (mode == CoverEditMode.REORDER) {
+            _searching.value = false
+            search.clear()
+        }
         edit.start(mode)
     }
 

@@ -53,6 +53,8 @@ import me.knighthat.kreate3.composeapp.resources.snackbar_nothing_to_pick_albums
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.AlbumItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
@@ -84,10 +86,13 @@ fun HomeAlbumsScreen(
     viewModel: HomeAlbumsViewModel = koinViewModel(),
 ) {
     val live by viewModel.live.collectAsStateWithLifecycle()
+    val fuzzyAlbums by viewModel.fuzzyAlbums.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val bookmarked by viewModel.bookmarked.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
     val notifier = LocalNotifier.current
@@ -99,6 +104,7 @@ fun HomeAlbumsScreen(
 
     HomeAlbumsContent(
         albums = viewModel.albums.collectAsLazyPagingItems(),
+        fuzzyAlbums = fuzzyAlbums,
         live = live,
         choices = choices,
         origins = origins,
@@ -106,6 +112,9 @@ fun HomeAlbumsScreen(
         onToggleOrigin = viewModel.filter::toggle,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onToggleBookmarked = viewModel::toggleBookmarked,
         onOpen = onOpen,
         onRandom = {
@@ -134,6 +143,7 @@ fun HomeAlbumsScreen(
 @Composable
 private fun HomeAlbumsContent(
     albums: LazyPagingItems<MediaItem>,
+    fuzzyAlbums: List<MediaItem>?,
     live: List<MediaItem>,
     choices: List<Origin>,
     origins: OriginChoice,
@@ -141,6 +151,9 @@ private fun HomeAlbumsContent(
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onToggleBookmarked: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
@@ -166,12 +179,15 @@ private fun HomeAlbumsContent(
             FilterField(
                 text = query,
                 onTextChange = onQueryChange,
+                fuzzy = fuzzy,
+                onFuzzyChange = onFuzzyChange,
+                minChars = minChars,
                 hint = stringResource(Res.string.screen_albums_hint_search),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         sheet = { onDismiss ->
-            val any = albums.itemCount > 0 || live.isNotEmpty()
+            val any = (fuzzyAlbums?.isNotEmpty() ?: (albums.itemCount > 0)) || live.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
@@ -208,8 +224,12 @@ private fun HomeAlbumsContent(
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
         ) {
-            items(count = albums.itemCount, key = albums.itemKey { it.mediaId }) { index ->
-                albums[index]?.let { AlbumItem(it, onClick = { onOpen(it) }) }
+            if (fuzzyAlbums == null) {
+                items(count = albums.itemCount, key = albums.itemKey { it.mediaId }) { index ->
+                    albums[index]?.let { AlbumItem(it, onClick = { onOpen(it) }) }
+                }
+            } else {
+                items(fuzzyAlbums, key = { it.mediaId }) { AlbumItem(it, onClick = { onOpen(it) }) }
             }
             items(live, key = { it.liveKey }) {
                 AlbumItem(it, onClick = { onOpen(it) })
@@ -223,6 +243,7 @@ private fun HomeAlbumsContent(
 private fun HomeAlbumsPreview() = PreviewTheme {
     HomeAlbumsContent(
         albums = flowOf(PagingData.from(previewAlbums())).collectAsLazyPagingItems(),
+        fuzzyAlbums = null,
         live = previewAlbums(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
         origins = OriginChoice(),
@@ -230,6 +251,9 @@ private fun HomeAlbumsPreview() = PreviewTheme {
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onToggleBookmarked = {},
         onOpen = {},
         onRandom = {},

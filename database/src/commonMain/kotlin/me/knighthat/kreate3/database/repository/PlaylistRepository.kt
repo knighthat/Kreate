@@ -63,6 +63,21 @@ interface PlaylistRepository {
     ): List<UserPlaylist>
 
     /**
+     * The playlists [all] shows without a search, all at once. It follows changes in the
+     * database, plays and the playlists' songs too.
+     *
+     * @param origins only the playlists from these, every playlist when empty
+     * @param excluded never the playlists from these, even when in [origins]
+     * @param monthly whether the playlists show by being monthly ones
+     */
+    fun observeList(
+        order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
+        origins: Set<Origin> = emptySet(),
+        monthly: Requirement = Requirement.NEUTRAL,
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<List<UserPlaylist>>
+
+    /**
      * How many playlists [all] has right now.
      *
      * @param origins only the playlists from these, every playlist when empty

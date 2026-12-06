@@ -84,6 +84,25 @@ internal class PlaylistRepositoryImpl(
             }
         }
 
+    override fun observeList(
+        order: SortOrder<PlaylistSort>,
+        origins: Set<Origin>,
+        monthly: Requirement,
+        excluded: Set<Origin>,
+    ): Flow<List<UserPlaylist>> =
+        scope.observe(emptyList()) { userId ->
+            playlistDao.observeWithCovers(
+                RoomRawQuery(
+                    sql = """
+                        SELECT *, $COVERS FROM user_playlist
+                        WHERE user_id = ? ${filter(origins, excluded, monthly)}
+                        ${order.toOrderBy("playlist_id", first = "is_pinned DESC")}
+                    """.trimIndent(),
+                    onBindStatement = { it.bindText(1, userId) },
+                )
+            ).map { rows -> rows.map(UserPlaylistRow::toModel) }
+        }
+
     override suspend fun list(
         order: SortOrder<PlaylistSort>,
         origins: Set<Origin>,

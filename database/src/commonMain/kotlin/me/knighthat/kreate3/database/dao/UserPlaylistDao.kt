@@ -69,6 +69,17 @@ internal interface UserPlaylistDao {
     )
     fun pagedWithCovers(query: RoomRawQuery): PagingSource<Int, UserPlaylistRow>
 
+    /** [pagedWithCovers], every playlist at once and again each time the database changes. */
+    @RawQuery(
+        observedEntities = [
+            UserPlaylistEntity::class,
+            SongPlaylistMapEntity::class,
+            PlaybackHistoryEntity::class,
+            UserSongViewEntity::class,
+        ]
+    )
+    fun observeWithCovers(query: RoomRawQuery): Flow<List<UserPlaylistRow>>
+
     @Query("SELECT DISTINCT origin FROM user_playlist WHERE user_id = :userId")
     fun origins(userId: String): Flow<List<Origin>>
 

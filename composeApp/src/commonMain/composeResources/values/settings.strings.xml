@@ -157,6 +157,12 @@
     <string name="setting_description_notification_opens_player">Tapping the media notification opens the full player</string>
     <string name="setting_header_privacy">Privacy</string>
     <string name="setting_title_screenshot_credentials">Screenshot sensitive data</string>
+    <string name="setting_header_fuzzy_search">Fuzzy search</string>
+    <string name="setting_title_always_fuzzy_search">Always fuzzy search</string>
+    <string name="setting_title_minimum_chars">Minimum chars</string>
+    <string name="setting_description_minimum_chars">Fuzzy search waits until this many characters are typed</string>
+    <string name="setting_title_minimum_match">Minimum match</string>
+    <string name="setting_description_minimum_match">How closely a result must match what is typed</string>
     <string name="setting_title_page_button">Page button</string>
     <string name="setting_title_first_button">First button</string>
     <string name="setting_title_second_button">Second button</string>

@@ -27,6 +27,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.flatMap
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -58,7 +60,11 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.get
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.ITEM_FUZZY_FIELDS
+import me.knighthat.kreate3.ui.screen.ItemSearch
+import me.knighthat.kreate3.ui.screen.SONG_VIEW_FUZZY_FIELDS
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
@@ -104,6 +110,12 @@ class DislikedViewModel(
      */
     val search = SearchText()
 
+    private val rowSearcher = ItemSearch<DislikedRow>(
+        ITEM_FUZZY_FIELDS.map { field -> { row: DislikedRow -> field(row.item) } },
+    ) { row, query -> row.item.matches(query) }
+
+    private val songSearcher = ItemSearch<UserSongView>(SONG_VIEW_FUZZY_FIELDS) { _, _ -> true }
+
     /** The origins to offer a chip for, of disliked songs, see [OriginChoice.choices]. */
     val choices: StateFlow<List<Origin>> =
         combine(songRepository.dislikedOrigins(), _origins) { stored, picked ->
@@ -112,12 +124,22 @@ class DislikedViewModel(
 
     /**
      * The disliked songs of the origins shown that match the search, in the order picked, a page
-     * at a time.
+     * at a time. A fuzzy search ranks them all, best match first, and shows them as one page.
      */
     val songs: Flow<PagingData<DislikedRow>> =
-        combine(_origins, _newestFirst, search.query, ::Triple)
-            .flatMapLatest { (picked, newestFirst, text) ->
+        combine(_origins, _newestFirst, search.request, ::Triple)
+            .flatMapLatest { (picked, newestFirst, request) ->
                 val query = ++queries
+                if (request.fuzzy)
+                    return@flatMapLatest songRepository
+                        .observeDisliked(picked.shown, newestFirst, picked.excluded)
+                        .map { songs ->
+                            val now = System.currentTimeMillis()
+                            val rows = songs.mapNotNull { it.toRow(query, now) }
+                            PagingData.from(rowSearcher.narrow(rows, request))
+                        }
+                        .flowOn(Dispatchers.Default)
+                val text = request.query
                 songRepository.disliked(
                     picked.shown,
                     newestFirst,
@@ -144,9 +166,15 @@ class DislikedViewModel(
      */
     fun undislikeAll(onDone: (Message) -> Unit) {
         val picked = _origins.value
-        val query = search.current
+        val request = search.currentRequest
         scope.launch {
-            val songs = songRepository.listDisliked(picked.shown, picked.excluded, query)
+            val songs = if (request.fuzzy)
+                songSearcher.narrow(
+                    songRepository.listDisliked(picked.shown, picked.excluded, ""),
+                    request
+                )
+            else
+                songRepository.listDisliked(picked.shown, picked.excluded, request.query)
             // Only a dislike goes, a like made meanwhile stays
             val failures = songs.map { song ->
                 react(

@@ -66,6 +66,20 @@ interface UserAlbumRepository {
     ): List<UserAlbumView>
 
     /**
+     * The albums [all] shows without a search, all at once. It follows changes in the database.
+     *
+     * @param origins only the albums from these, every album when empty
+     * @param excluded never the albums from these, even when in [origins]
+     * @param bookmarked whether the albums show by the user's bookmark
+     */
+    fun observeList(
+        order: SortOrder<UserAlbumSort> = SortOrder(UserAlbumSort.NAME),
+        origins: Set<Origin> = emptySet(),
+        bookmarked: Requirement = Requirement.NEUTRAL,
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<List<UserAlbumView>>
+
+    /**
      * How many albums [all] has right now.
      *
      * @param origins only the albums from these, every album when empty

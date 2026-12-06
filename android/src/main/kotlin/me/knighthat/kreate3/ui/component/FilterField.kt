@@ -31,9 +31,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -57,16 +59,26 @@ import kotlinx.coroutines.flow.drop
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.menu_search_bar
+import me.knighthat.kreate3.composeapp.resources.semantic_exact_search
+import me.knighthat.kreate3.composeapp.resources.semantic_fuzzy_search
+import me.knighthat.kreate3.composeapp.resources.snackbar_search_needs_characters
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * A slim search bar that narrows the list of the screen it's on as the user types: a search icon,
  * the text ([hint] while empty), then a backspace button emptying it while it holds anything. The
- * keyboard's Search key only puts the keyboard away, the list already follows the text.
+ * keyboard's Search key puts the keyboard away, the list already follows the text, and says so
+ * when a fuzzy search has too few characters to start.
  *
  * The field keeps its own text and reports each change through [onTextChange]; [text] is only
  * where it starts (the screen's kept search). Echoing the reported text back into the field lost
  * letters typed while an older value was still on its way.
+ *
+ * @param fuzzy whether the search is a fuzzy one, shown by the toggle before the backspace button;
+ * `null` for a bar without it, always exact
+ * @param onFuzzyChange the toggle was tapped, [fuzzy] changes only through the caller
+ * @param minChars characters a fuzzy search needs before it narrows the list
  */
 @Composable
 fun FilterField(
@@ -74,10 +86,20 @@ fun FilterField(
     onTextChange: (String) -> Unit,
     hint: String,
     modifier: Modifier = Modifier,
+    fuzzy: Boolean? = null,
+    onFuzzyChange: (Boolean) -> Unit = {},
+    minChars: Int = 1,
 ) {
     val focusManager = LocalFocusManager.current
+    val notifier = LocalNotifier.current
+    val needsChars = pluralStringResource(
+        Res.plurals.snackbar_search_needs_characters,
+        minChars,
+        minChars,
+    )
     val textStyle = MaterialTheme.typography.bodyMedium
-    val state = rememberTextFieldState(text)
+    // Not saved apart from the view model: a bar shown again starts from the text it holds
+    val state = remember { TextFieldState(text) }
     val currentOnTextChange by rememberUpdatedState(onTextChange)
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.drop(1).collect { currentOnTextChange(it) }
@@ -89,7 +111,10 @@ fun FilterField(
         textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { focusManager.clearFocus() },
+        onKeyboardAction = {
+            if (fuzzy == true && state.text.trim().length < minChars) notifier.post(needsChars)
+            focusManager.clearFocus()
+        },
         modifier = modifier,
         decorator = { field ->
             Row(
@@ -122,20 +147,42 @@ fun FilterField(
                         )
                     field()
                 }
-                if (state.text.isNotEmpty())
                 // As tall as the field, which is slimmer than the usual touch target
-                    CompositionLocalProvider(
-                        LocalMinimumInteractiveComponentSize provides Dp.Unspecified
-                    ) {
+                CompositionLocalProvider(
+                    LocalMinimumInteractiveComponentSize provides Dp.Unspecified
+                ) {
+                    if (fuzzy != null)
+                        FuzzyToggle(fuzzy, onClick = { onFuzzyChange(!fuzzy) })
+                    if (state.text.isNotEmpty())
                         ClearSearchButton(
                             onClick = { state.clearText() },
                             iconSize = ICON_SIZE,
                             modifier = Modifier.size(FIELD_HEIGHT),
                         )
-                    }
+                }
             }
         },
     )
+}
+
+/** The [FilterField]'s switch between a fuzzy search ([fuzzy], lit) and an exact one. */
+@Composable
+private fun FuzzyToggle(fuzzy: Boolean, onClick: () -> Unit) {
+    val description =
+        stringResource(if (fuzzy) Res.string.semantic_fuzzy_search else Res.string.semantic_exact_search)
+    Tooltip(description) {
+        IconButton(onClick = onClick, modifier = Modifier.size(FIELD_HEIGHT)) {
+            Icon(
+                painter = painterResource(R.drawable.manage_search),
+                contentDescription = description,
+                tint = if (fuzzy)
+                    MaterialTheme.colorScheme.primary
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(ICON_SIZE),
+            )
+        }
+    }
 }
 
 /**
@@ -176,6 +223,24 @@ private fun FilterFieldPreview() = PreviewTheme {
                 text = "Moon",
                 onTextChange = {},
                 hint = "Search songs",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+            )
+            FilterField(
+                text = "Moonligt",
+                onTextChange = {},
+                hint = "Search songs",
+                fuzzy = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+            )
+            FilterField(
+                text = "Moonligt",
+                onTextChange = {},
+                hint = "Search songs",
+                fuzzy = false,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp),

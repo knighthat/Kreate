@@ -103,6 +103,8 @@ fun YouTubePlaylistDetailScreen(
     val edit = viewModel.edit.collectState(preparing)
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val reversedSetting by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
@@ -226,6 +228,9 @@ fun YouTubePlaylistDetailScreen(
                 onToggleSearching = viewModel::toggleSearching,
                 query = query,
                 onQueryChange = viewModel.search::type,
+                fuzzy = fuzzy,
+                onFuzzyChange = viewModel.search::setFuzzy,
+                minChars = minChars,
                 found = found,
                 edit = edit,
                 actions = actions,
@@ -273,6 +278,9 @@ private fun YouTubePlaylistDetailContent(
     onToggleSearching: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     found: List<MediaItem>,
     filters: SongFilters,
     onFilter: ((SongFilters) -> SongFilters) -> Unit,
@@ -406,6 +414,9 @@ private fun YouTubePlaylistDetailContent(
                     FilterField(
                         text = query,
                         onTextChange = onQueryChange,
+                        fuzzy = fuzzy,
+                        onFuzzyChange = onFuzzyChange,
+                        minChars = minChars,
                         hint = stringResource(Res.string.screen_playlist_hint_search),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -513,6 +524,9 @@ private fun YouTubePlaylistDetailPreview() = PreviewTheme {
         onToggleSearching = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         found = emptyList(),
         filters = SongFilters(),
         onFilter = {},

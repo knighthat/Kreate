@@ -91,6 +91,8 @@ kotlin {
             // Locks for what threads share, and the playlist CSV reader
             implementation(libs.kotlinx.atomicfu)
             implementation(libs.kotlin.csv)
+            // The fuzzy search of the search bars
+            implementation(libs.kmatch)
             // Logging
             api(libs.kermit)
         }

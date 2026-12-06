@@ -88,6 +88,8 @@ fun OpenSubsonicPlaylistDetailScreen(
     val edit = viewModel.edit.collectState()
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val found by viewModel.found.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val reversed by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
@@ -174,6 +176,9 @@ fun OpenSubsonicPlaylistDetailScreen(
                 onToggleSearching = viewModel::toggleSearching,
                 query = query,
                 onQueryChange = viewModel.search::type,
+                fuzzy = fuzzy,
+                onFuzzyChange = viewModel.search::setFuzzy,
+                minChars = minChars,
                 found = found,
                 filters = filters,
                 onFilter = viewModel::filter,
@@ -191,7 +196,8 @@ fun OpenSubsonicPlaylistDetailScreen(
  * @param onToggleOrder turns them around
  * @param share gives a link to the playlist, `null` while the user may not share
  * @param searching whether the search bar shows under the header's buttons, turned on from the
- * menu; [query] is what it holds, [found] are the songs it and [filters] keep
+ * menu; [query] is what it holds, [fuzzy] whether it searches fuzzily from [minChars]
+ * characters on, [found] are the songs it and [filters] keep
  * @param filters what the menu's chips pick
  * @param edit where moving and taking out songs stands
  * @param actions what the user can do about it
@@ -211,6 +217,9 @@ private fun OpenSubsonicPlaylistDetailContent(
     onToggleSearching: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     found: List<MediaItem>,
     filters: SongFilters,
     onFilter: ((SongFilters) -> SongFilters) -> Unit,
@@ -321,6 +330,9 @@ private fun OpenSubsonicPlaylistDetailContent(
                         text = query,
                         onTextChange = onQueryChange,
                         hint = stringResource(Res.string.screen_playlist_hint_search),
+                        fuzzy = fuzzy,
+                        onFuzzyChange = onFuzzyChange,
+                        minChars = minChars,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -390,6 +402,9 @@ private fun OpenSubsonicPlaylistDetailPreview() = PreviewTheme {
         onToggleSearching = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         found = emptyList(),
         filters = SongFilters(),
         onFilter = {},

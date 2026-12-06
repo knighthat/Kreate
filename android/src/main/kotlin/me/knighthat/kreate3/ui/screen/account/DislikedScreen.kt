@@ -63,6 +63,8 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_disliked
 import me.knighthat.kreate3.composeapp.resources.semantic_undislike_displayed_songs
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
@@ -97,6 +99,8 @@ fun DislikedScreen(
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val selected by viewModel.origins.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
 
     val playback = koinInject<PlaybackController>()
@@ -113,6 +117,9 @@ fun DislikedScreen(
         onToggleOrigin = viewModel::toggleOrigin,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onToggleOrder = viewModel::toggleOrder,
         onPlay = { row ->
             scope.launch {
@@ -137,6 +144,9 @@ private fun DislikedContent(
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onToggleOrder: () -> Unit,
     onPlay: (DislikedRow) -> Unit,
     onUndislikeAll: () -> Unit,
@@ -185,6 +195,9 @@ private fun DislikedContent(
                 FilterField(
                     text = query,
                     onTextChange = onQueryChange,
+                    fuzzy = fuzzy,
+                    onFuzzyChange = onFuzzyChange,
+                    minChars = minChars,
                     hint = stringResource(Res.string.screen_disliked_hint_search),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -291,6 +304,9 @@ private fun DislikedSample() {
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onToggleOrder = {},
         onPlay = {},
         onUndislikeAll = {},

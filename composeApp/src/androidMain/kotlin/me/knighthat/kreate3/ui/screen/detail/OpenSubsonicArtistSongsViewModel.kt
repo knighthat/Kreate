@@ -32,10 +32,10 @@ import kotlinx.coroutines.flow.stateIn
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.source.withoutDisliked
-import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicArtistSongs
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 
 /**
@@ -66,15 +66,18 @@ class OpenSubsonicArtistSongsViewModel(
 
     /**
      * What the search bar holds: [shown] has only the songs whose title, artists or album contain
-     * it. Emptied when the bar hides.
+     * it, or, while the bar's toggle is on fuzzy, match it roughly, best first. It stays when the
+     * bar hides.
      */
     val search = SearchText()
 
+    private val searcher = ItemSearch.forItems()
+
     /** [state] with only the songs the search finds, the songs the page lists and plays. */
     val shown: StateFlow<LiveState<List<MediaItem>>> =
-        combine(state, search.query) { state, query ->
-            if (state is LiveState.Ready && query.isNotEmpty())
-                LiveState.Ready(state.value.filter { it.matches(query) })
+        combine(state, search.request) { state, request ->
+            if (state is LiveState.Ready && !request.isEmpty)
+                LiveState.Ready(searcher.narrow(state.value, request))
             else
                 state
         }
@@ -83,11 +86,9 @@ class OpenSubsonicArtistSongsViewModel(
 
     override suspend fun notFound(): String = serverOff()
 
-    /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
+    /** Shows or hides the search bar, see [searching]; the search stays, hidden or not. */
     fun toggleSearching() {
-        val on = !_searching.value
-        _searching.value = on
-        if (!on) search.clear()
+        _searching.value = !_searching.value
     }
 
     init {

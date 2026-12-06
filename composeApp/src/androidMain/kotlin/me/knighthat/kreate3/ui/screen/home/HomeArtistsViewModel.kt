@@ -23,13 +23,16 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.paging.cachedIn
 import androidx.paging.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -40,9 +43,11 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.liveArtists
 import me.knighthat.kreate3.ui.component.isFollowed
-import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
+import me.knighthat.kreate3.ui.screen.fuzzyFound
 
 /**
  * The artists in the active user's library, then the ones followed on the external sources. Pages are kept while the screen lives.
@@ -78,7 +83,14 @@ class HomeArtistsViewModel(
      */
     val search = SearchText()
 
-    val artists = combine(filter.choice, _followed, search.query, ::Triple)
+    private val searcher = ItemSearch.forItems()
+
+    val artists = combine(
+        filter.choice,
+        _followed,
+        search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
+        ::Triple
+    )
         .flatMapLatest { (picked, only, query) ->
             artistRepository.all(
                 origins = picked.shown,
@@ -90,10 +102,28 @@ class HomeArtistsViewModel(
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
 
+    /**
+     * The stored artists a fuzzy search finds, best match first, all at once; `null` while the
+     * search isn't a fuzzy one, then artists pages them.
+     */
+    val fuzzyArtists: StateFlow<List<MediaItem>?> =
+        combine(filter.choice, _followed, ::Pair)
+            .flatMapLatest { (picked, only) ->
+                search.request.fuzzyFound(searcher) {
+                    artistRepository.observeList(
+                        origins = picked.shown,
+                        followed = only,
+                        excluded = picked.excluded,
+                    ).map { list -> list.map { it.toMediaItem() } }
+                }
+            }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, WHILE_SHOWN, null)
+
     /** The artists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
-        combine(filter.live, _followed, search.query) { list, only, query ->
-            list.filter { only.keeps(it.isFollowed) && it.matches(query) }
+        combine(filter.live, _followed, search.request) { list, only, request ->
+            searcher.narrow(list.filter { only.keeps(it.isFollowed) }, request)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /** Whether the user's pull to refresh is waiting for the items of the external sources. */
@@ -115,7 +145,11 @@ class HomeArtistsViewModel(
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
         val only = _followed.value
-        val query = search.current
+        val request = search.currentRequest
+        // A fuzzy search is what fuzzyArtists and live hold
+        if (request.fuzzy)
+            return (fuzzyArtists.value.orEmpty() + live.value).randomOrNull()
+        val query = request.query
         return pickRandom(
             artistRepository.count(picked.shown, only, picked.excluded, query),
             live.value

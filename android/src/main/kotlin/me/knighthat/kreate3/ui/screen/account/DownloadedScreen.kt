@@ -57,6 +57,8 @@ import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.download.DownloadStage
 import me.knighthat.kreate3.download.DownloadWait
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
@@ -99,6 +101,8 @@ fun DownloadedScreen(
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val selected by viewModel.origins.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
     val disliked by viewModel.disliked.collectAsStateWithLifecycle()
     val hiddenByDisliked by viewModel.hiddenByDisliked.collectAsStateWithLifecycle()
@@ -124,6 +128,9 @@ fun DownloadedScreen(
         onToggleOrigin = viewModel::toggleOrigin,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onToggleOrder = viewModel::toggleOrder,
         onToggleDisliked = viewModel::toggleDisliked,
         onPlay = { onPlay(it.item) },
@@ -151,6 +158,9 @@ private fun DownloadedContent(
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onToggleOrder: () -> Unit,
     onToggleDisliked: () -> Unit,
     onPlay: (DownloadedRow) -> Unit,
@@ -232,6 +242,9 @@ private fun DownloadedContent(
                     FilterField(
                         text = query,
                         onTextChange = onQueryChange,
+                        fuzzy = fuzzy,
+                        onFuzzyChange = onFuzzyChange,
+                        minChars = minChars,
                         hint = stringResource(Res.string.screen_downloaded_hint_search),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -441,6 +454,9 @@ private fun DownloadedSample(storage: StorageUse) {
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onToggleOrder = {},
         onToggleDisliked = {},
         onPlay = {},

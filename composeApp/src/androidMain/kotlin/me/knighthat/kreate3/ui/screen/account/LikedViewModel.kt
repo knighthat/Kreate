@@ -26,6 +26,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.flatMap
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -56,7 +58,11 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.get
+import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.ITEM_FUZZY_FIELDS
+import me.knighthat.kreate3.ui.screen.ItemSearch
+import me.knighthat.kreate3.ui.screen.SONG_VIEW_FUZZY_FIELDS
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
@@ -99,6 +105,12 @@ class LikedViewModel(
      */
     val search = SearchText()
 
+    private val rowSearcher = ItemSearch<LikedRow>(
+        ITEM_FUZZY_FIELDS.map { field -> { row: LikedRow -> field(row.item) } },
+    ) { row, query -> row.item.matches(query) }
+
+    private val songSearcher = ItemSearch<UserSongView>(SONG_VIEW_FUZZY_FIELDS) { _, _ -> true }
+
     /** The origins to offer a chip for, of liked songs, see [OriginChoice.choices]. */
     val choices: StateFlow<List<Origin>> =
         combine(songRepository.likedOrigins(), _origins) { stored, picked ->
@@ -116,14 +128,28 @@ class LikedViewModel(
 
     /**
      * The liked songs of the origins shown that match the search, in the order picked, a page at a
-     * time.
+     * time. A fuzzy search ranks them all, best match first, and shows them as one page.
      */
     val songs: Flow<PagingData<LikedRow>> =
-        combine(_origins, _newestFirst, search.query, ::Triple)
-            .flatMapLatest { (picked, newestFirst, text) ->
+        combine(_origins, _newestFirst, search.request, ::Triple)
+            .flatMapLatest { (picked, newestFirst, request) ->
                 val query = ++queries
                 val direction =
                     if (newestFirst) SortDirection.DESCENDING else SortDirection.ASCENDING
+                if (request.fuzzy)
+                    return@flatMapLatest songRepository
+                        .observeLiked(
+                            SortOrder(UserSongSort.LIKED_AT, direction),
+                            picked.shown,
+                            picked.excluded,
+                        )
+                        .map { songs ->
+                            val now = System.currentTimeMillis()
+                            val rows = songs.mapNotNull { it.toRow(query, now) }
+                            PagingData.from(rowSearcher.narrow(rows, request))
+                        }
+                        .flowOn(Dispatchers.Default)
+                val text = request.query
                 songRepository
                     .liked(
                         SortOrder(UserSongSort.LIKED_AT, direction),
@@ -152,9 +178,15 @@ class LikedViewModel(
      */
     fun unlikeAll(onDone: (Message) -> Unit) {
         val picked = _origins.value
-        val query = search.current
+        val request = search.currentRequest
         scope.launch {
-            val songs = songRepository.listLiked(picked.shown, picked.excluded, query)
+            val songs = if (request.fuzzy)
+                songSearcher.narrow(
+                    songRepository.listLiked(picked.shown, picked.excluded, ""),
+                    request
+                )
+            else
+                songRepository.listLiked(picked.shown, picked.excluded, request.query)
             // Only a like goes, a dislike made meanwhile stays
             val failures = songs.map { song ->
                 react(song, Res.string.error_remove_like) { likedAt ->

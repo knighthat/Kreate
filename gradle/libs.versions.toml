@@ -44,6 +44,7 @@ vico = "3.4.0-next.1"
 aboutlibraries = "15.3.0"
 kermit = "2.2.0"
 kotlinCsv = "2.1.0"
+kmatch = "1.1.0"
 taglib = "1.0.6"
 atomicfu = "0.29.0"
 
@@ -137,6 +138,8 @@ kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "a
 # Logging
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 kotlin-csv = { module = "com.jsoizo:kotlin-csv", version.ref = "kotlinCsv" }
+# Fuzzy matching of the in-list search bars, a port of RapidFuzz
+kmatch = { module = "io.github.likhithsj:kmatch", version.ref = "kmatch" }
 # Reads and writes the tags of exported songs. A bump also updates the commit of the TagLib it
 # builds in, in android/aboutlibraries/libraries/taglib.json
 taglib = { module = "io.github.kyant0:taglib", version.ref = "taglib" }

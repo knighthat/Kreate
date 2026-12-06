@@ -118,6 +118,10 @@ internal interface UserSongDao {
     @RawQuery(observedEntities = [UserSongViewEntity::class])
     fun pagedDisliked(query: RoomRawQuery): PagingSource<Int, DislikedSongRow>
 
+    /** [pagedDisliked], every song at once and again each time the database changes. */
+    @RawQuery(observedEntities = [UserSongViewEntity::class])
+    fun observeDisliked(query: RoomRawQuery): Flow<List<DislikedSongRow>>
+
     /** The user's songs that don't play from start to end, see [UserSongEntity.clipStartMs]. */
     @Query(
         """

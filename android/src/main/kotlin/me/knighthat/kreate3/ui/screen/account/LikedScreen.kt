@@ -64,6 +64,8 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_liked
 import me.knighthat.kreate3.composeapp.resources.semantic_unlike_displayed_songs
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.PlaybackController
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
@@ -99,6 +101,8 @@ fun LikedScreen(
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val selected by viewModel.origins.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
     val affected by viewModel.affectedOrigins.collectAsStateWithLifecycle()
 
@@ -117,6 +121,9 @@ fun LikedScreen(
         onToggleOrigin = viewModel::toggleOrigin,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onToggleOrder = viewModel::toggleOrder,
         onPlay = { row ->
             scope.launch {
@@ -142,6 +149,9 @@ private fun LikedContent(
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onToggleOrder: () -> Unit,
     onPlay: (LikedRow) -> Unit,
     onUnlikeAll: () -> Unit,
@@ -191,6 +201,9 @@ private fun LikedContent(
                 FilterField(
                     text = query,
                     onTextChange = onQueryChange,
+                    fuzzy = fuzzy,
+                    onFuzzyChange = onFuzzyChange,
+                    minChars = minChars,
                     hint = stringResource(Res.string.screen_liked_hint_search),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -314,6 +327,9 @@ private fun LikedSample() {
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onToggleOrder = {},
         onPlay = {},
         onUnlikeAll = {},

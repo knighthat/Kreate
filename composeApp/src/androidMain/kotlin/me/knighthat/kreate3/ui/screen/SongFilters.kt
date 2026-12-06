@@ -96,22 +96,52 @@ data class SongFilters(
 }
 
 /**
- * The songs of a list fetched live that [filters] and the search [query] keep, in the same order.
- * The ones the user disliked, whose ids are [disliked], are marked as such where they show.
+ * The songs of a list fetched live that [filters] and the search [request] keep: in the same order
+ * for an exact search, best match first for a fuzzy one. The ones the user disliked, whose ids are
+ * [disliked], are marked as such where they show.
  *
  * @param storage where each song is kept, see [KeptSongs.songs]
+ * @param search keeps the fuzzy index of this list, made once for it
  */
 fun List<MediaItem>.narrowed(
     filters: SongFilters,
-    query: String,
+    request: SearchRequest,
     disliked: Set<String>,
     storage: Map<String, SongStorage>,
-): List<MediaItem> = mapNotNull { song ->
-    val isDisliked = song.mediaId in disliked
-    when {
-        !filters.disliked.keeps(isDisliked) -> null
-        !filters.keeps(song, storage) || !song.matches(query) -> null
-        isDisliked -> song.markedDisliked()
-        else -> song
+    search: ItemSearch<MediaItem>,
+): List<MediaItem> {
+    val kept = mapNotNull { song ->
+        val isDisliked = song.mediaId in disliked
+        when {
+            !filters.disliked.keeps(isDisliked) -> null
+            !filters.keeps(song, storage) -> null
+            isDisliked -> song.markedDisliked()
+            else -> song
+        }
     }
+    if (request.isEmpty) return kept
+    if (!request.fuzzy) return kept.filter { it.matches(request.query) }
+
+    val byId = kept.associateBy { it.mediaId }
+    return search.narrow(this, request).mapNotNull { byId[it.mediaId] }
+}
+
+/**
+ * The songs of a list read from the database whole that [filters] and [storage] keep, and, when
+ * the search [request] is a fuzzy one, only those it finds, best match first. An exact search is
+ * the database's: it already narrowed the list.
+ *
+ * @param search keeps the fuzzy index of this list, made once for it
+ */
+fun List<MediaItem>.keptBy(
+    filters: SongFilters,
+    storage: Map<String, SongStorage>,
+    request: SearchRequest,
+    search: ItemSearch<MediaItem>,
+): List<MediaItem> {
+    val kept = filter { filters.keeps(it, storage) }
+    if (!request.fuzzy) return kept
+
+    val ids = kept.mapTo(HashSet()) { it.mediaId }
+    return search.narrow(this, request).filter { it.mediaId in ids }
 }

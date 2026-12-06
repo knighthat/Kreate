@@ -66,6 +66,20 @@ interface UserArtistRepository {
     ): List<UserArtistView>
 
     /**
+     * The artists [all] shows without a search, all at once. It follows changes in the database.
+     *
+     * @param origins only the artists from these, every artist when empty
+     * @param excluded never the artists from these, even when in [origins]
+     * @param followed whether the artists show by the user's follow
+     */
+    fun observeList(
+        order: SortOrder<UserArtistSort> = SortOrder(UserArtistSort.NAME),
+        origins: Set<Origin> = emptySet(),
+        followed: Requirement = Requirement.NEUTRAL,
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<List<UserArtistView>>
+
+    /**
      * How many artists [all] has right now.
      *
      * @param origins only the artists from these, every artist when empty

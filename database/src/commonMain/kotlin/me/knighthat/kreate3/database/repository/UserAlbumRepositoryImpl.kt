@@ -79,6 +79,25 @@ internal class UserAlbumRepositoryImpl(
         ).map(UserAlbumViewEntity::toModel)
     }
 
+    override fun observeList(
+        order: SortOrder<UserAlbumSort>,
+        origins: Set<Origin>,
+        bookmarked: Requirement,
+        excluded: Set<Origin>,
+    ): Flow<List<UserAlbumView>> =
+        scope.observe(emptyList()) { userId ->
+            userAlbumDao.observeList(
+                RoomRawQuery(
+                    sql = """
+                        SELECT * FROM user_album_view WHERE user_id = ?
+                        ${filter(origins, excluded, bookmarked)}
+                        ${order.toOrderBy("album_id")}
+                    """.trimIndent(),
+                    onBindStatement = { it.bindText(1, userId) },
+                )
+            ).map { rows -> rows.map(UserAlbumViewEntity::toModel) }
+        }
+
     override fun origins(): Flow<Set<Origin>> =
         scope.observe(emptySet()) { userId -> userAlbumDao.origins(userId).map { it.toSet() } }
 

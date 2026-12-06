@@ -89,6 +89,7 @@ import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.ImportingPlaylist
 import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.source.youtube.searchTime
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
@@ -137,6 +138,9 @@ fun HomePlaylistsScreen(
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
+    val fuzzyPlaylists by viewModel.fuzzyPlaylists.collectAsStateWithLifecycle()
+    val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
+    val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val offersMonthly by viewModel.offersMonthly.collectAsStateWithLifecycle()
     val monthly by viewModel.monthly.collectAsStateWithLifecycle()
     val playRandom = rememberQueueActions(viewModel::randomSongs)
@@ -173,6 +177,7 @@ fun HomePlaylistsScreen(
 
     HomePlaylistsContent(
         playlists = viewModel.playlists.collectAsLazyPagingItems(),
+        fuzzyPlaylists = fuzzyPlaylists,
         importing = importing,
         created = created,
         live = live,
@@ -183,6 +188,9 @@ fun HomePlaylistsScreen(
         onToggleOrigin = viewModel.filter::toggle,
         query = query,
         onQueryChange = viewModel.search::type,
+        fuzzy = fuzzy,
+        onFuzzyChange = viewModel.search::setFuzzy,
+        minChars = minChars,
         onToggleMonthly = viewModel::toggleMonthly,
         onOpen = onOpen,
         onRandom = {
@@ -345,6 +353,7 @@ private fun Resources.roughLength(length: Duration): String {
 @Composable
 private fun HomePlaylistsContent(
     playlists: LazyPagingItems<MediaItem>,
+    fuzzyPlaylists: List<MediaItem>?,
     importing: List<ImportingPlaylist>,
     created: List<CreatedPlaylist>,
     live: List<MediaItem>,
@@ -355,6 +364,9 @@ private fun HomePlaylistsContent(
     onToggleOrigin: (Origin) -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
+    fuzzy: Boolean,
+    onFuzzyChange: (Boolean) -> Unit,
+    minChars: Int,
     onToggleMonthly: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onRandom: () -> Unit,
@@ -382,12 +394,16 @@ private fun HomePlaylistsContent(
             FilterField(
                 text = query,
                 onTextChange = onQueryChange,
+                fuzzy = fuzzy,
+                onFuzzyChange = onFuzzyChange,
+                minChars = minChars,
                 hint = stringResource(Res.string.screen_playlists_hint_search),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         sheet = { onDismiss ->
-            val any = playlists.itemCount > 0 || live.isNotEmpty()
+            val any =
+                (fuzzyPlaylists?.isNotEmpty() ?: (playlists.itemCount > 0)) || live.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
@@ -456,8 +472,18 @@ private fun HomePlaylistsContent(
             items(created, key = { "created:${it.key}" }) {
                 PendingPlaylistItem(it.name, waitingForYouTube)
             }
-            items(count = playlists.itemCount, key = playlists.itemKey { it.mediaId }) { index ->
-                playlists[index]?.let { PlaylistItem(it, onClick = { onOpen(it) }) }
+            if (fuzzyPlaylists == null) {
+                items(
+                    count = playlists.itemCount,
+                    key = playlists.itemKey { it.mediaId }) { index ->
+                    playlists[index]?.let { PlaylistItem(it, onClick = { onOpen(it) }) }
+                }
+            } else {
+                items(fuzzyPlaylists, key = { it.mediaId }) {
+                    PlaylistItem(
+                        it,
+                        onClick = { onOpen(it) })
+                }
             }
             items(live, key = { it.liveKey }) {
                 PlaylistItem(it, onClick = { onOpen(it) })
@@ -471,6 +497,7 @@ private fun HomePlaylistsContent(
 private fun HomePlaylistsPreview() = PreviewTheme {
     HomePlaylistsContent(
         playlists = flowOf(PagingData.from(previewPlaylists())).collectAsLazyPagingItems(),
+        fuzzyPlaylists = null,
         importing = listOf(
             ImportingPlaylist(0, "Imported mix", ImportStep.SEARCHING, SearchCount(3, 12))
         ),
@@ -483,6 +510,9 @@ private fun HomePlaylistsPreview() = PreviewTheme {
         onToggleOrigin = {},
         query = "",
         onQueryChange = {},
+        fuzzy = true,
+        onFuzzyChange = {},
+        minChars = 3,
         onToggleMonthly = {},
         onOpen = {},
         onRandom = {},

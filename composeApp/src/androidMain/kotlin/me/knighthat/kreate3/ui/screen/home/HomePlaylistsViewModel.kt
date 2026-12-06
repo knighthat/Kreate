@@ -28,13 +28,16 @@ import androidx.paging.map
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -59,10 +62,12 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
 import me.knighthat.kreate3.source.livePlaylists
-import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.Tab
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
+import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
+import me.knighthat.kreate3.ui.screen.fuzzyFound
 
 /**
  * The playlists of the active user, then their playlists on the external sources. Pages are kept while the screen lives.
@@ -120,7 +125,19 @@ class HomePlaylistsViewModel(
      */
     val search = SearchText()
 
-    val playlists = combine(filter.choice, appliedMonthly, search.query, ::Triple)
+    private val searcher = ItemSearch.forItems()
+
+    private val createdSearcher =
+        ItemSearch<CreatedPlaylist>(listOf { it.name }) { playlist, query ->
+            playlist.name.contains(query, ignoreCase = true)
+        }
+
+    val playlists = combine(
+        filter.choice,
+        appliedMonthly,
+        search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
+        ::Triple
+    )
         .flatMapLatest { (picked, only, query) ->
             playlistRepository.all(
                 origins = picked.shown,
@@ -132,11 +149,29 @@ class HomePlaylistsViewModel(
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
 
+    /**
+     * The stored playlists a fuzzy search finds, best match first, all at once; `null` while the
+     * search isn't a fuzzy one, then [playlists] pages them.
+     */
+    val fuzzyPlaylists: StateFlow<List<MediaItem>?> =
+        combine(filter.choice, appliedMonthly, ::Pair)
+            .flatMapLatest { (picked, only) ->
+                search.request.fuzzyFound(searcher) {
+                    playlistRepository.observeList(
+                        origins = picked.shown,
+                        monthly = only,
+                        excluded = picked.excluded,
+                    ).map { list -> list.map { it.toMediaItem() } }
+                }
+            }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, WHILE_SHOWN, null)
+
     /** The playlists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
         // None of them is monthly
-        combine(filter.live, appliedMonthly, search.query) { list, only, query ->
-            if (only.keeps(false)) list.filter { it.matches(query) } else emptyList()
+        combine(filter.live, appliedMonthly, search.request) { list, only, request ->
+            if (only.keeps(false)) searcher.narrow(list, request) else emptyList()
         }.stateIn(viewModelScope, SharingStarted.Eagerly, filter.live.value)
 
     /**
@@ -154,12 +189,12 @@ class HomePlaylistsViewModel(
             createdPlaylists.waiting,
             filter.choice,
             appliedMonthly,
-            search.query,
-        ) { list, picked, only, query ->
+            search.request,
+        ) { list, picked, only, request ->
             if (!only.keeps(false) || !picked.keeps(Origin.YOUTUBE))
                 emptyList()
             else
-                list.filter { query.isEmpty() || it.name.contains(query, ignoreCase = true) }
+                createdSearcher.narrow(list, request)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
@@ -198,7 +233,11 @@ class HomePlaylistsViewModel(
     suspend fun random(): MediaItem? {
         val picked = filter.choice.value
         val only = appliedMonthly.value
-        val query = search.current
+        val request = search.currentRequest
+        // A fuzzy search is what fuzzyPlaylists and live hold
+        if (request.fuzzy)
+            return (fuzzyPlaylists.value.orEmpty() + live.value).randomOrNull()
+        val query = request.query
         val stored = playlistRepository.count(picked.shown, only, picked.excluded, query)
         return pickRandom(stored, live.value) {
             playlistRepository.random(picked.shown, only, picked.excluded, query)?.toMediaItem()

@@ -100,6 +100,18 @@ interface UserSongRepository {
         query: String = "",
     ): Flow<PagingData<UserSongView>>
 
+    /**
+     * The songs [liked] shows without a search, all at once. It follows changes in the database.
+     *
+     * @param origins only the songs from these, every liked song when empty
+     * @param excluded never the songs from these, even when in [origins]
+     */
+    fun observeLiked(
+        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.LIKED_AT, SortDirection.DESCENDING),
+        origins: Set<Origin> = emptySet(),
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<List<UserSongView>>
+
     /** The origins the liked songs are from. It follows changes in the database. */
     fun likedOrigins(): Flow<Set<Origin>>
 
@@ -226,6 +238,13 @@ interface UserSongRepository {
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): Flow<PagingData<DislikedSong>>
+
+    /** The songs [disliked] shows without a search, all at once. */
+    fun observeDisliked(
+        origins: Set<Origin>,
+        newestFirst: Boolean,
+        excluded: Set<Origin> = emptySet(),
+    ): Flow<List<DislikedSong>>
 
     /** The origins the disliked songs are from. It follows changes in the database. */
     fun dislikedOrigins(): Flow<Set<Origin>>

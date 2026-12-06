@@ -116,10 +116,20 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
 - `ui/component/Messages.kt` (`commonMain`) — snackbar messages: `LocalNotifier`,
   `LocalMessageHost`, `MessageHost`, `MessageSnackbar`, `ShowMessages` (details in `app-ui.md`).
 - `ui/screen/SearchText.kt` (`commonMain`) — what a screen's search bar holds, in its view model:
-  `text` for the bar, `query` (trimmed, distinct) for the list, `current`, `type`, `clear`.
+  `text` for the bar, `query` (trimmed, distinct) for the list, `current`, `type`, `clear`, the
+  bar's `fuzzy` toggle (starts as the General setting says, kept by the view model, `setFuzzy`) and
+  `request`
+  (`SearchRequest`: the query, empty while a fuzzy one is under the minimum characters).
+- `ui/screen/FuzzyIndex.kt` (`commonMain`) — `FuzzyIndex`: a list's searchable text read and folded
+  once (kmatch's `Fuzz.ratio`), `search(query, cutoff)`: items containing the whole text first, then
+  those where every typed word resembles a word of any field (score ≥ the cutoff), best first.
 - `ui/screen/SongFilters.kt` — `SongFilters` (the Disliked, Cached, Downloaded picks of a list of
-  songs, `next(SongTrait)`, `keeps`, `whileEditing`) and `narrowed` (a live list filtered and
-  searched, shown disliked songs marked); the Songs tab and the playlist pages.
+  songs, `next(SongTrait)`, `keeps`, `whileEditing`), `narrowed` (a live
+  list filtered and searched, shown disliked songs marked) and `keptBy` (a list read whole); the
+  Songs tab and the playlist pages.
+- `ui/screen/ItemSearch.kt` — `ItemSearch` (narrows a list by a `SearchRequest`, exactly or through
+  a cached `FuzzyIndex`), `ITEM_FUZZY_FIELDS`, `SONG_VIEW_FUZZY_FIELDS`, `fuzzyFound` (a fuzzy list
+  of a paged tab, `null` unless fuzzy).
 - `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`, `matches`: the
   in-memory search of live items, case ignored) and
   `SourceNames.kt`

@@ -62,17 +62,21 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_log_copy
 import me.knighthat.kreate3.composeapp.resources.setting_description_log_export
 import me.knighthat.kreate3.composeapp.resources.setting_description_log_keep
 import me.knighthat.kreate3.composeapp.resources.setting_description_log_rollover_size
+import me.knighthat.kreate3.composeapp.resources.setting_description_minimum_chars
+import me.knighthat.kreate3.composeapp.resources.setting_description_minimum_match
 import me.knighthat.kreate3.composeapp.resources.setting_description_notification_opens_player
 import me.knighthat.kreate3.composeapp.resources.setting_description_picture_in_picture
 import me.knighthat.kreate3.composeapp.resources.setting_description_picture_in_picture_text_size
 import me.knighthat.kreate3.composeapp.resources.setting_header_albums
 import me.knighthat.kreate3.composeapp.resources.setting_header_artists
+import me.knighthat.kreate3.composeapp.resources.setting_header_fuzzy_search
 import me.knighthat.kreate3.composeapp.resources.setting_header_library
 import me.knighthat.kreate3.composeapp.resources.setting_header_logging
 import me.knighthat.kreate3.composeapp.resources.setting_header_navigation
 import me.knighthat.kreate3.composeapp.resources.setting_header_picture_in_picture
 import me.knighthat.kreate3.composeapp.resources.setting_header_playlists
 import me.knighthat.kreate3.composeapp.resources.setting_header_privacy
+import me.knighthat.kreate3.composeapp.resources.setting_title_always_fuzzy_search
 import me.knighthat.kreate3.composeapp.resources.setting_title_confirm_exit
 import me.knighthat.kreate3.composeapp.resources.setting_title_crash_log_retention
 import me.knighthat.kreate3.composeapp.resources.setting_title_exit_on_back
@@ -84,6 +88,8 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_log_export
 import me.knighthat.kreate3.composeapp.resources.setting_title_log_keep
 import me.knighthat.kreate3.composeapp.resources.setting_title_log_level
 import me.knighthat.kreate3.composeapp.resources.setting_title_log_rollover_size
+import me.knighthat.kreate3.composeapp.resources.setting_title_minimum_chars
+import me.knighthat.kreate3.composeapp.resources.setting_title_minimum_match
 import me.knighthat.kreate3.composeapp.resources.setting_title_notification_opens_player
 import me.knighthat.kreate3.composeapp.resources.setting_title_page_button
 import me.knighthat.kreate3.composeapp.resources.setting_title_scan_interval
@@ -91,6 +97,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_screenshot_creden
 import me.knighthat.kreate3.composeapp.resources.setting_title_second_button
 import me.knighthat.kreate3.composeapp.resources.setting_title_text_size
 import me.knighthat.kreate3.composeapp.resources.status_off
+import me.knighthat.kreate3.composeapp.resources.unit_character
 import me.knighthat.kreate3.composeapp.resources.unit_file
 import me.knighthat.kreate3.constant.AutoUpdateMode
 import me.knighthat.kreate3.constant.LogLevel
@@ -162,6 +169,9 @@ fun GeneralSettingsScreen(
     val exitTimeout by Preferences.EXIT_CONFIRMATION_TIMEOUT.collectAsStateWithLifecycle()
     val notificationOpensPlayer by Preferences.NOTIFICATION_OPENS_PLAYER.collectAsStateWithLifecycle()
     val screenshotCredentials by Preferences.SCREENSHOT_CREDENTIALS.collectAsStateWithLifecycle()
+    val fuzzyAlways by Preferences.FUZZY_SEARCH_ALWAYS.collectAsStateWithLifecycle()
+    val fuzzyMinChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
+    val fuzzyCutoff by Preferences.FUZZY_SEARCH_CUTOFF.collectAsStateWithLifecycle()
     val albumPageAction by Preferences.ALBUM_PAGE_ACTION.collectAsStateWithLifecycle()
     val artistPageAction by Preferences.ARTIST_PAGE_ACTION.collectAsStateWithLifecycle()
     val playlistFirstButton by Preferences.PLAYLIST_FIRST_BUTTON.collectAsStateWithLifecycle()
@@ -226,6 +236,9 @@ fun GeneralSettingsScreen(
         exitTimeout = exitTimeout,
         notificationOpensPlayer = notificationOpensPlayer,
         screenshotCredentials = screenshotCredentials,
+        fuzzyAlways = fuzzyAlways,
+        fuzzyMinChars = fuzzyMinChars,
+        fuzzyCutoff = fuzzyCutoff,
         albumPageAction = albumPageAction,
         artistPageAction = artistPageAction,
         playlistFirstButton = playlistFirstButton,
@@ -274,6 +287,9 @@ private fun GeneralSettingsContent(
     exitTimeout: Int,
     notificationOpensPlayer: Boolean,
     screenshotCredentials: Boolean,
+    fuzzyAlways: Boolean,
+    fuzzyMinChars: Int,
+    fuzzyCutoff: Int,
     albumPageAction: QueueAction,
     artistPageAction: QueueAction,
     playlistFirstButton: PlaylistButton,
@@ -442,6 +458,28 @@ private fun GeneralSettingsContent(
             )
         }
 
+        SettingsSection(stringResource(Res.string.setting_header_fuzzy_search))
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_always_fuzzy_search),
+            checked = fuzzyAlways,
+            onCheckedChange = { Preferences.FUZZY_SEARCH_ALWAYS.update(it) },
+        )
+        CountSetting(
+            title = stringResource(Res.string.setting_title_minimum_chars),
+            value = fuzzyMinChars,
+            range = 1..10,
+            unit = { pluralStringResource(Res.plurals.unit_character, it) },
+            onSelect = { Preferences.FUZZY_SEARCH_MIN_CHARS.update(it) },
+            summary = stringResource(Res.string.setting_description_minimum_chars),
+        )
+        PercentSetting(
+            title = stringResource(Res.string.setting_title_minimum_match),
+            value = fuzzyCutoff,
+            range = 50..100,
+            onSelect = { Preferences.FUZZY_SEARCH_CUTOFF.update(it) },
+            summary = stringResource(Res.string.setting_description_minimum_match),
+        )
+
         SettingsSection(stringResource(Res.string.setting_header_privacy))
         SwitchSetting(
             title = stringResource(Res.string.setting_title_screenshot_credentials),
@@ -546,6 +584,9 @@ private fun GeneralSettingsPreview() = PreviewTheme {
         exitTimeout = 2,
         notificationOpensPlayer = true,
         screenshotCredentials = false,
+        fuzzyAlways = false,
+        fuzzyMinChars = 3,
+        fuzzyCutoff = 80,
         albumPageAction = QueueAction.PLAY,
         artistPageAction = QueueAction.SHUFFLE,
         playlistFirstButton = PlaylistButton.PLAY,

@@ -238,6 +238,22 @@ internal class UserSongRepositoryImpl(
     override suspend fun listDislikedIds(): Set<String> =
         userSongDao.listDislikedIds(scope.awaitId()).toSet()
 
+    override fun observeLiked(
+        order: SortOrder<UserSongSort>,
+        origins: Set<Origin>,
+        excluded: Set<Origin>,
+    ): Flow<List<UserSongView>> =
+        scope.observe(emptyList()) { userId ->
+            userSongDao.observeList(
+                query(
+                    userId,
+                    order.toOrderBy(),
+                    filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}",
+                    bind = {},
+                )
+            ).map { rows -> rows.map(UserSongViewEntity::toModel) }
+        }
+
     override fun clips(): Flow<Map<String, SongClip>?> =
         scope.observe<Map<String, SongClip>?>(null) { userId ->
             userSongDao.clips(userId)
@@ -271,6 +287,23 @@ internal class UserSongRepositoryImpl(
                     )
                 )
             }
+        }
+
+    override fun observeDisliked(
+        origins: Set<Origin>,
+        newestFirst: Boolean,
+        excluded: Set<Origin>,
+    ): Flow<List<DislikedSong>> =
+        scope.observe(emptyList()) { userId ->
+            userSongDao.observeDisliked(
+                RoomRawQuery(
+                    sql = """
+                        $DISLIKED ${librarySearch(origins, excluded, "")}
+                        ORDER BY disliked_at ${if (newestFirst) "DESC" else "ASC"}, song_id
+                    """.trimIndent(),
+                    onBindStatement = { it.bindText(1, userId) },
+                )
+            ).map { rows -> rows.map(DislikedSongRow::toModel) }
         }
 
     override fun dislikedOrigins(): Flow<Set<Origin>> =

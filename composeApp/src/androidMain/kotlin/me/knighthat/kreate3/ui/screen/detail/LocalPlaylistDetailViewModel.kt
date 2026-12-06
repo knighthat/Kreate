@@ -59,10 +59,12 @@ import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.navigation.LocalPlaylist
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
+import me.knighthat.kreate3.ui.screen.keptBy
 
 private const val TAG = "LocalPlaylistDetail"
 
@@ -134,7 +136,9 @@ class LocalPlaylistDetailViewModel(
 
     /**
      * What the search bar holds: [songs] are only the ones whose title, artists or album contain
-     * it, every song while blank. Emptied when the bar hides.
+     * it, or, while the bar's toggle is on fuzzy, match it roughly (then [storageSongs] holds
+     * them, best first); every song while blank. It stays when the bar hides, and is emptied when
+     * the songs are moved.
      */
     val search = SearchText()
 
@@ -156,13 +160,17 @@ class LocalPlaylistDetailViewModel(
 
     // What the songs are listed by, no chip applies while they are moved
     private val picks =
-        combine(reversed, search.query, _origins, _filters, _editMode) { reversed, query, origins,
-                                                                         filters, mode ->
+        combine(reversed, search.request, _origins, _filters, _editMode) { reversed, request,
+                                                                           origins, filters, mode ->
+            // A fuzzy search reads the whole playlist, see storageSongs
+            val query = if (request.fuzzy) "" else request.query
             if (mode == CoverEditMode.REORDER)
                 Picks(reversed, query, OriginChoice(), SongFilters())
             else
                 Picks(reversed, query, origins, filters)
         }
+
+    private val searcher = ItemSearch.forItems()
 
     /** The songs a page at a time, shown unless [storageSongs] holds a list. */
     val songs = picks
@@ -183,12 +191,17 @@ class LocalPlaylistDetailViewModel(
         .cachedIn(viewModelScope)
 
     /**
-     * The songs shown while the Cached or Downloaded chip isn't neutral, all at once; `null`
-     * while both are, and until they are read. As on the Songs tab, where a song is kept isn't in
-     * the database, so it can't be paged by it.
+     * The songs shown while the Cached or Downloaded chip isn't neutral or the search is a fuzzy
+     * one, all at once; `null` while neither is, and until they are read. As on the Songs tab,
+     * where a song is kept isn't in the database, so it can't be paged by it, and a fuzzy search
+     * ranks the whole playlist.
      */
     val storageSongs: StateFlow<List<MediaItem>?> =
-        picks.map { it.filters.readsStorage }
+        combine(
+            picks.map { it.filters.readsStorage },
+            search.request.map { it.fuzzy }) { storage, fuzzy ->
+            storage || fuzzy
+        }
             .distinctUntilChanged()
             .flatMapLatest { reads -> if (reads) pickByStorage() else flowOf(null) }
             .flowOn(Dispatchers.Default)
@@ -215,7 +228,10 @@ class LocalPlaylistDetailViewModel(
         val filters = if (moving) SongFilters() else _filters.value
         val origins = if (moving) OriginChoice() else _origins.value
         val storage = keptSongs.songs.value
-        return listed(reversed.value, search.current, origins, filters.disliked)
+        val request = search.currentRequest
+        // A fuzzy search is what storageSongs holds
+        if (request.fuzzy) storageSongs.value?.let { return it }
+        return listed(reversed.value, request.query, origins, filters.disliked)
             .filter { filters.keeps(it, storage) }
     }
 
@@ -225,11 +241,9 @@ class LocalPlaylistDetailViewModel(
     /** Changes what the menu's chips besides the sources pick, at once. */
     fun filter(transform: (SongFilters) -> SongFilters) = _filters.update(transform)
 
-    /** Shows or hides the search bar, see [searching]; hiding it shows every song again. */
+    /** Shows or hides the search bar, see [searching]; the search stays, hidden or not. */
     fun toggleSearching() {
-        val on = !_searching.value
-        _searching.value = on
-        if (!on) search.clear()
+        _searching.value = !_searching.value
     }
 
     /**
@@ -283,8 +297,9 @@ class LocalPlaylistDetailViewModel(
             // Turned into items once, not on every change of what is kept
             .map { songs -> songs.mapNotNull { it.toMediaItem() } }
 
-        return combine(listed, picks, keptSongs.songs) { songs, picks, storage ->
-            songs.filter { picks.filters.keeps(it, storage) }
+        return combine(listed, picks, keptSongs.songs, search.request) { songs, picks, storage,
+                                                                         request ->
+            songs.keptBy(picks.filters, storage, request, searcher)
         }
     }
 
@@ -294,7 +309,10 @@ class LocalPlaylistDetailViewModel(
      */
     fun edit(mode: CoverEditMode) {
         if (mode == _editMode.value) return
-        if (mode == CoverEditMode.REORDER && _searching.value) toggleSearching()
+        if (mode == CoverEditMode.REORDER) {
+            _searching.value = false
+            search.clear()
+        }
         _editMode.value = mode
         arranging?.cancel()
         _arranged.value = null

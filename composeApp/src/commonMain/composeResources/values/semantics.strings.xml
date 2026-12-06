@@ -35,6 +35,8 @@
     <string name="semantic_clear_the_queue">Clear the queue</string>
     <!-- Button at the end of a search bar that empties what the user typed -->
     <string name="semantic_clear_the_search">Clear the search</string>
+    <string name="semantic_fuzzy_search">Fuzzy search</string>
+    <string name="semantic_exact_search">Exact search</string>
     <string name="semantic_loading_more_songs">Loading more songs</string>
     <string name="semantic_config">Config</string>
     <string name="semantic_copy_the_lyrics">Copy the lyrics</string>

@@ -51,6 +51,8 @@ import me.knighthat.kreate3.ui.component.matches
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.storageUse
 import me.knighthat.kreate3.ui.component.toMediaItem
+import me.knighthat.kreate3.ui.screen.ITEM_FUZZY_FIELDS
+import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.getString
@@ -99,9 +101,14 @@ class DownloadedViewModel(
 
     /**
      * What the search bar holds: the page shows only the songs whose title, artists or album
-     * contain it, every download while blank.
+     * contain it, or, while the bar's toggle is on fuzzy, match it roughly, best first; every
+     * download while blank.
      */
     val search = SearchText()
+
+    private val searcher = ItemSearch<DownloadedRow>(
+        ITEM_FUZZY_FIELDS.map { field -> { row: DownloadedRow -> field(row.item) } },
+    ) { row, query -> row.item.matches(query) }
 
     /** Whether the downloads show by the user's dislike, left out at first like on every list. */
     val disliked: StateFlow<Requirement> = _disliked.asStateFlow()
@@ -127,12 +134,11 @@ class DownloadedViewModel(
             downloaded,
             _origins,
             _disliked,
-            search.query,
-        ) { rows, picked, disliked, query ->
-            rows?.filter {
-                picked.keeps(it.item.origin) &&
-                        disliked.keeps(it.disliked) &&
-                        it.item.matches(query)
+            search.request,
+        ) { rows, picked, disliked, request ->
+            // The index is of every download, the origins and dislikes keep some of the matches
+            rows?.let { searcher.narrow(it, request) }?.filter {
+                picked.keeps(it.item.origin) && disliked.keeps(it.disliked)
             }
         }.flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, WHILE_SHOWN, null)
