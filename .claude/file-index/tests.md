@@ -27,7 +27,7 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `SourceToggleTest`, ui/screen/search/`SearchViewModelTest`,
   ui/screen/home/`OriginChoiceTest`, ui/screen/`SongFiltersTest`, ui/screen/`FuzzyIndexTest`,
   `SearchTextTest`, `ItemSearchTest`, ui/screen/account/
-  `HistoryBucketsTest`,
+  `HistoryBucketsTest`, `DownloadedOrderTest`,
   `TimeTicksTest`,
   `UndislikedMessageTest`,
   `UnlikedMessageTest`

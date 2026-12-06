@@ -56,12 +56,15 @@ import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_undislike
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_disliked_at
 import me.knighthat.kreate3.composeapp.resources.dialog_title_undislike_all
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_undislike
 import me.knighthat.kreate3.composeapp.resources.screen_disliked_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_home_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_title_disliked
 import me.knighthat.kreate3.composeapp.resources.semantic_undislike_displayed_songs
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -69,11 +72,14 @@ import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
-import me.knighthat.kreate3.ui.component.SortOrderButton
+import me.knighthat.kreate3.ui.component.SortSheet
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
@@ -101,7 +107,8 @@ fun DislikedScreen(
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
     val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
-    val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
+    val sort by viewModel.order.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.order.reversed.collectAsStateWithLifecycle()
 
     val playback = koinInject<PlaybackController>()
     val notifier = LocalNotifier.current
@@ -112,7 +119,9 @@ fun DislikedScreen(
         songs = viewModel.songs.collectAsLazyPagingItems(),
         choices = choices,
         selected = selected,
-        newestFirst = newestFirst,
+        sort = sort,
+        reversed = reversed,
+        onSortChange = viewModel.order::pick,
         onBack = onBack,
         onToggleOrigin = viewModel::toggleOrigin,
         query = query,
@@ -120,7 +129,7 @@ fun DislikedScreen(
         fuzzy = fuzzy,
         onFuzzyChange = viewModel.search::setFuzzy,
         minChars = minChars,
-        onToggleOrder = viewModel::toggleOrder,
+        onToggleOrder = viewModel.order::toggle,
         onPlay = { row ->
             scope.launch {
                 withContext(Dispatchers.Default) {
@@ -134,12 +143,19 @@ fun DislikedScreen(
     )
 }
 
+/** The fields of the page's sheet: the time of the dislike, and what a song has of its own. */
+private val DISLIKED_SORTS =
+    PlaylistSongSort.entries - PlaylistSongSort.POSITION - PlaylistSongSort.TOTAL_PLAY_TIME -
+            PlaylistSongSort.RELATIVE_PLAY_TIME
+
 @Composable
 private fun DislikedContent(
     songs: LazyPagingItems<DislikedRow>,
     choices: List<Origin>,
     selected: OriginChoice,
-    newestFirst: Boolean,
+    sort: List<PlaylistSongSort>,
+    reversed: Boolean,
+    onSortChange: (List<PlaylistSongSort>) -> Unit,
     onBack: () -> Unit,
     onToggleOrigin: (Origin) -> Unit,
     query: String,
@@ -168,6 +184,7 @@ private fun DislikedContent(
     }
     var confirmUndislike by rememberSaveable { mutableStateOf(false) }
     var configuring by rememberSaveable { mutableStateOf(false) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
 
     if (confirmUndislike)
         UndislikeAllDialog(
@@ -185,7 +202,13 @@ private fun DislikedContent(
         modifier = modifier,
         contentPadding = contentPadding,
         actions = {
-            SortOrderButton(newestFirst, onToggleOrder)
+            ListOrderButton(
+                reversed = reversed,
+                onClick = onToggleOrder,
+                onLongClick = { sorting = true },
+                loading = sort.any { it.readsHistory } &&
+                        songs.loadState.refresh is LoadState.Loading,
+            )
             ConfigButton({ configuring = true })
         },
     ) { padding ->
@@ -246,6 +269,17 @@ private fun DislikedContent(
         }
     }
 
+    if (sorting)
+        SortSheet(
+            choices = DISLIKED_SORTS,
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = { if (it == PlaylistSongSort.LIKED_AT) Res.string.constant_playlist_song_sort_disliked_at else it.labelRes },
+            icon = { if (it == PlaylistSongSort.LIKED_AT) R.drawable.thumb_down_outline else it.icon },
+            hint = Res.string.screen_home_hint_sort,
+        )
+
     if (configuring)
         ConfigSheet(
             onDismiss = { configuring = false },
@@ -299,7 +333,9 @@ private fun DislikedSample() {
         songs = flowOf(PagingData.from(rows)).collectAsLazyPagingItems(),
         choices = listOf(Origin.LOCAL, Origin.YOUTUBE),
         selected = OriginChoice(shown = setOf(Origin.LOCAL)),
-        newestFirst = true,
+        sort = listOf(PlaylistSongSort.LIKED_AT),
+        reversed = true,
+        onSortChange = {},
         onBack = {},
         onToggleOrigin = {},
         query = "",

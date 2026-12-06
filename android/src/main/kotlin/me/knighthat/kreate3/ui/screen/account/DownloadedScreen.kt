@@ -50,6 +50,7 @@ import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.dialog_title_delete_all_downloads
 import me.knighthat.kreate3.composeapp.resources.menu_delete_all
 import me.knighthat.kreate3.composeapp.resources.screen_downloaded_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_home_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_title_downloaded
 import me.knighthat.kreate3.composeapp.resources.section_header_in_progress
 import me.knighthat.kreate3.constant.QueueAction
@@ -64,14 +65,17 @@ import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SectionTitle
 import me.knighthat.kreate3.ui.component.SongItem
-import me.knighthat.kreate3.ui.component.SortOrderButton
+import me.knighthat.kreate3.ui.component.SortSheet
 import me.knighthat.kreate3.ui.component.StorageUsage
 import me.knighthat.kreate3.ui.component.StorageUse
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewItem
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
@@ -103,7 +107,8 @@ fun DownloadedScreen(
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
     val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
-    val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.reversed.collectAsStateWithLifecycle()
     val disliked by viewModel.disliked.collectAsStateWithLifecycle()
     val hiddenByDisliked by viewModel.hiddenByDisliked.collectAsStateWithLifecycle()
     val storage by viewModel.storage.collectAsStateWithLifecycle()
@@ -117,7 +122,9 @@ fun DownloadedScreen(
         songs = songs,
         choices = choices,
         selected = selected,
-        newestFirst = newestFirst,
+        sort = sort,
+        reversed = reversed,
+        onSortChange = viewModel::pickSort,
         disliked = disliked,
         hiddenByDisliked = hiddenByDisliked,
         storage = storage,
@@ -147,7 +154,9 @@ private fun DownloadedContent(
     songs: List<DownloadedRow>?,
     choices: List<Origin>,
     selected: OriginChoice,
-    newestFirst: Boolean,
+    sort: List<DownloadedSort>,
+    reversed: Boolean,
+    onSortChange: (List<DownloadedSort>) -> Unit,
     disliked: Requirement,
     hiddenByDisliked: Boolean,
     storage: StorageUse?,
@@ -175,7 +184,7 @@ private fun DownloadedContent(
     val listState = rememberLazyListState()
 
     // Another order or filter starts at the top, coming back to the page keeps the place
-    val shownFilter = "$newestFirst $selected $disliked ${query.trim()}"
+    val shownFilter = "$sort $reversed $selected $disliked ${query.trim()}"
     var shownQuery by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(shownFilter) {
         if (shownQuery != null && shownQuery != shownFilter) listState.scrollToItem(0)
@@ -183,6 +192,7 @@ private fun DownloadedContent(
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var configuring by rememberSaveable { mutableStateOf(false) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
 
     if (confirmDelete)
         DeleteAllDownloadsDialog(
@@ -200,7 +210,7 @@ private fun DownloadedContent(
         modifier = modifier,
         contentPadding = contentPadding,
         actions = {
-            SortOrderButton(newestFirst, onToggleOrder)
+            ListOrderButton(reversed, onToggleOrder, onLongClick = { sorting = true })
             if (songs != null) ConfigButton({ configuring = true })
         },
     ) { padding ->
@@ -279,6 +289,17 @@ private fun DownloadedContent(
             }
         }
     }
+
+    if (sorting)
+        SortSheet(
+            choices = DownloadedSort.entries,
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = DownloadedSort::labelRes,
+            icon = DownloadedSort::icon,
+            hint = Res.string.screen_home_hint_sort,
+        )
 
     if (configuring)
         DownloadedSheet(
@@ -443,7 +464,9 @@ private fun DownloadedSample(storage: StorageUse) {
         songs = rows,
         choices = listOf(Origin.OPEN_SUBSONIC, Origin.YOUTUBE),
         selected = OriginChoice(),
-        newestFirst = true,
+        sort = listOf(DownloadedSort.DOWNLOADED_AT),
+        reversed = true,
+        onSortChange = {},
         disliked = Requirement.NEUTRAL,
         hiddenByDisliked = false,
         storage = storage,

@@ -47,8 +47,9 @@ ui/screen/
   `AccountScreen.kt` (the profile button's page: rows open History, Statistics, Liked,
   Disliked,
   Downloaded, and Switch profile starts `ProfilesActivity`). `DownloadedScreen.kt` +
-  `DownloadedViewModel.kt` (the active user's whole downloads from `UserSongRepository.downloaded`
-  kept to `DownloadsOverview.files`, row `trailing` = size · quality; storage header =
+  `DownloadedViewModel.kt` (the active user's whole downloads from `UserSongRepository.downloaded`,
+  sorted by `DownloadedSort` (`DownloadedOrder.kt`), kept to `DownloadsOverview.files`, row
+  `trailing` = size · quality; storage header =
   `StorageUsage`
   of this user's and all users' bytes against `MEDIA3_DOWNLOAD_SIZE`; In progress section shows the
   running downloads and the next in line (else the first one), its See more opens the rest; the
@@ -68,8 +69,10 @@ ui/screen/
   color), tap pauses/resumes/retries, only Cancel at the end, no badges here; waiting-for line;
   `UnfinishedItem`, `WaitingLine`, `unfinishedActions` are shared with Downloaded, whose view model
   extends this one; flows stop 5 s after the screen, `WHILE_SHOWN`).
-  `LikedScreen.kt` + `LikedViewModel.kt` (paged `UserSongRepository.liked` by `liked_at`, trailing
-  time, newest/oldest button, tap plays the song alone; the bar's
+  `LikedScreen.kt` + `LikedViewModel.kt` (paged `UserSongRepository.liked`, sorted by
+  `SongListOrder`, trailing
+  time, `ListOrderButton` (tap turns the order around, long press opens `SortSheet`), tap plays the
+  song alone; the bar's
   `ConfigButton` opens a sheet with Unlike (all shown) and source chips (`sheetFilters`); a
   `FilterField`
   under the bar (where the chips were, hidden while nothing is liked) narrows the list, Unlike all
@@ -79,7 +82,8 @@ ui/screen/
   `SongReactions.kt` (`reactToSong`, shared with Disliked). `relativeTime` and
   `removedReactionMessage` live in `DislikedViewModel.kt`.
   `DislikedScreen.kt` + `DislikedViewModel.kt` (paged
-  `UserSongRepository.disliked`, each row's `trailing` says how long ago it was disliked; a
+  `UserSongRepository.disliked` sorted like Liked, each row's `trailing` says how long ago it was
+  disliked; a
   `FilterField` under the bar like Liked's (`search`, also for Undislike all); the bar's
   `ConfigButton` opens a `ConfigSheet` with source chips (only sources with dislikes) and
   Undislike (all shown; confirm dialog, only what's shown while filtered, one song at a time, then

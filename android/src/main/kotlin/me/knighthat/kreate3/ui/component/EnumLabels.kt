@@ -42,6 +42,8 @@ import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_normal
 import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_all
 import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_off
 import me.knighthat.kreate3.composeapp.resources.constant_default_repeat_one
+import me.knighthat.kreate3.composeapp.resources.constant_downloaded_sort_downloaded_at
+import me.knighthat.kreate3.composeapp.resources.constant_downloaded_sort_size
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_skip
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_stop
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
@@ -106,6 +108,7 @@ import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
+import me.knighthat.kreate3.ui.screen.account.DownloadedSort
 import me.knighthat.kreate3.ui.screen.account.HistoryRangePreset
 import me.knighthat.kreate3.ui.screen.account.StatisticsPeriod
 import org.jetbrains.compose.resources.StringResource
@@ -176,6 +179,18 @@ fun themeModeLabels(): (ThemeMode) -> String {
     }
     return { labels.getValue(it) }
 }
+
+/** The name of a field the Downloaded page sorts by. */
+val DownloadedSort.labelRes: StringResource
+    get() = when (this) {
+        DownloadedSort.DOWNLOADED_AT -> Res.string.constant_downloaded_sort_downloaded_at
+        DownloadedSort.NAME -> Res.string.constant_playlist_song_sort_name
+        DownloadedSort.ARTISTS -> Res.string.constant_playlist_song_sort_artists
+        DownloadedSort.ALBUM -> Res.string.constant_playlist_song_sort_album
+        DownloadedSort.DURATION -> Res.string.constant_playlist_song_sort_duration
+        DownloadedSort.ORIGIN -> Res.string.constant_playlist_song_sort_origin
+        DownloadedSort.SIZE -> Res.string.constant_downloaded_sort_size
+    }
 
 val PlaylistSongSort.labelRes: StringResource
     get() = when (this) {

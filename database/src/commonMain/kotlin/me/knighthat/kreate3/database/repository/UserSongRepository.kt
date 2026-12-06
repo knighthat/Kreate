@@ -28,7 +28,6 @@ import me.knighthat.kreate3.database.model.Song
 import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.database.model.UserSong
 import me.knighthat.kreate3.database.model.UserSongView
-import me.knighthat.kreate3.database.paging.SortDirection
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserSongSort
 import me.knighthat.kreate3.model.Origin
@@ -95,14 +94,19 @@ interface UserSongRepository {
     ): Flow<List<UserSongView>>
 
     /**
-     * Songs the user liked, a page at a time. Newest like first unless [order] says otherwise.
+     * Songs the user liked, a page at a time. Newest like first unless [sortedBy] says otherwise.
      *
+     * @param sortedBy what the songs are sorted by, the first before the second and so on, then
+     * by title; the time of the like alone by default. The play time fields read the play
+     * history, and the page then also follows its changes
+     * @param reversed the order from its end, newest like first by default
      * @param origins only the songs from these, every liked song when empty
      * @param excluded never the songs from these, even when in [origins]
      * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     fun liked(
-        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.LIKED_AT, SortDirection.DESCENDING),
+        sortedBy: List<PlaylistSongSort> = listOf(PlaylistSongSort.LIKED_AT),
+        reversed: Boolean = true,
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
         query: String = "",
@@ -115,7 +119,8 @@ interface UserSongRepository {
      * @param excluded never the songs from these, even when in [origins]
      */
     fun observeLiked(
-        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.LIKED_AT, SortDirection.DESCENDING),
+        sortedBy: List<PlaylistSongSort> = listOf(PlaylistSongSort.LIKED_AT),
+        reversed: Boolean = true,
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
     ): Flow<List<UserSongView>>
@@ -238,15 +243,20 @@ interface UserSongRepository {
 
     /**
      * The songs the user disliked, a page at a time, most recently disliked first unless
-     * [newestFirst] is false. It follows changes in the database.
+     * [sortedBy] says otherwise. It follows changes in the database.
      *
      * @param origins only the songs from these, every song when empty
+     * @param sortedBy what the songs are sorted by, the first before the second and so on, then
+     * by title; [PlaylistSongSort.LIKED_AT] is the time of the dislike here. The play time
+     * fields are not read, they count for nothing
+     * @param reversed the order from its end, most recently disliked first by default
      * @param excluded never the songs from these, even when in [origins]
      * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     fun disliked(
         origins: Set<Origin>,
-        newestFirst: Boolean,
+        sortedBy: List<PlaylistSongSort> = listOf(PlaylistSongSort.LIKED_AT),
+        reversed: Boolean = true,
         excluded: Set<Origin> = emptySet(),
         query: String = "",
     ): Flow<PagingData<DislikedSong>>
@@ -254,7 +264,8 @@ interface UserSongRepository {
     /** The songs [disliked] shows without a search, all at once. */
     fun observeDisliked(
         origins: Set<Origin>,
-        newestFirst: Boolean,
+        sortedBy: List<PlaylistSongSort> = listOf(PlaylistSongSort.LIKED_AT),
+        reversed: Boolean = true,
         excluded: Set<Origin> = emptySet(),
     ): Flow<List<DislikedSong>>
 

@@ -71,6 +71,9 @@
     <string name="constant_playlist_song_sort_explicit">Explicit</string>
     <string name="constant_playlist_song_sort_origin">Source</string>
     <string name="constant_playlist_song_sort_liked_at">Date liked</string>
+    <string name="constant_playlist_song_sort_disliked_at">Date disliked</string>
+    <string name="constant_downloaded_sort_downloaded_at">Date downloaded</string>
+    <string name="constant_downloaded_sort_size">File size</string>
     <string name="constant_playlist_song_sort_total_play_time">Total play time</string>
     <string name="constant_playlist_song_sort_relative_play_time">Relative play time</string>
     <string name="constant_album_list_sort_name">Title</string>

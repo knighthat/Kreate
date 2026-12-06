@@ -69,6 +69,7 @@ import me.knighthat.kreate3.model.AlbumListSort
 import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.model.PlaylistSongSort
+import me.knighthat.kreate3.ui.screen.account.DownloadedSort
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -326,6 +327,18 @@ val PlaylistSongSort.icon: Int
         PlaylistSongSort.LIKED_AT -> R.drawable.thumb_up_outline
         PlaylistSongSort.TOTAL_PLAY_TIME -> R.drawable.hourglass_empty
         PlaylistSongSort.RELATIVE_PLAY_TIME -> R.drawable.replay
+    }
+
+@get:DrawableRes
+val DownloadedSort.icon: Int
+    get() = when (this) {
+        DownloadedSort.DOWNLOADED_AT -> R.drawable.download
+        DownloadedSort.NAME -> R.drawable.music_note
+        DownloadedSort.ARTISTS -> R.drawable.person
+        DownloadedSort.ALBUM -> R.drawable.album
+        DownloadedSort.DURATION -> R.drawable.av_timer
+        DownloadedSort.ORIGIN -> R.drawable.cloud
+        DownloadedSort.SIZE -> R.drawable.sd
     }
 
 @get:DrawableRes

@@ -94,12 +94,14 @@ class DislikedViewModel(
     private val scope: CoroutineScope,
 ) : ViewModel() {
 
-    private val _newestFirst = MutableStateFlow(true)
     private val _origins = MutableStateFlow(OriginChoice())
     private var queries = 0
 
-    /** Whether the most recently disliked song comes first. */
-    val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
+    /**
+     * What the songs are sorted by, the time of the dislike at first, and which way. The play time
+     * fields are not offered, the page doesn't read them.
+     */
+    val order = SongListOrder()
 
     /** The origins shown and left out. */
     val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
@@ -127,12 +129,13 @@ class DislikedViewModel(
      * at a time. A fuzzy search ranks them all, best match first, and shows them as one page.
      */
     val songs: Flow<PagingData<DislikedRow>> =
-        combine(_origins, _newestFirst, search.request, ::Triple)
-            .flatMapLatest { (picked, newestFirst, request) ->
+        combine(_origins, order.both, search.request, ::Triple)
+            .flatMapLatest { (picked, order, request) ->
                 val query = ++queries
+                val (sort, reversed) = order
                 if (request.fuzzy)
                     return@flatMapLatest songRepository
-                        .observeDisliked(picked.shown, newestFirst, picked.excluded)
+                        .observeDisliked(picked.shown, sort, reversed, picked.excluded)
                         .map { songs ->
                             val now = System.currentTimeMillis()
                             val rows = songs.mapNotNull { it.toRow(query, now) }
@@ -142,7 +145,8 @@ class DislikedViewModel(
                 val text = request.query
                 songRepository.disliked(
                     picked.shown,
-                    newestFirst,
+                    sort,
+                    reversed,
                     picked.excluded,
                     text,
                 ).map { page ->
@@ -150,10 +154,6 @@ class DislikedViewModel(
                     page.flatMap { listOfNotNull(it.toRow(query, now)) }
                 }
             }.cachedIn(viewModelScope)
-
-    fun toggleOrder() {
-        _newestFirst.value = !_newestFirst.value
-    }
 
     /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
     fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }

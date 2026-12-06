@@ -59,10 +59,12 @@ import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_unlike
 import me.knighthat.kreate3.composeapp.resources.dialog_title_unlike_all
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_unlike
+import me.knighthat.kreate3.composeapp.resources.screen_home_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_liked_hint_search
 import me.knighthat.kreate3.composeapp.resources.screen_title_liked
 import me.knighthat.kreate3.composeapp.resources.semantic_unlike_displayed_songs
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -70,11 +72,14 @@ import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
-import me.knighthat.kreate3.ui.component.SortOrderButton
+import me.knighthat.kreate3.ui.component.SortSheet
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.playTapped
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.sourceRes
@@ -103,7 +108,8 @@ fun LikedScreen(
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
     val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
-    val newestFirst by viewModel.newestFirst.collectAsStateWithLifecycle()
+    val sort by viewModel.order.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.order.reversed.collectAsStateWithLifecycle()
     val affected by viewModel.affectedOrigins.collectAsStateWithLifecycle()
 
     val playback = koinInject<PlaybackController>()
@@ -116,7 +122,9 @@ fun LikedScreen(
         choices = choices,
         selected = selected,
         affected = affected,
-        newestFirst = newestFirst,
+        sort = sort,
+        reversed = reversed,
+        onSortChange = viewModel.order::pick,
         onBack = onBack,
         onToggleOrigin = viewModel::toggleOrigin,
         query = query,
@@ -124,7 +132,7 @@ fun LikedScreen(
         fuzzy = fuzzy,
         onFuzzyChange = viewModel.search::setFuzzy,
         minChars = minChars,
-        onToggleOrder = viewModel::toggleOrder,
+        onToggleOrder = viewModel.order::toggle,
         onPlay = { row ->
             scope.launch {
                 withContext(Dispatchers.Default) {
@@ -138,13 +146,17 @@ fun LikedScreen(
     )
 }
 
+private val LIKED_SORTS = PlaylistSongSort.entries - PlaylistSongSort.POSITION
+
 @Composable
 private fun LikedContent(
     songs: LazyPagingItems<LikedRow>,
     choices: List<Origin>,
     selected: OriginChoice,
     affected: Set<Origin>,
-    newestFirst: Boolean,
+    sort: List<PlaylistSongSort>,
+    reversed: Boolean,
+    onSortChange: (List<PlaylistSongSort>) -> Unit,
     onBack: () -> Unit,
     onToggleOrigin: (Origin) -> Unit,
     query: String,
@@ -173,6 +185,7 @@ private fun LikedContent(
     }
     var confirmUnlike by rememberSaveable { mutableStateOf(false) }
     var configuring by rememberSaveable { mutableStateOf(false) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
 
     if (confirmUnlike)
         UnlikeAllDialog(
@@ -191,7 +204,13 @@ private fun LikedContent(
         modifier = modifier,
         contentPadding = contentPadding,
         actions = {
-            SortOrderButton(newestFirst, onToggleOrder)
+            ListOrderButton(
+                reversed = reversed,
+                onClick = onToggleOrder,
+                onLongClick = { sorting = true },
+                loading = sort.any { it.readsHistory } &&
+                        songs.loadState.refresh is LoadState.Loading,
+            )
             ConfigButton({ configuring = true })
         },
     ) { padding ->
@@ -249,6 +268,17 @@ private fun LikedContent(
             }
         }
     }
+
+    if (sorting)
+        SortSheet(
+            choices = LIKED_SORTS,
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = PlaylistSongSort::labelRes,
+            icon = PlaylistSongSort::icon,
+            hint = Res.string.screen_home_hint_sort,
+        )
 
     if (configuring)
         ConfigSheet(
@@ -322,7 +352,9 @@ private fun LikedSample() {
         choices = listOf(Origin.LOCAL, Origin.YOUTUBE),
         selected = OriginChoice(shown = setOf(Origin.LOCAL)),
         affected = setOf(Origin.LOCAL),
-        newestFirst = true,
+        sort = listOf(PlaylistSongSort.LIKED_AT),
+        reversed = true,
+        onSortChange = {},
         onBack = {},
         onToggleOrigin = {},
         query = "",

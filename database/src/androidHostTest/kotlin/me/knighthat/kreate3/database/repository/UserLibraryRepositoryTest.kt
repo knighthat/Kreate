@@ -410,14 +410,14 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
 
         assertEquals(
             listOf("new", "old"),
-            songs.disliked(emptySet(), newestFirst = true).asList().map { it.song.songId },
+            songs.disliked(emptySet(), reversed = true).asList().map { it.song.songId },
         )
-        val oldestFirst = songs.disliked(emptySet(), newestFirst = false).asList()
+        val oldestFirst = songs.disliked(emptySet(), reversed = false).asList()
         assertEquals(listOf("old", "new"), oldestFirst.map { it.song.songId })
         assertEquals(Instant.fromEpochMilliseconds(3_000), oldestFirst.last().dislikedAt)
         assertEquals(
             listOf("new"),
-            songs.disliked(setOf(Origin.YOUTUBE), newestFirst = true).asList()
+            songs.disliked(setOf(Origin.YOUTUBE), reversed = true).asList()
                 .map { it.song.songId },
         )
         assertEquals(listOf("old"), songs.listDisliked(setOf(Origin.LOCAL)).map { it.songId })
@@ -425,6 +425,40 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertEquals(listOf("liked"), songs.liked().asList().map { it.songId })
         // The liked song's origin has no dislike
         assertEquals(setOf(Origin.LOCAL, Origin.YOUTUBE), songs.dislikedOrigins().first())
+    }
+
+    @Test
+    fun likedAndDislikedSongsSortByTheFieldsPicked() = runBlocking {
+        listOf("a", "b", "c").forEach { addSong(it) }
+        librarySong("b", likedAt = Instant.fromEpochMilliseconds(1_000), name = "Zed")
+        librarySong("c", likedAt = Instant.fromEpochMilliseconds(2_000), name = "Amy")
+        librarySong("a", likedAt = Instant.fromEpochMilliseconds(3_000), name = "Max")
+        suspend fun liked(sort: PlaylistSongSort, reversed: Boolean) = listOf(
+            songs.liked(listOf(sort), reversed).asList().map { it.songId },
+            songs.observeLiked(listOf(sort), reversed).first().map { it.songId },
+        )
+        assertEquals(List(2) { listOf("c", "a", "b") }, liked(PlaylistSongSort.NAME, false))
+        assertEquals(List(2) { listOf("b", "a", "c") }, liked(PlaylistSongSort.NAME, true))
+        assertEquals(List(2) { listOf("a", "c", "b") }, liked(PlaylistSongSort.LIKED_AT, true))
+        // Play time reads the history, nobody played anything: every song ties, by title
+        assertEquals(
+            List(2) { listOf("c", "a", "b") },
+            liked(PlaylistSongSort.TOTAL_PLAY_TIME, false),
+        )
+
+        librarySong("a", likedAt = Instant.fromEpochMilliseconds(-3_000), name = "Max")
+        librarySong("b", likedAt = Instant.fromEpochMilliseconds(-2_000), name = "Zed")
+        librarySong("c", likedAt = Instant.fromEpochMilliseconds(-1_000), name = "Amy")
+        fun disliked(sort: PlaylistSongSort, reversed: Boolean) = runBlocking {
+            listOf(
+                songs.disliked(emptySet(), listOf(sort), reversed).asList().map { it.song.songId },
+                songs.observeDisliked(emptySet(), listOf(sort), reversed).first()
+                    .map { it.song.songId },
+            )
+        }
+        assertEquals(List(2) { listOf("a", "b", "c") }, disliked(PlaylistSongSort.LIKED_AT, true))
+        assertEquals(List(2) { listOf("c", "b", "a") }, disliked(PlaylistSongSort.LIKED_AT, false))
+        assertEquals(List(2) { listOf("c", "a", "b") }, disliked(PlaylistSongSort.NAME, false))
     }
 
     @Test
@@ -436,7 +470,7 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertTrue(songs.all().asList().isEmpty())
         assertEquals(
             listOf("s1"),
-            songs.disliked(emptySet(), newestFirst = true).asList().map { it.song.songId },
+            songs.disliked(emptySet(), reversed = true).asList().map { it.song.songId },
         )
     }
 
@@ -512,7 +546,7 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         )
         assertEquals(
             listOf("reddish"),
-            songs.disliked(emptySet(), newestFirst = true, query = "red").asList()
+            songs.disliked(emptySet(), query = "red").asList()
                 .map { it.song.songId },
         )
         assertEquals(

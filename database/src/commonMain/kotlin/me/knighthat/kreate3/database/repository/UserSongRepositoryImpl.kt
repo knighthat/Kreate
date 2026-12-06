@@ -137,14 +137,19 @@ internal class UserSongRepositoryImpl(
 
     // A like is a time, a dislike is negative
     override fun liked(
-        order: SortOrder<UserSongSort>,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         query: String,
     ): Flow<PagingData<UserSongView>> =
         paged(
-            order.toOrderBy(),
+            libraryOrder(sortedBy, reversed),
             filter = withSearch("AND liked_at >= 0 ${originFilter(origins, excluded)}", query),
+            tables = if (sortedBy.any { it.readsHistory })
+                arrayOf("user_song_view", "playback_history")
+            else
+                arrayOf("user_song_view"),
         ) { it.bindSearch(query) }
 
     override fun likedOrigins(): Flow<Set<Origin>> =
@@ -259,19 +264,23 @@ internal class UserSongRepositoryImpl(
         userSongDao.listDislikedIds(scope.awaitId()).toSet()
 
     override fun observeLiked(
-        order: SortOrder<UserSongSort>,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         excluded: Set<Origin>,
     ): Flow<List<UserSongView>> =
         scope.observe(emptyList()) { userId ->
-            userSongDao.observeList(
-                query(
-                    userId,
-                    order.toOrderBy(),
-                    filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}",
-                    bind = {},
-                )
-            ).map { rows -> rows.map(UserSongViewEntity::toModel) }
+            val raw = query(
+                userId,
+                libraryOrder(sortedBy, reversed),
+                filter = "AND liked_at >= 0 ${originFilter(origins, excluded)}",
+                bind = {},
+            )
+            val rows = if (sortedBy.any { it.readsHistory })
+                userSongDao.observeListByHistory(raw)
+            else
+                userSongDao.observeList(raw)
+            rows.map { list -> list.map(UserSongViewEntity::toModel) }
         }
 
     override fun clips(): Flow<Map<String, SongClip>?> =
@@ -288,7 +297,8 @@ internal class UserSongRepositoryImpl(
 
     override fun disliked(
         origins: Set<Origin>,
-        newestFirst: Boolean,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         excluded: Set<Origin>,
         query: String,
     ): Flow<PagingData<DislikedSong>> =
@@ -298,7 +308,14 @@ internal class UserSongRepositoryImpl(
                     RoomRawQuery(
                         sql = """
                             $DISLIKED ${librarySearch(origins, excluded, query)}
-                            ORDER BY disliked_at ${if (newestFirst) "DESC" else "ASC"}, song_id
+                            ${
+                            libraryOrder(
+                                sortedBy,
+                                reversed,
+                                DISLIKED_AT_COLUMN,
+                                noHistory = true
+                            )
+                        }
                         """.trimIndent(),
                         onBindStatement = {
                             it.bindText(1, userId)
@@ -311,7 +328,8 @@ internal class UserSongRepositoryImpl(
 
     override fun observeDisliked(
         origins: Set<Origin>,
-        newestFirst: Boolean,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         excluded: Set<Origin>,
     ): Flow<List<DislikedSong>> =
         scope.observe(emptyList()) { userId ->
@@ -319,7 +337,7 @@ internal class UserSongRepositoryImpl(
                 RoomRawQuery(
                     sql = """
                         $DISLIKED ${librarySearch(origins, excluded, "")}
-                        ORDER BY disliked_at ${if (newestFirst) "DESC" else "ASC"}, song_id
+                        ${libraryOrder(sortedBy, reversed, DISLIKED_AT_COLUMN, noHistory = true)}
                     """.trimIndent(),
                     onBindStatement = { it.bindText(1, userId) },
                 )
@@ -651,7 +669,8 @@ internal class UserSongRepositoryImpl(
             WHERE h.user_id = user_song_view.user_id AND h.song_id = user_song_view.song_id
         """
 
-        private fun columnOf(sort: PlaylistSongSort): String = when (sort) {
+        private fun columnOf(sort: PlaylistSongSort, likedColumn: String = "liked_at"): String =
+            when (sort) {
             PlaylistSongSort.POSITION -> "(SELECT m.position $PLAYLIST_ROW)"
             PlaylistSongSort.NAME -> "name COLLATE NOCASE"
             PlaylistSongSort.ARTISTS -> "artists COLLATE NOCASE"
@@ -660,7 +679,7 @@ internal class UserSongRepositoryImpl(
             PlaylistSongSort.DURATION -> "duration"
             PlaylistSongSort.EXPLICIT -> "is_explicit"
             PlaylistSongSort.ORIGIN -> "origin COLLATE NOCASE"
-            PlaylistSongSort.LIKED_AT -> "liked_at"
+                PlaylistSongSort.LIKED_AT -> likedColumn
             PlaylistSongSort.TOTAL_PLAY_TIME ->
                 "(SELECT COALESCE(SUM(h.time_spent), 0) $HISTORY_ROW)"
             // As Statistics counts a listen, see StatisticsRepositoryImpl.perSong
@@ -689,14 +708,26 @@ internal class UserSongRepositoryImpl(
          * The `ORDER BY` of the library's songs: by the first of [sortedBy], the songs that tie by
          * the second, and so on, then by title; by title alone when it is empty. Each runs the
          * other way when [reversed]. [PlaylistSongSort.POSITION] has no place outside a playlist.
+         * [likedColumn] is what [PlaylistSongSort.LIKED_AT] reads, [noHistory] leaves out the
+         * fields that read the play history.
          */
-        fun libraryOrder(sortedBy: List<PlaylistSongSort>, reversed: Boolean): String {
-            val fields = sortedBy.filter { it != PlaylistSongSort.POSITION }
+        fun libraryOrder(
+            sortedBy: List<PlaylistSongSort>,
+            reversed: Boolean,
+            likedColumn: String = "liked_at",
+            noHistory: Boolean = false,
+        ): String {
+            val fields = sortedBy
+                .filter { it != PlaylistSongSort.POSITION && !(noHistory && it.readsHistory) }
                 .ifEmpty { listOf(PlaylistSongSort.NAME) }
             // The title breaks ties unless it is among them
-            val columns = (fields + PlaylistSongSort.NAME).distinct().map(::columnOf)
+            val columns =
+                (fields + PlaylistSongSort.NAME).distinct().map { columnOf(it, likedColumn) }
             return multiOrderBy(columns, reversed, "song_id")
         }
+
+        // What a dislike's time is called in DISLIKED, a like's time made negative
+        const val DISLIKED_AT_COLUMN = "disliked_at"
 
         fun SortOrder<UserSongSort>.toOrderBy() = toOrderBy("song_id")
     }

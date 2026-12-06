@@ -123,6 +123,13 @@ charts: `.claude/docs/charts.md`.
   its source tells (name, artist, year, track count, explicit, origin, monthly), and by a field it
   lacks (play time, dates) it comes after the stored ones. A fuzzy search lists best match first
   instead (maintainer, 2026-12-06).
+- Liked, Disliked and Downloaded have the same button (`ListOrderButton`, long press opens
+  `SortSheet`) in place of the newest/oldest arrows, most recent first at first. Liked and
+  Disliked sort by `PlaylistSongSort` (Disliked's `LIKED_AT` reads "Date disliked", no play
+  time fields), Downloaded by `DownloadedSort` (date downloaded, title, artists, album, length,
+  source, file size, in memory). Fields and direction live in the view model, never stored, so
+  they reset on revisit. History keeps its newest/oldest arrows: its plays are grouped by day,
+  another sort would break the groups (2026-12-06).
 - The OpenSubsonic "Songs by …" page has the same order button next to Config
   (`OpenSubsonicArtistSongsViewModel`): the
   sheet lists the fields of `OPEN_SUBSONIC_PLAYLIST_SORTS` only (no Not supported section), none on

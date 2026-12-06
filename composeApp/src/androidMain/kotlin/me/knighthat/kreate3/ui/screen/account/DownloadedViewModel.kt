@@ -30,7 +30,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -78,23 +77,32 @@ class DownloadedViewModel(
     private val downloads: SongDownloads,
 ) : DownloadQueueViewModel(context, downloads) {
 
-    private val _newestFirst = MutableStateFlow(true)
+    private val _sort = MutableStateFlow(listOf(DownloadedSort.DOWNLOADED_AT))
+    private val _reversed = MutableStateFlow(true)
     private val _origins = MutableStateFlow(OriginChoice())
     private val _disliked = MutableStateFlow(Requirement.MUST_NOT_HAVE)
 
     /** Every whole download in the order picked, disliked ones too, `null` until known. */
     private val downloaded: StateFlow<List<DownloadedRow>?> =
         combine(
-            _newestFirst.flatMapLatest(songRepository::downloaded),
+            songRepository.downloaded(newestFirst = false),
             // The overview comes again every second while a download runs, its files don't
             overview.filterNotNull().map { it.files }.distinctUntilChanged(),
             Preferences.BINARY_SIZES.state,
-        ) { songs, files, binary -> songs.mapNotNull { it.toRow(files, binary) } }
+            _sort,
+            _reversed,
+        ) { songs, files, binary, sort, reversed ->
+            val sizes = files.mapValues { it.value.bytes }
+            songs.sortedBy(sort, reversed, sizes).mapNotNull { it.toRow(files, binary) }
+        }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, WHILE_SHOWN, null)
 
-    /** Whether the most recently downloaded song comes first. */
-    val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
+    /** What the downloads are sorted by, the time of the download at first, see [DownloadedSort]. */
+    val sort: StateFlow<List<DownloadedSort>> = _sort.asStateFlow()
+
+    /** Whether the order runs from its end, the most recently downloaded first by default. */
+    val reversed: StateFlow<Boolean> = _reversed.asStateFlow()
 
     /** The origins shown and left out. */
     val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
@@ -161,8 +169,12 @@ class DownloadedViewModel(
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, WHILE_SHOWN, null)
 
+    fun pickSort(sort: List<DownloadedSort>) {
+        _sort.value = sort
+    }
+
     fun toggleOrder() {
-        _newestFirst.value = !_newestFirst.value
+        _reversed.update { !it }
     }
 
     /** Moves [disliked]'s chip to its next state, see [Requirement.next]. */

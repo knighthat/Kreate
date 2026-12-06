@@ -47,9 +47,6 @@ import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_like
 import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_like_count
 import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_like_some_failed
 import me.knighthat.kreate3.database.model.UserSongView
-import me.knighthat.kreate3.database.paging.SortDirection
-import me.knighthat.kreate3.database.paging.SortOrder
-import me.knighthat.kreate3.database.paging.UserSongSort
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
@@ -89,12 +86,11 @@ class LikedViewModel(
     private val scope: CoroutineScope,
 ) : ViewModel() {
 
-    private val _newestFirst = MutableStateFlow(true)
     private val _origins = MutableStateFlow(OriginChoice())
     private var queries = 0
 
-    /** Whether the most recently liked song comes first. */
-    val newestFirst: StateFlow<Boolean> = _newestFirst.asStateFlow()
+    /** What the songs are sorted by, the time of the like at first, and which way. */
+    val order = SongListOrder()
 
     /** The origins shown and left out. */
     val origins: StateFlow<OriginChoice> = _origins.asStateFlow()
@@ -131,18 +127,13 @@ class LikedViewModel(
      * time. A fuzzy search ranks them all, best match first, and shows them as one page.
      */
     val songs: Flow<PagingData<LikedRow>> =
-        combine(_origins, _newestFirst, search.request, ::Triple)
-            .flatMapLatest { (picked, newestFirst, request) ->
+        combine(_origins, order.both, search.request, ::Triple)
+            .flatMapLatest { (picked, order, request) ->
                 val query = ++queries
-                val direction =
-                    if (newestFirst) SortDirection.DESCENDING else SortDirection.ASCENDING
+                val (sort, reversed) = order
                 if (request.fuzzy)
                     return@flatMapLatest songRepository
-                        .observeLiked(
-                            SortOrder(UserSongSort.LIKED_AT, direction),
-                            picked.shown,
-                            picked.excluded,
-                        )
+                        .observeLiked(sort, reversed, picked.shown, picked.excluded)
                         .map { songs ->
                             val now = System.currentTimeMillis()
                             val rows = songs.mapNotNull { it.toRow(query, now) }
@@ -151,21 +142,12 @@ class LikedViewModel(
                         .flowOn(Dispatchers.Default)
                 val text = request.query
                 songRepository
-                    .liked(
-                        SortOrder(UserSongSort.LIKED_AT, direction),
-                        picked.shown,
-                        picked.excluded,
-                        text,
-                    )
+                    .liked(sort, reversed, picked.shown, picked.excluded, text)
                     .map { page ->
                         val now = System.currentTimeMillis()
                         page.flatMap { listOfNotNull(it.toRow(query, now)) }
                     }
             }.cachedIn(viewModelScope)
-
-    fun toggleOrder() {
-        _newestFirst.value = !_newestFirst.value
-    }
 
     /** Moves [origin]'s chip to its next state, see [OriginChoice.next]. */
     fun toggleOrigin(origin: Origin) = _origins.update { it.next(origin) }

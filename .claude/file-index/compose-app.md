@@ -163,6 +163,8 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
 - `ui/screen/account/` view models — `HistoryViewModel`, `LikedViewModel`, `DislikedViewModel`,
   `StatisticsViewModel`, `GroupStatisticsViewModel`, `SongStatisticsViewModel`,
   `DownloadedViewModel`, `DownloadQueueViewModel`, `LegacyDownloadsViewModel`, with
+  `SongListOrder.kt` (Liked's and Disliked's sort fields and direction, never stored),
+  `DownloadedOrder.kt` (`DownloadedSort`, `sortedBy`: the Downloaded page's in-memory sort),
   `HistoryGroups.kt`, `ListeningCharts.kt`, `SongReactions.kt` and `TimeSpent.kt`
   (`Resources.timeSpent`,
   taken out of `HistoryScreen.kt`). Also from mixed files of `:android`:
