@@ -123,6 +123,12 @@ charts: `.claude/docs/charts.md`.
   its source tells (name, artist, year, track count, explicit, origin, monthly), and by a field it
   lacks (play time, dates) it comes after the stored ones. A fuzzy search lists best match first
   instead (maintainer, 2026-12-06).
+- The OpenSubsonic "Songs by …" page has the same order button next to Config
+  (`OpenSubsonicArtistSongsViewModel`): the
+  sheet lists the fields of `OPEN_SUBSONIC_PLAYLIST_SORTS` only (no Not supported section), none on
+  follows the server's
+  order. Sort and direction live in the view model, never stored, so they reset on revisit
+  (maintainer, 2026-12-06).
 - Menu sheets (every `ConfigSheet`, the song and collection menu) open halfway when taller than
   half the screen, the rest a drag up; never `skipPartiallyExpanded` (maintainer, 2026-11-16).
 - Home tabs' toolbars can hold buttons before `ConfigButton` (`HomeScaffold`'s `actions`): the

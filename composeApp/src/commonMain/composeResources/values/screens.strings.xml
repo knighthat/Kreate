@@ -119,6 +119,8 @@
     <string name="screen_playlist_hint_search">Search this playlist</string>
     <!-- Placeholder of the search bar on the page listing every song of an artist (titled "Songs by …"), shown once turned on from its menu; what the user types narrows the songs shown there -->
     <string name="screen_songs_by_hint_search">Search songs</string>
+    <!-- Instruction at the top of the sort sheet of the page listing every song of an artist (titled "Songs by …"), opened by a long press on its order button; the songs are the ones the music server sends for the artist, album after album -->
+    <string name="screen_songs_by_hint_sort">Drag an icon to change what sorts first. Tap a name to turn it on or off. With none on, songs follow the order the server sends them in.</string>
     <string name="screen_open_source_licenses_hint_search">Search libraries</string>
     <!-- %1$s is a small icon character (magnifying glass) standing for the Search button, shown as it appears in the interface. "Press" = tap. Don't translate it -->
     <string name="screen_song_details_hint_search">Press Search (%1$s) to search with other words.</string>

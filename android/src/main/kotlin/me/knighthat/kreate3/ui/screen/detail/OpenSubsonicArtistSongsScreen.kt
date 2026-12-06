@@ -34,10 +34,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.screen_songs_by_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_songs_by_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_title_songs
 import me.knighthat.kreate3.composeapp.resources.screen_title_songs_by
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigButton
@@ -45,12 +47,17 @@ import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
+import me.knighthat.kreate3.ui.component.ListOrderButton
+import me.knighthat.kreate3.ui.component.OPEN_SUBSONIC_PLAYLIST_SORTS
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.QueueActionRow
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchBarToggle
 import me.knighthat.kreate3.ui.component.SongItem
+import me.knighthat.kreate3.ui.component.SortSheet
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
@@ -73,6 +80,8 @@ fun OpenSubsonicArtistSongsScreen(
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
     val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.reversed.collectAsStateWithLifecycle()
     // What the list shows, the search's songs while it has one
     val songs: suspend () -> List<MediaItem> =
         { (viewModel.shown.value as? LiveState.Ready)?.value.orEmpty() }
@@ -88,6 +97,10 @@ fun OpenSubsonicArtistSongsScreen(
             fuzzy = fuzzy,
             onFuzzyChange = viewModel.search::setFuzzy,
             minChars = minChars,
+            sort = sort,
+            onSortChange = viewModel::setSort,
+            reversed = reversed,
+            onToggleOrder = viewModel::toggleOrder,
             onRetry = viewModel::load,
             onBack = onBack,
             onAction = rememberQueueActions(songs),
@@ -101,6 +114,8 @@ fun OpenSubsonicArtistSongsScreen(
 /**
  * @param searching whether the search bar shows under the queue's buttons, turned on from the
  * sheet; [query] is what it holds, [state] has the songs it finds
+ * @param sort what [state]'s songs are sorted by, set from the sheet the order button opens on a
+ * long press; [reversed] whether they run from the end, turned by a tap on the button
  */
 @Composable
 private fun OpenSubsonicArtistSongsContent(
@@ -113,6 +128,10 @@ private fun OpenSubsonicArtistSongsContent(
     fuzzy: Boolean,
     onFuzzyChange: (Boolean) -> Unit,
     minChars: Int,
+    sort: List<PlaylistSongSort>,
+    onSortChange: (List<PlaylistSongSort>) -> Unit,
+    reversed: Boolean,
+    onToggleOrder: () -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
     onAction: (QueueAction) -> Unit,
@@ -122,6 +141,7 @@ private fun OpenSubsonicArtistSongsContent(
 ) {
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
     val hasSongs = (state as? LiveState.Ready)?.value?.isNotEmpty() == true
 
     ProvideDownloadProgress(downloadButtons) {
@@ -133,7 +153,11 @@ private fun OpenSubsonicArtistSongsContent(
             onRetry = onRetry,
             modifier = modifier,
             contentPadding = contentPadding,
-            actions = { ConfigButton(onClick = { sheetOpen = true }) },
+            actions = {
+                if (hasSongs)
+                    ListOrderButton(reversed, onToggleOrder, onLongClick = { sorting = true })
+                ConfigButton(onClick = { sheetOpen = true })
+            },
         ) { songs, innerPadding ->
             LazyColumn(
                 contentPadding = innerPadding,
@@ -168,6 +192,17 @@ private fun OpenSubsonicArtistSongsContent(
         }
     }
 
+    if (sorting)
+        SortSheet(
+            choices = PlaylistSongSort.entries.filter { it in OPEN_SUBSONIC_PLAYLIST_SORTS },
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = PlaylistSongSort::labelRes,
+            icon = PlaylistSongSort::icon,
+            hint = Res.string.screen_songs_by_hint_sort,
+        )
+
     if (sheetOpen)
         ConfigSheet(
             onDismiss = { sheetOpen = false },
@@ -194,6 +229,10 @@ private fun OpenSubsonicArtistSongsPreview() = PreviewTheme {
         fuzzy = true,
         onFuzzyChange = {},
         minChars = 3,
+        sort = emptyList(),
+        onSortChange = {},
+        reversed = false,
+        onToggleOrder = {},
         onRetry = {},
         onBack = {},
         onAction = {},

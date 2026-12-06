@@ -30,8 +30,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.source.withoutDisliked
+import me.knighthat.kreate3.ui.component.OPEN_SUBSONIC_PLAYLIST_SORTS
+import me.knighthat.kreate3.ui.component.arrangedBy
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicArtistSongs
@@ -73,18 +76,43 @@ class OpenSubsonicArtistSongsViewModel(
 
     private val searcher = ItemSearch.forItems()
 
-    /** [state] with only the songs the search finds, the songs the page lists and plays. */
+    private val _sort = MutableStateFlow<List<PlaylistSongSort>>(emptyList())
+
+    /**
+     * What the songs are sorted by, the first before the second and so on; none, at first, keeps
+     * the order the server sent them in. Never stored: it lasts as long as the view model, see
+     * [setSort].
+     */
+    val sort: StateFlow<List<PlaylistSongSort>> = _sort.asStateFlow()
+
+    private val _reversed = MutableStateFlow(false)
+
+    /** Whether the songs run from the end of their order, off at first and never stored. */
+    val reversed: StateFlow<Boolean> = _reversed.asStateFlow()
+
+    /** [state] sorted and with only the songs the search finds, the songs the page lists and plays. */
     val shown: StateFlow<LiveState<List<MediaItem>>> =
-        combine(state, search.request) { state, request ->
-            if (state is LiveState.Ready && !request.isEmpty)
-                LiveState.Ready(searcher.narrow(state.value, request))
-            else
-                state
+        combine(state, search.request, _sort, _reversed) { state, request, sorted, reversed ->
+            if (state !is LiveState.Ready)
+                return@combine state
+            val arranged = state.value.arrangedBy(sorted, reversed, OPEN_SUBSONIC_PLAYLIST_SORTS)
+            // A fuzzy search lists its songs best match first
+            LiveState.Ready(if (request.isEmpty) arranged else searcher.narrow(arranged, request))
         }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, LiveState.Loading)
 
     override suspend fun notFound(): String = serverOff()
+
+    /** Sets what the songs are sorted by, see [sort]. */
+    fun setSort(sorted: List<PlaylistSongSort>) {
+        _sort.value = sorted
+    }
+
+    /** Turns the songs around, see [reversed]. */
+    fun toggleOrder() {
+        _reversed.value = !_reversed.value
+    }
 
     /** Shows or hides the search bar, see [searching]; the search stays, hidden or not. */
     fun toggleSearching() {
