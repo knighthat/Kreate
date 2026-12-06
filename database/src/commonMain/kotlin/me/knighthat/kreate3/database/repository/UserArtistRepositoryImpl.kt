@@ -32,9 +32,11 @@ import me.knighthat.kreate3.database.model.UserArtist
 import me.knighthat.kreate3.database.model.UserArtistView
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserArtistSort
+import me.knighthat.kreate3.database.paging.multiOrderBy
 import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.database.view.UserArtistViewEntity
+import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Clock
 
@@ -51,15 +53,22 @@ internal class UserArtistRepositoryImpl(
     private val scope = UserScope(activeUser)
 
     override fun all(
-        order: SortOrder<UserArtistSort>,
+        sortedBy: List<ArtistListSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         followed: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): Flow<PagingData<UserArtistView>> =
-        paged(order, filter = filter(origins, excluded, followed, query)) {
-            it.bindSearch(query)
-        }
+        paged(
+            artistOrder(sortedBy, reversed),
+            filter = filter(origins, excluded, followed, query),
+            // The play history only when the order reads it, it changes while a song plays
+            tables = if (sortedBy.any { it.readsHistory })
+                arrayOf("user_artist_view", "song_artist_map", "playback_history")
+            else
+                arrayOf("user_artist_view"),
+        ) { it.bindSearch(query) }
 
     override suspend fun list(
         order: SortOrder<UserArtistSort>,
@@ -80,22 +89,26 @@ internal class UserArtistRepositoryImpl(
     }
 
     override fun observeList(
-        order: SortOrder<UserArtistSort>,
+        sortedBy: List<ArtistListSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         followed: Requirement,
         excluded: Set<Origin>,
     ): Flow<List<UserArtistView>> =
         scope.observe(emptyList()) { userId ->
-            userArtistDao.observeList(
-                RoomRawQuery(
-                    sql = """
-                        SELECT * FROM user_artist_view WHERE user_id = ?
-                        ${filter(origins, excluded, followed)}
-                        ${order.toOrderBy("artist_id")}
-                    """.trimIndent(),
-                    onBindStatement = { it.bindText(1, userId) },
-                )
-            ).map { rows -> rows.map(UserArtistViewEntity::toModel) }
+            val raw = RoomRawQuery(
+                sql = """
+                    SELECT * FROM user_artist_view WHERE user_id = ?
+                    ${filter(origins, excluded, followed)}
+                    ${artistOrder(sortedBy, reversed)}
+                """.trimIndent(),
+                onBindStatement = { it.bindText(1, userId) },
+            )
+            val rows = if (sortedBy.any { it.readsHistory })
+                userArtistDao.observeListByHistory(raw)
+            else
+                userArtistDao.observeList(raw)
+            rows.map { list -> list.map(UserArtistViewEntity::toModel) }
         }
 
     override fun origins(): Flow<Set<Origin>> =
@@ -178,15 +191,23 @@ internal class UserArtistRepositoryImpl(
         filter: String,
         bind: (SQLiteStatement) -> Unit = {},
     ): Flow<PagingData<UserArtistView>> =
+        paged(order.toOrderBy("artist_id"), filter, arrayOf("user_artist_view"), bind)
+
+    /**
+     * @param orderBy the `ORDER BY` clause with a unique column last
+     * @param tables what the query reads, a change in them loads the list again
+     */
+    private fun paged(
+        orderBy: String,
+        filter: String,
+        tables: Array<String>,
+        bind: (SQLiteStatement) -> Unit = {},
+    ): Flow<PagingData<UserArtistView>> =
         scope.observe(PagingData.empty()) { userId ->
-            database.pagedFlow(UserArtistViewEntity::toModel, "user_artist_view") {
+            database.pagedFlow(UserArtistViewEntity::toModel, *tables) {
                 userArtistDao.paged(
                     RoomRawQuery(
-                        sql = "SELECT * FROM user_artist_view WHERE user_id = ? $filter ${
-                            order.toOrderBy(
-                                "artist_id"
-                            )
-                        }",
+                        sql = "SELECT * FROM user_artist_view WHERE user_id = ? $filter $orderBy",
                         onBindStatement = {
                             it.bindText(1, userId)
                             bind(it)
@@ -266,6 +287,32 @@ internal class UserArtistRepositoryImpl(
         userArtistDao.deleteIfEmpty(scope.requireId(), artistId, Origin.LOCAL) > 0
 
     private companion object {
+
+        // What the user listened to the artist's songs, in seconds
+        const val ARTIST_HISTORY = """
+            (SELECT COALESCE(SUM(h.time_spent), 0) FROM playback_history h
+            JOIN song_artist_map m ON m.song_id = h.song_id
+            WHERE h.user_id = user_artist_view.user_id AND m.artist_id = user_artist_view.artist_id)
+        """
+
+        private fun columnOf(sort: ArtistListSort): String = when (sort) {
+            ArtistListSort.NAME -> "name COLLATE NOCASE"
+            ArtistListSort.SONG_COUNT -> "song_count"
+            ArtistListSort.ORIGIN -> "origin COLLATE NOCASE"
+            ArtistListSort.FOLLOW_SINCE -> "follow_since"
+            ArtistListSort.TOTAL_PLAY_TIME -> ARTIST_HISTORY
+        }
+
+        /**
+         * The `ORDER BY` of the artists: by the first of [sortedBy], the artists that tie by the
+         * second, and so on, then by name; by name alone when it is empty. Each runs the other
+         * way when [reversed].
+         */
+        fun artistOrder(sortedBy: List<ArtistListSort>, reversed: Boolean): String {
+            val fields = sortedBy.ifEmpty { listOf(ArtistListSort.NAME) }
+            val columns = (fields + ArtistListSort.NAME).distinct().map(::columnOf)
+            return multiOrderBy(columns, reversed, "artist_id")
+        }
 
         // ?2 is the pattern of what is searched
         const val SEARCH = "AND name LIKE ?2 ESCAPE '\\'"

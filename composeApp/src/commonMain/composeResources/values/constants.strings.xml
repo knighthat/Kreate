@@ -73,4 +73,23 @@
     <string name="constant_playlist_song_sort_liked_at">Date liked</string>
     <string name="constant_playlist_song_sort_total_play_time">Total play time</string>
     <string name="constant_playlist_song_sort_relative_play_time">Relative play time</string>
+    <string name="constant_album_list_sort_name">Title</string>
+    <string name="constant_album_list_sort_artists">Artists</string>
+    <string name="constant_album_list_sort_year">Year</string>
+    <string name="constant_album_list_sort_song_count">Song count</string>
+    <string name="constant_album_list_sort_explicit">Explicit</string>
+    <string name="constant_album_list_sort_origin">Source</string>
+    <string name="constant_album_list_sort_bookmarked_at">Date bookmarked</string>
+    <string name="constant_album_list_sort_total_play_time">Total play time</string>
+    <string name="constant_artist_list_sort_name">Name</string>
+    <string name="constant_artist_list_sort_song_count">Song count</string>
+    <string name="constant_artist_list_sort_origin">Source</string>
+    <string name="constant_artist_list_sort_follow_since">Date followed</string>
+    <string name="constant_artist_list_sort_total_play_time">Total play time</string>
+    <string name="constant_playlist_list_sort_name">Name</string>
+    <string name="constant_playlist_list_sort_origin">Source</string>
+    <string name="constant_playlist_list_sort_monthly">Monthly</string>
+    <string name="constant_playlist_list_sort_created_at">Date created</string>
+    <string name="constant_playlist_list_sort_updated_at">Date updated</string>
+    <string name="constant_playlist_list_sort_song_count">Song count</string>
 </resources>

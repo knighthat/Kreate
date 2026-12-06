@@ -26,32 +26,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
-import androidx.paging.PagingData
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.menu_bookmarked
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_random
 import me.knighthat.kreate3.composeapp.resources.screen_albums_hint_search
+import me.knighthat.kreate3.composeapp.resources.screen_home_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_title_albums
 import me.knighthat.kreate3.composeapp.resources.semantic_open_random_album
 import me.knighthat.kreate3.composeapp.resources.semantic_play_random_album
 import me.knighthat.kreate3.composeapp.resources.snackbar_nothing_to_pick_albums
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.Requirement
+import me.knighthat.kreate3.model.AlbumListSort
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -59,10 +60,14 @@ import me.knighthat.kreate3.ui.component.AlbumItem
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SortSheet
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewAlbums
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
@@ -85,8 +90,8 @@ fun HomeAlbumsScreen(
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomeAlbumsViewModel = koinViewModel(),
 ) {
-    val live by viewModel.live.collectAsStateWithLifecycle()
-    val fuzzyAlbums by viewModel.fuzzyAlbums.collectAsStateWithLifecycle()
+    val shown by viewModel.shown.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
@@ -102,10 +107,12 @@ fun HomeAlbumsScreen(
     // Each visit to the tab, the items of the external sources are fetched again
     LaunchedEffect(Unit) { viewModel.refresh() }
 
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.reversed.collectAsStateWithLifecycle()
+
     HomeAlbumsContent(
-        albums = viewModel.albums.collectAsLazyPagingItems(),
-        fuzzyAlbums = fuzzyAlbums,
-        live = live,
+        albums = shown,
+        loading = loading,
         choices = choices,
         origins = origins,
         bookmarked = bookmarked,
@@ -132,19 +139,22 @@ fun HomeAlbumsScreen(
         onSettings = onSettings,
         refreshing = pulling,
         onRefresh = viewModel::pull,
+        sort = sort,
+        reversed = reversed,
+        onSortChange = { picked -> Preferences.HOME_ALBUMS_SORT.update { picked } },
+        onToggleOrder = { Preferences.HOME_ALBUMS_REVERSED.update { !it } },
         modifier = modifier,
         contentPadding = contentPadding,
     )
 }
 
 /**
- * @param live the albums of the external sources, after the ones of the database
+ * @param albums the stored albums and the live ones of the sources as one list, in the tab's order
  */
 @Composable
 private fun HomeAlbumsContent(
-    albums: LazyPagingItems<MediaItem>,
-    fuzzyAlbums: List<MediaItem>?,
-    live: List<MediaItem>,
+    albums: SortedItems,
+    loading: Boolean,
     choices: List<Origin>,
     origins: OriginChoice,
     bookmarked: Requirement,
@@ -163,9 +173,15 @@ private fun HomeAlbumsContent(
     onSettings: () -> Unit,
     refreshing: Boolean,
     onRefresh: () -> Unit,
+    sort: List<AlbumListSort>,
+    reversed: Boolean,
+    onSortChange: (List<AlbumListSort>) -> Unit,
+    onToggleOrder: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var sorting by rememberSaveable { mutableStateOf(false) }
+
     HomeScaffold(
         title = stringResource(Res.string.screen_title_albums),
         modifier = modifier,
@@ -187,7 +203,7 @@ private fun HomeAlbumsContent(
             )
         },
         sheet = { onDismiss ->
-            val any = (fuzzyAlbums?.isNotEmpty() ?: (albums.itemCount > 0)) || live.isNotEmpty()
+            val any = albums.items.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
@@ -214,8 +230,20 @@ private fun HomeAlbumsContent(
                 },
             )
         },
+        actions = {
+            ListOrderButton(
+                reversed = reversed,
+                onClick = onToggleOrder,
+                onLongClick = { sorting = true },
+                loading = loading,
+            )
+        },
     ) { padding ->
+        val gridState = rememberLazyGridState()
+        ScrollToTopOnOrder(gridState, albums.order)
+
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Adaptive(minSize = ALBUM_ITEM_SIZE.dp),
             contentPadding = padding,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -224,27 +252,30 @@ private fun HomeAlbumsContent(
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
         ) {
-            if (fuzzyAlbums == null) {
-                items(count = albums.itemCount, key = albums.itemKey { it.mediaId }) { index ->
-                    albums[index]?.let { AlbumItem(it, onClick = { onOpen(it) }) }
-                }
-            } else {
-                items(fuzzyAlbums, key = { it.mediaId }) { AlbumItem(it, onClick = { onOpen(it) }) }
-            }
-            items(live, key = { it.liveKey }) {
+            items(albums.items, key = { it.listKey }) {
                 AlbumItem(it, onClick = { onOpen(it) })
             }
         }
     }
+
+    if (sorting)
+        SortSheet(
+            choices = AlbumListSort.entries,
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = AlbumListSort::labelRes,
+            icon = AlbumListSort::icon,
+            hint = Res.string.screen_home_hint_sort,
+        )
 }
 
 @ScreenPreviews
 @Composable
 private fun HomeAlbumsPreview() = PreviewTheme {
     HomeAlbumsContent(
-        albums = flowOf(PagingData.from(previewAlbums())).collectAsLazyPagingItems(),
-        fuzzyAlbums = null,
-        live = previewAlbums(Origin.YOUTUBE).take(3),
+        albums = SortedItems(previewAlbums() + previewAlbums(Origin.YOUTUBE).take(3), ""),
+        loading = false,
         choices = Origin.entries,
         origins = OriginChoice(),
         bookmarked = Requirement.NEUTRAL,
@@ -263,5 +294,9 @@ private fun HomeAlbumsPreview() = PreviewTheme {
         onSettings = {},
         refreshing = false,
         onRefresh = {},
+        sort = listOf(AlbumListSort.NAME),
+        reversed = false,
+        onSortChange = {},
+        onToggleOrder = {},
     )
 }

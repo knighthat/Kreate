@@ -34,8 +34,11 @@ import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.constant.ThemePreset
+import me.knighthat.kreate3.model.AlbumListSort
+import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
+import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.model.PlaylistSongSort
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -182,6 +185,42 @@ object Preferences : KoinComponent {
     val OPEN_SUBSONIC_PLAYLIST_SORT by lazy {
         enumList("open_subsonic_playlist_sort", emptyList<PlaylistSongSort>())
     }
+
+    /**
+     * What the Songs tab is sorted by, the first before the second and so on; the title when
+     * empty. The tab's own, like [HOME_SONGS_REVERSED] for its direction. Read by
+     * `HomeSongsViewModel`, set by the sort sheet of its toolbar.
+     */
+    val HOME_SONGS_SORT by lazy {
+        enumList("home_songs_sort", listOf(PlaylistSongSort.NAME))
+    }
+
+    /** Whether the Songs tab runs from the end of [HOME_SONGS_SORT]'s order. */
+    val HOME_SONGS_REVERSED by lazy { boolean("home_songs_reversed", false) }
+
+    /** Like [HOME_SONGS_SORT], for the Albums tab. */
+    val HOME_ALBUMS_SORT by lazy {
+        enumList("home_albums_sort", listOf(AlbumListSort.NAME))
+    }
+
+    /** Like [HOME_SONGS_REVERSED], for the Albums tab. */
+    val HOME_ALBUMS_REVERSED by lazy { boolean("home_albums_reversed", false) }
+
+    /** Like [HOME_SONGS_SORT], for the Artists tab. */
+    val HOME_ARTISTS_SORT by lazy {
+        enumList("home_artists_sort", listOf(ArtistListSort.NAME))
+    }
+
+    /** Like [HOME_SONGS_REVERSED], for the Artists tab. */
+    val HOME_ARTISTS_REVERSED by lazy { boolean("home_artists_reversed", false) }
+
+    /** Like [HOME_SONGS_SORT], for the Playlists tab. */
+    val HOME_PLAYLISTS_SORT by lazy {
+        enumList("home_playlists_sort", listOf(PlaylistListSort.NAME))
+    }
+
+    /** Like [HOME_SONGS_REVERSED], for the Playlists tab. */
+    val HOME_PLAYLISTS_REVERSED by lazy { boolean("home_playlists_reversed", false) }
 
     /**
      * Sizes of files and storage show in units of 1024 (1024 MiB make 1 GiB); off, in units of

@@ -36,9 +36,11 @@ import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.paging.PlaylistSort
 import me.knighthat.kreate3.database.paging.SongSort
 import me.knighthat.kreate3.database.paging.SortOrder
+import me.knighthat.kreate3.database.paging.multiOrderBy
 import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistListSort
 import kotlin.time.Clock
 
 /**
@@ -54,7 +56,8 @@ internal class PlaylistRepositoryImpl(
     private val scope = UserScope(activeUser)
 
     override fun all(
-        order: SortOrder<PlaylistSort>,
+        sortedBy: List<PlaylistListSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         monthly: Requirement,
         excluded: Set<Origin>,
@@ -73,7 +76,7 @@ internal class PlaylistRepositoryImpl(
                         sql = """
                             SELECT *, $COVERS FROM user_playlist
                             WHERE user_id = ? ${filter(origins, excluded, monthly, query)}
-                            ${order.toOrderBy("playlist_id", first = "is_pinned DESC")}
+                            ${playlistOrder(sortedBy, reversed)}
                         """.trimIndent(),
                         onBindStatement = {
                             it.bindText(1, userId)
@@ -85,7 +88,8 @@ internal class PlaylistRepositoryImpl(
         }
 
     override fun observeList(
-        order: SortOrder<PlaylistSort>,
+        sortedBy: List<PlaylistListSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         monthly: Requirement,
         excluded: Set<Origin>,
@@ -96,7 +100,7 @@ internal class PlaylistRepositoryImpl(
                     sql = """
                         SELECT *, $COVERS FROM user_playlist
                         WHERE user_id = ? ${filter(origins, excluded, monthly)}
-                        ${order.toOrderBy("playlist_id", first = "is_pinned DESC")}
+                        ${playlistOrder(sortedBy, reversed)}
                     """.trimIndent(),
                     onBindStatement = { it.bindText(1, userId) },
                 )
@@ -290,6 +294,29 @@ internal class PlaylistRepositoryImpl(
     }
 
     private companion object {
+
+        private fun columnOf(sort: PlaylistListSort): String = when (sort) {
+            PlaylistListSort.NAME -> "name COLLATE NOCASE"
+            PlaylistListSort.ORIGIN -> "origin COLLATE NOCASE"
+            PlaylistListSort.MONTHLY -> "is_monthly"
+            PlaylistListSort.CREATED_AT -> "created_at"
+            PlaylistListSort.UPDATED_AT -> "updated_at"
+            PlaylistListSort.SONG_COUNT -> """
+                (SELECT COUNT(*) FROM song_playlist_map m
+                WHERE m.playlist_id = user_playlist.playlist_id)
+            """.trimIndent()
+        }
+
+        /**
+         * The `ORDER BY` of the playlists, the pinned ones first: by the first of [sortedBy], the
+         * playlists that tie by the second, and so on, then by name; by name alone when it is
+         * empty. Each runs the other way when [reversed].
+         */
+        fun playlistOrder(sortedBy: List<PlaylistListSort>, reversed: Boolean): String {
+            val fields = sortedBy.ifEmpty { listOf(PlaylistListSort.NAME) }
+            val columns = (fields + PlaylistListSort.NAME).distinct().map(::columnOf)
+            return multiOrderBy(columns, reversed, "playlist_id", first = "is_pinned DESC")
+        }
 
         /** @param query keeps the playlists whose name contains it unless blank, see [bindSearch] */
         fun filter(

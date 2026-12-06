@@ -23,6 +23,19 @@ import androidx.compose.ui.res.stringResource
 import me.knighthat.kreate3.AppIcon
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_artists
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_bookmarked_at
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_explicit
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_name
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_origin
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_song_count
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_total_play_time
+import me.knighthat.kreate3.composeapp.resources.constant_album_list_sort_year
+import me.knighthat.kreate3.composeapp.resources.constant_artist_list_sort_follow_since
+import me.knighthat.kreate3.composeapp.resources.constant_artist_list_sort_name
+import me.knighthat.kreate3.composeapp.resources.constant_artist_list_sort_origin
+import me.knighthat.kreate3.composeapp.resources.constant_artist_list_sort_song_count
+import me.knighthat.kreate3.composeapp.resources.constant_artist_list_sort_total_play_time
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_high
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_medium
 import me.knighthat.kreate3.composeapp.resources.constant_contrast_level_normal
@@ -33,6 +46,12 @@ import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_actio
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_stop
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_stop
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_list_sort_created_at
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_list_sort_monthly
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_list_sort_name
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_list_sort_origin
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_list_sort_song_count
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_list_sort_updated_at
 import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_album
 import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_album_position
 import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_artists
@@ -81,6 +100,9 @@ import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.database.model.ReleaseType
+import me.knighthat.kreate3.model.AlbumListSort
+import me.knighthat.kreate3.model.ArtistListSort
+import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
@@ -169,6 +191,37 @@ val PlaylistSongSort.labelRes: StringResource
         PlaylistSongSort.TOTAL_PLAY_TIME -> Res.string.constant_playlist_song_sort_total_play_time
         PlaylistSongSort.RELATIVE_PLAY_TIME ->
             Res.string.constant_playlist_song_sort_relative_play_time
+    }
+
+val AlbumListSort.labelRes: StringResource
+    get() = when (this) {
+        AlbumListSort.NAME -> Res.string.constant_album_list_sort_name
+        AlbumListSort.ARTISTS -> Res.string.constant_album_list_sort_artists
+        AlbumListSort.YEAR -> Res.string.constant_album_list_sort_year
+        AlbumListSort.SONG_COUNT -> Res.string.constant_album_list_sort_song_count
+        AlbumListSort.EXPLICIT -> Res.string.constant_album_list_sort_explicit
+        AlbumListSort.ORIGIN -> Res.string.constant_album_list_sort_origin
+        AlbumListSort.BOOKMARKED_AT -> Res.string.constant_album_list_sort_bookmarked_at
+        AlbumListSort.TOTAL_PLAY_TIME -> Res.string.constant_album_list_sort_total_play_time
+    }
+
+val ArtistListSort.labelRes: StringResource
+    get() = when (this) {
+        ArtistListSort.NAME -> Res.string.constant_artist_list_sort_name
+        ArtistListSort.SONG_COUNT -> Res.string.constant_artist_list_sort_song_count
+        ArtistListSort.ORIGIN -> Res.string.constant_artist_list_sort_origin
+        ArtistListSort.FOLLOW_SINCE -> Res.string.constant_artist_list_sort_follow_since
+        ArtistListSort.TOTAL_PLAY_TIME -> Res.string.constant_artist_list_sort_total_play_time
+    }
+
+val PlaylistListSort.labelRes: StringResource
+    get() = when (this) {
+        PlaylistListSort.NAME -> Res.string.constant_playlist_list_sort_name
+        PlaylistListSort.ORIGIN -> Res.string.constant_playlist_list_sort_origin
+        PlaylistListSort.MONTHLY -> Res.string.constant_playlist_list_sort_monthly
+        PlaylistListSort.CREATED_AT -> Res.string.constant_playlist_list_sort_created_at
+        PlaylistListSort.UPDATED_AT -> Res.string.constant_playlist_list_sort_updated_at
+        PlaylistListSort.SONG_COUNT -> Res.string.constant_playlist_list_sort_song_count
     }
 
 val ContrastLevel.labelRes: StringResource

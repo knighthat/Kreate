@@ -83,12 +83,14 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.PopupPositionProvider
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.semantic_ascending_order
 import me.knighthat.kreate3.composeapp.resources.semantic_back
 import me.knighthat.kreate3.composeapp.resources.semantic_bookmark
 import me.knighthat.kreate3.composeapp.resources.semantic_clear_the_search
 import me.knighthat.kreate3.composeapp.resources.semantic_config
 import me.knighthat.kreate3.composeapp.resources.semantic_create_playlist
 import me.knighthat.kreate3.composeapp.resources.semantic_delete_all_downloads
+import me.knighthat.kreate3.composeapp.resources.semantic_descending_order
 import me.knighthat.kreate3.composeapp.resources.semantic_excluded
 import me.knighthat.kreate3.composeapp.resources.semantic_follow
 import me.knighthat.kreate3.composeapp.resources.semantic_profile
@@ -550,13 +552,62 @@ fun PlaylistOrderButton(
     locked: Boolean = false,
     loading: Boolean = false,
     onLongClick: (() -> Unit)? = null,
-) {
-    val description = stringResource(
+) = OrderArrows(
+    reversed = reversed,
+    description = stringResource(
         if (reversed)
             R.string.semantic_reversed_order
         else
             R.string.semantic_playlist_order
-    )
+    ),
+    onClick = onClick,
+    modifier = modifier,
+    enabled = enabled,
+    locked = locked,
+    loading = loading,
+    onLongClick = onLongClick,
+)
+
+/**
+ * A home tab's list from the start of its order or from its end, a tap turns it around and a long
+ * press opens the sheet to sort by ([onLongClick]). The arrows of [PlaylistOrderButton].
+ *
+ * @param loading a spinner in the button's place, which a sort that reads the play history shows
+ * while it works
+ */
+@Composable
+fun ListOrderButton(
+    reversed: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    loading: Boolean = false,
+) = OrderArrows(
+    reversed = reversed,
+    description = stringResource(
+        if (reversed)
+            Res.string.semantic_descending_order
+        else
+            Res.string.semantic_ascending_order
+    ),
+    onClick = onClick,
+    modifier = modifier,
+    loading = loading,
+    onLongClick = onLongClick,
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun OrderArrows(
+    reversed: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    locked: Boolean = false,
+    loading: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+) {
     if (loading) {
         Box(contentAlignment = Alignment.Center, modifier = modifier.size(48.dp)) {
             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))

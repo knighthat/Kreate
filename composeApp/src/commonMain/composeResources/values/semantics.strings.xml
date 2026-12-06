@@ -103,4 +103,8 @@
     <string name="semantic_play_random_album">Play a random album</string>
     <string name="semantic_play_random_playlist">Play a random playlist</string>
     <string name="semantic_sort_by">Sort by</string>
+    <!-- Read out for the arrows button of a home tab's list that runs from the start of its order; a long press opens the sort sheet -->
+    <string name="semantic_ascending_order">Ascending order</string>
+    <!-- Read out for the same button while the list runs from the end of its order -->
+    <string name="semantic_descending_order">Descending order</string>
 </resources>

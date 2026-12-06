@@ -27,6 +27,7 @@ import me.knighthat.kreate3.database.paging.PlaylistSort
 import me.knighthat.kreate3.database.paging.SongSort
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistListSort
 
 /**
  * Playlists of the active user. Changing a playlist of another user is rejected.
@@ -41,9 +42,13 @@ interface PlaylistRepository {
      * @param excluded never the playlists from these, even when in [origins]
      * @param monthly whether the playlists show by being monthly ones
      * @param query only the playlists whose name contains it, every one when blank
+     * @param sortedBy what the playlists are sorted by, the first before the second and so on,
+     * then by name; by name alone when empty. Pinned playlists come first whatever it says
+     * @param reversed the order from its end
      */
     fun all(
-        order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
+        sortedBy: List<PlaylistListSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         monthly: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
@@ -71,7 +76,8 @@ interface PlaylistRepository {
      * @param monthly whether the playlists show by being monthly ones
      */
     fun observeList(
-        order: SortOrder<PlaylistSort> = SortOrder(PlaylistSort.NAME),
+        sortedBy: List<PlaylistListSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         monthly: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),

@@ -140,4 +140,6 @@
     <string name="screen_old_app_downloads_status_nothing_found">None of the songs can be found anymore.</string>
     <string name="screen_playlist_hint_sort">Drag an icon to change what sorts first. Tap a name to turn it on or off. With none on, songs follow the playlist's order.</string>
     <string name="section_header_not_supported">Not supported</string>
+    <!-- Instruction at the top of the sort sheet of a home tab (Songs, Albums, Artists, Playlists), opened by a long press on its order button -->
+    <string name="screen_home_hint_sort">Drag an icon to change what sorts first. Tap a name to turn it on or off. Items that still tie go by name.</string>
 </resources>

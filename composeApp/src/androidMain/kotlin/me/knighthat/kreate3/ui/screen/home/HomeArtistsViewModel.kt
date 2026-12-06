@@ -34,10 +34,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserArtistRepository
+import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -47,7 +49,6 @@ import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
-import me.knighthat.kreate3.ui.screen.fuzzyFound
 
 /**
  * The artists in the active user's library, then the ones followed on the external sources. Pages are kept while the screen lives.
@@ -85,14 +86,31 @@ class HomeArtistsViewModel(
 
     private val searcher = ItemSearch.forItems()
 
+    /**
+     * What the tab is sorted by, the first before the second and so on, then by name; see
+     * [Preferences.HOME_ARTISTS_SORT]. A fuzzy search lists its artists best match first instead.
+     */
+    val sort = Preferences.HOME_ARTISTS_SORT.state
+
+    /** Whether the tab runs from the end of its order, see [Preferences.HOME_ARTISTS_REVERSED]. */
+    val reversed = Preferences.HOME_ARTISTS_REVERSED.state
+
     val artists = combine(
-        filter.choice,
-        _followed,
-        search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
-        ::Triple
+        combine(
+            filter.choice,
+            _followed,
+            search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
+            ::Triple
+        ),
+        sort,
+        reversed,
+        ::Triple,
     )
-        .flatMapLatest { (picked, only, query) ->
+        .flatMapLatest { (pick, sorted, reversed) ->
+            val (picked, only, query) = pick
             artistRepository.all(
+                sortedBy = sorted,
+                reversed = reversed,
                 origins = picked.shown,
                 followed = only,
                 excluded = picked.excluded,
@@ -102,23 +120,57 @@ class HomeArtistsViewModel(
         .map { page -> page.map { it.toMediaItem() } }
         .cachedIn(viewModelScope)
 
+    private val _loading = MutableStateFlow(false)
+
+    /** Whether the list is being made again for a sort that reads the play history. */
+    val loading: StateFlow<Boolean> = _loading.asStateFlow()
+
     /**
-     * The stored artists a fuzzy search finds, best match first, all at once; `null` while the
-     * search isn't a fuzzy one, then artists pages them.
+     * What the tab shows: the stored artists and the live ones of the sources as one list in the
+     * order of [sort] and [reversed] (see [mergeLive]), narrowed by the search; a fuzzy search
+     * lists them best match first instead. The phone's tab shows it, [artists] and [live] are what
+     * the TV's page reads.
      */
-    val fuzzyArtists: StateFlow<List<MediaItem>?> =
-        combine(filter.choice, _followed, ::Pair)
-            .flatMapLatest { (picked, only) ->
-                search.request.fuzzyFound(searcher) {
-                    artistRepository.observeList(
-                        origins = picked.shown,
-                        followed = only,
-                        excluded = picked.excluded,
-                    ).map { list -> list.map { it.toMediaItem() } }
-                }
-            }
-            .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, WHILE_SHOWN, null)
+    val shown: StateFlow<SortedItems> = combine(
+        combine(filter.choice, _followed, ::Pair),
+        sort,
+        reversed,
+        ::Triple,
+    )
+        .flatMapLatest { (pick, sorted, reversed) ->
+            val (picked, only) = pick
+            // A sort that reads the play history takes a while: the tab says so
+            _loading.value = sorted.any { it.readsHistory }
+            combine(
+                artistRepository.observeList(
+                    sortedBy = sorted,
+                    reversed = reversed,
+                    origins = picked.shown,
+                    followed = only,
+                    excluded = picked.excluded,
+                ),
+                filter.live,
+            ) { stored, live ->
+                val items = mergeLive(
+                    stored = stored.map { it.toMediaItem() },
+                    live = live.filter { only.keeps(it.isFollowed) },
+                    sortedBy = sorted,
+                    reversed = reversed,
+                    keys = ArtistListSort::liveKey,
+                    name = ArtistListSort.NAME,
+                )
+                SortedItems(items, "$sorted/$reversed")
+            }.onEach { _loading.value = false }
+        }
+        .combine(search.request) { list, request ->
+            list.copy(items = searcher.narrow(list.items, request))
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            viewModelScope,
+            WHILE_SHOWN,
+            SortedItems(emptyList(), "${sort.value}/${reversed.value}"),
+        )
 
     /** The artists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
@@ -146,9 +198,9 @@ class HomeArtistsViewModel(
         val picked = filter.choice.value
         val only = _followed.value
         val request = search.currentRequest
-        // A fuzzy search is what fuzzyArtists and live hold
+        // A fuzzy search is what shown holds
         if (request.fuzzy)
-            return (fuzzyArtists.value.orEmpty() + live.value).randomOrNull()
+            return shown.value.items.randomOrNull()
         val query = request.query
         return pickRandom(
             artistRepository.count(picked.shown, only, picked.excluded, query),

@@ -108,6 +108,23 @@ enum class SearchSort(override val column: String, override val isText: Boolean 
  * same value could swap places between pages and show up twice or not at all. [first] is an
  * expression that sorts before the field, like pinned rows first.
  */
+/**
+ * The `ORDER BY` clause for several [columns], the first before the second and so on, each
+ * written with its own collation. All of them run the same way: from the end when [reversed], and
+ * a row with no value comes last whichever way. [tieBreaker] is a unique column, see [toOrderBy],
+ * and [first] an expression that sorts before them.
+ */
+internal fun multiOrderBy(
+    columns: List<String>,
+    reversed: Boolean,
+    tieBreaker: String,
+    first: String? = null,
+): String {
+    val way = if (reversed) "DESC" else "ASC"
+    val leading = first?.let { "$it, " }.orEmpty()
+    return "ORDER BY $leading${columns.joinToString(", ") { "$it $way NULLS LAST" }}, $tieBreaker"
+}
+
 internal fun SortOrder<*>.toOrderBy(tieBreaker: String, first: String? = null): String {
     val collation = if (by.isText) " COLLATE NOCASE" else ""
     val way = if (direction == SortDirection.ASCENDING) "ASC" else "DESC"

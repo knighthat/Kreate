@@ -153,8 +153,8 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   app's version name is a constructor parameter of `MusicBrainz` (`appVersion`), for its
   User-Agent; the app passes `BuildConfig.VERSION_NAME`.
 - `ui/screen/home/` view models — `HomeSongsViewModel`, `HomeArtistsViewModel`,
-  `HomeAlbumsViewModel`, `HomePlaylistsViewModel`, `CreatePlaylistViewModel`, with `LiveItems.kt`
-  and
+  `HomeAlbumsViewModel`, `HomePlaylistsViewModel`, `CreatePlaylistViewModel`, with `LiveItems.kt`,
+  `LibraryOrder.kt` (`mergeLive`: stored and live items as one sorted list, `SortedItems`) and
   `OriginFilter.kt` (their screens are in `:android`, see `app-screens.md`). The albums and
   playlists view models take a `CollectionSongs` (`source/CollectionSongs.kt`: the songs of a
   collection item); `AutoLibrary` implements it and `PlaybackModule` binds it.

@@ -57,11 +57,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
-import androidx.paging.PagingData
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -71,9 +66,11 @@ import me.knighthat.kreate3.composeapp.resources.action_search
 import me.knighthat.kreate3.composeapp.resources.action_skip
 import me.knighthat.kreate3.composeapp.resources.dialog_title_look_up_songs
 import me.knighthat.kreate3.composeapp.resources.dialog_title_search_songs
+import me.knighthat.kreate3.composeapp.resources.menu_create_playlist
 import me.knighthat.kreate3.composeapp.resources.menu_import_from_file
 import me.knighthat.kreate3.composeapp.resources.menu_monthly
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_random
+import me.knighthat.kreate3.composeapp.resources.screen_home_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_playlists_hint_search
 import me.knighthat.kreate3.composeapp.resources.screen_title_playlists
 import me.knighthat.kreate3.composeapp.resources.semantic_open_random_playlist
@@ -84,6 +81,7 @@ import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.playlist.CreatedPlaylist
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.playlist.ImportingPlaylist
@@ -93,16 +91,19 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.source.youtube.searchTime
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
-import me.knighthat.kreate3.ui.component.CreatePlaylistButton
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.ImportingPlaylistItem
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PendingPlaylistItem
 import me.knighthat.kreate3.ui.component.PlaylistItem
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.RequirementChip
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.component.SortSheet
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewPlaylists
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
@@ -133,12 +134,11 @@ fun HomePlaylistsScreen(
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomePlaylistsViewModel = koinViewModel(),
 ) {
-    val live by viewModel.live.collectAsStateWithLifecycle()
     val pulling by viewModel.pulling.collectAsStateWithLifecycle()
     val choices by viewModel.filter.choices.collectAsStateWithLifecycle()
     val origins by viewModel.filter.choice.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
-    val fuzzyPlaylists by viewModel.fuzzyPlaylists.collectAsStateWithLifecycle()
+    val shown by viewModel.shown.collectAsStateWithLifecycle()
     val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
     val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val offersMonthly by viewModel.offersMonthly.collectAsStateWithLifecycle()
@@ -175,12 +175,13 @@ fun HomePlaylistsScreen(
     // Each visit to the tab, the items of the external sources are fetched again
     LaunchedEffect(Unit) { viewModel.refresh() }
 
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.reversed.collectAsStateWithLifecycle()
+
     HomePlaylistsContent(
-        playlists = viewModel.playlists.collectAsLazyPagingItems(),
-        fuzzyPlaylists = fuzzyPlaylists,
+        playlists = shown,
         importing = importing,
         created = created,
-        live = live,
         choices = choices,
         origins = origins,
         monthly = monthly,
@@ -210,6 +211,10 @@ fun HomePlaylistsScreen(
         onSettings = onSettings,
         refreshing = pulling,
         onRefresh = viewModel::pull,
+        sort = sort,
+        reversed = reversed,
+        onSortChange = { picked -> Preferences.HOME_PLAYLISTS_SORT.update { picked } },
+        onToggleOrder = { Preferences.HOME_PLAYLISTS_REVERSED.update { !it } },
         modifier = modifier,
         contentPadding = contentPadding,
     )
@@ -345,18 +350,16 @@ private fun Resources.roughLength(length: Duration): String {
 /**
  * @param importing the playlists of files not made yet, above all the others
  * @param created the playlists just made on YouTube that it doesn't list yet, under [importing]
- * @param live the playlists of the external sources, after the ones of the database
+ * @param playlists the stored playlists and the live ones of the sources as one list, in the tab's order
  * @param monthly whether the playlists show by being monthly ones
  * @param offersMonthly whether [monthly] can be changed: the app's own playlists show
  * @param onImport asks for a playlist file to make local playlists of
  */
 @Composable
 private fun HomePlaylistsContent(
-    playlists: LazyPagingItems<MediaItem>,
-    fuzzyPlaylists: List<MediaItem>?,
+    playlists: SortedItems,
     importing: List<ImportingPlaylist>,
     created: List<CreatedPlaylist>,
-    live: List<MediaItem>,
     choices: List<Origin>,
     origins: OriginChoice,
     monthly: Requirement,
@@ -378,9 +381,15 @@ private fun HomePlaylistsContent(
     onSettings: () -> Unit,
     refreshing: Boolean,
     onRefresh: () -> Unit,
+    sort: List<PlaylistListSort>,
+    reversed: Boolean,
+    onSortChange: (List<PlaylistListSort>) -> Unit,
+    onToggleOrder: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var sorting by rememberSaveable { mutableStateOf(false) }
+
     HomeScaffold(
         title = stringResource(Res.string.screen_title_playlists),
         modifier = modifier,
@@ -403,7 +412,7 @@ private fun HomePlaylistsContent(
         },
         sheet = { onDismiss ->
             val any =
-                (fuzzyPlaylists?.isNotEmpty() ?: (playlists.itemCount > 0)) || live.isNotEmpty()
+                playlists.items.isNotEmpty()
             ConfigSheet(
                 onDismiss = onDismiss,
                 filters = sheetFilters(choices, origins, onToggleOrigin) {
@@ -431,15 +440,22 @@ private fun HomePlaylistsContent(
                 },
                 entries = { close ->
                     ConfigEntry(
+                        R.drawable.add,
+                        stringResource(Res.string.menu_create_playlist),
+                    ) { close(onCreate) }
+                    ConfigEntry(
                         R.drawable.upload,
                         stringResource(Res.string.menu_import_from_file),
                     ) { close(onImport) }
                 },
             )
         },
-        actions = { CreatePlaylistButton(onCreate) },
+        actions = {
+            ListOrderButton(reversed, onToggleOrder, onLongClick = { sorting = true })
+        },
     ) { padding ->
         val gridState = rememberLazyGridState()
+        ScrollToTopOnOrder(gridState, playlists.order)
         val waitingForYouTube = stringResource(
             R.string.status_waiting_for_source,
             stringResource(Res.string.source_ytm),
@@ -472,37 +488,33 @@ private fun HomePlaylistsContent(
             items(created, key = { "created:${it.key}" }) {
                 PendingPlaylistItem(it.name, waitingForYouTube)
             }
-            if (fuzzyPlaylists == null) {
-                items(
-                    count = playlists.itemCount,
-                    key = playlists.itemKey { it.mediaId }) { index ->
-                    playlists[index]?.let { PlaylistItem(it, onClick = { onOpen(it) }) }
-                }
-            } else {
-                items(fuzzyPlaylists, key = { it.mediaId }) {
-                    PlaylistItem(
-                        it,
-                        onClick = { onOpen(it) })
-                }
-            }
-            items(live, key = { it.liveKey }) {
+            items(playlists.items, key = { it.listKey }) {
                 PlaylistItem(it, onClick = { onOpen(it) })
             }
         }
     }
+
+    if (sorting)
+        SortSheet(
+            choices = PlaylistListSort.entries,
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = PlaylistListSort::labelRes,
+            icon = PlaylistListSort::icon,
+            hint = Res.string.screen_home_hint_sort,
+        )
 }
 
 @ScreenPreviews
 @Composable
 private fun HomePlaylistsPreview() = PreviewTheme {
     HomePlaylistsContent(
-        playlists = flowOf(PagingData.from(previewPlaylists())).collectAsLazyPagingItems(),
-        fuzzyPlaylists = null,
+        playlists = SortedItems(previewPlaylists() + previewPlaylists(Origin.YOUTUBE).take(3), ""),
         importing = listOf(
             ImportingPlaylist(0, "Imported mix", ImportStep.SEARCHING, SearchCount(3, 12))
         ),
         created = listOf(CreatedPlaylist(0, "PL0", "Late night")),
-        live = previewPlaylists(Origin.YOUTUBE).take(3),
         choices = Origin.entries,
         origins = OriginChoice(),
         monthly = Requirement.NEUTRAL,
@@ -524,5 +536,9 @@ private fun HomePlaylistsPreview() = PreviewTheme {
         onSettings = {},
         refreshing = false,
         onRefresh = {},
+        sort = listOf(PlaylistListSort.NAME),
+        reversed = false,
+        onSortChange = {},
+        onToggleOrder = {},
     )
 }

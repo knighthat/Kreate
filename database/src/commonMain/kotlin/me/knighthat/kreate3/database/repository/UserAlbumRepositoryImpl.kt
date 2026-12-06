@@ -32,9 +32,11 @@ import me.knighthat.kreate3.database.model.UserAlbum
 import me.knighthat.kreate3.database.model.UserAlbumView
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserAlbumSort
+import me.knighthat.kreate3.database.paging.multiOrderBy
 import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.database.view.UserAlbumViewEntity
+import me.knighthat.kreate3.model.AlbumListSort
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Clock
 
@@ -51,15 +53,22 @@ internal class UserAlbumRepositoryImpl(
     private val scope = UserScope(activeUser)
 
     override fun all(
-        order: SortOrder<UserAlbumSort>,
+        sortedBy: List<AlbumListSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         bookmarked: Requirement,
         excluded: Set<Origin>,
         query: String,
     ): Flow<PagingData<UserAlbumView>> =
-        paged(order, filter = filter(origins, excluded, bookmarked, query)) {
-            it.bindSearch(query)
-        }
+        paged(
+            albumOrder(sortedBy, reversed),
+            filter = filter(origins, excluded, bookmarked, query),
+            // The play history only when the order reads it, it changes while a song plays
+            tables = if (sortedBy.any { it.readsHistory })
+                arrayOf("user_album_view", "song", "playback_history")
+            else
+                arrayOf("user_album_view"),
+        ) { it.bindSearch(query) }
 
     override suspend fun list(
         order: SortOrder<UserAlbumSort>,
@@ -80,22 +89,26 @@ internal class UserAlbumRepositoryImpl(
     }
 
     override fun observeList(
-        order: SortOrder<UserAlbumSort>,
+        sortedBy: List<AlbumListSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         bookmarked: Requirement,
         excluded: Set<Origin>,
     ): Flow<List<UserAlbumView>> =
         scope.observe(emptyList()) { userId ->
-            userAlbumDao.observeList(
-                RoomRawQuery(
-                    sql = """
-                        SELECT * FROM user_album_view WHERE user_id = ?
-                        ${filter(origins, excluded, bookmarked)}
-                        ${order.toOrderBy("album_id")}
-                    """.trimIndent(),
-                    onBindStatement = { it.bindText(1, userId) },
-                )
-            ).map { rows -> rows.map(UserAlbumViewEntity::toModel) }
+            val raw = RoomRawQuery(
+                sql = """
+                    SELECT * FROM user_album_view WHERE user_id = ?
+                    ${filter(origins, excluded, bookmarked)}
+                    ${albumOrder(sortedBy, reversed)}
+                """.trimIndent(),
+                onBindStatement = { it.bindText(1, userId) },
+            )
+            val rows = if (sortedBy.any { it.readsHistory })
+                userAlbumDao.observeListByHistory(raw)
+            else
+                userAlbumDao.observeList(raw)
+            rows.map { list -> list.map(UserAlbumViewEntity::toModel) }
         }
 
     override fun origins(): Flow<Set<Origin>> =
@@ -179,15 +192,23 @@ internal class UserAlbumRepositoryImpl(
         filter: String,
         bind: (SQLiteStatement) -> Unit = {},
     ): Flow<PagingData<UserAlbumView>> =
+        paged(order.toOrderBy("album_id"), filter, arrayOf("user_album_view"), bind)
+
+    /**
+     * @param orderBy the `ORDER BY` clause with a unique column last
+     * @param tables what the query reads, a change in them loads the list again
+     */
+    private fun paged(
+        orderBy: String,
+        filter: String,
+        tables: Array<String>,
+        bind: (SQLiteStatement) -> Unit = {},
+    ): Flow<PagingData<UserAlbumView>> =
         scope.observe(PagingData.empty()) { userId ->
-            database.pagedFlow(UserAlbumViewEntity::toModel, "user_album_view") {
+            database.pagedFlow(UserAlbumViewEntity::toModel, *tables) {
                 userAlbumDao.paged(
                     RoomRawQuery(
-                        sql = "SELECT * FROM user_album_view WHERE user_id = ? $filter ${
-                            order.toOrderBy(
-                                "album_id"
-                            )
-                        }",
+                        sql = "SELECT * FROM user_album_view WHERE user_id = ? $filter $orderBy",
                         onBindStatement = {
                             it.bindText(1, userId)
                             bind(it)
@@ -277,6 +298,35 @@ internal class UserAlbumRepositoryImpl(
         userAlbumDao.deleteIfEmpty(scope.requireId(), albumId, Origin.LOCAL) > 0
 
     private companion object {
+
+        // What the user listened to the album's songs, in seconds
+        const val ALBUM_HISTORY = """
+            (SELECT COALESCE(SUM(h.time_spent), 0) FROM playback_history h
+            JOIN song s ON s.id = h.song_id
+            WHERE h.user_id = user_album_view.user_id AND s.album_id = user_album_view.album_id)
+        """
+
+        private fun columnOf(sort: AlbumListSort): String = when (sort) {
+            AlbumListSort.NAME -> "name COLLATE NOCASE"
+            AlbumListSort.ARTISTS -> "artists COLLATE NOCASE"
+            AlbumListSort.YEAR -> "year"
+            AlbumListSort.SONG_COUNT -> "song_count"
+            AlbumListSort.EXPLICIT -> "is_explicit"
+            AlbumListSort.ORIGIN -> "origin COLLATE NOCASE"
+            AlbumListSort.BOOKMARKED_AT -> "bookmarked_at"
+            AlbumListSort.TOTAL_PLAY_TIME -> ALBUM_HISTORY
+        }
+
+        /**
+         * The `ORDER BY` of the albums: by the first of [sortedBy], the albums that tie by the
+         * second, and so on, then by title; by title alone when it is empty. Each runs the other
+         * way when [reversed].
+         */
+        fun albumOrder(sortedBy: List<AlbumListSort>, reversed: Boolean): String {
+            val fields = sortedBy.ifEmpty { listOf(AlbumListSort.NAME) }
+            val columns = (fields + AlbumListSort.NAME).distinct().map(::columnOf)
+            return multiOrderBy(columns, reversed, "album_id")
+        }
 
         // ?2 is the pattern of what is searched
         const val SEARCH = "AND (name LIKE ?2 ESCAPE '\\' OR artists LIKE ?2 ESCAPE '\\')"

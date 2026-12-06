@@ -68,6 +68,17 @@ class HomeSongsViewModel(
 
     private val _filters = MutableStateFlow(SongFilters())
 
+    /**
+     * What the tab is sorted by, the first before the second and so on, then by title; see
+     * [Preferences.HOME_SONGS_SORT]. A fuzzy search lists its songs best match first instead.
+     */
+    val sort = Preferences.HOME_SONGS_SORT.state
+
+    /** Whether the tab runs from the end of its order, see [Preferences.HOME_SONGS_REVERSED]. */
+    val reversed = Preferences.HOME_SONGS_REVERSED.state
+
+    private val order = combine(sort, reversed, ::Pair)
+
     val filter = OriginFilter(
         viewModelScope,
         Preferences.HOME_SONGS_ORIGINS,
@@ -105,9 +116,12 @@ class HomeSongsViewModel(
 
     /** The library's songs a page at a time, shown unless [storageSongs] holds a list. */
     val songs: Flow<PagingData<MediaItem>> =
-        picks
-            .flatMapLatest { (picked, disliked, query) ->
+        combine(picks, order, ::Pair)
+            .flatMapLatest { (pick, order) ->
+                val (picked, disliked, query) = pick
                 songRepository.all(
+                    sortedBy = order.first,
+                    reversed = order.second,
                     origins = picked.shown,
                     excluded = picked.excluded,
                     disliked = disliked,
@@ -174,6 +188,8 @@ class HomeSongsViewModel(
             if (search.currentRequest.fuzzy) storageSongs.value?.let { return@withContext it }
             songRepository
                 .list(
+                    sortedBy = sort.value,
+                    reversed = reversed.value,
                     origins = filter.choice.value.shown,
                     excluded = filter.choice.value.excluded,
                     disliked = filters.disliked,
@@ -185,9 +201,12 @@ class HomeSongsViewModel(
 
     /** The songs of [picks] the filters keep, again as the library or what is kept changes. */
     private fun pickByStorage(): Flow<List<MediaItem>> {
-        val library = picks
-            .flatMapLatest { (picked, disliked, query) ->
+        val library = combine(picks, order, ::Pair)
+            .flatMapLatest { (pick, order) ->
+                val (picked, disliked, query) = pick
                 songRepository.observeList(
+                    sortedBy = order.first,
+                    reversed = order.second,
                     origins = picked.shown,
                     excluded = picked.excluded,
                     disliked = disliked,

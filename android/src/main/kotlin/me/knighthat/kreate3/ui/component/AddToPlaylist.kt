@@ -28,17 +28,16 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.database.model.UserPlaylist
-import me.knighthat.kreate3.database.paging.PlaylistSort
-import me.knighthat.kreate3.database.paging.SortDirection
-import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
+import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.SongStore
@@ -46,8 +45,15 @@ import org.koin.compose.koinInject
 
 private const val TAG = "AddToPlaylist"
 
-/** The playlists a song can be added to, the newest first. */
-internal val NEWEST_FIRST = SortOrder(PlaylistSort.CREATED_AT, SortDirection.DESCENDING)
+/**
+ * The playlists made in the app, in the order the Playlists tab shows them (its saved sort and
+ * direction, pinned ones first).
+ */
+internal suspend fun PlaylistRepository.inTabOrder(): List<UserPlaylist> = observeList(
+    sortedBy = Preferences.HOME_PLAYLISTS_SORT.state.value,
+    reversed = Preferences.HOME_PLAYLISTS_REVERSED.state.value,
+    origins = setOf(Origin.LOCAL),
+).first()
 
 /**
  * The playlists that a song can go in, the ones made in the app and the ones of its own source, and
@@ -111,7 +117,7 @@ internal fun rememberAddToPlaylist(item: MediaItem): AddToPlaylist {
     val resources = LocalResources.current
 
     val playlists by produceState<List<UserPlaylist>?>(null, repository) {
-        value = repository.list(NEWEST_FIRST, setOf(Origin.LOCAL))
+        value = repository.inTabOrder()
     }
 
     val origin = item.origin

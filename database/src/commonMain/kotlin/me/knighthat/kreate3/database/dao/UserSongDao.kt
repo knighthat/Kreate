@@ -81,6 +81,10 @@ internal interface UserSongDao {
     )
     fun observeListOfPlaylistByHistory(query: RoomRawQuery): Flow<List<UserSongViewEntity>>
 
+    /** [observeList] for an order that reads the play history, which grows as songs play. */
+    @RawQuery(observedEntities = [UserSongViewEntity::class, PlaybackHistoryEntity::class])
+    fun observeListByHistory(query: RoomRawQuery): Flow<List<UserSongViewEntity>>
+
     /** The origins of the playlist's songs in the user's library. */
     @Query(
         """

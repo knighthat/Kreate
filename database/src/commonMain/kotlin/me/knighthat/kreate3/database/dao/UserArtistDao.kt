@@ -27,6 +27,8 @@ import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
+import me.knighthat.kreate3.database.entity.SongArtistMapEntity
 import me.knighthat.kreate3.database.entity.UserArtistEntity
 import me.knighthat.kreate3.database.view.UserArtistViewEntity
 import me.knighthat.kreate3.model.Origin
@@ -52,6 +54,16 @@ internal interface UserArtistDao {
     /** [list], again each time the database changes. */
     @RawQuery(observedEntities = [UserArtistViewEntity::class])
     fun observeList(query: RoomRawQuery): Flow<List<UserArtistViewEntity>>
+
+    /** [observeList] for an order that reads the play history, which grows as songs play. */
+    @RawQuery(
+        observedEntities = [
+            UserArtistViewEntity::class,
+            SongArtistMapEntity::class,
+            PlaybackHistoryEntity::class,
+        ]
+    )
+    fun observeListByHistory(query: RoomRawQuery): Flow<List<UserArtistViewEntity>>
 
     /**
      * The first artist of [query], which must select from `user_artist_view`.

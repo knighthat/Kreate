@@ -27,6 +27,8 @@ import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
+import me.knighthat.kreate3.database.entity.SongEntity
 import me.knighthat.kreate3.database.entity.UserAlbumEntity
 import me.knighthat.kreate3.database.view.UserAlbumViewEntity
 import me.knighthat.kreate3.model.Origin
@@ -52,6 +54,16 @@ internal interface UserAlbumDao {
     /** [list], again each time the database changes. */
     @RawQuery(observedEntities = [UserAlbumViewEntity::class])
     fun observeList(query: RoomRawQuery): Flow<List<UserAlbumViewEntity>>
+
+    /** [observeList] for an order that reads the play history, which grows as songs play. */
+    @RawQuery(
+        observedEntities = [
+            UserAlbumViewEntity::class,
+            SongEntity::class,
+            PlaybackHistoryEntity::class,
+        ]
+    )
+    fun observeListByHistory(query: RoomRawQuery): Flow<List<UserAlbumViewEntity>>
 
     /**
      * The first album of [query], which must select from `user_album_view`.

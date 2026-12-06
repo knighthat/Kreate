@@ -27,6 +27,7 @@ import me.knighthat.kreate3.database.model.UserAlbumView
 import me.knighthat.kreate3.database.paging.SortDirection
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserAlbumSort
+import me.knighthat.kreate3.model.AlbumListSort
 import me.knighthat.kreate3.model.Origin
 
 /**
@@ -40,13 +41,18 @@ interface UserAlbumRepository {
      * Every album in the library, a page at a time. Pages load as the list is read,
      * and the list follows changes in the database.
      *
+     * @param sortedBy what the albums are sorted by, the first before the second and so on, then
+     * by title; by title alone when empty. The play time field reads the play history, and the
+     * page then also follows its changes
+     * @param reversed the order from its end
      * @param origins only the albums from these, every album when empty
      * @param excluded never the albums from these, even when in [origins]
      * @param bookmarked whether the albums show by the user's bookmark
      * @param query only the albums whose title or artists contain it, every one when blank
      */
     fun all(
-        order: SortOrder<UserAlbumSort> = SortOrder(UserAlbumSort.NAME),
+        sortedBy: List<AlbumListSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         bookmarked: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
@@ -73,7 +79,8 @@ interface UserAlbumRepository {
      * @param bookmarked whether the albums show by the user's bookmark
      */
     fun observeList(
-        order: SortOrder<UserAlbumSort> = SortOrder(UserAlbumSort.NAME),
+        sortedBy: List<AlbumListSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         bookmarked: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),

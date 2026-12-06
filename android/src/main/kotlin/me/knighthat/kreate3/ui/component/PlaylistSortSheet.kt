@@ -65,35 +65,69 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.menu_title_sort_by
 import me.knighthat.kreate3.composeapp.resources.screen_playlist_hint_sort
 import me.knighthat.kreate3.composeapp.resources.section_header_not_supported
+import me.knighthat.kreate3.model.AlbumListSort
+import me.knighthat.kreate3.model.ArtistListSort
+import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.model.PlaylistSongSort
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-/** What the sheet lists: every field, but the playlist's own order, which an empty list is. */
-private val CHOICES = PlaylistSongSort.entries - PlaylistSongSort.POSITION
+/** What a playlist's sheet lists: every field, but the playlist's own order, an empty list. */
+private val PLAYLIST_CHOICES = PlaylistSongSort.entries - PlaylistSongSort.POSITION
 
 /**
- * What a playlist's songs are sorted by, in a sheet the order button opens on a long press: the
- * fields in use come first, in order of priority, each in bold on a primary container; the songs
- * go by the first, the ones that tie by the second, and so on. The icon is a handle that moves a
- * field up or down, a tap on its name turns it off, and on a field below them puts it last.
- * Changes apply at once and leave the sheet open. The sheet's own gestures are off while a field
- * is dragged.
- *
- * @param selected the fields in use, the first goes first, none for the playlist's own order
- * @param onChange sets the fields in use
- * @param onDismiss closes the sheet
- * @param unsupported the fields the playlist's source has nothing to sort by, listed last under
- * their own heading, grayed out
+ * What a playlist's songs are sorted by, a [SortSheet] of [PlaylistSongSort]'s fields. The
+ * playlist's own order is an empty [selected]; [unsupported] are the fields its source has
+ * nothing to sort by.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistSortSheet(
     selected: List<PlaylistSongSort>,
     onChange: (List<PlaylistSongSort>) -> Unit,
     onDismiss: () -> Unit,
     unsupported: Set<PlaylistSongSort> = emptySet(),
+) = SortSheet(
+    choices = PLAYLIST_CHOICES,
+    selected = selected,
+    onChange = onChange,
+    onDismiss = onDismiss,
+    label = PlaylistSongSort::labelRes,
+    icon = PlaylistSongSort::icon,
+    hint = Res.string.screen_playlist_hint_sort,
+    unsupported = unsupported,
+)
+
+/**
+ * What a list is sorted by, in a sheet the order button opens on a long press: the
+ * fields in use come first, in order of priority, each in bold on a primary container; the songs
+ * go by the first, the ones that tie by the second, and so on. The icon is a handle that moves a
+ * field up or down, a tap on its name turns it off, and on a field below them puts it last.
+ * Changes apply at once and leave the sheet open. The sheet's own gestures are off while a field
+ * is dragged.
+ *
+ * @param choices every field the list can be sorted by
+ * @param selected the fields in use, the first goes first
+ * @param onChange sets the fields in use
+ * @param onDismiss closes the sheet
+ * @param label the name of a field
+ * @param icon the icon of a field, which moves it while it is in use
+ * @param hint the instruction at the top of the sheet
+ * @param unsupported the fields of [choices] the list's source has nothing to sort by, listed
+ * last under their own heading, grayed out
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T : Enum<T>> SortSheet(
+    choices: List<T>,
+    selected: List<T>,
+    onChange: (List<T>) -> Unit,
+    onDismiss: () -> Unit,
+    label: (T) -> StringResource,
+    icon: (T) -> Int,
+    hint: StringResource,
+    unsupported: Set<T> = emptySet(),
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     // The sheet doesn't follow the finger while a field does, or it would slide with it
@@ -103,18 +137,30 @@ fun PlaylistSortSheet(
         sheetState = sheetState,
         sheetGesturesEnabled = !moving,
     ) {
-        PlaylistSortList(selected, onChange, unsupported, onMoving = { moving = it })
+        SortList(
+            choices,
+            selected,
+            onChange,
+            label,
+            icon,
+            hint,
+            unsupported,
+            onMoving = { moving = it })
     }
 }
 
 @Composable
-private fun PlaylistSortList(
-    selected: List<PlaylistSongSort>,
-    onChange: (List<PlaylistSongSort>) -> Unit,
-    unsupported: Set<PlaylistSongSort> = emptySet(),
+private fun <T : Enum<T>> SortList(
+    choices: List<T>,
+    selected: List<T>,
+    onChange: (List<T>) -> Unit,
+    label: (T) -> StringResource,
+    icon: (T) -> Int,
+    hint: StringResource,
+    unsupported: Set<T> = emptySet(),
     onMoving: (Boolean) -> Unit = {},
 ) {
-    val usable = CHOICES.filter { it !in unsupported }
+    val usable = choices.filter { it !in unsupported }
     // Changed at once by the finger, the page follows on the drop
     var on by remember(selected) { mutableStateOf(selected.filter { it in usable }.distinct()) }
     val latestOn by rememberUpdatedState(on)
@@ -131,12 +177,12 @@ private fun PlaylistSortList(
         }
     }
     val off = usable.filter { it !in on }
-    val blocked = CHOICES.filter { it in unsupported }
+    val blocked = choices.filter { it in unsupported }
 
     LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         item(key = "hint") {
             Text(
-                text = stringResource(Res.string.screen_playlist_hint_sort),
+                text = stringResource(hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -157,7 +203,8 @@ private fun PlaylistSortList(
         items(on, key = { it.name }) { sort ->
             ReorderableItem(reorder, key = sort.name) { isDragging ->
                 SortRow(
-                    sort = sort,
+                    icon = icon(sort),
+                    label = label(sort),
                     used = true,
                     handle = Modifier.draggableHandle(
                         onDragStarted = {
@@ -176,7 +223,8 @@ private fun PlaylistSortList(
         }
         items(off, key = { it.name }) { sort ->
             SortRow(
-                sort = sort,
+                icon = icon(sort),
+                label = label(sort),
                 used = false,
                 handle = Modifier,
                 onToggle = { onChange(on + sort) },
@@ -196,7 +244,8 @@ private fun PlaylistSortList(
             }
             items(blocked, key = { "blocked-${it.name}" }) { sort ->
                 SortRow(
-                    sort = sort,
+                    icon = icon(sort),
+                    label = label(sort),
                     used = false,
                     handle = Modifier,
                     onToggle = {},
@@ -215,7 +264,8 @@ private fun PlaylistSortList(
  */
 @Composable
 private fun SortRow(
-    sort: PlaylistSongSort,
+    @DrawableRes icon: Int,
+    label: StringResource,
     used: Boolean,
     handle: Modifier,
     onToggle: () -> Unit,
@@ -243,10 +293,10 @@ private fun SortRow(
             .alpha(if (enabled) 1f else 0.38f),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = handle.size(48.dp)) {
-            Icon(painterResource(sort.icon), contentDescription = null, tint = content)
+            Icon(painterResource(icon), contentDescription = null, tint = content)
         }
         Text(
-            text = stringResource(sort.labelRes),
+            text = stringResource(label),
             color = content,
             fontWeight = if (used) FontWeight.Bold else null,
             modifier = Modifier
@@ -263,7 +313,7 @@ private fun SortRow(
 }
 
 @get:DrawableRes
-private val PlaylistSongSort.icon: Int
+val PlaylistSongSort.icon: Int
     get() = when (this) {
         PlaylistSongSort.POSITION -> R.drawable.queue_music
         PlaylistSongSort.NAME -> R.drawable.music_note
@@ -278,6 +328,40 @@ private val PlaylistSongSort.icon: Int
         PlaylistSongSort.RELATIVE_PLAY_TIME -> R.drawable.replay
     }
 
+@get:DrawableRes
+val AlbumListSort.icon: Int
+    get() = when (this) {
+        AlbumListSort.NAME -> R.drawable.album
+        AlbumListSort.ARTISTS -> R.drawable.person
+        AlbumListSort.YEAR -> R.drawable.date_range
+        AlbumListSort.SONG_COUNT -> R.drawable.format_list_numbered
+        AlbumListSort.EXPLICIT -> R.drawable.explicit
+        AlbumListSort.ORIGIN -> R.drawable.cloud
+        AlbumListSort.BOOKMARKED_AT -> R.drawable.bookmark
+        AlbumListSort.TOTAL_PLAY_TIME -> R.drawable.hourglass_empty
+    }
+
+@get:DrawableRes
+val ArtistListSort.icon: Int
+    get() = when (this) {
+        ArtistListSort.NAME -> R.drawable.person
+        ArtistListSort.SONG_COUNT -> R.drawable.format_list_numbered
+        ArtistListSort.ORIGIN -> R.drawable.cloud
+        ArtistListSort.FOLLOW_SINCE -> R.drawable.person_add
+        ArtistListSort.TOTAL_PLAY_TIME -> R.drawable.hourglass_empty
+    }
+
+@get:DrawableRes
+val PlaylistListSort.icon: Int
+    get() = when (this) {
+        PlaylistListSort.NAME -> R.drawable.queue_music
+        PlaylistListSort.ORIGIN -> R.drawable.cloud
+        PlaylistListSort.MONTHLY -> R.drawable.date_range
+        PlaylistListSort.CREATED_AT -> R.drawable.library_add
+        PlaylistListSort.UPDATED_AT -> R.drawable.edit
+        PlaylistListSort.SONG_COUNT -> R.drawable.format_list_numbered
+    }
+
 //<editor-fold defaultstate="collapsed" desc="Previews">
 /** What the sheet shows, without the sheet: a preview can't open one. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -288,7 +372,11 @@ private fun PlaylistSortSheetPreview() = PreviewTheme {
         Column(modifier = Modifier.width(360.dp)) {
             BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
             Box(Modifier.height(720.dp)) {
-                PlaylistSortList(
+                SortList(
+                    choices = PLAYLIST_CHOICES,
+                    label = PlaylistSongSort::labelRes,
+                    icon = PlaylistSongSort::icon,
+                    hint = Res.string.screen_playlist_hint_sort,
                     selected = listOf(
                         PlaylistSongSort.ARTISTS,
                         PlaylistSongSort.ALBUM,

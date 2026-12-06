@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -45,6 +46,7 @@ import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -256,4 +258,20 @@ fun HomeScaffold(
     }
 
     if (configuring) sheet?.invoke { configuring = false }
+}
+
+/**
+ * Jumps [state] to the top, without animating, when the list arrives for another [order] (a new
+ * sort or direction); not when the screen shows again with the one it had (coming back from a
+ * page, rotation). A list keeps showing the item it showed when its items move, so without it the
+ * new order opens somewhere in the middle.
+ */
+@Composable
+internal fun ScrollToTopOnOrder(state: LazyGridState, order: String) {
+    var seen by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(order) {
+        if (seen != null && seen != order)
+            state.scrollToItem(0)
+        seen = order
+    }
 }

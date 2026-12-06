@@ -48,6 +48,10 @@ interface UserSongRepository {
      * Every song in the library, a page at a time. Pages load as the list is read,
      * and the list follows changes in the database.
      *
+     * @param sortedBy what the songs are sorted by, the first before the second and so on, then
+     * by title; by title alone when empty. [PlaylistSongSort.POSITION] counts for nothing here.
+     * The play time fields read the play history, and the page then also follows its changes
+     * @param reversed the order from its end
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
      * @param disliked whether the songs the user disliked show, none of them by default
@@ -55,7 +59,8 @@ interface UserSongRepository {
      * every song when blank
      */
     fun all(
-        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
+        sortedBy: List<PlaylistSongSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
         disliked: Requirement = Requirement.MUST_NOT_HAVE,
@@ -71,7 +76,8 @@ interface UserSongRepository {
      * @param query only the songs whose title, artists or album contain it, every song when blank
      */
     suspend fun list(
-        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
+        sortedBy: List<PlaylistSongSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
         disliked: Requirement = Requirement.MUST_NOT_HAVE,
@@ -80,7 +86,8 @@ interface UserSongRepository {
 
     /** [list], again each time the library changes. */
     fun observeList(
-        order: SortOrder<UserSongSort> = SortOrder(UserSongSort.NAME),
+        sortedBy: List<PlaylistSongSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         excluded: Set<Origin> = emptySet(),
         disliked: Requirement = Requirement.MUST_NOT_HAVE,

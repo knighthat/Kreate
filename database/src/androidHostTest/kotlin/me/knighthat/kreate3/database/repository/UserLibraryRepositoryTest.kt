@@ -32,9 +32,8 @@ import me.knighthat.kreate3.database.model.SongClip
 import me.knighthat.kreate3.database.model.UserAlbum
 import me.knighthat.kreate3.database.model.UserArtist
 import me.knighthat.kreate3.database.model.UserSong
-import me.knighthat.kreate3.database.paging.SortDirection
-import me.knighthat.kreate3.database.paging.SortOrder
-import me.knighthat.kreate3.database.paging.UserSongSort
+import me.knighthat.kreate3.model.AlbumListSort
+import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.model.PlaylistSongSort
 import org.junit.Assert.assertEquals
@@ -894,7 +893,7 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertEquals(listOf("a", "b", "none"), songs.all().asList().map { it.songId })
         assertEquals(
             listOf("b", "a", "none"),
-            songs.all(SortOrder(UserSongSort.NAME, SortDirection.DESCENDING)).asList()
+            songs.all(listOf(PlaylistSongSort.NAME), reversed = true).asList()
                 .map { it.songId }
         )
     }
@@ -1364,6 +1363,85 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertEquals(
             listOf("a", "b", "e", "f"),
             songs.inAnyLibrary(listOf("a", "b", "c", "d", "e", "f")).map { it.songId }.sorted(),
+        )
+    }
+
+    @Test
+    fun songsOfTheLibrarySortByOneFieldAfterAnotherThenByTitle() = runBlocking {
+        addSong("a", name = "Beta", duration = 10.seconds)
+        addSong("b", name = "Alpha", duration = 10.seconds)
+        addSong("c", name = "Gamma", duration = 5.seconds)
+        listOf("a", "b", "c").forEach { librarySong(it) }
+
+        fun ids(reversed: Boolean) = runBlocking {
+            val paged = songs.all(listOf(PlaylistSongSort.DURATION), reversed).asList()
+                .map { it.songId }
+            assertEquals(
+                paged,
+                songs.list(listOf(PlaylistSongSort.DURATION), reversed).map { it.songId },
+            )
+            paged
+        }
+
+        // The two of 10 s tie: by title, which runs the same way
+        assertEquals(listOf("c", "b", "a"), ids(reversed = false))
+        assertEquals(listOf("a", "b", "c"), ids(reversed = true))
+        // Nothing picked is the title
+        assertEquals(listOf("b", "a", "c"), songs.all().asList().map { it.songId })
+    }
+
+    @Test
+    fun albumsSortByWhatTheUserListenedToTheirSongs() = runBlocking {
+        listOf("a1", "a2", "a3").forEach {
+            addAlbum(it)
+            albums.save(UserAlbum(it))
+        }
+        addSong("s1", albumId = "a1")
+        addSong("s2", albumId = "a2")
+        listOf("s1", "s2").forEach { librarySong(it) }
+        fun entry(songId: String, seconds: Int) = PlaybackHistoryEntity(
+            songId = songId,
+            userId = USER,
+            timeSpent = seconds.seconds,
+            createdAt = EPOCH,
+        )
+        database.playbackHistoryDao().insert(entry("s1", 10))
+        database.playbackHistoryDao().insert(entry("s1", 20))
+        database.playbackHistoryDao().insert(entry("s2", 20))
+
+        val order = listOf(AlbumListSort.TOTAL_PLAY_TIME)
+        // 30 s, 20 s, none
+        assertEquals(
+            listOf("a3", "a2", "a1"),
+            albums.all(order).asList().map { it.albumId },
+        )
+        assertEquals(
+            listOf("a1", "a2", "a3"),
+            albums.all(order, reversed = true).asList().map { it.albumId },
+        )
+        assertEquals(listOf("a1", "a2", "a3"), albums.all().asList().map { it.albumId })
+    }
+
+    @Test
+    fun artistsSortByTheirSongCountThenByName() = runBlocking {
+        listOf("r1", "r2", "r3").forEach {
+            addArtist(it)
+            artists.save(UserArtist(it))
+        }
+        addSong("s1", artists = listOf("r1"))
+        addSong("s2", artists = listOf("r1"))
+        addSong("s3", artists = listOf("r2"))
+        addSong("s4", artists = listOf("r3"))
+
+        val order = listOf(ArtistListSort.SONG_COUNT)
+        // One song each for r2 and r3, they tie
+        assertEquals(
+            listOf("r2", "r3", "r1"),
+            artists.all(order).asList().map { it.artistId },
+        )
+        assertEquals(
+            listOf("r1", "r3", "r2"),
+            artists.all(order, reversed = true).asList().map { it.artistId },
         )
     }
 }

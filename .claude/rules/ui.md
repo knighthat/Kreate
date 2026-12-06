@@ -115,11 +115,20 @@ charts: `.claude/docs/charts.md`.
   be clear ("Add next", "Add last"); what it does goes in its `description`, a `semantic_*` string
   read by screen readers ("Add songs to end of queue"), left out only when the label says it all
   (maintainer, 2026-11-29).
-- Sort controls stay in the bar, never in the sheet (maintainer, 2026-10-30).
+- Sort controls stay in the bar, never in the sheet (maintainer, 2026-10-30). Home tabs have a
+  `ListOrderButton` there: a tap turns the order around, a long press opens the sort sheet
+  (`SortSheet`); each tab saves its own fields and direction (`HOME_<TAB>_SORT`, `_REVERSED`),
+  name ascending at first; the list jumps to the top when it changes. Albums, Artists and Playlists
+  list stored and live items as one list (`mergeLive`, `LibraryOrder.kt`): a live item sorts by what
+  its source tells (name, artist, year, track count, explicit, origin, monthly), and by a field it
+  lacks (play time, dates) it comes after the stored ones. A fuzzy search lists best match first
+  instead (maintainer, 2026-12-06).
 - Menu sheets (every `ConfigSheet`, the song and collection menu) open halfway when taller than
   half the screen, the rest a drag up; never `skipPartiallyExpanded` (maintainer, 2026-11-16).
 - Home tabs' toolbars can hold buttons before `ConfigButton` (`HomeScaffold`'s `actions`): the
-  Playlists tab's `CreatePlaylistButton` (maintainer, 2026-11-15).
+  `ListOrderButton`. The Playlists tab's Create playlist is a `ConfigEntry` in its sheet
+  (maintainer, 2026-12-06). The Add to playlist menus list the app's playlists in the same order
+  (`inTabOrder`, maintainer, 2026-12-06).
 - A screen's search bar that narrows its own list is a `FilterField`, where the source chips used
   to be: on home tabs `HomeScaffold`'s `search`, left of the `actions` and `ConfigButton`; on
   Liked, Disliked and Downloaded above the songs. Its text lives in the view model (`SearchText`),

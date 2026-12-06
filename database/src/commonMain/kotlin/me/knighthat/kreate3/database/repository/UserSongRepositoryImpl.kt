@@ -41,6 +41,7 @@ import me.knighthat.kreate3.database.model.UserSong
 import me.knighthat.kreate3.database.model.UserSongView
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserSongSort
+import me.knighthat.kreate3.database.paging.multiOrderBy
 import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.database.view.UserSongViewEntity
@@ -62,47 +63,58 @@ internal class UserSongRepositoryImpl(
     private val scope = UserScope(activeUser)
 
     override fun all(
-        order: SortOrder<UserSongSort>,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         disliked: Requirement,
         query: String,
     ): Flow<PagingData<UserSongView>> =
         paged(
-            order.toOrderBy(),
+            libraryOrder(sortedBy, reversed),
             filter = librarySearch(origins, excluded, query),
+            // The play history only when the order reads it, it changes while a song plays
+            tables = if (sortedBy.any { it.readsHistory })
+                arrayOf("user_song_view", "playback_history")
+            else
+                arrayOf("user_song_view"),
             disliked = disliked,
         ) { it.bindSearch(query) }
 
     override suspend fun list(
-        order: SortOrder<UserSongSort>,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         disliked: Requirement,
         query: String,
     ) = listed(
-        order.toOrderBy(),
+        libraryOrder(sortedBy, reversed),
         filter = librarySearch(origins, excluded, query),
         disliked = disliked,
     ) { it.bindSearch(query) }
 
     override fun observeList(
-        order: SortOrder<UserSongSort>,
+        sortedBy: List<PlaylistSongSort>,
+        reversed: Boolean,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         disliked: Requirement,
         query: String,
     ): Flow<List<UserSongView>> =
         scope.observe(emptyList()) { userId ->
-            userSongDao.observeList(
-                query(
-                    userId,
-                    order.toOrderBy(),
-                    filter = librarySearch(origins, excluded, query),
-                    bind = { it.bindSearch(query) },
-                    disliked = disliked,
-                )
-            ).map { rows -> rows.map(UserSongViewEntity::toModel) }
+            val raw = query(
+                userId,
+                libraryOrder(sortedBy, reversed),
+                filter = librarySearch(origins, excluded, query),
+                bind = { it.bindSearch(query) },
+                disliked = disliked,
+            )
+            val rows = if (sortedBy.any { it.readsHistory })
+                userSongDao.observeListByHistory(raw)
+            else
+                userSongDao.observeList(raw)
+            rows.map { list -> list.map(UserSongViewEntity::toModel) }
         }
 
     /** The origins' condition, then [withSearch]'s. */
@@ -671,6 +683,19 @@ internal class UserSongRepositoryImpl(
             val columns = sortedBy.ifEmpty { listOf(PlaylistSongSort.POSITION) }
                 .joinToString(", ") { "${columnOf(it)} $way NULLS LAST" }
             return "ORDER BY $columns, (SELECT m.rowid $PLAYLIST_ROW) $way"
+        }
+
+        /**
+         * The `ORDER BY` of the library's songs: by the first of [sortedBy], the songs that tie by
+         * the second, and so on, then by title; by title alone when it is empty. Each runs the
+         * other way when [reversed]. [PlaylistSongSort.POSITION] has no place outside a playlist.
+         */
+        fun libraryOrder(sortedBy: List<PlaylistSongSort>, reversed: Boolean): String {
+            val fields = sortedBy.filter { it != PlaylistSongSort.POSITION }
+                .ifEmpty { listOf(PlaylistSongSort.NAME) }
+            // The title breaks ties unless it is among them
+            val columns = (fields + PlaylistSongSort.NAME).distinct().map(::columnOf)
+            return multiOrderBy(columns, reversed, "song_id")
         }
 
         fun SortOrder<UserSongSort>.toOrderBy() = toOrderBy("song_id")

@@ -148,8 +148,9 @@ ui/screen/
   open random, play random (songs via
   `AutoLibrary.songsOf`) + Bookmarked chip; Artists open random + Followed chip (live items by their
   `isBookmarked`/`isFollowed`); Playlists open random, play random (new playlist is a
-  `CreatePlaylistButton` in the toolbar,
-  `actions`); list entries
+  a `Create playlist` entry in the config sheet; every home tab has a `ListOrderButton` in the
+  toolbar: tap turns the order around, long press opens `SortSheet`, prefs `HOME_<TAB>_SORT`/
+  `_REVERSED`); list entries
   "Import from file" (a
   CSV picked with SAF, "Look up songs again?" dialog when it has YouTube songs, "Search for the
   songs?" (playlist name field, Search/Cancel stacked; `answerSearch`) when it is an Exportify file

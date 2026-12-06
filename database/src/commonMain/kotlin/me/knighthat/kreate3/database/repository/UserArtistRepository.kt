@@ -27,6 +27,7 @@ import me.knighthat.kreate3.database.model.UserArtistView
 import me.knighthat.kreate3.database.paging.SortDirection
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserArtistSort
+import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.model.Origin
 
 /**
@@ -44,9 +45,14 @@ interface UserArtistRepository {
      * @param excluded never the artists from these, even when in [origins]
      * @param followed whether the artists show by the user following them
      * @param query only the artists whose name contains it, every one when blank
+     * @param sortedBy what the artists are sorted by, the first before the second and so on, then
+     * by name; by name alone when empty. The play time field reads the play history, and the page
+     * then also follows its changes
+     * @param reversed the order from its end
      */
     fun all(
-        order: SortOrder<UserArtistSort> = SortOrder(UserArtistSort.NAME),
+        sortedBy: List<ArtistListSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         followed: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),
@@ -73,7 +79,8 @@ interface UserArtistRepository {
      * @param followed whether the artists show by the user's follow
      */
     fun observeList(
-        order: SortOrder<UserArtistSort> = SortOrder(UserArtistSort.NAME),
+        sortedBy: List<ArtistListSort> = emptyList(),
+        reversed: Boolean = false,
         origins: Set<Origin> = emptySet(),
         followed: Requirement = Requirement.NEUTRAL,
         excluded: Set<Origin> = emptySet(),

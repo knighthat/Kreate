@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
+import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -52,11 +53,13 @@ import kotlinx.coroutines.flow.merge
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.menu_recognize_song
+import me.knighthat.kreate3.composeapp.resources.screen_home_hint_sort
 import me.knighthat.kreate3.composeapp.resources.screen_songs_hint_search
 import me.knighthat.kreate3.composeapp.resources.screen_title_songs
 import me.knighthat.kreate3.composeapp.resources.status_disabled_in_settings
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigEntry
@@ -65,11 +68,15 @@ import me.knighthat.kreate3.ui.component.DownloadButtonsToggle
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongFilterChips
 import me.knighthat.kreate3.ui.component.SongItem
+import me.knighthat.kreate3.ui.component.SortSheet
+import me.knighthat.kreate3.ui.component.icon
+import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
@@ -107,6 +114,9 @@ fun HomeSongsScreen(
     // Each visit to the tab, the songs liked on YouTube are brought up to date
     LaunchedEffect(Unit) { viewModel.refresh() }
 
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val reversed by viewModel.reversed.collectAsStateWithLifecycle()
+
     HomeSongsContent(
         songs = viewModel.songs.collectAsLazyPagingItems(),
         storageSongs = storageSongs,
@@ -132,10 +142,16 @@ fun HomeSongsScreen(
         recognitionEnabled = recognitionEnabled,
         refreshing = pulling,
         onRefresh = viewModel::pull,
+        sort = sort,
+        reversed = reversed,
+        onSortChange = { picked -> Preferences.HOME_SONGS_SORT.update { picked } },
+        onToggleOrder = { Preferences.HOME_SONGS_REVERSED.update { !it } },
         modifier = modifier,
         contentPadding = contentPadding,
     )
 }
+
+private val SONG_SORTS = PlaylistSongSort.entries - PlaylistSongSort.POSITION
 
 /**
  * @param songs the library, a page at a time
@@ -165,13 +181,23 @@ private fun HomeSongsContent(
     recognitionEnabled: Boolean,
     refreshing: Boolean,
     onRefresh: () -> Unit,
+    sort: List<PlaylistSongSort>,
+    reversed: Boolean,
+    onSortChange: (List<PlaylistSongSort>) -> Unit,
+    onToggleOrder: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     // Spaces around the words don't change the list
-    ScrollToTopOnFilter(listState, songs, storageSongs, Triple(origins, filters, query.trim()))
+    ScrollToTopOnFilter(
+        listState,
+        songs,
+        storageSongs,
+        listOf(origins, filters, query.trim(), sort, reversed),
+    )
 
     ProvideDownloadProgress(downloadButtons) {
         HomeScaffold(
@@ -210,6 +236,15 @@ private fun HomeSongsContent(
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
+            actions = {
+                ListOrderButton(
+                    reversed = reversed,
+                    onClick = onToggleOrder,
+                    onLongClick = { sorting = true },
+                    loading = sort.any { it.readsHistory } &&
+                            songs.loadState.refresh is LoadState.Loading,
+                )
+            },
         ) { padding ->
             LazyColumn(
                 state = listState,
@@ -233,6 +268,17 @@ private fun HomeSongsContent(
             }
         }
     }
+
+    if (sorting)
+        SortSheet(
+            choices = SONG_SORTS,
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            label = PlaylistSongSort::labelRes,
+            icon = PlaylistSongSort::icon,
+            hint = Res.string.screen_home_hint_sort,
+        )
 }
 
 /**
@@ -398,5 +444,9 @@ private fun HomeSongsPreview() = PreviewTheme {
         recognitionEnabled = true,
         refreshing = false,
         onRefresh = {},
+        sort = listOf(PlaylistSongSort.NAME),
+        reversed = false,
+        onSortChange = {},
+        onToggleOrder = {},
     )
 }

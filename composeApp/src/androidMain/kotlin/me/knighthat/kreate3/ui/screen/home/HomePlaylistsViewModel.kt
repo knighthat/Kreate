@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistListSort
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.playback.isOnline
 import me.knighthat.kreate3.playlist.CreatedPlaylist
@@ -67,7 +68,6 @@ import me.knighthat.kreate3.ui.navigation.Tab
 import me.knighthat.kreate3.ui.screen.ItemSearch
 import me.knighthat.kreate3.ui.screen.SearchText
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
-import me.knighthat.kreate3.ui.screen.fuzzyFound
 
 /**
  * The playlists of the active user, then their playlists on the external sources. Pages are kept while the screen lives.
@@ -132,14 +132,35 @@ class HomePlaylistsViewModel(
             playlist.name.contains(query, ignoreCase = true)
         }
 
+    /**
+     * What the tab is sorted by, the first before the second and so on, then by name; see
+     * [Preferences.HOME_PLAYLISTS_SORT]. The playlists of the external sources come after the
+     * stored ones in the order they were fetched, and a fuzzy search lists its playlists best
+     * match first.
+     */
+    val sort = Preferences.HOME_PLAYLISTS_SORT.state
+
+    /**
+     * Whether the tab runs from the end of its order, see [Preferences.HOME_PLAYLISTS_REVERSED].
+     */
+    val reversed = Preferences.HOME_PLAYLISTS_REVERSED.state
+
     val playlists = combine(
-        filter.choice,
-        appliedMonthly,
-        search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
-        ::Triple
+        combine(
+            filter.choice,
+            appliedMonthly,
+            search.request.map { if (it.fuzzy) "" else it.query }.distinctUntilChanged(),
+            ::Triple
+        ),
+        sort,
+        reversed,
+        ::Triple,
     )
-        .flatMapLatest { (picked, only, query) ->
+        .flatMapLatest { (pick, sorted, reversed) ->
+            val (picked, only, query) = pick
             playlistRepository.all(
+                sortedBy = sorted,
+                reversed = reversed,
                 origins = picked.shown,
                 monthly = only,
                 excluded = picked.excluded,
@@ -150,22 +171,50 @@ class HomePlaylistsViewModel(
         .cachedIn(viewModelScope)
 
     /**
-     * The stored playlists a fuzzy search finds, best match first, all at once; `null` while the
-     * search isn't a fuzzy one, then [playlists] pages them.
+     * What the tab shows: the stored playlists and the live ones of the sources as one list in the
+     * order of [sort] and [reversed] (see [mergeLive]), narrowed by the search; a fuzzy search
+     * lists them best match first instead. The phone's tab shows it, [playlists] and [live] are what
+     * the TV's page reads.
      */
-    val fuzzyPlaylists: StateFlow<List<MediaItem>?> =
-        combine(filter.choice, appliedMonthly, ::Pair)
-            .flatMapLatest { (picked, only) ->
-                search.request.fuzzyFound(searcher) {
-                    playlistRepository.observeList(
-                        origins = picked.shown,
-                        monthly = only,
-                        excluded = picked.excluded,
-                    ).map { list -> list.map { it.toMediaItem() } }
-                }
+    val shown: StateFlow<SortedItems> = combine(
+        combine(filter.choice, appliedMonthly, ::Pair),
+        sort,
+        reversed,
+        ::Triple,
+    )
+        .flatMapLatest { (pick, sorted, reversed) ->
+            val (picked, only) = pick
+            combine(
+                playlistRepository.observeList(
+                    sortedBy = sorted,
+                    reversed = reversed,
+                    origins = picked.shown,
+                    monthly = only,
+                    excluded = picked.excluded,
+                ),
+                filter.live,
+            ) { stored, live ->
+                val items = mergeLive(
+                    stored = stored.map { it.toMediaItem() },
+                    live = if (only.keeps(false)) live else emptyList(),
+                    sortedBy = sorted,
+                    reversed = reversed,
+                    keys = PlaylistListSort::liveKey,
+                    name = PlaylistListSort.NAME,
+                    first = stored.filter { it.isPinned }.mapTo(HashSet()) { it.id.toString() },
+                )
+                SortedItems(items, "$sorted/$reversed")
             }
-            .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, WHILE_SHOWN, null)
+        }
+        .combine(search.request) { list, request ->
+            list.copy(items = searcher.narrow(list.items, request))
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            viewModelScope,
+            WHILE_SHOWN,
+            SortedItems(emptyList(), "${sort.value}/${reversed.value}"),
+        )
 
     /** The playlists of the server and of YouTube, fetched live and never stored. */
     val live: StateFlow<List<MediaItem>> =
@@ -234,9 +283,9 @@ class HomePlaylistsViewModel(
         val picked = filter.choice.value
         val only = appliedMonthly.value
         val request = search.currentRequest
-        // A fuzzy search is what fuzzyPlaylists and live hold
+        // A fuzzy search is what shown holds
         if (request.fuzzy)
-            return (fuzzyPlaylists.value.orEmpty() + live.value).randomOrNull()
+            return shown.value.items.randomOrNull()
         val query = request.query
         val stored = playlistRepository.count(picked.shown, only, picked.excluded, query)
         return pickRandom(stored, live.value) {

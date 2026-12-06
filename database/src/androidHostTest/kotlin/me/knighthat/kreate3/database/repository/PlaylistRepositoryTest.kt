@@ -31,6 +31,7 @@ import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.paging.SongSort
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistListSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -384,5 +385,33 @@ internal class PlaylistRepositoryTest : DatabaseTest() {
         play("a", 1)
 
         assertEquals(listOf("a" to "x", "b" to "y"), coversOf("Mix"))
+    }
+
+    @Test
+    fun playlistsSortBySongCountAndPinnedOnesStayFirst() = runBlocking {
+        val small = repository.save(playlist("Small"))
+        val big = repository.save(playlist("Big"))
+        val empty = repository.save(playlist("Empty"))
+        addSong("s1")
+        addSong("s2")
+        repository.addSong(big, "s1")
+        repository.addSong(big, "s2")
+        repository.addSong(small, "s1")
+
+        val order = listOf(PlaylistListSort.SONG_COUNT)
+        assertEquals(
+            listOf("Empty", "Small", "Big"),
+            repository.all(order).asList().map { it.name },
+        )
+        assertEquals(
+            listOf("Big", "Small", "Empty"),
+            repository.all(order, reversed = true).asList().map { it.name },
+        )
+        // Nothing picked is the name
+        assertEquals(
+            listOf("Big", "Empty", "Small"),
+            repository.all().asList().map { it.name },
+        )
+        assertNotEquals(empty, small)
     }
 }

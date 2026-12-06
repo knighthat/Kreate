@@ -170,7 +170,7 @@ internal fun CollectionPlaylistPicker(
     ).asString()
 
     val playlists by produceState<List<UserPlaylist>?>(null, repository) {
-        value = repository.list(NEWEST_FIRST, setOf(Origin.LOCAL))
+        value = repository.inTabOrder()
     }
     // The device's own playlist can't go in itself
     val local = playlists?.filterNot {
