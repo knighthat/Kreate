@@ -38,6 +38,9 @@ enum class LyricsProvider {
     /** YouTube Music, for its own songs: plain. */
     YOUTUBE,
 
+    /** The OpenSubsonic server, for its own songs: per line when the server has them timed. */
+    OPEN_SUBSONIC,
+
     /**
      * A file the user imported for the song: plain text, LRC, enhanced LRC or TTML. Not a source
      * that is asked, the lyrics are only ever stored.

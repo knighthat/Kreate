@@ -31,9 +31,9 @@ import me.knighthat.kreate3.lyrics.parseLyrics
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.origin
-import me.knighthat.kreate3.ui.component.sourceRes
-import org.jetbrains.compose.resources.getString
+import me.knighthat.kreate3.ui.component.sourceName
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "LyricsPage"
@@ -172,7 +172,7 @@ suspend fun loadLyrics(
 
     val found: FoundLyrics = try {
         if (search == null) {
-            val name = getString(source.provider.sourceRes)
+            val name = source.provider.sourceName().get()
             source.find(query) ?: return LyricsState.Unavailable(name)
         } else {
             finder.find(search.applyTo(query), settings.sync) ?: return LyricsState.Missing
@@ -185,11 +185,11 @@ suspend fun loadLyrics(
     }
 
     save(Lyrics(query.songId, found.text, found.sync, found.source, found.credit))
-    return shown(found.text, getString(found.source.sourceRes), found.credit, settings)
+    return shown(found.text, found.source.sourceName().get(), found.credit, settings)
 }
 
 private suspend fun Lyrics.toState(settings: LyricsSettings) =
-    shown(lyrics, getString(source.sourceRes), credit, settings)
+    shown(lyrics, source.sourceName().get(), credit, settings)
 
 suspend fun shown(text: String, source: String, credit: String?, settings: LyricsSettings) =
     LyricsState.Found(text, parseLyrics(text).coarsenedTo(settings.sync), source, credit)

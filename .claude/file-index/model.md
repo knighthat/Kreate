@@ -10,5 +10,6 @@ Kotlin Multiplatform (Android and JVM targets), common code only, package
 `build.gradle.kts` header (see `.claude/rules/modules.md`).
 
 - `Origin.kt` (moved from database/model 2026-10-19), `LyricsSync.kt` (NONE/LINE/WORD),
-  `LyricsProvider.kt` (BETTER_LYRICS, LYRICS_PLUS, LRCLIB, YOUTUBE — declaration order = ask order).
+  `LyricsProvider.kt` (BETTER_LYRICS, LYRICS_PLUS, LRCLIB, YOUTUBE, OPEN_SUBSONIC — declaration
+  order = ask order).
   All stored by name: never rename.

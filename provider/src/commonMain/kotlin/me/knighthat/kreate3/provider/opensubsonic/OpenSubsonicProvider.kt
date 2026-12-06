@@ -53,6 +53,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
@@ -389,6 +390,52 @@ class OpenSubsonicProvider internal constructor(
         val info = call("getArtistInfo2", "id" to artistId, "count" to "0")["artistInfo2"]
                 as? JsonObject
         return (info?.get("biography") as? JsonPrimitive)?.contentOrNull?.let(::htmlToText)
+    }
+
+    /**
+     * The lyrics of the song the server has, from `getLyricsBySongId`: the first synced ones, else
+     * the first. Only the main lyrics are asked for, not translations or word timing.
+     *
+     * @return `null` while the server is off or not set up, when it lacks the `songLyrics`
+     * extension, or when it has no lyrics for the song
+     * @throws ServerException when the server can't be used or refuses
+     */
+    suspend fun lyrics(songId: String): ServerLyrics? {
+        serverUrl ?: return null
+        if (SONG_LYRICS !in extensions()) return null
+
+        val all = call("getLyricsBySongId", "id" to songId)["lyricsList"]
+            ?.jsonObject
+            ?.get("structuredLyrics")
+            ?.jsonArray
+            ?.mapNotNull { it.jsonObject.toServerLyrics() }
+            .orEmpty()
+        return all.firstOrNull { it.synced } ?: all.firstOrNull()
+    }
+
+    private fun JsonObject.toServerLyrics(): ServerLyrics? {
+        val synced = this["synced"]?.jsonPrimitive?.booleanOrNull == true
+        // Positive: the lyrics appear sooner, so each time is that much earlier
+        val offset = this["offset"]?.jsonPrimitive?.longOrNull ?: 0L
+        val lines = this["line"]?.jsonArray?.mapNotNull { element ->
+            val line = element.jsonObject
+            val text = line["value"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            val start = line["start"]?.jsonPrimitive?.longOrNull
+            ServerLyrics.LyricsLine(
+                start = if (synced) start?.let { (it - offset).coerceAtLeast(0) } else null,
+                text = text,
+            )
+        }.orEmpty()
+
+        // A synced answer whose lines have no time is as good as plain
+        val timed = synced && lines.isNotEmpty() && lines.all { it.start != null }
+        return lines.takeIf { it.any { line -> line.text.isNotBlank() } }?.let {
+            ServerLyrics(
+                synced = timed,
+                language = this["lang"]?.jsonPrimitive?.contentOrNull ?: "und",
+                lines = if (timed) it else it.map { line -> line.copy(start = null) },
+            )
+        }
     }
 
     /**
@@ -1214,6 +1261,9 @@ class OpenSubsonicProvider internal constructor(
     private companion object {
         /** The extension of servers that tell what they convert a song to. */
         const val TRANSCODING = "transcoding"
+
+        /** The extension of servers that have `getLyricsBySongId`. */
+        const val SONG_LYRICS = "songLyrics"
 
         /** Containers and codecs the player reads on every device, ALAC isn't one. */
         val DIRECT_PLAY_CONTAINERS =

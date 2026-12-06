@@ -155,14 +155,14 @@ import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
 import me.knighthat.kreate3.tv.ui.component.cardCover
 import me.knighthat.kreate3.tv.ui.component.horizontalPageSlide
 import me.knighthat.kreate3.ui.component.formatDuration
+import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.songThumbnailModels
-import me.knighthat.kreate3.ui.component.sourceRes
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.screen.player.LyricsSettings
 import me.knighthat.kreate3.ui.screen.player.LyricsState
 import me.knighthat.kreate3.ui.screen.player.loadLyrics
 import me.knighthat.kreate3.ui.screen.player.lyricsQuery
 import me.knighthat.kreate3.ui.screen.player.shown
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -1140,7 +1140,7 @@ private suspend fun lyricsOf(
     val query = item.lyricsQuery()
     // Nothing to look up, the user may still have imported some
         ?: return songs.lyricsOf(item.mediaId, LyricsProvider.FILE).first()
-            ?.let { shown(it.lyrics, getString(it.source.sourceRes), it.credit, settings) }
+            ?.let { shown(it.lyrics, it.source.sourceName().get(), it.credit, settings) }
             ?: LyricsState.Missing
 
     return loadLyrics(

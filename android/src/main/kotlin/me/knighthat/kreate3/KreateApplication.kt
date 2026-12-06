@@ -87,6 +87,7 @@ import me.knighthat.kreate3.source.local.LocalCoverFetcher
 import me.knighthat.kreate3.source.local.LocalCoverKeyer
 import me.knighthat.kreate3.source.local.LocalScanNotifier
 import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
+import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicLyricsSource
 import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
 import me.knighthat.kreate3.ui.navigation.RouteResults
@@ -257,8 +258,9 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                         )
                     } bind ActiveUser::class
 
-                    // Lyrics of YouTube songs, the app knows both the lyrics and the providers
+                    // Lyrics of YouTube and OpenSubsonic songs, the app knows both the lyrics and the providers
                     single { YouTubeLyricsSource(get()) } bind LyricsSource::class
+                    single { OpenSubsonicLyricsSource(get()) } bind LyricsSource::class
 
                     single { Backup(get(), get(), get()) }
                     single { LegacyBackup(get(), get(), get()) }

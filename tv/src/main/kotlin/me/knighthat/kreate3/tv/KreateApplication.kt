@@ -71,6 +71,7 @@ import me.knighthat.kreate3.source.PickedCovers
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.SourceNetworkClient
 import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicCoverFetcher
+import me.knighthat.kreate3.source.opensubsonic.OpenSubsonicLyricsSource
 import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
 import me.knighthat.kreate3.tv.playback.PlaybackService
@@ -200,6 +201,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     // Stores a song played live in the catalog before the saved queue points at it
                     single { SongStore(get(), get(), get(), get()) }
                     single { YouTubeLyricsSource(get()) } bind LyricsSource::class
+                    single { OpenSubsonicLyricsSource(get()) } bind LyricsSource::class
                 },
                 lyricsModule,
                 // Plays of server songs are reported to it, TV tells no other service

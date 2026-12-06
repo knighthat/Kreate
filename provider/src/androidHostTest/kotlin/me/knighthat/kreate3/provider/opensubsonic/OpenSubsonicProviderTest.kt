@@ -677,6 +677,70 @@ class OpenSubsonicProviderTest {
         assertEquals("0", requests.last().form()["count"])
     }
 
+    private fun lyricsServer(extensions: String, lyrics: String) = provider { request ->
+        when (request.url.encodedPath.substringAfterLast('/')) {
+            "getOpenSubsonicExtensions" ->
+                """{"subsonic-response":{"status":"ok","version":"1.16.1","openSubsonicExtensions":[
+                    $extensions]}}"""
+
+            else -> """{"subsonic-response":{"status":"ok","version":"1.16.1","lyricsList":{
+                    "structuredLyrics":[$lyrics]}}}"""
+        }
+    }
+
+    @Test
+    fun lyricsAreTheFirstSyncedOnesWithTheirOffsetApplied() = runBlocking {
+        val server = lyricsServer(
+            """{"name":"songLyrics","versions":[1]}""",
+            """{"lang":"eng","synced":false,"line":[{"value":"Plain"}]},
+               {"lang":"eng","synced":true,"offset":500,
+                "line":[{"start":300,"value":"A"},{"start":2500,"value":"B"}]}"""
+        )
+
+        val lyrics = server.lyrics("s1")!!
+
+        assertTrue(lyrics.synced)
+        assertEquals(
+            listOf(
+                ServerLyrics.LyricsLine(0, "A"),
+                ServerLyrics.LyricsLine(2000, "B")
+            ), lyrics.lines
+        )
+        assertEquals("s1", requests.last().form()["id"])
+    }
+
+    @Test
+    fun lyricsWithoutTimesArePlain() = runBlocking {
+        val server = lyricsServer(
+            """{"name":"songLyrics","versions":[1]}""",
+            """{"lang":"xxx","synced":false,"line":[{"value":"One"},{"value":"Two"}]}"""
+        )
+
+        val lyrics = server.lyrics("s1")!!
+
+        assertFalse(lyrics.synced)
+        assertEquals(listOf(null, null), lyrics.lines.map { it.start })
+        assertEquals(listOf("One", "Two"), lyrics.lines.map { it.text })
+    }
+
+    @Test
+    fun aServerWithoutTheExtensionHasNoLyrics() = runBlocking {
+        val server = lyricsServer("""{"name":"transcoding","versions":[1]}""", "")
+
+        assertNull(server.lyrics("s1"))
+        assertTrue(requests.none { it.url.encodedPath.endsWith("getLyricsBySongId") })
+    }
+
+    @Test
+    fun anEmptyAnswerIsNoLyrics() = runBlocking {
+        val server = lyricsServer(
+            """{"name":"songLyrics","versions":[1]}""",
+            """{"lang":"eng","synced":true,"line":[]}"""
+        )
+
+        assertNull(server.lyrics("s1"))
+    }
+
     @Test
     fun nothingIsFetchedWhileDisabled() = runBlocking {
         val server = provider(FakeSettings(enabled = false))
@@ -695,6 +759,7 @@ class OpenSubsonicProviderTest {
         assertNull(server.songDetails("s1"))
         assertNull(server.albumNotes("al1"))
         assertNull(server.artistBiography("ar1"))
+        assertNull(server.lyrics("s1"))
         assertNull(server.searchLibrary("abba", 10, 10, 10))
         assertEquals(SearchResults.EMPTY, server.search("abba"))
         assertTrue(requests.isEmpty())

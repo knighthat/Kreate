@@ -93,11 +93,11 @@ import me.knighthat.kreate3.playback.songTitle
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.asString
-import me.knighthat.kreate3.ui.component.sourceRes
+import me.knighthat.kreate3.ui.component.get
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.theme.forLyrics
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -214,7 +214,7 @@ internal fun LyricsPage(
                 ?.let {
                     shown(
                         it.lyrics,
-                        getString(it.source.sourceRes),
+                        it.source.sourceName().get(),
                         it.credit,
                         LyricsSettings.current()
                     )

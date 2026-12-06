@@ -142,7 +142,7 @@ import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
 import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.openSubsonicName
-import me.knighthat.kreate3.ui.component.sourceRes
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeAccountViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -560,7 +560,7 @@ private fun PlayerPage(firstRow: Modifier, finder: LyricsFinder = koinInject()) 
         // The one asked while the stored one has no source here
         selected = (finder.source(lyricsSource) ?: finder.sources.first()).provider,
         options = finder.sources.map { it.provider },
-        label = { stringResource(it.sourceRes) },
+        label = { it.sourceName().asString() },
         onSelect = Preferences.LYRICS_SOURCE::update
     )
     SettingsChoice(

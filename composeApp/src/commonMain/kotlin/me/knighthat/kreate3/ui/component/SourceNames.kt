@@ -32,7 +32,6 @@ import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** The name of the source an item comes from, as its own strings say it. */
 val Origin.sourceRes: StringResource
@@ -60,10 +59,15 @@ val LyricsProvider.sourceRes: StringResource
         LyricsProvider.LYRICS_PLUS -> Res.string.source_lyrics_plus
         LyricsProvider.LRCLIB -> Res.string.source_lrclib
         LyricsProvider.YOUTUBE -> Res.string.source_ytm
+        LyricsProvider.OPEN_SUBSONIC -> Res.string.source_opensubsonic
         LyricsProvider.FILE -> Res.string.source_lyrics_file
     }
+
+/** What texts call a lyrics provider: [openSubsonicName] for the server's, else [sourceRes]. */
+fun LyricsProvider.sourceName(): UiText =
+    if (this == LyricsProvider.OPEN_SUBSONIC) openSubsonicName() else UiText.Res(sourceRes)
 
 /** The name of the source, as its provider is called. */
 val LyricsSource.name: String
     @Composable
-    get() = stringResource(provider.sourceRes)
+    get() = provider.sourceName().asString()

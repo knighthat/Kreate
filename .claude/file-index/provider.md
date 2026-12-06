@@ -48,7 +48,10 @@ package:
   it), and once `follow`ed at the app's start `server`/`credentials` (`CheckState`), `user` and
   `login` (`isLoggedIn`/`isLoggedOut`), redone when the settings change or on `refresh()`),
   `CheckState.kt`, `OpenSubsonicUser.kt` (`getUser`: name, email, avatar address, roles),
-  `ServerException.kt`, `OpenSubsonicSearch.kt` (`searchLibrary` result: RemoteSong/RemoteItem
+  `OpenSubsonicLyrics.kt` (`ServerLyrics`: `lyrics(songId)` = `getLyricsBySongId`, first synced
+  entry,
+  offset applied, needs the `songLyrics` extension), `ServerException.kt`, `OpenSubsonicSearch.kt`
+  (`searchLibrary` result: RemoteSong/RemoteItem
   lists), `Shareable.kt`, `ArtistWithSongs.kt`.
 - youtube/ — `YouTubeProvider.kt` (public API: search, suggestions, album/artist/playlist pages,
   browse, sign-in session, channels, lyrics; `isYouTubeSession`; `songDetailsOf(ids)` =

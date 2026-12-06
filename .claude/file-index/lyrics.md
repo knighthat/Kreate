@@ -26,8 +26,9 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
   failed.
 - Sources: `BetterLyricsSource.kt` (TTML), `LyricsPlusSource.kt` (mirrors, JSON),
   `LrcLibSource.kt` (/api/search, LRC) — see `.claude/rules/lyrics.md`. The YouTube one is
-  `android/.../source/youtube/YouTubeLyricsSource.kt` (needs `:provider`), bound in
-  `KreateApplication`'s Koin module.
+  `composeApp/.../source/youtube/YouTubeLyricsSource.kt` and `.../source/opensubsonic/
+  OpenSubsonicLyricsSource.kt` (synced lyrics kept as LRC; both need `:provider`), bound in
+  the phone's and the TV's `KreateApplication`.
 - `LyricsModule.kt` — Koin `lyricsModule`: each source `bind LyricsSource::class`
   (BetterLyrics and LyricsPlus in `nonFreeLyricsModule`; not in foss or TV);
   `LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider })`.
