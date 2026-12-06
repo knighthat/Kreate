@@ -21,10 +21,8 @@ package me.knighthat.kreate3.ui.screen.settings.network.listenbrainz
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -55,12 +54,12 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.scrobble.ListenBrainz
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.screen.settings.CredentialField
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSettingsContent
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSignOutDialog
 import me.knighthat.kreate3.ui.screen.settings.network.reportingServer
 import me.knighthat.kreate3.ui.screen.settings.network.scrobblerSummary
-import me.knighthat.kreate3.ui.screen.settings.rememberSyncedTextFieldState
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -250,16 +249,18 @@ private fun TokenDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.dialog_body_sign_in_to_listenbrainz, service))
-                OutlinedSecureTextField(
-                    state = rememberSyncedTextFieldState(token) {
+                CredentialField(
+                    label = null,
+                    value = token,
+                    onValueChange = {
                         if (it != token) {
                             token = it
                             onTyped()
                         }
                     },
-                    isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
-                    textObfuscationMode = TextObfuscationMode.Hidden,
+                    hidden = true,
+                    imeAction = ImeAction.Done,
+                    error = error,
                 )
             }
         },

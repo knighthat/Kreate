@@ -38,24 +38,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import me.knighthat.kreate3.R
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.visibility
+import me.knighthat.kreate3.composeapp.resources.visibility_off
 import me.knighthat.kreate3.ui.component.Tooltip
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * A field of one line for a credential. With [hidden] it shows as dots, and an eye button at its
  * end shows or hides the text. While not [enabled] it is dimmed and can't be typed in.
  *
+ * @param label none when `null`, for a field whose dialog already says what it takes
  * @param placeholder shown while the field is empty and focused, none when `null`
  * @param keyboardType the keyboard to show, a password one while [hidden] by default
  * @param error why the text is not acceptable, shown under the field; `null` when it is
  */
 @Composable
 internal fun CredentialField(
-    label: String,
+    label: String?,
     value: String,
     onValueChange: (String) -> Unit,
     hidden: Boolean,
@@ -68,7 +72,7 @@ internal fun CredentialField(
 ) {
     var revealed by rememberSaveable { mutableStateOf(false) }
 
-    val labelText: @Composable () -> Unit = { Text(label) }
+    val labelText = label?.let { @Composable { Text(it) } }
     val placeholderText = placeholder?.let { @Composable { Text(it) } }
     val errorText = error?.let { @Composable { Text(it) } }
     val keyboardOptions = KeyboardOptions(
@@ -80,7 +84,7 @@ internal fun CredentialField(
     if (hidden) {
         OutlinedSecureTextField(
             state = rememberSyncedTextFieldState(value, onValueChange),
-            label = { labelText() },
+            label = labelText?.let { text -> { text() } },
             placeholder = placeholderText,
             enabled = enabled,
             isError = error != null,
@@ -93,7 +97,10 @@ internal fun CredentialField(
                     IconButton(onClick = { revealed = !revealed }, enabled = enabled) {
                         Icon(
                             painterResource(
-                                if (revealed) R.drawable.visibility_off else R.drawable.visibility
+                                if (revealed)
+                                    Res.drawable.visibility_off
+                                else
+                                    Res.drawable.visibility
                             ),
                             contentDescription = description,
                         )

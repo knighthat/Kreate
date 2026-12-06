@@ -31,10 +31,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -71,6 +73,8 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_api_key
 import me.knighthat.kreate3.composeapp.resources.setting_title_password
 import me.knighthat.kreate3.composeapp.resources.setting_title_server_address
 import me.knighthat.kreate3.composeapp.resources.setting_title_username
+import me.knighthat.kreate3.composeapp.resources.visibility
+import me.knighthat.kreate3.composeapp.resources.visibility_off
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
@@ -86,6 +90,7 @@ import me.knighthat.kreate3.tv.ui.component.OnScreenKeyboard
 import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
 import me.knighthat.kreate3.tv.ui.component.hardwareTyping
 import me.knighthat.kreate3.ui.component.labelRes
+import org.jetbrains.compose.resources.painterResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.seconds
 import me.knighthat.kreate3.composeapp.R as AppR
@@ -467,7 +472,8 @@ private fun OpenSubsonicSignInContent(
 /**
  * A box the keyboard types into, display only like the search box, with its [label] above it.
  * The one [isActive] has a caret after its text and a brighter outline; one with the cursor gets
- * the outline in full. A [hidden] value shows as dots.
+ * the outline in full. A [hidden] value shows as dots, with a button at the box's end that shows or
+ * hides it.
  *
  * @param error why the value can't be kept, shown under the box
  */
@@ -492,7 +498,12 @@ private fun TypedBox(
         }
     )
     val shape = RoundedCornerShape(12.dp)
-    val shown = if (hidden) HIDDEN_CHARACTER.toString().repeat(value.length) else value
+    var isRevealed by rememberSaveable { mutableStateOf(false) }
+    val shown =
+        if (hidden && !isRevealed)
+            HIDDEN_CHARACTER.toString().repeat(value.length)
+        else
+            value
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -500,25 +511,67 @@ private fun TypedBox(
             style = MaterialTheme.typography.labelLarge,
             color = colors.onSurface.copy(alpha = if (isActive) 1f else UNSELECTED_ALPHA)
         )
-        Text(
-            text = if (isActive) "$shown|" else shown,
-            color = colors.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.StartEllipsis,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(2.dp, outline, shape)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = if (isActive) "$shown|" else shown,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.StartEllipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .border(2.dp, outline, shape)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = onClick
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+            if (hidden)
+                RevealButton(isRevealed) { isRevealed = !isRevealed }
+        }
         if (error != null)
             Text(error, color = colors.error, style = MaterialTheme.typography.bodySmall)
     }
+}
+
+/** Shows or hides a secret's text, the one with the cursor gets the outline. */
+@Composable
+private fun RevealButton(isRevealed: Boolean, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    val colors = MaterialTheme.colorScheme
+    val outline by animateColorAsState(if (isFocused) colors.onSurface else Color.Transparent)
+    val shape = RoundedCornerShape(12.dp)
+
+    Icon(
+        painter = painterResource(
+            if (isRevealed)
+                Res.drawable.visibility_off
+            else
+                Res.drawable.visibility
+        ),
+        contentDescription = stringResource(
+            if (isRevealed) AppR.string.semantic_hide_text else AppR.string.semantic_show_text
+        ),
+        tint = colors.onSurface.copy(alpha = if (isFocused) 1f else UNSELECTED_ALPHA),
+        modifier = Modifier
+            .clip(shape)
+            .border(2.dp, outline, shape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            )
+            .padding(12.dp)
+            .size(24.dp)
+    )
 }
 
 /** The first pairs of a fingerprint, enough to tell two apart at a glance, as on the phone. */

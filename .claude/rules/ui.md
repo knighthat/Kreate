@@ -22,6 +22,9 @@ charts: `.claude/docs/charts.md`.
   A `TooltipBox` places its bubble with `rememberTooltipPlacement`, never a `TooltipDefaults`
   position provider, whose pointer shows beside a button near a side of the window (material3
   1.5.0).
+- A text field for a password or secret (token, key, cookie) is masked and has a Show button that
+  reveals and hides the text (maintainer, 2026-12-05). Use `CredentialField(hidden = true)`
+  (`CredentialField.kt`), which has both.
 - `ItemRow` (`ItemParts.kt`) already pads rows (16dp × 6dp): never add padding to `SongItem`,
   `PlaylistItem` or other row items, or horizontal `contentPadding` to a list of them. Grid cards
   (`AlbumItem`, `ArtistItem`) have no padding of their own.

@@ -72,3 +72,4 @@ paths:
 - Sources have no on/off switches on TV: signing in turns the source on.
 - TV-only texts go in `tv/src/main/res/values/`; texts the phone has too belong in `:composeApp`
   (`strings.md`).
+- Password and secret fields on TV are masked and have a Show button too (`ui.md`, Components).

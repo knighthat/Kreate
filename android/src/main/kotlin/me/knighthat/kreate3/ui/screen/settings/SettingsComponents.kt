@@ -35,13 +35,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -63,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -817,13 +816,15 @@ fun TextSetting(
                     }
                 }
                 if (hidden) {
-                    OutlinedSecureTextField(
-                        state = rememberSyncedTextFieldState(text) { text = it },
-                        isError = error != null,
-                        supportingText = error?.let { { Text(it) } },
-                        placeholder = placeholderText,
-                        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                        textObfuscationMode = TextObfuscationMode.Hidden,
+                    CredentialField(
+                        label = null,
+                        value = text,
+                        onValueChange = { text = it },
+                        hidden = true,
+                        imeAction = ImeAction.Done,
+                        placeholder = placeholder,
+                        keyboardType = keyboardType,
+                        error = error,
                     )
                 } else {
                     OutlinedTextField(
