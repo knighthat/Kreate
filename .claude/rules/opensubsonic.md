@@ -17,6 +17,9 @@ paths:
   and TV trust system and user authorities, for every connection (the maintainer's choice,
   `composeApp/src/androidMain/res/xml/network_security_config.xml`). Don't narrow it; an app
   manifest without `android:networkSecurityConfig` trusts the system's only.
+- Plain `http://` addresses are allowed to every host in every build (maintainer, 2026-12-05,
+  `cleartextTrafficPermitted` on the same config). Don't add a debug-only or per-host config, and
+  don't warn about it again.
 - Volume levelling needs ReplayGain tags on the server; songs without them aren't levelled.
   Measuring server songs in the app was dropped, don't propose it.
 - `getTopSongs` ranks by outside metadata (Last.fm/ListenBrainz on Navidrome) and is uneven: on

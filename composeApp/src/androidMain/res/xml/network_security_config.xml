@@ -19,9 +19,10 @@
 <!-- What the phone and TV apps trust. Besides the system's certificate authorities, the ones the
      user installed, so a server with a certificate from a private authority works. This holds for
      every connection, and Android 17 doesn't check Certificate Transparency while user
-     certificates are trusted. -->
+     certificates are trusted. Plain HTTP is allowed to every host, so servers on a home network
+     work without a certificate. -->
 <network-security-config xmlns:tools="http://schemas.android.com/tools">
-    <base-config>
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
             <certificates
