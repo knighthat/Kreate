@@ -103,6 +103,11 @@ ui/component/ (shared composables; each file that draws something ends with its 
   (album, artist), Go to
   artist (s) (album), Edit (playlists too: the app's, or the source's `EditOnlinePlaylist`), Delete
   playlist (local only, asks)).
+- `PlaylistSortSheet.kt` — `PlaylistSortSheet(selected, onChange, onDismiss)`: a `ModalBottomSheet`
+  listing the `PlaylistSongSort` fields (labels: `labelRes` in `EnumLabels.kt`), the ones in use
+  first in order of priority (drag the icon to move one, tap the name to turn it off), the rest
+  below (tap to put one last); opened by a long press on the playlist order button, changes apply
+  at once.
 - `PlaylistExport.kt` — `rememberPlaylistExport(playlistId, name, onDone)` → `PlaylistExport`
   (`loading`, `start`): an app playlist to CSV; fetches the songs (`PlaylistExportSongs`), dialog
   with a checkbox per origin (all checked, an origin without songs grayed out and unchecked), SAF

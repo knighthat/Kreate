@@ -138,4 +138,6 @@
     <!-- %1$d is how many songs were found so far, %2$d how many there are in all -->
     <string name="screen_old_app_downloads_status_loading">Loading songs… %1$d of %2$d</string>
     <string name="screen_old_app_downloads_status_nothing_found">None of the songs can be found anymore.</string>
+    <string name="screen_playlist_hint_sort">Drag an icon to change what sorts first. Tap a name to turn it on or off. With none on, songs follow the playlist's order.</string>
+    <string name="section_header_not_supported">Not supported</string>
 </resources>

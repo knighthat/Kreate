@@ -65,6 +65,7 @@ import me.knighthat.kreate3.composeapp.resources.screen_playlist_hint_search
 import me.knighthat.kreate3.composeapp.resources.semantic_remove_from_the_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.preferences.Preferences
@@ -77,6 +78,7 @@ import me.knighthat.kreate3.ui.component.CoverEditOverlay
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.LocalNotifier
+import me.knighthat.kreate3.ui.component.PlaylistSortSheet
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -117,6 +119,7 @@ fun LocalPlaylistDetailScreen(
     val mode by viewModel.editMode.collectAsStateWithLifecycle()
     val arranged by viewModel.arranged.collectAsStateWithLifecycle()
     val reversed by viewModel.reversed.collectAsStateWithLifecycle()
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
     val searching by viewModel.searching.collectAsStateWithLifecycle()
     val query by viewModel.search.text.collectAsStateWithLifecycle()
     val fuzzy by viewModel.search.fuzzy.collectAsStateWithLifecycle()
@@ -181,6 +184,8 @@ fun LocalPlaylistDetailScreen(
                 arranged = arranged,
                 reversed = reversed,
                 onToggleOrder = { Preferences.PLAYLIST_REVERSED.update { !it } },
+                sort = sort,
+                onSortChange = { picked -> Preferences.LOCAL_PLAYLIST_SORT.update { picked } },
                 searching = searching,
                 onToggleSearching = viewModel::toggleSearching,
                 query = query,
@@ -251,6 +256,10 @@ fun LocalPlaylistDetailScreen(
  * [LocalPlaylistDetailViewModel.arranged]
  * @param reversed whether [songs] run from the playlist's end
  * @param onToggleOrder turns them around
+ * @param sort what [songs] are sorted by, the first before the second and so on, set in the sheet
+ * a long press on the order button opens; empty for the playlist's own order. The order button
+ * turns it around
+ * @param onSortChange sets another
  * @param searching whether the search bar shows under the header's buttons, turned on from the
  * menu; [query] is what it holds, [songs] are the ones it finds
  * @param choices the sources to offer a chip for, [origins] what they pick
@@ -303,6 +312,8 @@ private fun LocalPlaylistDetailContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     pictureKey: String? = null,
+    sort: List<PlaylistSongSort> = emptyList(),
+    onSortChange: (List<PlaylistSongSort>) -> Unit = {},
 ) {
     val settled = rememberScreenSettled()
     val listState = rememberLazyListState()
@@ -329,6 +340,7 @@ private fun LocalPlaylistDetailContent(
     val count = storageSongs?.size ?: songs.itemCount
     val narrowed = query.isNotBlank() || !origins.isEmpty || filters != SongFilters()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
     // One thing over the covers at a time. Only once the mode is on: it may ask first, or fail
     LaunchedEffect(mode) {
@@ -352,6 +364,11 @@ private fun LocalPlaylistDetailContent(
             listState = listState,
             reversed = reversed,
             onToggleOrder = onToggleOrder.takeIf { count > 0 && mode == CoverEditMode.NONE },
+            onOrderLongClick = {
+                sorting = true
+            }.takeIf { count > 0 && mode == CoverEditMode.NONE },
+            // The play history takes a moment to read for every song
+            orderLoading = sort.any { it.readsHistory } && songs.loadState.refresh is LoadState.Loading,
             pictureKey = pictureKey,
             menu = { onDismiss ->
                 PlaylistMenu(
@@ -470,6 +487,13 @@ private fun LocalPlaylistDetailContent(
             }
         }
     }
+
+    if (sorting)
+        PlaylistSortSheet(
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+        )
 
     if (confirmDelete)
         AlertDialog(

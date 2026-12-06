@@ -32,6 +32,7 @@ import me.knighthat.kreate3.database.paging.SortDirection
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserSongSort
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 
 /**
  * The songs the active user keeps in their library, as the user sees them: the user's own
@@ -156,9 +157,13 @@ interface UserSongRepository {
 
     /**
      * Songs of the library that are in the playlist, a page at a time, in the playlist's order
-     * unless [order] says otherwise.
+     * unless [sortedBy] says otherwise. Songs that tie come in the order they were added to the
+     * playlist.
      *
-     * @param reversed the playlist's order from its end, for no [order]
+     * @param sortedBy what the songs are sorted by, the first before the second and so on; the
+     * playlist's own order when empty. The play time fields read the play history, and the page
+     * then also follows its changes
+     * @param reversed the order from its end
      * @param query only the songs whose title, artists or album contain it, every song when blank
      * @param origins only the songs from these, every song when empty
      * @param excluded never the songs from these, even when in [origins]
@@ -166,7 +171,7 @@ interface UserSongRepository {
      */
     fun ofPlaylist(
         playlistId: Long,
-        order: SortOrder<UserSongSort>? = null,
+        sortedBy: List<PlaylistSongSort> = emptyList(),
         reversed: Boolean = false,
         query: String = "",
         origins: Set<Origin> = emptySet(),
@@ -177,7 +182,7 @@ interface UserSongRepository {
     /** Every song of [ofPlaylist] right now, all at once, in the same order. */
     suspend fun listOfPlaylist(
         playlistId: Long,
-        order: SortOrder<UserSongSort>? = null,
+        sortedBy: List<PlaylistSongSort> = emptyList(),
         reversed: Boolean = false,
         query: String = "",
         origins: Set<Origin> = emptySet(),
@@ -188,7 +193,7 @@ interface UserSongRepository {
     /** [listOfPlaylist], again each time the library or the playlist changes. */
     fun observeListOfPlaylist(
         playlistId: Long,
-        order: SortOrder<UserSongSort>? = null,
+        sortedBy: List<PlaylistSongSort> = emptyList(),
         reversed: Boolean = false,
         query: String = "",
         origins: Set<Origin> = emptySet(),

@@ -36,6 +36,7 @@ import me.knighthat.kreate3.database.paging.SortDirection
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.paging.UserSongSort
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -648,7 +649,127 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         )
         assertEquals(
             listOf("a", "b", "c"),
-            songs.listOfPlaylist(playlistId, SortOrder(UserSongSort.NAME)).map { it.songId },
+            songs.listOfPlaylist(playlistId, listOf(PlaylistSongSort.NAME)).map { it.songId },
+        )
+    }
+
+    @Test
+    fun songsOfAPlaylistTieInTheOrderTheyWereAdded() = runBlocking {
+        // Same title, so only the order they were added to the playlist tells them apart
+        listOf("z", "y", "x").forEach {
+            addSong(it, name = "Same")
+            librarySong(it, name = "Same")
+        }
+        val playlistId = database.userPlaylistDao().upsert(
+            UserPlaylistEntity(
+                userId = USER,
+                origin = Origin.LOCAL,
+                name = "Mix",
+                createdAt = EPOCH,
+                updatedAt = EPOCH
+            )
+        )
+        // Added z, y, x; the playlist puts x first
+        database.userPlaylistDao().addSong(SongPlaylistMapEntity("z", playlistId, 3))
+        database.userPlaylistDao().addSong(SongPlaylistMapEntity("y", playlistId, 2))
+        database.userPlaylistDao().addSong(SongPlaylistMapEntity("x", playlistId, 1))
+
+        suspend fun ids(sort: PlaylistSongSort, reversed: Boolean = false): List<String> {
+            val paged =
+                songs.ofPlaylist(playlistId, listOf(sort), reversed).asList().map { it.songId }
+            val listed = songs.listOfPlaylist(playlistId, listOf(sort), reversed).map { it.songId }
+            val observed = songs.observeListOfPlaylist(playlistId, listOf(sort), reversed)
+                .first().map { it.songId }
+            assertEquals(paged, listed)
+            assertEquals(paged, observed)
+            return paged
+        }
+
+        assertEquals(listOf("z", "y", "x"), ids(PlaylistSongSort.NAME))
+        assertEquals(listOf("x", "y", "z"), ids(PlaylistSongSort.NAME, reversed = true))
+        assertEquals(listOf("x", "y", "z"), ids(PlaylistSongSort.POSITION))
+    }
+
+    @Test
+    fun songsOfAPlaylistSortByWhatTheUserListenedTo() = runBlocking {
+        // a: 30 s of 10 s (3 listens), b: 20 s of 100 s (0.2), c: nothing, d: 5 s, length unknown
+        addSong("a", duration = 10.seconds)
+        addSong("b", duration = 100.seconds)
+        addSong("c", duration = 10.seconds)
+        addSong("d")
+        listOf("a", "b", "c", "d").forEach { librarySong(it) }
+        val playlistId = database.userPlaylistDao().upsert(
+            UserPlaylistEntity(
+                userId = USER,
+                origin = Origin.LOCAL,
+                name = "Mix",
+                createdAt = EPOCH,
+                updatedAt = EPOCH
+            )
+        )
+        listOf("a", "b", "c", "d").forEachIndexed { position, id ->
+            database.userPlaylistDao().addSong(SongPlaylistMapEntity(id, playlistId, position))
+        }
+        fun entry(songId: String, seconds: Int) = PlaybackHistoryEntity(
+            songId = songId,
+            userId = USER,
+            timeSpent = seconds.seconds,
+            createdAt = EPOCH,
+        )
+        database.playbackHistoryDao().insert(entry("a", 10))
+        database.playbackHistoryDao().insert(entry("a", 20))
+        database.playbackHistoryDao().insert(entry("b", 20))
+        database.playbackHistoryDao().insert(entry("d", 5))
+
+        fun ids(sort: PlaylistSongSort, reversed: Boolean) = runBlocking {
+            val paged =
+                songs.ofPlaylist(playlistId, listOf(sort), reversed).asList().map { it.songId }
+            assertEquals(
+                paged,
+                songs.listOfPlaylist(playlistId, listOf(sort), reversed).map { it.songId })
+            paged
+        }
+
+        // 30 s, 20 s, 5 s, none
+        assertEquals(listOf("c", "d", "b", "a"), ids(PlaylistSongSort.TOTAL_PLAY_TIME, false))
+        assertEquals(listOf("a", "b", "d", "c"), ids(PlaylistSongSort.TOTAL_PLAY_TIME, true))
+        // 3, 0.2, a listen for the one of no length, none
+        assertEquals(listOf("c", "b", "d", "a"), ids(PlaylistSongSort.RELATIVE_PLAY_TIME, false))
+        assertEquals(listOf("a", "d", "b", "c"), ids(PlaylistSongSort.RELATIVE_PLAY_TIME, true))
+    }
+
+    @Test
+    fun songsOfAPlaylistSortByOneFieldAfterAnother() = runBlocking {
+        addSong("p", name = "Same", duration = 30.seconds)
+        addSong("q", name = "Same", duration = 10.seconds)
+        addSong("r", name = "Aaa", duration = 50.seconds)
+        listOf("p", "q", "r").forEach { librarySong(it, name = null) }
+        val playlistId = database.userPlaylistDao().upsert(
+            UserPlaylistEntity(
+                userId = USER,
+                origin = Origin.LOCAL,
+                name = "Mix",
+                createdAt = EPOCH,
+                updatedAt = EPOCH
+            )
+        )
+        listOf("p", "q", "r").forEachIndexed { position, id ->
+            database.userPlaylistDao().addSong(SongPlaylistMapEntity(id, playlistId, position))
+        }
+        val byNameThenLength = listOf(PlaylistSongSort.NAME, PlaylistSongSort.DURATION)
+
+        assertEquals(
+            listOf("r", "q", "p"),
+            songs.ofPlaylist(playlistId, byNameThenLength).asList().map { it.songId },
+        )
+        assertEquals(
+            listOf("p", "q", "r"),
+            songs.listOfPlaylist(playlistId, byNameThenLength, reversed = true).map { it.songId },
+        )
+        // Without the second, the tie falls to the order they were added
+        assertEquals(
+            listOf("r", "p", "q"),
+            songs.listOfPlaylist(playlistId, listOf(PlaylistSongSort.NAME)).map { it.songId },
         )
     }
 

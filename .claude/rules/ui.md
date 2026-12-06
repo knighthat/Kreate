@@ -131,7 +131,12 @@ charts: `.claude/docs/charts.md`.
   and artist bars also have one `QueueActionButton` before it, its action picked in the General
   settings (maintainer, 2026-11-02); nothing else goes in those bars. Playlist bars have a
   `PlaylistOrderButton` before it (`Preferences.PLAYLIST_REVERSED`, one value for every playlist;
-  maintainer, 2026-11-08), off while editing. Editing keeps the order shown; what is saved or
+  maintainer, 2026-11-08), off while editing. Where a page can sort its songs, a long press on that
+  button opens the sort sheet (`PlaylistSortSheet`; the app's playlists,
+  `Preferences.LOCAL_PLAYLIST_SORT`;
+  YouTube's, `YOUTUBE_PLAYLIST_SORT`, after the load-all dialog, sorted on the device, with the
+  fields it can't read grayed under "Not supported"), the tap still turns the order around
+  (maintainer, 2026-12-06). Editing keeps the order shown; what is saved or
   sent is in the playlist's own order (maintainer, 2026-11-28). On YouTube, whose songs come in
   parts, it looks off until they are all there. The order button and moving and removing songs
   ask first (`LoadPlaylistDialog`, with a warning on a metered network); queue actions never load

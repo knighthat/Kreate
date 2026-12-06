@@ -194,6 +194,7 @@ private const val PANE_FIELD_ALPHA = 0.55f
  * @param menu the sheet the ⋮ button opens, given what closes it; `null` hides the button
  * @param reversed whether the songs run from the playlist's end, for the sort order button
  * @param onToggleOrder turns the songs around, `null` turns the button off
+ * @param onOrderLongClick what a long press on the order button does, `null` for nothing
  * @param orderLocked draws the order button as off though it takes taps, see [PlaylistOrderButton]
  * @param orderLoading shows a spinner in the order button's place
  * @param link where anyone can open the playlist, for Discord's button; `null` for none
@@ -220,6 +221,7 @@ fun PlaylistDetailScaffold(
     menu: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     reversed: Boolean = false,
     onToggleOrder: (() -> Unit)? = null,
+    onOrderLongClick: (() -> Unit)? = null,
     orderLocked: Boolean = false,
     orderLoading: Boolean = false,
     link: String? = null,
@@ -281,6 +283,7 @@ fun PlaylistDetailScaffold(
             enabled = onToggleOrder != null,
             locked = orderLocked,
             loading = orderLoading,
+            onLongClick = onOrderLongClick,
         )
         if (menu != null) MoreSheetButton({ menuOpen = true })
     }
@@ -293,6 +296,7 @@ fun PlaylistDetailScaffold(
             enabled = onToggleOrder != null,
             locked = orderLocked,
             loading = orderLoading,
+            onLongClick = onOrderLongClick,
         )
         if (menu != null) MoreSheetButton({ menuOpen = true })
     }

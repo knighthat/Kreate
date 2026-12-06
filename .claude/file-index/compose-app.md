@@ -132,7 +132,8 @@ All in `androidMain` (the descriptions are still in the `:android` parts named h
   of a paged tab, `null` unless fuzzy).
 - `ui/component/` — `MediaItemDsl.kt` (`MediaItem` mapping, `origin`, `EXTRA_*`, `matches`: the
   in-memory search of live items, case ignored) and
-  `SourceNames.kt`
+  `PlaylistSongOrder.kt` (`arrangedBy`: the in-memory sort of a live playlist's songs, and
+  `LIVE_PLAYLIST_SORTS`, what it can read) and `SourceNames.kt`
   (`Origin.sourceRes`, `Resources.sourceName`, `Resources.openSubsonicName`).
 - `ui/navigation/Route.kt` — the routes and `Tab`.
 - `download/` but `SongDownloadService.kt` and `DownloadModule.kt` (they stay in `:android`) — the

@@ -46,6 +46,7 @@ import me.knighthat.kreate3.composeapp.resources.screen_playlist_hint_search
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
@@ -54,13 +55,16 @@ import me.knighthat.kreate3.ui.component.CollectionSource
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
+import me.knighthat.kreate3.ui.component.LIVE_PLAYLIST_SORTS
 import me.knighthat.kreate3.ui.component.LoadPlaylistDialog
 import me.knighthat.kreate3.ui.component.LocalNotifier
+import me.knighthat.kreate3.ui.component.PlaylistSortSheet
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongFilterChips
 import me.knighthat.kreate3.ui.component.SongItem
+import me.knighthat.kreate3.ui.component.arrangedBy
 import me.knighthat.kreate3.ui.component.playlistPictureKey
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberSongTap
@@ -80,12 +84,12 @@ import org.koin.compose.koinInject
 private const val PREFETCH_DISTANCE = 10
 
 /** What the user asked for that takes every song, waiting for them to agree to load the rest. */
-private enum class NeedsAll { REVERSE, MOVE, REMOVE, FILTER }
+private enum class NeedsAll { REVERSE, SORT, MOVE, REMOVE, FILTER }
 
 /**
  * A playlist of YouTube, fetched when the screen opens and never stored. Its songs come part after
- * part as the list scrolls. Turning them around, moving them, taking them out and filtering them
- * need them all, the user is asked before the rest is loaded for it.
+ * part as the list scrolls. Turning them around, sorting them, moving them, taking them out and
+ * filtering them need them all, the user is asked before the rest is loaded for it.
  */
 @Composable
 fun YouTubePlaylistDetailScreen(
@@ -111,10 +115,10 @@ fun YouTubePlaylistDetailScreen(
     val followsOrder by viewModel.followsOrder.collectAsStateWithLifecycle()
     // Only a whole playlist can run from its end
     val reversed = reversedSetting && followsOrder && !hasMore
-    val shownSongs: () -> List<MediaItem> = {
-        val listed = viewModel.listed()
-        if (reversed) listed.asReversed() else listed
-    }
+    val sortSetting by Preferences.YOUTUBE_PLAYLIST_SORT.collectAsStateWithLifecycle()
+    // Sorted like the order is turned around: once they are all there and the page follows it
+    val sort = if (followsOrder && !hasMore) sortSetting else emptyList()
+    val shownSongs: () -> List<MediaItem> = { viewModel.listed().arrangedBy(sort, reversed) }
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
     val deleteFailed = stringResource(R.string.error_playlist_delete)
@@ -214,6 +218,14 @@ fun YouTubePlaylistDetailScreen(
                         viewModel.followOrder()
                     }
                 },
+                sort = sort,
+                onSortChange = { picked -> Preferences.YOUTUBE_PLAYLIST_SORT.update { picked } },
+                onLoadAndSort = { then ->
+                    viewModel.loadAll(onFailed = { notifier.post(it) }) {
+                        viewModel.followOrder()
+                        then()
+                    }
+                },
                 share = viewModel::shareLink,
                 filters = filters,
                 onFilter = viewModel::filter,
@@ -249,6 +261,11 @@ fun YouTubePlaylistDetailScreen(
  * there
  * @param onToggleOrder turns them around
  * @param onLoadAndReverse fetches the rest of the songs, then lists them from the end
+ * @param sort what the songs are sorted by, the first before the second and so on, set in the
+ * sheet a long press on the order button opens; none while they are not all there
+ * @param onSortChange sets another
+ * @param onLoadAndSort fetches the rest of the songs, then runs what it is given, which opens the
+ * sheet
  * @param searching whether the search bar shows under the header's buttons, turned on from the
  * menu; [query] is what it holds, [found] are the songs it and [filters] keep. While it holds
  * text, [onLoadMore] isn't called
@@ -289,6 +306,9 @@ private fun YouTubePlaylistDetailContent(
     actions: PlaylistEditActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    sort: List<PlaylistSongSort> = emptyList(),
+    onSortChange: (List<PlaylistSongSort>) -> Unit = {},
+    onLoadAndSort: (then: () -> Unit) -> Unit = { it() },
     link: String? = null,
     opened: OpenedItem = OpenedItem(null, null),
     pictureKey: String? = null,
@@ -303,6 +323,7 @@ private fun YouTubePlaylistDetailContent(
         if (edit.mode != CoverEditMode.NONE) downloadButtons = false
     }
     var asking by rememberSaveable { mutableStateOf<NeedsAll?>(null) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
     // The chip tapped on a playlist not loaded whole, kept for the spinner while the rest loads
     var picked by rememberSaveable { mutableStateOf<SongTrait?>(null) }
     val editing = rememberPlaylistEditing(edit, actions, listState, contentPadding, reversed)
@@ -316,9 +337,7 @@ private fun YouTubePlaylistDetailContent(
     // Whether the search or the chips pick the songs listed
     val narrowed = query.isNotBlank() || filters.whileEditing(edit.mode) != SongFilters()
     val listed = if (narrowed) found else songs
-    val shown = remember(listed, reversed) {
-        if (reversed) listed.asReversed() else listed
-    }
+    val shown = remember(listed, reversed, sort) { listed.arrangedBy(sort, reversed) }
     val foundIds = remember(found, narrowed) {
         if (narrowed) found.mapTo(HashSet()) { it.mediaId } else null
     }
@@ -349,6 +368,14 @@ private fun YouTubePlaylistDetailContent(
                     asking = NeedsAll.REVERSE
                 } else {
                     onToggleOrder()
+                }
+            }.takeIf { playlist != null && shown.isNotEmpty() && !edit.editing },
+            onOrderLongClick = {
+                if (hasMore) {
+                    picked = null
+                    asking = NeedsAll.SORT
+                } else {
+                    sorting = true
                 }
             }.takeIf { playlist != null && shown.isNotEmpty() && !edit.editing },
             orderLocked = hasMore,
@@ -462,6 +489,7 @@ private fun YouTubePlaylistDetailContent(
                 asking = null
                 when (asked) {
                     NeedsAll.REVERSE -> onLoadAndReverse()
+                    NeedsAll.SORT -> onLoadAndSort { sorting = true }
                     NeedsAll.MOVE -> actions.onModeChange(CoverEditMode.REORDER)
                     NeedsAll.REMOVE -> actions.onModeChange(CoverEditMode.REMOVE)
                     NeedsAll.FILTER -> picked?.let(onLoadAndFilter)
@@ -470,6 +498,15 @@ private fun YouTubePlaylistDetailContent(
             onDismiss = { asking = null },
         )
     }
+
+    if (sorting)
+        PlaylistSortSheet(
+            selected = sort,
+            onChange = onSortChange,
+            onDismiss = { sorting = false },
+            unsupported = PlaylistSongSort.entries.toSet() - LIVE_PLAYLIST_SORTS -
+                    PlaylistSongSort.POSITION,
+        )
 
     if (edit.confirmingDelete)
         PlaylistDeleteDialog(

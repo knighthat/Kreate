@@ -36,6 +36,7 @@ import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
+import me.knighthat.kreate3.model.PlaylistSongSort
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -154,6 +155,33 @@ object Preferences : KoinComponent {
      * page goes by this once it holds them all, see `YouTubePlaylistDetailViewModel.followsOrder`.
      */
     val PLAYLIST_REVERSED by lazy { boolean("playlist_reversed", false) }
+
+    /**
+     * What the songs of the app's playlists are sorted by, the first before the second and so on,
+     * set in the sheet a long press on the order button opens and read by
+     * `LocalPlaylistDetailViewModel`; empty follows the playlist's own order. [PLAYLIST_REVERSED]
+     * says which way. Songs of a source's playlists keep the order of the source.
+     */
+    val LOCAL_PLAYLIST_SORT by lazy {
+        enumList("local_playlist_sort", emptyList<PlaylistSongSort>())
+    }
+
+    /**
+     * Like [LOCAL_PLAYLIST_SORT], for YouTube Music's playlists, whose songs are sorted on the
+     * device once they are all loaded, by what a song of YouTube carries (`LIVE_PLAYLIST_SORTS`
+     * in `:composeApp`); read by `YouTubePlaylistDetailScreen`.
+     */
+    val YOUTUBE_PLAYLIST_SORT by lazy {
+        enumList("youtube_playlist_sort", emptyList<PlaylistSongSort>())
+    }
+
+    /**
+     * Like [YOUTUBE_PLAYLIST_SORT], for OpenSubsonic's playlists, which come whole; read by
+     * `OpenSubsonicPlaylistDetailScreen`.
+     */
+    val OPEN_SUBSONIC_PLAYLIST_SORT by lazy {
+        enumList("open_subsonic_playlist_sort", emptyList<PlaylistSongSort>())
+    }
 
     /**
      * Sizes of files and storage show in units of 1024 (1024 MiB make 1 GiB); off, in units of
@@ -903,4 +931,16 @@ object Preferences : KoinComponent {
 
     private inline fun <reified E : Enum<E>> enum(name: String, default: E) =
         Preference(name, default, enumCodec<E>(), engine)
+
+    // Stored by name as one text, in order; names that no longer exist are dropped
+    private inline fun <reified E : Enum<E>> enumList(name: String, default: List<E>) =
+        Preference(
+            name,
+            default,
+            codec<List<E>, String>({ it.joinToString(",") { value -> value.name } }) { stored ->
+                stored.split(',')
+                    .mapNotNull { part -> enumValues<E>().firstOrNull { it.name == part } }
+            },
+            engine,
+        )
 }

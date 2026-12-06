@@ -52,6 +52,7 @@ import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.PickedCovers
@@ -89,6 +90,7 @@ fun <T> songBefore(shown: List<T>, index: Int, reversed: Boolean): T? =
 /** What the songs of a playlist's page are listed by. */
 private data class Picks(
     val reversed: Boolean,
+    val sort: List<PlaylistSongSort>,
     val query: String,
     val origins: OriginChoice,
     val filters: SongFilters,
@@ -126,6 +128,13 @@ class LocalPlaylistDetailViewModel(
      */
     val reversed = Preferences.PLAYLIST_REVERSED.state
 
+    /**
+     * What [songs] are sorted by, as [Preferences.LOCAL_PLAYLIST_SORT] says, the playlist's own
+     * order while empty. Moving the songs takes the playlist's own order, whatever this is:
+     * [arranged] and what is saved are in it.
+     */
+    val sort = Preferences.LOCAL_PLAYLIST_SORT.state
+
     private val _searching = MutableStateFlow(false)
 
     /**
@@ -160,14 +169,19 @@ class LocalPlaylistDetailViewModel(
 
     // What the songs are listed by, no chip applies while they are moved
     private val picks =
-        combine(reversed, search.request, _origins, _filters, _editMode) { reversed, request,
-                                                                           origins, filters, mode ->
+        combine(
+            combine(reversed, sort, ::Pair),
+            search.request,
+            _origins,
+            _filters,
+            _editMode,
+        ) { (reversed, sort), request, origins, filters, mode ->
             // A fuzzy search reads the whole playlist, see storageSongs
             val query = if (request.fuzzy) "" else request.query
             if (mode == CoverEditMode.REORDER)
-                Picks(reversed, query, OriginChoice(), SongFilters())
+                Picks(reversed, emptyList(), query, OriginChoice(), SongFilters())
             else
-                Picks(reversed, query, origins, filters)
+                Picks(reversed, sort, query, origins, filters)
         }
 
     private val searcher = ItemSearch.forItems()
@@ -180,6 +194,7 @@ class LocalPlaylistDetailViewModel(
         .flatMapLatest { picks ->
             songRepository.ofPlaylist(
                 playlistId,
+                sortedBy = picks.sort,
                 reversed = picks.reversed,
                 query = picks.query,
                 origins = picks.origins.shown,
@@ -231,7 +246,8 @@ class LocalPlaylistDetailViewModel(
         val request = search.currentRequest
         // A fuzzy search is what storageSongs holds
         if (request.fuzzy) storageSongs.value?.let { return it }
-        return listed(reversed.value, request.query, origins, filters.disliked)
+        val sortedBy = if (moving) emptyList() else sort.value
+        return listed(reversed.value, request.query, origins, filters.disliked, sortedBy)
             .filter { filters.keeps(it, storage) }
     }
 
@@ -267,11 +283,13 @@ class LocalPlaylistDetailViewModel(
         query: String = "",
         origins: OriginChoice = OriginChoice(),
         disliked: Requirement = Requirement.MUST_NOT_HAVE,
+        sortedBy: List<PlaylistSongSort> = emptyList(),
     ): List<MediaItem> =
         withContext(Dispatchers.Default) {
             songRepository
                 .listOfPlaylist(
                     playlistId,
+                    sortedBy = sortedBy,
                     reversed = reversed,
                     query = query,
                     origins = origins.shown,
@@ -287,6 +305,7 @@ class LocalPlaylistDetailViewModel(
             .flatMapLatest { picks ->
                 songRepository.observeListOfPlaylist(
                     playlistId,
+                    sortedBy = picks.sort,
                     reversed = picks.reversed,
                     query = picks.query,
                     origins = picks.origins.shown,

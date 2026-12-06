@@ -30,6 +30,7 @@ import androidx.room.RoomRawQuery
 import androidx.room.Upsert
 import com.eygraber.uri.Uri
 import kotlinx.coroutines.flow.Flow
+import me.knighthat.kreate3.database.entity.PlaybackHistoryEntity
 import me.knighthat.kreate3.database.entity.SongPlaylistMapEntity
 import me.knighthat.kreate3.database.entity.UserSongEntity
 import me.knighthat.kreate3.database.view.UserSongViewEntity
@@ -69,6 +70,16 @@ internal interface UserSongDao {
     /** [observeList] for a playlist's songs, which come and go in `song_playlist_map` too. */
     @RawQuery(observedEntities = [UserSongViewEntity::class, SongPlaylistMapEntity::class])
     fun observeListOfPlaylist(query: RoomRawQuery): Flow<List<UserSongViewEntity>>
+
+    /** [observeListOfPlaylist] for an order that reads the play history, which grows as songs play. */
+    @RawQuery(
+        observedEntities = [
+            UserSongViewEntity::class,
+            SongPlaylistMapEntity::class,
+            PlaybackHistoryEntity::class,
+        ]
+    )
+    fun observeListOfPlaylistByHistory(query: RoomRawQuery): Flow<List<UserSongViewEntity>>
 
     /** The origins of the playlist's songs in the user's library. */
     @Query(

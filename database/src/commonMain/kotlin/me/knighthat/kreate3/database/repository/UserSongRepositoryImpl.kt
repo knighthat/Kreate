@@ -45,6 +45,7 @@ import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.database.view.UserSongViewEntity
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.model.PlaylistSongSort
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -165,16 +166,20 @@ internal class UserSongRepositoryImpl(
     // ?2 is the playlist, the search's pattern comes after it
     override fun ofPlaylist(
         playlistId: Long,
-        order: SortOrder<UserSongSort>?,
+        sortedBy: List<PlaylistSongSort>,
         reversed: Boolean,
         query: String,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         disliked: Requirement,
     ) = paged(
-        order?.toOrderBy() ?: playlistOrder(reversed),
+        playlistOrder(sortedBy, reversed),
         filter = playlistSearch(origins, excluded, query),
-        tables = arrayOf("user_song_view", "song_playlist_map"),
+        // The play history only when the order reads it, it changes while a song plays
+        tables = if (sortedBy.any { it.readsHistory })
+            arrayOf("user_song_view", "song_playlist_map", "playback_history")
+        else
+            arrayOf("user_song_view", "song_playlist_map"),
         disliked = disliked,
     ) {
         it.bindLong(2, playlistId)
@@ -183,14 +188,14 @@ internal class UserSongRepositoryImpl(
 
     override suspend fun listOfPlaylist(
         playlistId: Long,
-        order: SortOrder<UserSongSort>?,
+        sortedBy: List<PlaylistSongSort>,
         reversed: Boolean,
         query: String,
         origins: Set<Origin>,
         excluded: Set<Origin>,
         disliked: Requirement,
     ) = listed(
-        order?.toOrderBy() ?: playlistOrder(reversed),
+        playlistOrder(sortedBy, reversed),
         filter = playlistSearch(origins, excluded, query),
         disliked = disliked,
     ) {
@@ -200,7 +205,7 @@ internal class UserSongRepositoryImpl(
 
     override fun observeListOfPlaylist(
         playlistId: Long,
-        order: SortOrder<UserSongSort>?,
+        sortedBy: List<PlaylistSongSort>,
         reversed: Boolean,
         query: String,
         origins: Set<Origin>,
@@ -208,18 +213,21 @@ internal class UserSongRepositoryImpl(
         disliked: Requirement,
     ): Flow<List<UserSongView>> =
         scope.observe(emptyList()) { userId ->
-            userSongDao.observeListOfPlaylist(
-                query(
-                    userId,
-                    order?.toOrderBy() ?: playlistOrder(reversed),
-                    filter = playlistSearch(origins, excluded, query),
-                    bind = {
-                        it.bindLong(2, playlistId)
-                        it.bindSearch(query, index = 3)
-                    },
-                    disliked = disliked,
-                )
-            ).map { rows -> rows.map(UserSongViewEntity::toModel) }
+            val raw = query(
+                userId,
+                playlistOrder(sortedBy, reversed),
+                filter = playlistSearch(origins, excluded, query),
+                bind = {
+                    it.bindLong(2, playlistId)
+                    it.bindSearch(query, index = 3)
+                },
+                disliked = disliked,
+            )
+            val rows = if (sortedBy.any { it.readsHistory })
+                userSongDao.observeListOfPlaylistByHistory(raw)
+            else
+                userSongDao.observeListOfPlaylist(raw)
+            rows.map { list -> list.map(UserSongViewEntity::toModel) }
         }
 
     override fun playlistOrigins(playlistId: Long): Flow<Set<Origin>> =
@@ -619,21 +627,51 @@ internal class UserSongRepositoryImpl(
         const val OF_PLAYLIST =
             "AND song_id IN (SELECT song_id FROM song_playlist_map WHERE playlist_id = ?)"
 
-        // ?2 is the playlist of OF_PLAYLIST
-        const val PLAYLIST_ORDER =
-            """
-                ORDER BY (SELECT position FROM song_playlist_map m
-                WHERE m.playlist_id = ?2 AND m.song_id = user_song_view.song_id), song_id
-            """
+        // ?2 is the playlist of OF_PLAYLIST. A song is once in a playlist, its row is found by both
+        const val PLAYLIST_ROW = """
+            FROM song_playlist_map m
+            WHERE m.playlist_id = ?2 AND m.song_id = user_song_view.song_id
+        """
 
-        const val PLAYLIST_ORDER_REVERSED =
-            """
-                ORDER BY (SELECT position FROM song_playlist_map m
-                WHERE m.playlist_id = ?2 AND m.song_id = user_song_view.song_id) DESC, song_id DESC
-            """
+        // What the user listened to the song, in seconds; the view's `user_id` is the active user
+        const val HISTORY_ROW = """
+            FROM playback_history h
+            WHERE h.user_id = user_song_view.user_id AND h.song_id = user_song_view.song_id
+        """
 
-        fun playlistOrder(reversed: Boolean) =
-            if (reversed) PLAYLIST_ORDER_REVERSED else PLAYLIST_ORDER
+        private fun columnOf(sort: PlaylistSongSort): String = when (sort) {
+            PlaylistSongSort.POSITION -> "(SELECT m.position $PLAYLIST_ROW)"
+            PlaylistSongSort.NAME -> "name COLLATE NOCASE"
+            PlaylistSongSort.ARTISTS -> "artists COLLATE NOCASE"
+            PlaylistSongSort.ALBUM -> "album_name COLLATE NOCASE"
+            PlaylistSongSort.ALBUM_POSITION -> "album_position"
+            PlaylistSongSort.DURATION -> "duration"
+            PlaylistSongSort.EXPLICIT -> "is_explicit"
+            PlaylistSongSort.ORIGIN -> "origin COLLATE NOCASE"
+            PlaylistSongSort.LIKED_AT -> "liked_at"
+            PlaylistSongSort.TOTAL_PLAY_TIME ->
+                "(SELECT COALESCE(SUM(h.time_spent), 0) $HISTORY_ROW)"
+            // As Statistics counts a listen, see StatisticsRepositoryImpl.perSong
+            PlaylistSongSort.RELATIVE_PLAY_TIME -> """
+                (SELECT COALESCE(CASE WHEN user_song_view.duration > 0
+                THEN SUM(h.time_spent) * 1.0 / user_song_view.duration
+                ELSE COUNT(*) * 1.0 END, 0) $HISTORY_ROW)
+            """.trimIndent()
+        }
+
+        /**
+         * The `ORDER BY` of a playlist's songs: by the first of [sortedBy], the songs that tie by
+         * the second, and so on, the playlist's own order when it is empty. Each runs the other
+         * way when [reversed]. The songs still tied come in the order they were added to the
+         * playlist (the row's id, which a move leaves as it was), turning around with [reversed]
+         * as well.
+         */
+        fun playlistOrder(sortedBy: List<PlaylistSongSort>, reversed: Boolean): String {
+            val way = if (reversed) "DESC" else "ASC"
+            val columns = sortedBy.ifEmpty { listOf(PlaylistSongSort.POSITION) }
+                .joinToString(", ") { "${columnOf(it)} $way NULLS LAST" }
+            return "ORDER BY $columns, (SELECT m.rowid $PLAYLIST_ROW) $way"
+        }
 
         fun SortOrder<UserSongSort>.toOrderBy() = toOrderBy("song_id")
     }

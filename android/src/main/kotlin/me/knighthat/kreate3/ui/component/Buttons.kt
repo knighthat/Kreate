@@ -20,6 +20,8 @@ package me.knighthat.kreate3.ui.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +34,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -61,10 +64,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -94,6 +99,7 @@ import me.knighthat.kreate3.composeapp.resources.semantic_search
 import me.knighthat.kreate3.composeapp.resources.semantic_see_more
 import me.knighthat.kreate3.composeapp.resources.semantic_settings
 import me.knighthat.kreate3.composeapp.resources.semantic_share
+import me.knighthat.kreate3.composeapp.resources.semantic_sort_by
 import me.knighthat.kreate3.composeapp.resources.semantic_unfollow
 import me.knighthat.kreate3.constant.QueueAction
 import org.jetbrains.compose.resources.stringResource
@@ -529,8 +535,12 @@ fun SortOrderButton(newestFirst: Boolean, onClick: () -> Unit, modifier: Modifie
  * [SortOrderButton], in words of its own: a playlist's order can be anything once it's rearranged.
  *
  * @param locked looks off but takes taps, for songs that have to be loaded before they can turn
- * @param loading a spinner in the button's place while they are
+ * @param loading a spinner in the button's place while they are, which a sort that reads the play
+ * history shows while it works
+ * @param onLongClick what a long press does, the sheet to sort by; `null` for none. A button with
+ * a long press of its own shows no [Tooltip], see `ui.md`
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PlaylistOrderButton(
     reversed: Boolean,
@@ -539,20 +549,49 @@ fun PlaylistOrderButton(
     enabled: Boolean = true,
     locked: Boolean = false,
     loading: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
+    val description = stringResource(
+        if (reversed)
+            R.string.semantic_reversed_order
+        else
+            R.string.semantic_playlist_order
+    )
     if (loading) {
         Box(contentAlignment = Alignment.Center, modifier = modifier.size(48.dp)) {
             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
         }
+    } else if (onLongClick != null) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .combinedClickable(
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClickLabel = description,
+                    onLongClickLabel = stringResource(Res.string.semantic_sort_by),
+                    onLongClick = onLongClick,
+                    onClick = onClick,
+                ),
+        ) {
+            Icon(
+                painterResource(if (reversed) R.drawable.arrow_downward else R.drawable.arrow_upward),
+                contentDescription = description,
+                tint = LocalContentColor.current.copy(
+                    alpha = when {
+                        !enabled -> 0.38f
+                        locked -> UNSELECTED_FILTER_ALPHA
+                        else -> 1f
+                    }
+                ),
+            )
+        }
     } else {
         IconAction(
             if (reversed) R.drawable.arrow_downward else R.drawable.arrow_upward,
-            stringResource(
-                if (reversed)
-                    R.string.semantic_reversed_order
-                else
-                    R.string.semantic_playlist_order
-            ),
+            description,
             onClick,
             modifier,
             enabled,

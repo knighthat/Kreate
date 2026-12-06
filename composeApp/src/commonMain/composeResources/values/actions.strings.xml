@@ -129,4 +129,5 @@
     <string name="action_download_and_install">Download &amp; install</string>
     <!-- Never offers this version of the app again on its own -->
     <string name="action_ignore_this_version">Ignore this version</string>
+    <string name="menu_title_sort_by">Sort by</string>
 </resources>

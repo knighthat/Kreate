@@ -102,4 +102,5 @@
     <string name="semantic_open_random_playlist">Open a random playlist</string>
     <string name="semantic_play_random_album">Play a random album</string>
     <string name="semantic_play_random_playlist">Play a random playlist</string>
+    <string name="semantic_sort_by">Sort by</string>
 </resources>

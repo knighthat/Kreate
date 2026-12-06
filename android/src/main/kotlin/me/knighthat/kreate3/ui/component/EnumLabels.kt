@@ -33,6 +33,17 @@ import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_actio
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_retry_then_stop
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_skip
 import me.knighthat.kreate3.composeapp.resources.constant_playback_failure_action_stop
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_album
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_album_position
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_artists
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_duration
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_explicit
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_liked_at
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_name
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_origin
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_position
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_relative_play_time
+import me.knighthat.kreate3.composeapp.resources.constant_playlist_song_sort_total_play_time
 import me.knighthat.kreate3.composeapp.resources.constant_preset_brightness_auto
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic
 import me.knighthat.kreate3.composeapp.resources.constant_theme_mode_automatic_dynamic
@@ -70,6 +81,7 @@ import me.knighthat.kreate3.constant.ThemeMode
 import me.knighthat.kreate3.constant.ThemePreset
 import me.knighthat.kreate3.constant.UpdateChannel
 import me.knighthat.kreate3.database.model.ReleaseType
+import me.knighthat.kreate3.model.PlaylistSongSort
 import me.knighthat.kreate3.playlist.ImportStep
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.ui.screen.account.HistoryRangePreset
@@ -142,6 +154,22 @@ fun themeModeLabels(): (ThemeMode) -> String {
     }
     return { labels.getValue(it) }
 }
+
+val PlaylistSongSort.labelRes: StringResource
+    get() = when (this) {
+        PlaylistSongSort.POSITION -> Res.string.constant_playlist_song_sort_position
+        PlaylistSongSort.NAME -> Res.string.constant_playlist_song_sort_name
+        PlaylistSongSort.ARTISTS -> Res.string.constant_playlist_song_sort_artists
+        PlaylistSongSort.ALBUM -> Res.string.constant_playlist_song_sort_album
+        PlaylistSongSort.ALBUM_POSITION -> Res.string.constant_playlist_song_sort_album_position
+        PlaylistSongSort.DURATION -> Res.string.constant_playlist_song_sort_duration
+        PlaylistSongSort.EXPLICIT -> Res.string.constant_playlist_song_sort_explicit
+        PlaylistSongSort.ORIGIN -> Res.string.constant_playlist_song_sort_origin
+        PlaylistSongSort.LIKED_AT -> Res.string.constant_playlist_song_sort_liked_at
+        PlaylistSongSort.TOTAL_PLAY_TIME -> Res.string.constant_playlist_song_sort_total_play_time
+        PlaylistSongSort.RELATIVE_PLAY_TIME ->
+            Res.string.constant_playlist_song_sort_relative_play_time
+    }
 
 val ContrastLevel.labelRes: StringResource
     get() = when (this) {

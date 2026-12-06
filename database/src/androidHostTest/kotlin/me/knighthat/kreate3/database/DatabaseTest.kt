@@ -105,6 +105,7 @@ internal abstract class DatabaseTest {
         albumPosition: Int? = null,
         unavailableSince: Instant? = null,
         artists: List<String> = emptyList(),
+        duration: Duration? = null,
     ) {
         database.songDao().upsert(
             SongEntity(
@@ -113,6 +114,7 @@ internal abstract class DatabaseTest {
                 name = name,
                 albumId = albumId,
                 albumPosition = albumPosition,
+                duration = duration,
                 unavailableSince = unavailableSince,
                 createdAt = EPOCH,
                 updatedAt = EPOCH,
