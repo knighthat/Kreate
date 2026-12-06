@@ -46,6 +46,8 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.ui.component.CollectionKind
+import me.knighthat.kreate3.ui.component.CollectionSource
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
@@ -155,6 +157,11 @@ fun OpenSubsonicPlaylistDetailScreen(
                 state = state,
                 opened = viewModel.opened,
                 pictureKey = playlistPictureKey(OpenSubsonicPlaylist(viewModel.playlistId)),
+                addTo = CollectionSource(
+                    CollectionKind.PLAYLIST,
+                    Origin.OPEN_SUBSONIC,
+                    viewModel.playlistId,
+                ),
                 onRetry = viewModel::load,
                 onBack = onBack,
                 onEdit = onEdit,
@@ -213,6 +220,7 @@ private fun OpenSubsonicPlaylistDetailContent(
     contentPadding: PaddingValues = PaddingValues(),
     opened: OpenedItem = OpenedItem(null, null),
     pictureKey: String? = null,
+    addTo: CollectionSource? = null,
 ) {
     val playlist = (state as? LiveState.Ready)?.value
     val resources = LocalResources.current
@@ -281,6 +289,7 @@ private fun OpenSubsonicPlaylistDetailContent(
                     canEdit = playlist?.editable == true &&
                             (edit.mode != CoverEditMode.NONE || playlist.songs.isNotEmpty()),
                     onModeChange = actions.onModeChange,
+                    addTo = addTo,
                     onEdit = onEdit.takeIf { playlist?.editable == true },
                     onDelete = actions.onAskDelete,
                     canDelete = playlist?.editable == true,

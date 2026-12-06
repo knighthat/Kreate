@@ -83,6 +83,13 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `SongExportRow.kt` — `SongExportRow(item, onDone)`: the song menu's last row, Export (remote
   songs, grayed out until downloaded): `SongExporter.plan`, the system's file picker, `write` on the
   app scope, a snackbar after `awaitScreen`.
+- `AddCollectionToPlaylist.kt` — `CollectionPlaylistPicker(source, title, …)`: the "Add to playlist"
+  page of a collection menu and of a playlist page's ⋮ sheet (`CollectionSource`: kind, origin, id).
+  Local targets store what the list gave (`SongStore.storeListed`, no request per song); a YouTube
+  playlist goes into the user's YouTube playlists with one `ACTION_ADD_PLAYLIST`
+  (`YouTubeProvider.addPlaylistToPlaylist`); the server's songs go into its playlists after
+  `SkipDuplicatesDialog` for both remote targets (YouTube: a flag; the server: Yes reads the target
+  first, metered warning).
 - `CollectionMenu.kt` — the long-press menu of an album, artist or playlist item (rides in a
   `SongMenuRequest.collection`, drawn by `SongMenu.kt`'s sheet): `rememberCollectionAnchor` (the
   item's modifier + `onLongClick`, lifted copy: grid cards (albums, artists) stay in the grid and a
@@ -92,7 +99,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   dislikes left out; YouTube artists give their top songs, as their page plays),
   `CollectionMenuContent`
   (Play / Shuffle / Share (not local) on top, songs fetched under a spinner, then Play next, Add to
-  queue, Add to playlist (albums and artists: the app's playlists, every song stored), Details
+  queue, Add to playlist (`CollectionPlaylistPicker`), Details
   (album, artist), Go to
   artist (s) (album), Edit (playlists too: the app's, or the source's `EditOnlinePlaylist`), Delete
   playlist (local only, asks)).

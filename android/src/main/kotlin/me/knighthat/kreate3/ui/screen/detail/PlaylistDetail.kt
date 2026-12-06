@@ -98,6 +98,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.menu_add_to_playlist
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_save
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
 import me.knighthat.kreate3.composeapp.resources.semantic_add_to_library
@@ -115,6 +116,8 @@ import me.knighthat.kreate3.presence.ShowBrowsingOnDiscord
 import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.Blur
 import me.knighthat.kreate3.ui.component.BlurredCover
+import me.knighthat.kreate3.ui.component.CollectionPlaylistPicker
+import me.knighthat.kreate3.ui.component.CollectionSource
 import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.ConfigToggle
@@ -892,7 +895,7 @@ private fun FramedTopBar(
  * rows that edit are off; `null` for a playlist that applies the modes at once
  */
 @Composable
-fun PlaylistMenu(
+internal fun PlaylistMenu(
     name: String?,
     onDismiss: () -> Unit,
     onAction: ((QueueAction) -> Unit)?,
@@ -915,13 +918,32 @@ fun PlaylistMenu(
     searching: Boolean? = null,
     onToggleSearching: () -> Unit = {},
     filters: (@Composable ColumnScope.() -> Unit)? = null,
+    addTo: CollectionSource? = null,
 ) {
     val linkShare = rememberLinkShare(name, ShareKind.PLAYLIST) {
         share?.invoke() ?: Result.failure(IllegalStateException("Nothing to share"))
     }
     // The page's bar has them already
     val inBar = LocalQueueButtonsInBar.current
-    val hasEntries = mode != null || exportId != null
+    val hasEntries = mode != null || exportId != null || addTo != null
+    var picking by rememberSaveable { mutableStateOf(false) }
+
+    // The playlists to add to replace the options, the sheet stays open for them
+    if (picking && addTo != null) {
+        ConfigSheet(
+            onDismiss = onDismiss,
+            actions = null,
+            entries = { close ->
+                CollectionPlaylistPicker(
+                    source = addTo,
+                    title = name,
+                    onBack = { picking = false },
+                    close = close,
+                )
+            },
+        )
+        return
+    }
 
     ConfigSheet(
         onDismiss = onDismiss,
@@ -983,6 +1005,12 @@ fun PlaylistMenu(
             }
         },
         entries = if (!hasEntries) null else { close ->
+            if (addTo != null)
+                ConfigEntry(
+                    icon = R.drawable.library_add,
+                    label = stringResource(Res.string.menu_add_to_playlist),
+                    enabled = busy != true,
+                ) { picking = true }
             if (mode != null && onEdit != null)
                 ConfigEntry(
                     icon = R.drawable.edit,

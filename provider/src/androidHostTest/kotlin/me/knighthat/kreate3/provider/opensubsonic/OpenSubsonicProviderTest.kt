@@ -484,6 +484,57 @@ class OpenSubsonicProviderTest {
     }
 
     @Test
+    fun manySongsAreAddedWithOneRequestAndTheServerKeepsDuplicates() = runBlocking {
+        val server = provider()
+
+        val sent = server.addSongsToPlaylist("p1", listOf("a", "b", "a"), skipExisting = false)
+
+        assertEquals(3, sent)
+        // Nothing is read first, the server takes a song twice
+        val update = requests.single()
+        assertTrue(update.url.encodedPath.endsWith("updatePlaylist"))
+        assertEquals(listOf("p1"), update.form().getAll("playlistId"))
+        assertEquals(listOf("a", "b", "a"), update.form().getAll("songIdToAdd"))
+    }
+
+    @Test
+    fun songsAlreadyInThePlaylistAreLeftOutWhenAskedTo() = runBlocking {
+        val server = provider { request ->
+            if (request.url.encodedPath.endsWith("getPlaylist")) {
+                """{"subsonic-response":{"status":"ok","version":"1.16.1","playlist":{"id":"p1","name":"Mix","entry":[
+                    {"id":"a"},{"id":"b"}]}}}"""
+            } else {
+                OK
+            }
+        }
+
+        val sent = server.addSongsToPlaylist("p1", listOf("a", "c", "d"), skipExisting = true)
+
+        assertEquals(2, sent)
+        assertEquals(listOf("c", "d"), requests.last().form().getAll("songIdToAdd"))
+    }
+
+    @Test
+    fun aLongListOfSongsIsSentInParts() = runBlocking {
+        val server = provider()
+        val ids = (1..450).map { "s$it" }
+
+        val sent = server.addSongsToPlaylist("p1", ids, skipExisting = false)
+
+        assertEquals(450, sent)
+        assertEquals(listOf(200, 200, 50), requests.map { it.form().getAll("songIdToAdd")!!.size })
+        assertEquals(ids, requests.flatMap { it.form().getAll("songIdToAdd")!! })
+    }
+
+    @Test
+    fun songsAreNotAddedWhileTheServerIsOff() = runBlocking {
+        val server = provider(FakeSettings(enabled = false))
+
+        assertNull(server.addSongsToPlaylist("p1", listOf("a"), skipExisting = false))
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test
     fun songsOnlyTakenOutAreRemovedByPositionAndNotAddedAgain() = runBlocking {
         val server = provider { request ->
             if (request.url.encodedPath.endsWith("getPlaylist")) {

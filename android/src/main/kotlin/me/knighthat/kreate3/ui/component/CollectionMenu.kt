@@ -33,12 +33,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -67,7 +65,6 @@ import me.knighthat.kreate3.composeapp.resources.menu_edit
 import me.knighthat.kreate3.composeapp.resources.menu_go_to_artist
 import me.knighthat.kreate3.composeapp.resources.menu_play_next
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
-import me.knighthat.kreate3.composeapp.resources.menu_title_add_to_playlist
 import me.knighthat.kreate3.composeapp.resources.quoted
 import me.knighthat.kreate3.composeapp.resources.semantic_delete_playlist
 import me.knighthat.kreate3.composeapp.resources.semantic_export_playlist
@@ -76,9 +73,7 @@ import me.knighthat.kreate3.composeapp.resources.semantic_shuffle_songs
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_playlist
-import me.knighthat.kreate3.composeapp.resources.status_no_playlists_yet
 import me.knighthat.kreate3.constant.QueueAction
-import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.UserSongRepository
@@ -91,7 +86,6 @@ import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.Shareable
 import me.knighthat.kreate3.provider.youtube.YouTubeLinks
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
-import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.withoutDisliked
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import me.knighthat.kreate3.source.youtube.artwork
@@ -508,12 +502,11 @@ internal fun CollectionMenuContent(
                 loading = waiting == QueueAction.ENQUEUE,
                 enabled = waiting == null,
             ) { queue(QueueAction.ENQUEUE) }
-            if (kind != CollectionKind.PLAYLIST)
-                MenuRow(
-                    icon = R.drawable.library_add,
-                    label = stringResource(Res.string.menu_add_to_playlist),
-                    trailing = R.drawable.chevron_right,
-                ) { page = CollectionPage.PLAYLISTS }
+            MenuRow(
+                icon = R.drawable.library_add,
+                label = stringResource(Res.string.menu_add_to_playlist),
+                trailing = R.drawable.chevron_right,
+            ) { page = CollectionPage.PLAYLISTS }
             if (navigator != null && kind != CollectionKind.PLAYLIST)
                 MenuRow(
                     R.drawable.info,
@@ -641,10 +634,9 @@ internal fun CollectionMenuContent(
         )
 
         CollectionPage.PLAYLISTS -> CollectionPlaylistPicker(
-            item = item,
+            source = CollectionSource(kind, origin ?: Origin.LOCAL, item.remoteId ?: item.mediaId),
+            title = title,
             onBack = { page = CollectionPage.ACTIONS },
-            waiting = waiting,
-            withSongs = ::withSongs,
             close = close,
         )
     }
@@ -730,77 +722,3 @@ private suspend fun shareLink(
     else -> Result.failure(IllegalStateException("Nothing to share"))
 }
 
-/**
- * The playlists made in the app, the newest first, to put every song of [item] in. A song fetched
- * live is stored first. The sheet stays until they are in, a long playlist can take a while.
- */
-@Composable
-private fun CollectionPlaylistPicker(
-    item: MediaItem,
-    onBack: () -> Unit,
-    waiting: Any?,
-    withSongs: (key: Any, then: (List<MediaItem>) -> Unit) -> Unit,
-    close: (then: () -> Unit) -> Unit,
-) {
-    val repository = koinInject<PlaylistRepository>()
-    val store = koinInject<SongStore>()
-    val appScope = koinInject<CoroutineScope>()
-    val notifier = LocalNotifier.current
-    val resources = LocalResources.current
-    val playlists by produceState<List<UserPlaylist>?>(null, repository) {
-        value = repository.list(NEWEST_FIRST, setOf(Origin.LOCAL))
-    }
-
-    suspend fun add(playlist: UserPlaylist, songs: List<MediaItem>): Message {
-        var added = 0
-        var failed = false
-        for (song in songs) {
-            try {
-                store.store(song.mediaId, song.origin)
-                if (repository.addSong(playlist.id, song.mediaId)) added++
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Logger.w(e, "CollectionMenu") { "Couldn't add ${song.mediaId} to ${playlist.name}" }
-                failed = true
-            }
-        }
-        return Message(
-            resources.getString(
-                when {
-                    added > 0 -> R.string.snackbar_added_to_playlist
-                    failed -> R.string.snackbar_couldnt_add_to_playlist
-                    else -> R.string.snackbar_already_in_playlist
-                },
-                playlist.name,
-            )
-        )
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(horizontal = 4.dp),
-    ) {
-        BackButton(onBack)
-        Text(
-            text = stringResource(Res.string.menu_title_add_to_playlist),
-            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-        )
-    }
-    val shown =
-        playlists?.filterNot { item.origin == Origin.LOCAL && it.id.toString() == item.mediaId }
-    if (shown?.isEmpty() == true)
-        PickerStatus(stringResource(Res.string.status_no_playlists_yet))
-    shown?.forEach { playlist ->
-        MenuRow(
-            icon = R.drawable.queue_music,
-            label = playlist.name,
-            loading = waiting == playlist.id,
-            enabled = waiting == null,
-        ) {
-            withSongs(playlist.id) { songs ->
-                close { appScope.launch { notifier.post(add(playlist, songs)) } }
-            }
-        }
-    }
-}

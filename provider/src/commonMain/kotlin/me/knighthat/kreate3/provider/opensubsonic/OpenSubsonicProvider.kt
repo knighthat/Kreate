@@ -570,6 +570,35 @@ class OpenSubsonicProvider internal constructor(
     }
 
     /**
+     * Adds the songs [songIds] to the end of the playlist [playlistId], [SONGS_PER_REQUEST] at a
+     * time. The server keeps a song that is in already again unless [skipExisting], which reads
+     * the playlist's entries first and sends only the other songs.
+     *
+     * @return how many songs were sent, `null` while the server is off or not set up
+     * @throws ServerException when the server can't be used or refuses, like for a playlist of
+     * another user
+     */
+    suspend fun addSongsToPlaylist(
+        playlistId: String,
+        songIds: List<String>,
+        skipExisting: Boolean,
+    ): Int? {
+        serverUrl ?: return null
+
+        val had = if (skipExisting) entryIds(playlistId).toSet() else emptySet()
+        val wanted = songIds.filter { it !in had }
+        // A list of ids is part of the address, a very long one can be refused
+        wanted.chunked(SONGS_PER_REQUEST).forEach { chunk ->
+            call(
+                "updatePlaylist",
+                *(listOf("playlistId" to playlistId) + chunk.map { "songIdToAdd" to it })
+                    .toTypedArray()
+            )
+        }
+        return wanted.size
+    }
+
+    /**
      * Makes a playlist on the server. The API takes the comment and whether the playlist is public
      * only once it exists, so they are sent in a second request.
      *
@@ -1278,6 +1307,9 @@ class OpenSubsonicProvider internal constructor(
          * artists that are left out.
          */
         const val TOP_SONGS_SEARCH = 50
+
+        /** Song ids [addSongsToPlaylist] puts in one address. */
+        const val SONGS_PER_REQUEST = 200
 
         /** Largest page `getAlbumList2` accepts. */
         const val PAGE_SIZE = 500

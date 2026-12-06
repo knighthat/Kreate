@@ -20,6 +20,7 @@ package me.knighthat.kreate3.source
 
 import kotlinx.coroutines.flow.first
 import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
+import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
@@ -50,6 +51,17 @@ class SongStore(
         val song = songDetails(origin, songId, youTube, openSubsonic)
             ?: error("$origin doesn't know $songId")
         catalog.saveQueuedSong(song)
+    }
+
+    /**
+     * Makes sure the [songs] a source listed are in the database and the user's library, from
+     * what the list gave, without asking the source about each one again. A list of YouTube Music
+     * has only the basic details of a song, they are filled in when it plays.
+     */
+    suspend fun storeListed(songs: List<RemoteSong>) {
+        for (song in songs) {
+            if (!catalog.addToLibrary(song.song.id)) catalog.savePlayedSong(song)
+        }
     }
 
     /**

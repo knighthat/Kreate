@@ -49,6 +49,8 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.ui.component.CollectionKind
+import me.knighthat.kreate3.ui.component.CollectionSource
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
 import me.knighthat.kreate3.ui.component.FilterField
@@ -171,6 +173,11 @@ fun YouTubePlaylistDetailScreen(
                 state = state,
                 opened = viewModel.opened,
                 pictureKey = playlistPictureKey(YouTubePlaylist(viewModel.playlistId)),
+                addTo = CollectionSource(
+                    CollectionKind.PLAYLIST,
+                    Origin.YOUTUBE,
+                    viewModel.playlistId,
+                ),
                 songs = songs,
                 hasMore = hasMore,
                 isSaved = isSaved,
@@ -277,6 +284,7 @@ private fun YouTubePlaylistDetailContent(
     link: String? = null,
     opened: OpenedItem = OpenedItem(null, null),
     pictureKey: String? = null,
+    addTo: CollectionSource? = null,
 ) {
     val playlist = (state as? LiveState.Ready)?.value
     val listState = rememberLazyListState()
@@ -345,6 +353,7 @@ private fun YouTubePlaylistDetailContent(
                     share = share,
                     isSaved = isSaved,
                     onToggleSaved = onToggleSaved,
+                    addTo = addTo,
                     mode = edit.mode,
                     // Stays on while the last song is taken out, so it can be turned off
                     canEdit = playlist?.editable == true &&

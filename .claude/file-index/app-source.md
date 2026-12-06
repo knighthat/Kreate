@@ -27,6 +27,7 @@ source/ (app-side glue for sources)
 - `SongStore.kt` — `SongStore.store(songId, origin)` (Koin single): makes sure a song is in the
   `song` table before the user keeps something about it (playlist, reaction); one fetched live is
   fetched with `songDetails` and stored with `savePlayedSong` (added to the library).
+  `storeListed(songs)` does the same from the `RemoteSong`s a list gave, asking nothing again.
 - `PlaylistFiles.kt` — `ExportedSong` (a song as it goes in an exported file: `song` row values),
   `PlaylistFiles.writeCsv` (`PlaylistCsvColumns.HEADER`, `origin` = enum name, empty
   `playlist_remote_id`, RFC 4180 quoting, CRLF, leaves out unchecked origins).

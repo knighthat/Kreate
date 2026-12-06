@@ -36,11 +36,11 @@ import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
+import me.knighthat.kreate3.provider.Provider
+import me.knighthat.kreate3.provider.SearchResults
 import me.knighthat.kreate3.provider.StreamClient
 import me.knighthat.kreate3.provider.deviceLocale
 import me.knighthat.kreate3.provider.normalizeCompatibility
-import me.knighthat.kreate3.provider.Provider
-import me.knighthat.kreate3.provider.SearchResults
 import me.knighthat.kreate3.provider.youtube.InnerTube.Endpoint
 import me.knighthat.kreate3.provider.youtube.YouTubeItem.AlbumItem
 import me.knighthat.kreate3.provider.youtube.YouTubeItem.ArtistItem
@@ -791,6 +791,16 @@ class YouTubeProvider internal constructor(
      */
     suspend fun addToPlaylist(playlistId: String, songId: String): Boolean =
         innerTube.addToPlaylist(playlistId, songId)
+
+    /**
+     * Adds every song of the playlist [sourceId] to the end of the playlist [playlistId] of the
+     * signed in user with one request, leaving out the ones the playlist has already when
+     * [skipExisting].
+     *
+     * @throws YouTubeException see [removeFromPlaylist]
+     */
+    suspend fun addPlaylistToPlaylist(playlistId: String, sourceId: String, skipExisting: Boolean) =
+        innerTube.addPlaylistToPlaylist(playlistId, sourceId, skipExisting)
 
     /**
      * Makes a playlist for the signed in user.

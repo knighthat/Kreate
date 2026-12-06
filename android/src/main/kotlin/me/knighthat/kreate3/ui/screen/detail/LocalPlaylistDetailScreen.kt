@@ -69,6 +69,8 @@ import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.ui.component.CollectionKind
+import me.knighthat.kreate3.ui.component.CollectionSource
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverEditOverlay
 import me.knighthat.kreate3.ui.component.DownloadCoverOverlay
@@ -357,6 +359,9 @@ private fun LocalPlaylistDetailContent(
                     onDelete = { confirmDelete = true },
                     onModeChange = onModeChange,
                     exportId = exportId,
+                    addTo = exportId?.let {
+                        CollectionSource(CollectionKind.PLAYLIST, Origin.LOCAL, it.toString())
+                    },
                     downloadButtons = downloadButtons,
                     canShowDownloads = count > 0,
                     onDownloadButtonsChange = { downloadButtons = it },

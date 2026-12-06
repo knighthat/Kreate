@@ -46,6 +46,12 @@
     <string name="dialog_body_load_playlist">The rest of %1$s will be loaded first.</string>
     <!-- Warning, second paragraph under dialog_body_load_playlist, only on a metered network (mobile data, or a network marked as metered) -->
     <string name="dialog_body_load_playlist_1">You're on a metered network, so loading may add to your data costs.</string>
+    <!-- Asked before songs are added to a playlist of the user's OpenSubsonic server, answered Yes or No -->
+    <string name="dialog_title_skip_duplicates">Skip duplicates?</string>
+    <!-- Under dialog_title_skip_duplicates -->
+    <string name="dialog_body_skip_duplicates">Songs already existed in this playlist will not be added again</string>
+    <!-- Warning, second paragraph under dialog_body_skip_duplicates, only on a metered network (mobile data, or a network marked as metered); skipping means the playlist is read first -->
+    <string name="dialog_body_skip_duplicates_1">You're on a metered network, so checking the playlist for duplicates uses more of your data.</string>
     <!-- Asked before importing a playlist file that has songs of YouTube Music -->
     <string name="dialog_title_look_up_songs">Look up songs again?</string>
     <!-- Asked before importing a playlist file of another service (an Exportify file of a Spotify playlist), whose songs must be searched for on YouTube Music -->

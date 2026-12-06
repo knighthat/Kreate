@@ -85,7 +85,7 @@ internal sealed interface RemotePlaylists {
  * composition, so [load] runs off the main thread: its answer is mapped to playlists where it
  * runs.
  */
-private suspend fun fetchRemote(load: suspend () -> List<UserPlaylist>?): RemotePlaylists =
+internal suspend fun fetchRemote(load: suspend () -> List<UserPlaylist>?): RemotePlaylists =
     try {
         withContext(Dispatchers.Default) { load() }
             ?.let { RemotePlaylists.Loaded(it) } ?: RemotePlaylists.None

@@ -30,6 +30,9 @@
     <string name="action_get_app">Get app</string>
     <string name="action_dont_show_again">Don't show again</string>
     <string name="action_cancel">Cancel</string>
+    <!-- Answer buttons of a question dialog -->
+    <string name="action_yes">Yes</string>
+    <string name="action_no">No</string>
     <string name="action_sign_out">Sign out</string>
     <string name="action_open_website">Open website</string>
     <string name="action_save">Save</string>

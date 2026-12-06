@@ -309,6 +309,31 @@ internal class InnerTube(
     }
 
     /**
+     * Adds every song of the playlist [sourceId] to the end of the playlist [playlistId] of the
+     * signed in user, in one request.
+     *
+     * @param skipExisting YouTube leaves out the songs the playlist has already
+     * (`DEDUPE_OPTION_DROP_DUPLICATE`); without it they are added again (`DEDUPE_OPTION_SKIP`
+     * skips YouTube's own check, which refuses the whole request when a song is in already)
+     * @throws YouTubeException when YouTube refuses
+     */
+    suspend fun addPlaylistToPlaylist(playlistId: String, sourceId: String, skipExisting: Boolean) {
+        post("browse/edit_playlist", signedIn = true) {
+            put("playlistId", playlistId)
+            putJsonArray("actions") {
+                add(buildJsonObject {
+                    put("action", "ACTION_ADD_PLAYLIST")
+                    put("addedFullListId", sourceId)
+                    put(
+                        "dedupeOption",
+                        if (skipExisting) "DEDUPE_OPTION_DROP_DUPLICATE" else "DEDUPE_OPTION_SKIP"
+                    )
+                })
+            }
+        }.requireSucceeded()
+    }
+
+    /**
      * The playlists of the signed in user that the song [videoId] can be added to, each with
      * whether it holds the song already: what YouTube Music's own "Save to playlist" lists.
      */
