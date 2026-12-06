@@ -23,7 +23,8 @@ import io.github.likhithsj.kmatch.searchFold
 
 /**
  * What a fuzzy search bar looks through: the words of every item of a list, read and folded (case,
- * accents and punctuation gone) once when the index is made, so each keystroke only scores.
+ * accents and punctuation gone) once when the index is made, so each keystroke only scores, and
+ * each distinct word of the list is scored once per search, however many items it is in.
  * Kept in memory for as long as the list it indexes, never stored.
  *
  * Each word typed has to find a word of the item, from any of its fields, that it resembles
@@ -40,8 +41,25 @@ class FuzzyIndex<T>(private val items: List<T>, fields: List<(T) -> String>) {
     private val haystacks: List<String> =
         items.map { item -> searchFold(fields.joinToString("\n") { it(item) }) }
 
-    private val words: List<List<String>> =
-        haystacks.map { text -> text.split(SEPARATORS).filter { it.isNotEmpty() }.distinct() }
+    // Every distinct word of the list, once, whichever items and fields it is in
+    private val vocabulary = ArrayList<String>()
+
+    // The words of each item as indexes into [vocabulary], so a word is scored once per search
+    private val wordIds: List<IntArray> = run {
+        val ids = HashMap<String, Int>()
+        haystacks.map { text ->
+            text.split(SEPARATORS)
+                .filter { it.isNotEmpty() }
+                .map { word ->
+                    ids.getOrPut(word) {
+                        vocabulary += word
+                        vocabulary.size - 1
+                    }
+                }
+                .distinct()
+                .toIntArray()
+        }
+    }
 
     /**
      * The items that contain [query] (case and accents aside), as an exact search keeps them, and
@@ -54,6 +72,9 @@ class FuzzyIndex<T>(private val items: List<T>, fields: List<(T) -> String>) {
         val typed = folded.split(SEPARATORS).filter { it.isNotEmpty() }
         if (typed.isEmpty()) return items
 
+        // How each word typed scores against each word of the vocabulary, NaN until it is needed
+        val scores = Array(typed.size) { DoubleArray(vocabulary.size) { Double.NaN } }
+
         val containing = ArrayList<T>()
         val scored = ArrayList<Pair<Double, T>>()
         for (index in items.indices) {
@@ -61,11 +82,20 @@ class FuzzyIndex<T>(private val items: List<T>, fields: List<(T) -> String>) {
                 containing += items[index]
                 continue
             }
-            val itemWords = words[index]
+            val itemWords = wordIds[index]
             var total = 0.0
             var matched = true
-            for (word in typed) {
-                val best = itemWords.maxOfOrNull { wordScore(word, it) } ?: 0.0
+            for (position in typed.indices) {
+                val scoresOfWord = scores[position]
+                var best = 0.0
+                for (id in itemWords) {
+                    var score = scoresOfWord[id]
+                    if (score.isNaN()) {
+                        score = wordScore(typed[position], vocabulary[id])
+                        scoresOfWord[id] = score
+                    }
+                    if (score > best) best = score
+                }
                 if (best < cutoff) {
                     matched = false
                     break
