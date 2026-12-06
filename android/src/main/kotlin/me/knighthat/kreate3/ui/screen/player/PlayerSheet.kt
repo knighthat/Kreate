@@ -22,6 +22,7 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
@@ -55,6 +56,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -107,6 +109,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -148,6 +151,7 @@ import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
 import me.knighthat.kreate3.ui.component.Thumbnail
 import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.hasMiniPlayer
+import me.knighthat.kreate3.ui.component.rememberArtistTap
 import me.knighthat.kreate3.ui.component.rememberSongThumbnails
 import me.knighthat.kreate3.ui.component.seekbar.SeekBar
 import me.knighthat.kreate3.ui.screen.detail.headerPaneWidth
@@ -1049,8 +1053,11 @@ private fun NowPlayingInfo(
 ) {
     val metadata = item.mediaMetadata
     val reaction = rememberSongReaction(item)
+    val artistTap = rememberArtistTap(item)
     val outlineWidth by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
 
+    // The list of the artists, when a song has several
+    artistTap.sheet()
     Row(verticalAlignment = Alignment.CenterVertically) {
         ReactionButton(
             isSet = reaction.reaction == Reaction.DISLIKED,
@@ -1075,15 +1082,33 @@ private fun NowPlayingInfo(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            PlayerText(
-                outlineWidth = outlineWidth,
-                text = (metadata.artist ?: metadata.subtitle)?.toString().orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // The artist's page, or a list of them for a song with several; no ripple, like the
+            // artist name of an album page
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.clickable(
+                    interactionSource = null,
+                    indication = null,
+                    enabled = artistTap.enabled && !artistTap.loading,
+                    role = Role.Button,
+                    onClick = artistTap.onClick,
+                ),
+            ) {
+                Box(Modifier.weight(1f, fill = false)) {
+                    PlayerText(
+                        outlineWidth = outlineWidth,
+                        text = (metadata.artist ?: metadata.subtitle)?.toString().orEmpty(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (artistTap.loading)
+                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            }
         }
         ReactionButton(
             isSet = reaction.reaction == Reaction.LIKED,

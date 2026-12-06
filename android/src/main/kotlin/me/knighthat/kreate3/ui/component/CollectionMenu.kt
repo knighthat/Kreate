@@ -342,7 +342,7 @@ private fun albumArtists(album: MediaItem, songs: List<MediaItem>): List<SongArt
         val ids = extras?.getStringArray(EXTRA_ARTIST_IDS).orEmpty()
         val names = extras?.getStringArray(EXTRA_ARTIST_NAMES).orEmpty()
         ids.mapIndexed { index, id ->
-            SongArtist(id, names.getOrNull(index), artistRoute(song.origin, id))
+            SongArtist(id, names.getOrNull(index), artistRoute(song.origin, id), song.origin)
         }
     }.distinctBy { it.id }
     // The album names its artists, a song can have guests the album isn't credited to

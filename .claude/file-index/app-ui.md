@@ -191,6 +191,10 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `PreviewSamples.kt` (sample data, `previewItem` with album/media type/reaction for badges,
   `PreviewTheme`, `@ScreenPreviews` phone-sized light+dark, `@ComponentPreviews` wrap-content
   light+dark, `previewCover()` a made-up cover drawn as a `Bitmap`).
+- `ArtistTap.kt` — `rememberArtistTap(item)`: what a tap on a song's artist does (the full player's
+  artist name): the page for one artist, a `ConfigSheet` of `ArtistPicker` for several, the song
+  fetched once when it names none (`SongLookup` of `SongMenu.kt`); `ArtistPickerRow.kt` — a row of
+  that picker: round picture (library's, else `ArtistPictures`), name, song count in the library.
 - `PlayerText.kt` — `PlayerText`, a full player text outlined while its `outlineWidth` (dp) is
   above 0 (`OutlinedText` of `:composeApp`).
 - `SecureScreen.kt` — `SecureScreen()`: `FLAG_SECURE` on the activity window while the calling

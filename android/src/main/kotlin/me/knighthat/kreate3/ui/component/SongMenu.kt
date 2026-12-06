@@ -118,7 +118,6 @@ import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.status_couldnt_load_playlists
 import me.knighthat.kreate3.composeapp.resources.status_no_playlists_to_add_to
 import me.knighthat.kreate3.composeapp.resources.status_no_playlists_yet
-import me.knighthat.kreate3.composeapp.resources.status_unknown_artist
 import me.knighthat.kreate3.constant.QueueAction
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.UserArtistRepository
@@ -221,9 +220,17 @@ fun SongMenuHost.openPlaying(item: MediaItem) {
 /** The app's [SongMenuHost], `null` where there is none, like in previews: rows have no menu. */
 val LocalSongMenuHost = staticCompositionLocalOf<SongMenuHost?> { null }
 
-/** An artist of a song, [name] is `null` while it isn't known. */
+/**
+ * An artist of a song, [name] is `null` while it isn't known. [origin] tells where to ask for the
+ * picture, `null` when it isn't known.
+ */
 @Immutable
-internal class SongArtist(val id: String, val name: String?, val route: Route)
+internal class SongArtist(
+    val id: String,
+    val name: String?,
+    val route: Route,
+    val origin: Origin? = null,
+)
 
 private enum class SongMenuPage { ACTIONS, ARTISTS, PLAYLISTS }
 
@@ -512,7 +519,10 @@ private fun LiftedRow(request: SongMenuRequest, placement: SheetPlacement) {
  * song fetched live, the library's are looked up.
  */
 @Composable
-private fun rememberSongArtists(item: MediaItem): List<SongArtist> {
+internal fun rememberSongArtists(
+    item: MediaItem,
+    excludeCurrent: Boolean = true,
+): List<SongArtist> {
     val navigator = LocalNavigator.current
     val library = koinInject<UserArtistRepository>()
     val origin = item.origin
@@ -521,8 +531,8 @@ private fun rememberSongArtists(item: MediaItem): List<SongArtist> {
         val ids = extras?.getStringArray(EXTRA_ARTIST_IDS).orEmpty()
         val names = extras?.getStringArray(EXTRA_ARTIST_NAMES)?.takeIf { it.size == ids.size }
         ids.mapIndexed { index, id ->
-            SongArtist(id, names?.get(index)?.ifBlank { null }, artistRoute(origin, id))
-        }.filter { it.route != navigator?.current }
+            SongArtist(id, names?.get(index)?.ifBlank { null }, artistRoute(origin, id), origin)
+        }.filter { !excludeCurrent || it.route != navigator?.current }
     }
 
     val artists by produceState(known, known, library) {
@@ -532,7 +542,7 @@ private fun rememberSongArtists(item: MediaItem): List<SongArtist> {
             if (it.name != null)
                 it
             else
-                SongArtist(it.id, library.find(it.id).first()?.name, it.route)
+                SongArtist(it.id, library.find(it.id).first()?.name, it.route, it.origin)
         }
     }
     return artists
@@ -544,10 +554,10 @@ private fun rememberSongArtists(item: MediaItem): List<SongArtist> {
  * for every song that already knows where it belongs.
  */
 /** The "Go to" rows that fetch the song. */
-private enum class LookupRow { ALBUM, ARTIST }
+internal enum class LookupRow { ALBUM, ARTIST }
 
 @Stable
-private class SongLookup(
+internal class SongLookup(
     val needed: Boolean,
     private val current: Route?,
     private val scope: CoroutineScope,
@@ -567,7 +577,7 @@ private class SongLookup(
     /** The artists of the fetched song, without the one open. */
     val artists: List<SongArtist>
         get() = song?.artists.orEmpty()
-            .map { SongArtist(it.id, it.name, artistRoute(Origin.YOUTUBE, it.id)) }
+            .map { SongArtist(it.id, it.name, artistRoute(Origin.YOUTUBE, it.id), Origin.YOUTUBE) }
             .filter { it.route != current }
 
     /** Runs [then] once the song is fetched, at once when it already is. */
@@ -591,7 +601,7 @@ private class SongLookup(
 }
 
 @Composable
-private fun rememberSongLookup(item: MediaItem): SongLookup {
+internal fun rememberSongLookup(item: MediaItem, excludeCurrent: Boolean = true): SongLookup {
     val youTube = koinInject<YouTubeProvider>()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
@@ -603,10 +613,10 @@ private fun rememberSongLookup(item: MediaItem): SongLookup {
             && extras?.getStringArray(EXTRA_ARTIST_IDS).orEmpty().isEmpty()
     val mediaId = item.mediaId
     val title = item.songTitle()
-    return remember(mediaId, needed, navigator?.current) {
+    return remember(mediaId, needed, navigator?.current, excludeCurrent) {
         SongLookup(
             needed = needed,
-            current = navigator?.current,
+            current = navigator?.current.takeIf { excludeCurrent },
             scope = scope,
             fetch = { youTube.songDetailsOf(listOf(mediaId)).firstOrNull() },
             onFailure = {
@@ -844,39 +854,43 @@ private fun MediaItem.detailsRoute(): SongDetails {
  * would stay hidden behind it otherwise. Collapses on the overlay's scope, the menu is gone by then.
  */
 @Composable
-internal fun rememberRouteOpener(): (Route) -> Unit {
+internal fun rememberRouteOpener(
+    scope: CoroutineScope = LocalOverlayScope.current,
+): (Route) -> Unit {
     val navigator = LocalNavigator.current
     val playerSheet = LocalPlayerSheet.current
-    val scope = LocalOverlayScope.current
     return { route ->
         navigator?.open(route)
         if (playerSheet?.isExpanded == true) scope.launch { playerSheet.collapse() }
     }
 }
 
+/**
+ * The artists to pick one from, each with its picture, name and number of songs in the library.
+ *
+ * @param onBack goes back to the menu's rows, `null` where the picker is alone in its sheet
+ */
 @Composable
 internal fun ArtistPicker(
     artists: List<SongArtist>,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     close: (then: () -> Unit) -> Unit,
 ) {
-    val navigator = LocalNavigator.current ?: return
+    if (LocalNavigator.current == null) return
     val openRoute = rememberRouteOpener()
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(horizontal = 4.dp),
+        modifier = Modifier.padding(horizontal = if (onBack != null) 4.dp else 16.dp),
     ) {
-        BackButton(onBack)
+        if (onBack != null) BackButton(onBack)
         Text(
             stringResource(Res.string.menu_title_artists),
             style = MaterialTheme.typography.titleMedium
         )
     }
     artists.forEach { artist ->
-        MenuRow(R.drawable.mic, artist.name ?: stringResource(Res.string.status_unknown_artist)) {
-            close { openRoute(artist.route) }
-        }
+        ArtistPickerRow(artist) { close { openRoute(artist.route) } }
     }
 }
 

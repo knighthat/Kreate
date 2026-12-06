@@ -313,8 +313,9 @@ internal class InnerTube(
      * signed in user, in one request.
      *
      * @param skipExisting YouTube leaves out the songs the playlist has already
-     * (`DEDUPE_OPTION_DROP_DUPLICATE`); without it they are added again (`DEDUPE_OPTION_SKIP`
-     * skips YouTube's own check, which refuses the whole request when a song is in already)
+     * (`DEDUPE_OPTION_DROP_DUPLICATE`); without it they are added again
+     * (`DEDUPE_OPTION_SKIP`). Sending no option at all fails with `STATUS_FAILED` when the
+     * playlist already holds songs.
      * @throws YouTubeException when YouTube refuses
      */
     suspend fun addPlaylistToPlaylist(playlistId: String, sourceId: String, skipExisting: Boolean) {
