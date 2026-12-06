@@ -176,6 +176,14 @@ class YouTubePlaylistDetailViewModel(
     /** Whether the rest of the songs is being fetched, see [loadAll]. */
     val preparing: StateFlow<Boolean> = _preparing.asStateFlow()
 
+    private val _loadStopped = MutableStateFlow(false)
+
+    /**
+     * Whether the user chose to go on with the songs fetched so far: scrolling fetches no more,
+     * see [stopLoading]. Fetching the playlist again ends it.
+     */
+    val loadStopped: StateFlow<Boolean> = _loadStopped.asStateFlow()
+
     private val _followsOrder = MutableStateFlow(false)
 
     /**
@@ -223,6 +231,7 @@ class YouTubePlaylistDetailViewModel(
         more?.cancel()
         val page = provider.playlistPage(playlistId) ?: return null
         _songs.value = emptyList()
+        _loadStopped.value = false
         places.value = emptyMap()
         _filters.value = SongFilters()
         add(page.entries, page.continuation)
@@ -264,6 +273,7 @@ class YouTubePlaylistDetailViewModel(
      * the list as it is, the next call tries again.
      */
     fun loadMore() {
+        if (_loadStopped.value) return
         val token = continuation ?: return
         if (more?.isActive == true) return
         more = viewModelScope.launch {
@@ -297,6 +307,15 @@ class YouTubePlaylistDetailViewModel(
         }
         continuation = next
         _hasMore.value = next != null
+    }
+
+    /**
+     * Stops scrolling from fetching the rest of the songs, for an action that goes on with the
+     * ones fetched so far. A call already fetching finishes its part, [loadAll] still fetches
+     * everything when asked.
+     */
+    fun stopLoading() {
+        _loadStopped.value = true
     }
 
     /** The page goes by the saved sort order from now on, see [followsOrder]. */

@@ -46,6 +46,8 @@
     <string name="dialog_body_load_playlist">The rest of %1$s will be loaded first.</string>
     <!-- Warning, second paragraph under dialog_body_load_playlist, only on a metered network (mobile data, or a network marked as metered) -->
     <string name="dialog_body_load_playlist_1">You're on a metered network, so loading may add to your data costs.</string>
+    <!-- Under dialog_body_load_playlist, only when the action can go on without the rest. Yes is the button that loads, No goes on with the songs loaded so far -->
+    <string name="dialog_body_load_playlist_2">Choose No to go on with the songs loaded so far, the rest won't be loaded.</string>
     <!-- Asked before songs are added to a playlist of the user's OpenSubsonic server, answered Yes or No -->
     <string name="dialog_title_skip_duplicates">Skip duplicates?</string>
     <!-- Under dialog_title_skip_duplicates -->

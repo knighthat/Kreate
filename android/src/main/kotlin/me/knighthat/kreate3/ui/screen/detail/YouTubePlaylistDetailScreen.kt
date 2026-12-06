@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -84,7 +85,13 @@ import org.koin.compose.koinInject
 private const val PREFETCH_DISTANCE = 10
 
 /** What the user asked for that takes every song, waiting for them to agree to load the rest. */
-private enum class NeedsAll { REVERSE, SORT, MOVE, REMOVE, FILTER }
+private enum class NeedsAll(val canSkip: Boolean) {
+    REVERSE(true),
+    SORT(true),
+    MOVE(false),
+    REMOVE(false),
+    FILTER(true),
+}
 
 /**
  * A playlist of YouTube, fetched when the screen opens and never stored. Its songs come part after
@@ -102,6 +109,7 @@ fun YouTubePlaylistDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val songs by viewModel.songs.collectAsStateWithLifecycle()
     val hasMore by viewModel.hasMore.collectAsStateWithLifecycle()
+    val loadStopped by viewModel.loadStopped.collectAsStateWithLifecycle()
     val preparing by viewModel.preparing.collectAsStateWithLifecycle()
     val isSaved by viewModel.bookmark.isOn.collectAsStateWithLifecycle()
     val edit = viewModel.edit.collectState(preparing)
@@ -113,11 +121,15 @@ fun YouTubePlaylistDetailScreen(
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val reversedSetting by Preferences.PLAYLIST_REVERSED.collectAsStateWithLifecycle()
     val followsOrder by viewModel.followsOrder.collectAsStateWithLifecycle()
-    // Only a whole playlist can run from its end
-    val reversed = reversedSetting && followsOrder && !hasMore
+    // Only a whole playlist can run from its end, or the songs the user went on with
+    val settled = !hasMore || loadStopped
+    val reversed = reversedSetting && followsOrder && settled
     val sortSetting by Preferences.YOUTUBE_PLAYLIST_SORT.collectAsStateWithLifecycle()
     // Sorted like the order is turned around: once they are all there and the page follows it
-    val sort = if (followsOrder && !hasMore) sortSetting else emptyList()
+    val sort = if (followsOrder && settled) sortSetting else emptyList()
+    // The parts after the songs shown are in the playlist's order, not the one shown
+    val inPlaylistOrder = !reversed && sort.isEmpty()
+    val inPlaylistOrderNow by rememberUpdatedState(inPlaylistOrder)
     val shownSongs: () -> List<MediaItem> = { viewModel.listed().arrangedBy(sort, reversed) }
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
@@ -186,6 +198,11 @@ fun YouTubePlaylistDetailScreen(
                 ),
                 songs = songs,
                 hasMore = hasMore,
+                loadStopped = loadStopped,
+                onStopLoading = {
+                    viewModel.stopLoading()
+                    viewModel.followOrder()
+                },
                 isSaved = isSaved,
                 onToggleSaved = viewModel.bookmark::toggle,
                 onLoadMore = viewModel::loadMore,
@@ -201,7 +218,9 @@ fun YouTubePlaylistDetailScreen(
                             ?.takeUnless { viewModel.isNarrowed() }
                     },
                     continuation = {
-                        viewModel.continuation.takeUnless { viewModel.isNarrowed() }
+                        viewModel.continuation.takeUnless {
+                            viewModel.isNarrowed() || !inPlaylistOrderNow
+                        }
                     },
                     songs = { shownSongs() },
                 ),
@@ -256,6 +275,9 @@ fun YouTubePlaylistDetailScreen(
 /**
  * @param songs the songs fetched so far
  * @param hasMore whether YouTube has songs after [songs], [onLoadMore] fetches them
+ * @param loadStopped whether the user went on with [songs] as they are: scrolling fetches no more
+ * and turning them around, sorting and filtering take them as the whole
+ * @param onStopLoading stops fetching more, see [loadStopped]
  * @param isSaved whether the playlist is in the account's library, `null` hides the row
  * @param reversed whether the songs are listed from the playlist's end, only once they are all
  * there
@@ -279,6 +301,8 @@ private fun YouTubePlaylistDetailContent(
     state: LiveState<YouTubePlaylistDetail>,
     songs: List<MediaItem>,
     hasMore: Boolean,
+    loadStopped: Boolean,
+    onStopLoading: () -> Unit,
     isSaved: Boolean?,
     onToggleSaved: () -> Unit,
     onLoadMore: () -> Unit,
@@ -315,6 +339,8 @@ private fun YouTubePlaylistDetailContent(
     addTo: CollectionSource? = null,
 ) {
     val playlist = (state as? LiveState.Ready)?.value
+    // Whether the songs are not all there and the user hasn't gone on without the rest
+    val unsettled = hasMore && !loadStopped
     val listState = rememberLazyListState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     var downloadButtons by rememberSaveable { mutableStateOf(false) }
@@ -363,7 +389,7 @@ private fun YouTubePlaylistDetailContent(
             listState = listState,
             reversed = reversed,
             onToggleOrder = {
-                if (hasMore) {
+                if (unsettled) {
                     picked = null
                     asking = NeedsAll.REVERSE
                 } else {
@@ -371,14 +397,14 @@ private fun YouTubePlaylistDetailContent(
                 }
             }.takeIf { playlist != null && shown.isNotEmpty() && !edit.editing },
             onOrderLongClick = {
-                if (hasMore) {
+                if (unsettled) {
                     picked = null
                     asking = NeedsAll.SORT
                 } else {
                     sorting = true
                 }
             }.takeIf { playlist != null && shown.isNotEmpty() && !edit.editing },
-            orderLocked = hasMore,
+            orderLocked = unsettled,
             orderLoading = edit.preparing,
             menu = { onDismiss ->
                 PlaylistMenu(
@@ -416,7 +442,7 @@ private fun YouTubePlaylistDetailContent(
                         SongFilterChips(
                             filters,
                             onPick = { trait ->
-                                if (hasMore) {
+                                if (unsettled) {
                                     picked = trait
                                     asking = NeedsAll.FILTER
                                 } else {
@@ -425,7 +451,7 @@ private fun YouTubePlaylistDetailContent(
                             },
                             enabled = !edit.busy && edit.mode != CoverEditMode.REORDER,
                             dislikedEnabled = edit.mode == CoverEditMode.NONE,
-                            locked = hasMore,
+                            locked = unsettled,
                             loading = picked.takeIf { edit.preparing },
                         )
                     },
@@ -468,7 +494,7 @@ private fun YouTubePlaylistDetailContent(
             }
             if (songs.isEmpty() && !hasMore)
                 item(key = "empty") { EmptyPlaylist() }
-            if (hasMore && query.isBlank())
+            if (unsettled && query.isBlank())
                 item(key = "more") {
                     LaunchedEffect(songs.size) { onLoadMore() }
                     Box(
@@ -494,6 +520,21 @@ private fun YouTubePlaylistDetailContent(
                     NeedsAll.REMOVE -> actions.onModeChange(CoverEditMode.REMOVE)
                     NeedsAll.FILTER -> picked?.let(onLoadAndFilter)
                 }
+            },
+            onSkip = if (asked.canSkip) {
+                {
+                    asking = null
+                    onStopLoading()
+                    when (asked) {
+                        NeedsAll.REVERSE -> onToggleOrder()
+                        NeedsAll.SORT -> sorting = true
+                        NeedsAll.FILTER -> picked?.let { trait -> onFilter { it.next(trait) } }
+                        // Both save the whole playlist, they wait for the rest
+                        NeedsAll.MOVE, NeedsAll.REMOVE -> Unit
+                    }
+                }
+            } else {
+                null
             },
             onDismiss = { asking = null },
         )
@@ -545,6 +586,8 @@ private fun YouTubePlaylistDetailPreview() = PreviewTheme {
         ),
         songs = previewSongs(Origin.YOUTUBE),
         hasMore = true,
+        loadStopped = false,
+        onStopLoading = {},
         isSaved = false,
         onToggleSaved = {},
         onLoadMore = {},

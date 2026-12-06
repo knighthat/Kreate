@@ -65,9 +65,9 @@ ui/component/ (shared composables; each file that draws something ends with its 
   nothing else uses it) saying the app is made for phones, with full-width buttons for a remote
   (filled with the cursor, which starts on Close): Get app (KreateTV's F-Droid page), Don't show
   again (turns the setting off), Close (until next launch).
-- `LoadPlaylistDialog.kt` — `LoadPlaylistDialog(name, onConfirm, onDismiss)`: asks before the
-  rest of a YouTube playlist is loaded (its page's order button, move and remove), warns on a
-  metered network.
+- `LoadPlaylistDialog.kt` — `LoadPlaylistDialog(name, onConfirm, onDismiss, onSkip)`: asks before
+  the rest of a YouTube playlist is loaded (its page's order button, move and remove), warns on a
+  metered network; with `onSkip` it is Yes / No / Cancel, No goes on with the songs loaded.
 - `SongDownload.kt` — `LocalSongStorage` (provided in KreateApp), `MediaItem.storage`,
   `StorageBadge` (downloaded > cached, in `ItemBadges`), `SongDownloadAction` (song menu header
   button next to Share: Download / Cached → move-or-remove dialog with worse-quality warning /

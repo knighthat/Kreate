@@ -168,7 +168,10 @@ charts: `.claude/docs/charts.md`.
   (maintainer, 2026-12-06). Editing keeps the order shown; what is saved or
   sent is in the playlist's own order (maintainer, 2026-11-28). On YouTube, whose songs come in
   parts, it looks off until they are all there. The order button and moving and removing songs
-  ask first (`LoadPlaylistDialog`, with a warning on a metered network); queue actions never load
+  ask first (`LoadPlaylistDialog`, with a warning on a metered network). Order, sort and chips
+  offer Yes / No / Cancel: No uses the songs loaded so far and stops scroll fetching until the page
+  is left or fetched again; moving and removing are Load / Cancel only, they save the whole
+  playlist (maintainer, 2026-12-06); queue actions never load
   every song, on the page or a card's menu (`playlistQueue`). The page follows the saved order only
   when complete as it opens or after a
   tap on the button, never turning around by itself (maintainer, 2026-11-28).

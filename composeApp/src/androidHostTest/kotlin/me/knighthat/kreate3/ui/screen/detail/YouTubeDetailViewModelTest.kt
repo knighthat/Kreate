@@ -373,6 +373,26 @@ class YouTubeDetailViewModelTest {
     }
 
     @Test
+    fun stoppedLoadingFetchesNoMoreOnScrollButLoadAllStillDoes() = runTest {
+        val viewModel = playlist()
+        viewModel.state.first { it !is LiveState.Loading }
+
+        viewModel.stopLoading()
+        viewModel.loadMore()
+
+        assertTrue(viewModel.hasMore.value)
+        assertEquals(1, requests.size)
+
+        val done = CompletableDeferred<Unit>()
+        viewModel.loadAll(onFailed = { error(it) }) { done.complete(Unit) }
+        done.await()
+        assertFalse(viewModel.hasMore.value)
+
+        viewModel.load()
+        viewModel.loadStopped.first { !it }
+    }
+
+    @Test
     fun loadingEverythingAsksForEachPartOnce() = runTest {
         val viewModel = playlist()
         viewModel.state.first { it !is LiveState.Loading }

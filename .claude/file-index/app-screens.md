@@ -218,8 +218,10 @@ ui/screen/
   three pages, source chips on the app's playlists; taps and quick actions take what's listed; all
   grayed while moving songs, Disliked also while a server playlist is edited; the app's playlist
   lists `storageSongs` whole while Cached or Downloaded is picked, the live pages their `found`;
-  YouTube's chips look off until every part is there and ask first (`LoadPlaylistDialog`, then the
-  rest loads and the tapped chip moves), starting over when the playlist is fetched again),
+  YouTube's chips look off until every part is there and ask first (`LoadPlaylistDialog`, Yes loads
+  the
+  rest and the tapped chip moves, No moves it on the loaded songs and stops scroll fetching),
+  starting over when the playlist is fetched again),
   Download
   toggle (`DownloadCoverOverlay` over the covers, page state; off while a mode edits, a mode turns
   it off), Export playlist (the
