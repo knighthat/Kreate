@@ -65,9 +65,9 @@
         <item quantity="one">char</item>
         <item quantity="other">chars</item>
     </plurals>
-    <plurals name="snackbar_search_needs_characters">
-        <item quantity="one">Type at least %1$d character to search</item>
-        <item quantity="other">Type at least %1$d characters to search</item>
+    <plurals name="characters">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
     </plurals>
     <plurals name="unit_second">
         <item quantity="one">second</item>

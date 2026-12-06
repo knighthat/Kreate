@@ -197,5 +197,7 @@
     <string name="snackbar_removed_from_queue">Removed from the queue</string>
     <string name="snackbar_lyrics_copied">Lyrics copied</string>
     <string name="snackbar_turn_shuffle_off">Turn shuffle off to move songs</string>
+    <!-- %1$s is a counted plural, e.g. "3 characters". Shown when the user taps a search box and has typed fewer letters than a fuzzy search needs -->
+    <string name="snackbar_search_needs_characters">Type at least %1$s to search</string>
     <string name="error_invalid_token">Invalid token</string>
 </resources>

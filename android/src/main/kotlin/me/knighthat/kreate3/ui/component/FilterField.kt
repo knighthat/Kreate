@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.characters
 import me.knighthat.kreate3.composeapp.resources.menu_search_bar
 import me.knighthat.kreate3.composeapp.resources.semantic_exact_search
 import me.knighthat.kreate3.composeapp.resources.semantic_fuzzy_search
@@ -92,10 +93,9 @@ fun FilterField(
 ) {
     val focusManager = LocalFocusManager.current
     val notifier = LocalNotifier.current
-    val needsChars = pluralStringResource(
-        Res.plurals.snackbar_search_needs_characters,
-        minChars,
-        minChars,
+    val needsChars = stringResource(
+        Res.string.snackbar_search_needs_characters,
+        pluralStringResource(Res.plurals.characters, minChars, minChars),
     )
     val textStyle = MaterialTheme.typography.bodyMedium
     // Not saved apart from the view model: a bar shown again starts from the text it holds
