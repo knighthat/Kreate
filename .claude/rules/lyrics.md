@@ -18,8 +18,9 @@ asking:
 0. Lyrics imported from a file (`LyricsProvider.FILE`, `LyricsImport.kt`) show before any source's,
    even with `LYRICS_ALWAYS_LIVE`, unless a source was picked from the bar or words were typed.
    `FILE` is never a `LyricsSource`, never in the settings' source list, and only ever stored.
-1. Opening the page: if the DB has a row for the source from settings (`LYRICS_SOURCE`), show it
-   whatever its timing; else fetch from that source.
+1. Opening the page: if the DB has a row for any source, show it whatever its timing (maintainer,
+   2026-12-05): the row of the source from settings (`LYRICS_SOURCE`) first, else the other
+   sources' in ask order. The setting only decides what is fetched when none is stored.
 2. Changing source from the bar: same check for the picked source.
 
 - No lyrics from a source: "<source> has no lyrics for this song." + "Press Change source below to

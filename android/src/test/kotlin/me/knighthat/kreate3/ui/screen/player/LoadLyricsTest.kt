@@ -117,17 +117,51 @@ class LoadLyricsTest {
     }
 
     @Test
-    fun storedLyricsOfAnotherSourceDontShow() {
+    fun storedLyricsOfAnotherSourceShowInsteadOfFetchingTheChosenSource() {
+        val chosenSource = FakeSource(chosen, LyricsSync.LINE)
+
         val state = load(
-            LyricsFinder(listOf(FakeSource(chosen, LyricsSync.LINE), FakeSource(other))),
+            LyricsFinder(listOf(chosenSource, FakeSource(other))),
             stored = listOf(stored(other, LyricsSync.WORD)),
         )
 
+        assertEquals("$other stored", (state as LyricsState.Found).text)
+        assertEquals(text(other.sourceRes), state.source)
+        assertEquals(0, chosenSource.asked)
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun theChosenSourceIsTheFirstOfSeveralStoredOnes() {
+        val state = load(
+            LyricsFinder(listOf(FakeSource(chosen), FakeSource(other))),
+            stored = listOf(stored(other), stored(chosen)),
+        )
+
+        assertEquals("$chosen stored", (state as LyricsState.Found).text)
+    }
+
+    @Test
+    fun withoutAStoredOneTheChosenSourceIsFetchedAndSaved() {
+        val state = load(
+            LyricsFinder(listOf(FakeSource(chosen, LyricsSync.LINE), FakeSource(other))),
+        )
+
         assertEquals("$chosen lyrics", (state as LyricsState.Found).text)
-        assertEquals(text(chosen.sourceRes), state.source)
         assertEquals("Credit", state.credit)
         assertEquals(chosen, saved.single().source)
         assertEquals(LyricsSync.LINE, saved.single().sync)
+    }
+
+    @Test
+    fun alwaysLiveFetchesTheChosenSourceEvenWhenAnotherSourceHasStoredOnes() {
+        val state = load(
+            LyricsFinder(listOf(FakeSource(chosen, LyricsSync.LINE), FakeSource(other))),
+            settings(alwaysLive = true),
+            stored = listOf(stored(other)),
+        )
+
+        assertEquals("$chosen lyrics", (state as LyricsState.Found).text)
     }
 
     @Test

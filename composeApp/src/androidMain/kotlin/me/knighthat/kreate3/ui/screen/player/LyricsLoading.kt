@@ -139,8 +139,10 @@ fun MediaItem.lyricsQuery(): LyricsQuery? {
  *
  * 0. Lyrics the user imported from a file ([LyricsProvider.FILE]) come before any source's, even
  *    when the settings say to always fetch, unless [request] picked a source or typed words.
- * 1. The [stored] ones of that source, whatever their timing, unless [remote] asks to fetch them
- *    again or the settings say to always fetch.
+ * 1. The [stored] ones, whatever their timing, unless [remote] asks to fetch them again or the
+ *    settings say to always fetch. With no source picked, any source's stored lyrics show, the
+ *    settings' source first, then the others in the order sources are asked; the settings' source
+ *    only decides what is fetched when none are stored. A picked source shows its own.
  * 2. Otherwise the ones that source finds, [LyricsState.Unavailable] when it has none.
  *
  * A [request] with typed words always fetches, the first lyrics timed as the user wants of every
@@ -167,8 +169,14 @@ suspend fun loadLyrics(
     }
 
     val source = finder.source(picked ?: settings.source) ?: finder.sources.first()
-    if (search == null && !remote && !settings.alwaysLive)
-        stored(source.provider)?.let { return it.toState(settings) }
+    if (search == null && !remote && !settings.alwaysLive) {
+        val providers = if (picked != null)
+            listOf(source.provider)
+        else
+            (listOf(source.provider) + LyricsProvider.entries).distinct()
+        for (provider in providers)
+            stored(provider)?.let { return it.toState(settings) }
+    }
 
     val found: FoundLyrics = try {
         if (search == null) {

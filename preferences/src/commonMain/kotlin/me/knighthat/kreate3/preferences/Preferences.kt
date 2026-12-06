@@ -683,8 +683,9 @@ object Preferences : KoinComponent {
 
     //<editor-fold defaultstate="collapsed" desc="Lyrics">
     /**
-     * The lyrics provider whose lyrics show, its stored ones when there are, until the user picks
-     * another on the lyrics page. [LyricsProvider.LRCLIB] by default.
+     * The lyrics provider fetched for a song with no stored lyrics, until the user picks another on
+     * the lyrics page. Stored lyrics of any provider show before it is asked, its own first.
+     * [LyricsProvider.LRCLIB] by default.
      */
     val LYRICS_SOURCE by lazy { enum("lyrics_source", LyricsProvider.LRCLIB) }
 
