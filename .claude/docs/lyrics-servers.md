@@ -7,7 +7,11 @@ here first if lyrics stop appearing.
 - **BetterLyrics** (`lyrics-api.boidu.dev/getLyrics?s&a&d&al`): answers `{"ttml":…}` only for songs
   already cached on its server. Anything else is 401 "Uncached queries require a valid API key via
   X-API-Key header". Kreate has no key, so 401 means "no lyrics". TTML carries
-  `itunes:timing="Word|Line|None"`.
+  `itunes:timing="Word|Line|None"`. With `al` it can answer with another song: Breaking Benjamin's
+  "Give Me a Sign" with `al=Dear Agony` and `d` gave the title track "Dear Agony" (2026-12-07),
+  without `al` the right song. Another song of that album ("I Will Not Bow") was only cached with
+  `al`, so the source asks without it first, then with it. The answer names no title to check
+  against. `x-ratelimit-remaining` ran out after a handful of requests.
 - **LyricsPlus** (`<mirror>/v2/lyrics/get?title&artist&duration(s)&album`): JSON with `type`
   (Word/Line/…), `metadata.source` (e.g. "Apple"), `lyrics[]` with `syllabus`. Mirrors are flaky:
   `lyricsplus.prjktla.my.id` works but sometimes 502s; `lyricsplus.binimum.org` answers 404 when its

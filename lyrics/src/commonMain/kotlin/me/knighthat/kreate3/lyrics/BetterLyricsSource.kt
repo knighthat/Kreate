@@ -45,24 +45,33 @@ class BetterLyricsSource(private val client: HttpClient, private val json: Json)
 
     override val provider: LyricsProvider = LyricsProvider.BETTER_LYRICS
 
+    /**
+     * Asked without the album first: with it, the server can answer with another song, such as the
+     * album's title track. The album is added when that finds nothing, as some songs are only
+     * known with it.
+     */
     override suspend fun find(query: LyricsQuery): FoundLyrics? = withContext(Dispatchers.Default) {
+        ask(query, album = null) ?: query.album?.let { ask(query, it) }
+    }
+
+    private suspend fun ask(query: LyricsQuery, album: String?): FoundLyrics? {
         val response = client.get("$BASE_URL/getLyrics") {
             parameter("s", query.title)
             query.artists.firstOrNull()?.let { parameter("a", it) }
             query.duration?.let { parameter("d", it.inWholeSeconds) }
-            query.album?.let { parameter("al", it) }
+            album?.let { parameter("al", it) }
         }
         when {
-            response.status == HttpStatusCode.NotFound -> return@withContext null
+            response.status == HttpStatusCode.NotFound -> return null
             // A song nobody looked up yet, it needs a key
-            response.status == HttpStatusCode.Unauthorized -> return@withContext null
+            response.status == HttpStatusCode.Unauthorized -> return null
             !response.status.isSuccess() -> throw IOException("Better Lyrics answered ${response.status}")
         }
 
         val ttml = json.parseToJsonElement(response.bodyAsText()).jsonObject["ttml"]
             ?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
-            ?: return@withContext null
-        FoundLyrics(ttml, ttml.sync(), provider)
+            ?: return null
+        return FoundLyrics(ttml, ttml.sync(), provider)
     }
 
     /** From the `itunes:timing` of the TTML, timed per line when it doesn't say. */

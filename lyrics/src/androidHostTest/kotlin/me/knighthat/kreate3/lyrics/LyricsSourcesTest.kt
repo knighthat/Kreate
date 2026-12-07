@@ -133,6 +133,35 @@ class LyricsSourcesTest {
     }
 
     @Test
+    fun betterLyricsAsksWithoutTheAlbumFirst() = runBlocking {
+        val body = """{"ttml":"<tt/>"}"""
+        val source = BetterLyricsSource(client { HttpStatusCode.OK to body }, json)
+
+        source.find(query.copy(album = "Album"))!!
+
+        assertNull(requests.single().url.parameters["al"])
+    }
+
+    @Test
+    fun betterLyricsAsksWithTheAlbumWhenThereIsNothingWithoutIt() = runBlocking {
+        val body = """{"ttml":"<tt/>"}"""
+        val source = BetterLyricsSource(
+            client { request ->
+                if (request.url.parameters["al"] == null)
+                    HttpStatusCode.Unauthorized to ""
+                else
+                    HttpStatusCode.OK to body
+            },
+            json,
+        )
+
+        val found = source.find(query.copy(album = "Album"))!!
+
+        assertEquals("<tt/>", found.text)
+        assertEquals(listOf(null, "Album"), requests.map { it.url.parameters["al"] })
+    }
+
+    @Test
     fun betterLyricsFailsOnAServerError() {
         val source = BetterLyricsSource(client { HttpStatusCode.BadGateway to "" }, json)
 
