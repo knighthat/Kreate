@@ -316,7 +316,8 @@ ui/screen/
   leaves the section out; the YouTube artist page shows placeholders until its one answer);
   `YouTubeMoreScreen/ViewModel.kt` (grid behind "See more");
   `OpenSubsonicArtistSongsScreen/ViewModel.kt` ("Songs by", its bar over the artist's blurred
-  picture, passed in the route (`DetailScaffold`'s `barPicture`); its bar's `ConfigButton` sheet has
+  picture, passed in the route (`DetailScaffold`'s `barPicture`), the page in its colors
+  (`CoverTheme`); its bar's `ConfigButton` sheet has
   the Search bar and Download toggles; the search bar (`searching`, off at first, never stored) is
   an item under the queue's buttons, `shown` filters the fetched songs in memory
   (`MediaItem.matches`) for the list and its actions; every song of a server artist, behind "See

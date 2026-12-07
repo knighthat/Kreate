@@ -111,7 +111,9 @@ fun OpenSubsonicPlaylistDetailScreen(
             ?: stringResource(Res.string.snackbar_this_playlist)
     )
 
-    val cover = (state as? LiveState.Ready)?.value?.thumbnail
+    // Like the header: what it was opened with until the server answers
+    val ready = (state as? LiveState.Ready)?.value
+    val cover = if (ready != null) ready.thumbnail else viewModel.opened.picture
     val firstCovers = (state as? LiveState.Ready)?.value?.songs.orEmpty()
     val providers = koinInject<Providers>()
     val coverModels = remember(cover, firstCovers, providers) {

@@ -176,7 +176,9 @@ fun YouTubePlaylistDetailScreen(
         )
     }
 
-    val cover = (state as? LiveState.Ready)?.value?.thumbnail
+    // Like the header: what it was opened with until YouTube answers
+    val ready = (state as? LiveState.Ready)?.value
+    val cover = if (ready != null) ready.thumbnail else viewModel.opened.picture
     val firstCovers = songs
     val providers = koinInject<Providers>()
     val coverModels = remember(cover, firstCovers, providers) {

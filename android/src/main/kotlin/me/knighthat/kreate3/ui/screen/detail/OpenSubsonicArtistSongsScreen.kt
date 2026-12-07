@@ -64,12 +64,14 @@ import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
 import me.knighthat.kreate3.ui.component.thumbnailModel
+import me.knighthat.kreate3.ui.theme.CoverTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /**
  * Every song of an artist of the OpenSubsonic server, album after album, behind the top songs of
- * their screen. Fetched when the screen opens and never stored.
+ * their screen, in the colors of their picture like that screen ([CoverTheme]). Fetched when the
+ * screen opens and never stored.
  */
 @Composable
 fun OpenSubsonicArtistSongsScreen(
@@ -91,28 +93,30 @@ fun OpenSubsonicArtistSongsScreen(
         { (viewModel.shown.value as? LiveState.Ready)?.value.orEmpty() }
 
     viewModel.RefreshOnPull {
-        OpenSubsonicArtistSongsContent(
-            name = viewModel.name,
-            pictureModels = pictureModels,
-            state = state,
-            searching = searching,
-            onToggleSearching = viewModel::toggleSearching,
-            query = query,
-            onQueryChange = viewModel.search::type,
-            fuzzy = fuzzy,
-            onFuzzyChange = viewModel.search::setFuzzy,
-            minChars = minChars,
-            sort = sort,
-            onSortChange = viewModel::setSort,
-            reversed = reversed,
-            onToggleOrder = viewModel::toggleOrder,
-            onRetry = viewModel::load,
-            onBack = onBack,
-            onAction = rememberQueueActions(songs),
-            onSongClick = rememberSongTap(null, songs),
-            modifier = modifier,
-            contentPadding = contentPadding,
-        )
+        CoverTheme(pictureModels) {
+            OpenSubsonicArtistSongsContent(
+                name = viewModel.name,
+                pictureModels = pictureModels,
+                state = state,
+                searching = searching,
+                onToggleSearching = viewModel::toggleSearching,
+                query = query,
+                onQueryChange = viewModel.search::type,
+                fuzzy = fuzzy,
+                onFuzzyChange = viewModel.search::setFuzzy,
+                minChars = minChars,
+                sort = sort,
+                onSortChange = viewModel::setSort,
+                reversed = reversed,
+                onToggleOrder = viewModel::toggleOrder,
+                onRetry = viewModel::load,
+                onBack = onBack,
+                onAction = rememberQueueActions(songs),
+                onSongClick = rememberSongTap(null, songs),
+                modifier = modifier,
+                contentPadding = contentPadding,
+            )
+        }
     }
 }
 

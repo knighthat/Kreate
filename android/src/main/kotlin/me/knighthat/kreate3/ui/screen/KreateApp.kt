@@ -1023,7 +1023,7 @@ fun KreateApp(
                                         entry<OpenSubsonicArtistSongs> {
                                             OpenSubsonicArtistSongsScreen(
                                                 topLevel::pop,
-                                                paddingModifier,
+                                                edgeModifier,
                                                 contentPadding,
                                                 viewModel = routeViewModel(it),
                                             )

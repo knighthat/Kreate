@@ -35,6 +35,7 @@ import coil3.BitmapImage
 import coil3.Image
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.asImage
 import coil3.memory.MemoryCache
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -77,16 +78,16 @@ fun rememberCoverSeed(models: List<Any>): Color {
 /**
  * The picture is most likely in memory already, the item that is playing shows it. It is found
  * by its key, which is what Coil caches it under. Its pixels can't be read when it is a hardware
- * bitmap, what the screens usually cache, so requests are made when no picture of [models] is
- * in memory as a software bitmap, in their order until one loads.
+ * bitmap, what the screens usually cache, so a copy of it is read then. Requests are made only
+ * when no picture of [models] is in memory, in their order until one loads.
  */
 suspend fun extractSeed(context: Context, models: List<Any>): Color? {
     val loader = SingletonImageLoader.get(context)
-    val image = models.firstNotNullOfOrNull { model ->
-        memoryCacheKey(model)
-            ?.let { loader.memoryCache?.get(MemoryCache.Key(it))?.image }
-            ?.takeUnless { it.isHardware() }
-    } ?: models.firstNotNullOfOrNull { load(context, loader, it) }
+    val cached = models.firstNotNullOfOrNull { model ->
+        memoryCacheKey(model)?.let { loader.memoryCache?.get(MemoryCache.Key(it))?.image }
+    }
+    val image = cached?.readable()
+        ?: models.firstNotNullOfOrNull { load(context, loader, it) }
     ?: return null
 
     return withContext(Dispatchers.Default) {
@@ -120,10 +121,19 @@ private suspend fun load(context: Context, loader: ImageLoader, model: Any): Ima
     return (loader.execute(request) as? SuccessResult)?.image
 }
 
-/** Whether this is a hardware bitmap, whose pixels can't be read or drawn on a software canvas. */
-private fun Image.isHardware(): Boolean =
-    IS_ANDROID_8_AND_UP &&
-            (this as? BitmapImage)?.bitmap?.config == Bitmap.Config.HARDWARE
+/**
+ * This picture if its pixels can be read, else a copy of it that can: a hardware bitmap's can't,
+ * nor can it be drawn on a software canvas. `null` when it can't be copied.
+ */
+private suspend fun Image.readable(): Image? {
+    val bitmap = (this as? BitmapImage)?.bitmap
+    if (!IS_ANDROID_8_AND_UP || bitmap == null || bitmap.config != Bitmap.Config.HARDWARE)
+        return this
+
+    return withContext(Dispatchers.Default) {
+        bitmap.copy(Bitmap.Config.ARGB_8888, false)?.asImage()
+    }
+}
 
 /**
  * The dark shade of [tint] a header is filled with, dark enough for white text on any cover; the
