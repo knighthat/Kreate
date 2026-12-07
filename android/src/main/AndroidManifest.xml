@@ -47,10 +47,14 @@
         android:name=".KreateApplication"
         android:banner="@mipmap/banner"
         android:theme="@style/Theme.Kreate">
+        <!-- singleTop: a link or file opened while the app shows reaches onNewIntent. Standard
+             mode started a second copy for each, and the link that had started the app, sent
+             again, only brought it to the front, the intent was dropped -->
         <activity
             android:name=".KreateActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
+            android:launchMode="singleTop"
             android:supportsPictureInPicture="true"
             android:theme="@style/Theme.Kreate.Splash">
             <!-- The Assistant's "play … on Kreate", handed to the playback service -->

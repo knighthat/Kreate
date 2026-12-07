@@ -58,6 +58,13 @@ mid-animation. Seen with the media notification's `OPEN_PLAYER_ACTION`: the app 
 player collapsed. Keep the request as state until the UI has acted on it, then clear it from the
 UI (`KreateApp(openPlayer, onPlayerOpened)`).
 
+`KreateActivity` is `singleTop`. In standard mode (until 2026-12-07) a link opened while the app
+was up started a second copy of the activity, and the link that had started the app, sent again,
+only brought it to the front: Android reported it delivered but neither `onNewIntent` nor
+`onCreate` ran. `singleTask` was tried before and rejected: a launcher icon tap closed what sat
+above (`ProfilesActivity`, file pickers). `singleTop` only reuses the copy on top, so an intent
+arriving while another activity covers it, or sent into the caller's own task, still makes a copy.
+
 ## Media3 playback resumption
 
 Learned adding `onPlaybackResumption` (media3 1.11.1, read from the sources jar; checked on an API
