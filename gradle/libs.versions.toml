@@ -54,6 +54,8 @@ uiautomator = "2.4.1"
 profileinstaller = "1.4.1"
 # Tests: Flow assertions
 turbine = "1.2.1"
+# Finds memory leaks in debug builds (stable 2.14, 3.0 is still alpha)
+leakcanary = "2.14"
 
 [libraries]
 # Core
@@ -157,6 +159,8 @@ androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 # Test helpers
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+# Debug builds only: memory leak finder
+leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 # Tooling
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

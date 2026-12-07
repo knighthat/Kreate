@@ -362,6 +362,8 @@ dependencies {
     // Tooling
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Watches destroyed screens and reports what keeps them in memory, debug builds only
+    debugImplementation(libs.leakcanary)
 
     // The profile's recorded journey
     baselineProfile(projects.android.baselineProfile)

@@ -148,6 +148,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.leakcanary)
 }
 
 // Groups that are closed source or phone home, none may reach KreateTV (root build.gradle.kts)
