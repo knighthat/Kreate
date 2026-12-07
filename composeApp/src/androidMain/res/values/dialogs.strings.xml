@@ -56,8 +56,8 @@
     <string name="dialog_title_turn_off">Turn it off?</string>
     <!-- %1$s is the space the downloaded songs take, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. "Take" = occupy, not remove -->
     <string name="dialog_body_shrink_downloads">Downloads take %1$s, more than %2$s. None are deleted, but new downloads are refused until there is room.</string>
-    <!-- %1$s is a counted plural, e.g. "3 songs". Songs of the user's library that were downloaded in the old version of this app -->
-    <string name="dialog_body_old_app_downloads">Found %1$s of your library downloaded in the old app. Download again?</string>
+    <!-- %1$s is a counted plural, e.g. "3 songs". Songs of the user's library that were downloaded before a backup was restored or the old version of this app was imported; the downloaded files didn't come along -->
+    <string name="dialog_body_old_app_downloads">Found %1$s of your library that were downloaded before. Download again?</string>
     <!-- Naming the song playing nearby from what the microphone heard -->
     <string name="dialog_title_recognize_song">Recognize song</string>
     <string name="dialog_body_recognize_song_identifying">Identifying the song…</string>

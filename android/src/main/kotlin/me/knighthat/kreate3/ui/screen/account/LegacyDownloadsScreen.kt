@@ -40,10 +40,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +58,7 @@ import me.knighthat.kreate3.composeapp.resources.action_clear_all
 import me.knighthat.kreate3.composeapp.resources.action_download_all
 import me.knighthat.kreate3.composeapp.resources.action_select
 import me.knighthat.kreate3.composeapp.resources.action_select_all
+import me.knighthat.kreate3.composeapp.resources.dialog_body_old_app_downloads_1
 import me.knighthat.kreate3.composeapp.resources.dialog_title_old_app_downloads
 import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_status_loading
 import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_status_nothing_found
@@ -65,6 +68,7 @@ import me.knighthat.kreate3.composeapp.resources.snackbar_old_app_downloads_conf
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.playback.isMetered
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -263,8 +267,9 @@ private fun androidx.compose.foundation.layout.BoxScope.PickedMark() {
 }
 
 /**
- * Tells how many songs the old app had downloaded and asks what to do. Only the last button
- * closes it, a tap outside or the back button doesn't.
+ * Tells how many songs were downloaded before the import or restore and asks what to do. Only the last button
+ * closes it, a tap outside or the back button doesn't. On a metered network it warns about the
+ * cost.
  */
 @Composable
 fun LegacyDownloadsDialog(
@@ -272,16 +277,36 @@ fun LegacyDownloadsDialog(
     onDownloadAll: () -> Unit,
     onSelect: () -> Unit,
     onSkip: () -> Unit,
+) {
+    val context = LocalContext.current
+    val metered = remember(context) { context.isMetered() }
+    LegacyDownloadsDialog(count, metered, onDownloadAll, onSelect, onSkip)
+}
+
+@Composable
+private fun LegacyDownloadsDialog(
+    count: Int,
+    metered: Boolean,
+    onDownloadAll: () -> Unit,
+    onSelect: () -> Unit,
+    onSkip: () -> Unit,
 ) = AlertDialog(
     onDismissRequest = {},
     title = { Text(stringResource(Res.string.dialog_title_old_app_downloads)) },
     text = {
-        Text(
-            stringResource(
-                R.string.dialog_body_old_app_downloads,
-                pluralStringResource(Res.plurals.song, count, count)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(
+                    R.string.dialog_body_old_app_downloads,
+                    pluralStringResource(Res.plurals.song, count, count)
+                )
             )
-        )
+            if (metered)
+                Text(
+                    text = stringResource(Res.string.dialog_body_old_app_downloads_1),
+                    color = MaterialTheme.colorScheme.error,
+                )
+        }
     },
     // One under the other, three labels don't fit side by side
     confirmButton = {
@@ -312,6 +337,22 @@ private fun LegacyDownloadsPreview() = PreviewTheme {
 @ScreenPreviews
 @Composable
 private fun LegacyDownloadsDialogPreview() = PreviewTheme {
-    LegacyDownloadsDialog(count = 128, onDownloadAll = {}, onSelect = {}, onSkip = {})
+    LegacyDownloadsDialog(
+        count = 128,
+        metered = false,
+        onDownloadAll = {},
+        onSelect = {},
+        onSkip = {})
+}
+
+@ScreenPreviews
+@Composable
+private fun LegacyDownloadsMeteredDialogPreview() = PreviewTheme {
+    LegacyDownloadsDialog(
+        count = 128,
+        metered = true,
+        onDownloadAll = {},
+        onSelect = {},
+        onSkip = {})
 }
 //</editor-fold>

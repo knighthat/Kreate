@@ -34,8 +34,8 @@ class LegacyDownloadsTest {
     @Test
     fun skipsWhatIsNotAnId() {
         assertEquals(
-            listOf("9bZkp7q19f0"),
-            parseLegacyDownloadIds("""["", "short", "has spaces!!", 12, null, {"a":1}, "9bZkp7q19f0"]"""),
+            listOf("short", "9bZkp7q19f0"),
+            parseLegacyDownloadIds("""["", "has spaces!!", 12, null, {"a":1}, "short", "9bZkp7q19f0"]"""),
         )
     }
 

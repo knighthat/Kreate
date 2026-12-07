@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import me.knighthat.kreate3.composeapp.R
@@ -157,16 +157,20 @@ class LegacyDownloads(
     }
 }
 
-private val VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+/** Song ids of any origin, YouTube's are 11 characters, OpenSubsonic servers choose their own. */
+private val SONG_ID = Regex("\\S{1,200}")
 
 /**
- * The ids in the old app's `downloaded.json`, a JSON array of YouTube Music ids. Anything that is
- * not an id is skipped, text that is not such an array gives none.
+ * The ids in the old app's `downloaded.json`, a JSON array of YouTube Music ids, or in the list a
+ * backup leaves (`Backup`), which can hold OpenSubsonic ids too. Anything that is
+ * not an id (text without spaces) is skipped, text that is not such an array gives none.
  */
 fun parseLegacyDownloadIds(text: String): List<String> = try {
     Json.parseToJsonElement(text).jsonArray
-        .mapNotNull { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
-        .filter(VIDEO_ID::matches)
+        .mapNotNull {
+            runCatching { it.jsonPrimitive.takeIf(JsonPrimitive::isString)?.content }.getOrNull()
+        }
+        .filter(SONG_ID::matches)
         .distinct()
 } catch (_: Exception) {
     emptyList()

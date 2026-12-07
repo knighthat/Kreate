@@ -19,6 +19,8 @@
 package me.knighthat.kreate3.backup
 
 import android.content.Context
+import android.database.DatabaseErrorHandler
+import android.database.sqlite.SQLiteDatabase
 import androidx.annotation.StringRes
 import androidx.core.content.pm.PackageInfoCompat
 import co.touchlab.kermit.Logger
@@ -37,6 +39,7 @@ import me.knighthat.kreate3.download.LegacyDownloads
 import me.knighthat.kreate3.font.FontFiles
 import me.knighthat.kreate3.preferences.PreferencesBackup
 import me.knighthat.kreate3.preferences.StagedOpenSubsonic
+import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicServer
 import me.knighthat.kreate3.source.CoverFiles
 import okio.FileSystem
 import okio.Path
@@ -159,7 +162,10 @@ class Backup(
      * @throws BackupException when it is not a backup, or one this app can't read
      */
     suspend fun stage(input: InputStream) =
-        stageBuilt { partial -> unpack(input, partial, preferences) }
+        stageBuilt { partial ->
+            unpack(input, partial, preferences)
+            offerDownloads(partial)
+        }
 
     /**
      * Same as [stage] for a restore the caller makes: [fill] gets an empty folder to write it to,
@@ -211,7 +217,10 @@ class Backup(
          */
         suspend fun stageWithoutRollback(context: Context, input: InputStream) {
             val preferences = PreferencesBackup(context.filesDir.toOkioPath())
-            stageBuiltWithoutRollback(context) { unpack(input, it, preferences) }
+            stageBuiltWithoutRollback(context) {
+                unpack(input, it, preferences)
+                offerDownloads(it)
+            }
         }
 
         /** [stageBuilt] without a backup to roll back to, see [stageWithoutRollback]. */
@@ -297,6 +306,54 @@ class Backup(
             globalPreferences = PreferencesBackup.GLOBAL_VERSION,
             profilePreferences = PreferencesBackup.PROFILE_VERSION,
         )
+
+        /**
+         * A backup carries no downloaded files, so the YouTube Music songs, and the OpenSubsonic
+         * ones while the app is signed in to a server, that the unpacked database in [staged]
+         * marks as downloaded are put on the list [LegacyDownloads] asks the user
+         * about after the restart, and unmarked there: the start-up sweep forgets marks with no
+         * file, and takes the rows that keep nothing else with them. Songs of other origins are
+         * left as they are. Nothing is offered when the database can't be read.
+         */
+        private fun offerDownloads(staged: Path) {
+            val origins = buildList {
+                add("'YOUTUBE'")
+                if (OpenSubsonicServer.isLoggedIn) add("'OPEN_SUBSONIC'")
+            }.joinToString()
+            try {
+                val ids = SQLiteDatabase.openDatabase(
+                    (staged / DATABASE_ENTRY).toString(),
+                    null,
+                    SQLiteDatabase.OPEN_READWRITE,
+                    // The default one deletes a database it finds corrupt, this one must not
+                    DatabaseErrorHandler { }
+                ).use { db ->
+                    val ids = db.rawQuery(
+                        """
+                        SELECT DISTINCT u.song_id FROM user_song u JOIN song s ON s.id = u.song_id
+                        WHERE u.downloaded_at IS NOT NULL AND s.origin IN ($origins)
+                        """.trimIndent(),
+                        null
+                    ).use { cursor ->
+                        buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+                    }
+                    if (ids.isNotEmpty())
+                        db.execSQL(
+                            """
+                            UPDATE user_song SET downloaded_at = NULL WHERE downloaded_at IS NOT NULL
+                            AND song_id IN (SELECT id FROM song WHERE origin IN ($origins))
+                            """.trimIndent()
+                        )
+                    ids
+                }
+                if (ids.isEmpty()) return
+                FileSystem.SYSTEM.write(staged / LegacyDownloads.FILE_NAME) {
+                    writeUtf8(JSON.encodeToString(ids))
+                }
+            } catch (e: Exception) {
+                Logger.w(e, TAG) { "Couldn't list the downloads of the backup" }
+            }
+        }
 
         /**
          * Unpacks the backup in [input] to [target], and checks it can be restored.

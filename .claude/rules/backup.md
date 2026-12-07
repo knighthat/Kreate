@@ -17,6 +17,12 @@ paths:
   rollback backup never leaves the device and keeps them. `CoverFiles.forgetMissing` still covers
   older zips.
 
+- A zip carries no downloaded files. `Backup.stage` lists the YouTube Music songs (and OpenSubsonic
+  ones while signed in to a server then; not during setup) its database marks
+  as downloaded in `legacy_downloads.json` and unmarks them there (the start-up sweep would forget
+  them and delete rows that keep nothing else), so the restart asks like after an old-app import
+  (see below). Other songs' marks stay; rollbacks don't list.
+
 - Contents: `manifest.json`, `kreate.db`, global prefs, `profiles/<id>/preferences.preferences_pb`,
   and the pictures users picked, `profiles/<id>/custom_thumbnails/<file>` (`CoverFiles.backupFiles`;
   they live in `noBackupFilesDir`, so only this zip carries them, never Android's own backup or
