@@ -233,6 +233,7 @@ class SecretStoreTest {
                 Profile.DEFAULT_ID to mutableMapOf(
                     "open_subsonic_username" to "me",
                     "youtube_page_id" to "page",
+                    "network_proxy_port" to 8080,
                     "theme_mode" to "DARK",
                 )
             )
@@ -247,6 +248,7 @@ class SecretStoreTest {
         // Waits for the move, which comes before every read
         assertEquals("me", runBlocking { store.secret("open_subsonic_username").current() })
         assertEquals("page", runBlocking { store.secret("youtube_page_id").current() })
+        assertEquals("8080", runBlocking { store.secret("network_proxy_port").current() })
         // Other preferences stay where they are
         assertEquals(mapOf("theme_mode" to "DARK"), storage.files[Profile.DEFAULT_ID])
         assertTrue(

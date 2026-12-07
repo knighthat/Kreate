@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.constant.OpenSubsonicAuth
-import me.knighthat.kreate3.constant.ProxyType
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secret
@@ -216,17 +215,17 @@ object OpenSubsonicServer {
         combine(
             proxySettings(
                 Preferences.OPEN_SUBSONIC_PROXY_ENABLED,
-                Preferences.OPEN_SUBSONIC_PROXY_TYPE,
-                Preferences.OPEN_SUBSONIC_PROXY_HOST,
-                Preferences.OPEN_SUBSONIC_PROXY_PORT,
+                Secrets.OPEN_SUBSONIC_PROXY_TYPE,
+                Secrets.OPEN_SUBSONIC_PROXY_HOST,
+                Secrets.OPEN_SUBSONIC_PROXY_PORT,
                 Secrets.OPEN_SUBSONIC_PROXY_USERNAME,
                 Secrets.OPEN_SUBSONIC_PROXY_PASSWORD,
             ),
             proxySettings(
                 Preferences.NETWORK_PROXY_ENABLED,
-                Preferences.NETWORK_PROXY_TYPE,
-                Preferences.NETWORK_PROXY_HOST,
-                Preferences.NETWORK_PROXY_PORT,
+                Secrets.NETWORK_PROXY_TYPE,
+                Secrets.NETWORK_PROXY_HOST,
+                Secrets.NETWORK_PROXY_PORT,
                 Secrets.NETWORK_PROXY_USERNAME,
                 Secrets.NETWORK_PROXY_PASSWORD,
             ),
@@ -234,9 +233,9 @@ object OpenSubsonicServer {
 
     private fun proxySettings(
         enabled: Preference<Boolean>,
-        type: Preference<ProxyType>,
-        host: Preference<String>,
-        port: Preference<Int>,
+        type: Secret,
+        host: Secret,
+        port: Secret,
         username: Secret,
         password: Secret,
     ): Flow<List<Any>> =

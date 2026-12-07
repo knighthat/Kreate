@@ -24,5 +24,11 @@ enum class ProxyType {
     HTTP,
 
     /** A SOCKS5 proxy. */
-    SOCKS,
+    SOCKS;
+
+    companion object {
+
+        /** The kind stored as [name], [HTTP] when it names none, like an unset one. */
+        fun of(name: String): ProxyType = entries.find { it.name == name } ?: HTTP
+    }
 }

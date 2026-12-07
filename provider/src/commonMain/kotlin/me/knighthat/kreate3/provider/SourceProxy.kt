@@ -57,9 +57,9 @@ sealed interface SourceProxy {
  */
 internal suspend fun sourceProxy(
     enabled: Preference<Boolean>,
-    type: Preference<ProxyType>,
-    host: Preference<String>,
-    port: Preference<Int>,
+    type: Secret,
+    host: Secret,
+    port: Secret,
     username: Secret,
     password: Secret,
 ): SourceProxy = proxyOf(enabled, type, host, port, username, password) ?: networkProxy()
@@ -71,9 +71,9 @@ internal suspend fun sourceProxy(
 suspend fun networkProxy(): SourceProxy =
     proxyOf(
         Preferences.NETWORK_PROXY_ENABLED,
-        Preferences.NETWORK_PROXY_TYPE,
-        Preferences.NETWORK_PROXY_HOST,
-        Preferences.NETWORK_PROXY_PORT,
+        Secrets.NETWORK_PROXY_TYPE,
+        Secrets.NETWORK_PROXY_HOST,
+        Secrets.NETWORK_PROXY_PORT,
         Secrets.NETWORK_PROXY_USERNAME,
         Secrets.NETWORK_PROXY_PASSWORD,
     ) ?: SourceProxy.Off
@@ -81,16 +81,22 @@ suspend fun networkProxy(): SourceProxy =
 /** The proxy set up by these settings, `null` while it is off. */
 private suspend fun proxyOf(
     enabled: Preference<Boolean>,
-    type: Preference<ProxyType>,
-    host: Preference<String>,
-    port: Preference<Int>,
+    type: Secret,
+    host: Secret,
+    port: Secret,
     username: Secret,
     password: Secret,
 ): SourceProxy? {
     if (!enabled.value) return null
 
-    val address = host.value.trim()
-    val number = port.value
+    val address = host.current().trim()
+    val number = port.current().toIntOrNull() ?: 0
     if (address.isEmpty() || number !in 1..65535) return SourceProxy.Incomplete
-    return SourceProxy.Ready(type.value, address, number, username.current(), password.current())
+    return SourceProxy.Ready(
+        ProxyType.of(type.current()),
+        address,
+        number,
+        username.current(),
+        password.current()
+    )
 }

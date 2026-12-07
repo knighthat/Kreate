@@ -48,24 +48,24 @@ import org.jetbrains.compose.resources.stringResource
 fun ProxySettings(
     source: String?,
     enabled: Preference<Boolean>,
-    type: Preference<ProxyType>,
-    host: Preference<String>,
-    port: Preference<Int>,
+    type: Secret,
+    host: Secret,
+    port: Secret,
     username: Secret,
     password: Secret,
 ) {
     val on by enabled.collectAsStateWithLifecycle()
     val kind by type.collectAsStateWithLifecycle()
     val address by host.collectAsStateWithLifecycle()
-    val number by port.collectAsStateWithLifecycle()
+    val digits by port.collectAsStateWithLifecycle()
     val user by username.collectAsStateWithLifecycle()
     val secret by password.collectAsStateWithLifecycle()
     val appProxy by Preferences.NETWORK_PROXY_ENABLED.collectAsStateWithLifecycle()
 
     val editor = rememberRouteResult<ProxyConfig, ProxyConfig>(::ProxyEditor) {
-        type.update(it.type)
+        type.update(it.type.name)
         host.update(it.host)
-        port.update(it.port)
+        port.update(it.port.toString())
         username.update(it.username)
         password.update(it.password)
     }
@@ -73,7 +73,13 @@ fun ProxySettings(
     ProxySettings(
         source = source,
         on = on,
-        proxy = ProxyConfig(kind, address, number, user, secret),
+        proxy = ProxyConfig(
+            ProxyType.of(kind),
+            address,
+            digits.toIntOrNull() ?: 0,
+            user,
+            secret
+        ),
         appProxy = appProxy,
         onEnabledChange = { enabled.update(it) },
         onEdit = { editor.launch(it) },

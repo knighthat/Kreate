@@ -55,6 +55,36 @@ object Secrets : KoinComponent {
     val YOUTUBE_PAGE_ID by lazy { store.secret("youtube_page_id") }
 
     /**
+     * The kind of proxy of [Preferences.YOUTUBE_PROXY_ENABLED], the name of a `ProxyType`,
+     * read with `ProxyType.of`. A proxy's address is kept here to stay out of backups.
+     */
+    val YOUTUBE_PROXY_TYPE by lazy { store.secret("youtube_proxy_type") }
+
+    /** Host name or IP address of the proxy of [Preferences.YOUTUBE_PROXY_ENABLED]. */
+    val YOUTUBE_PROXY_HOST by lazy { store.secret("youtube_proxy_host") }
+
+    /** Port of the proxy of [Preferences.YOUTUBE_PROXY_ENABLED], as text. */
+    val YOUTUBE_PROXY_PORT by lazy { store.secret("youtube_proxy_port") }
+
+    /** Like [YOUTUBE_PROXY_TYPE], for [Preferences.OPEN_SUBSONIC_PROXY_ENABLED]. */
+    val OPEN_SUBSONIC_PROXY_TYPE by lazy { store.secret("open_subsonic_proxy_type") }
+
+    /** Like [YOUTUBE_PROXY_HOST], for [Preferences.OPEN_SUBSONIC_PROXY_ENABLED]. */
+    val OPEN_SUBSONIC_PROXY_HOST by lazy { store.secret("open_subsonic_proxy_host") }
+
+    /** Like [YOUTUBE_PROXY_PORT], for [Preferences.OPEN_SUBSONIC_PROXY_ENABLED]. */
+    val OPEN_SUBSONIC_PROXY_PORT by lazy { store.secret("open_subsonic_proxy_port") }
+
+    /** Like [YOUTUBE_PROXY_TYPE], for [Preferences.NETWORK_PROXY_ENABLED]. */
+    val NETWORK_PROXY_TYPE by lazy { store.secret("network_proxy_type") }
+
+    /** Like [YOUTUBE_PROXY_HOST], for [Preferences.NETWORK_PROXY_ENABLED]. */
+    val NETWORK_PROXY_HOST by lazy { store.secret("network_proxy_host") }
+
+    /** Like [YOUTUBE_PROXY_PORT], for [Preferences.NETWORK_PROXY_ENABLED]. */
+    val NETWORK_PROXY_PORT by lazy { store.secret("network_proxy_port") }
+
+    /**
      * Username on the proxy of [Preferences.YOUTUBE_PROXY_ENABLED], empty for a proxy that
      * needs no sign in.
      */

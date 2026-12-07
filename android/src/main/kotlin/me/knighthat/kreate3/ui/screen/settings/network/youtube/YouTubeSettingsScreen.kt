@@ -138,9 +138,9 @@ fun YouTubeSettingsScreen(
             ProxySettings(
                 source = stringResource(Res.string.source_ytm),
                 enabled = Preferences.YOUTUBE_PROXY_ENABLED,
-                type = Preferences.YOUTUBE_PROXY_TYPE,
-                host = Preferences.YOUTUBE_PROXY_HOST,
-                port = Preferences.YOUTUBE_PROXY_PORT,
+                type = Secrets.YOUTUBE_PROXY_TYPE,
+                host = Secrets.YOUTUBE_PROXY_HOST,
+                port = Secrets.YOUTUBE_PROXY_PORT,
                 username = Secrets.YOUTUBE_PROXY_USERNAME,
                 password = Secrets.YOUTUBE_PROXY_PASSWORD,
             )

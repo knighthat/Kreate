@@ -247,9 +247,9 @@ fun NetworkSettingsScreen(
             ProxySettings(
                 source = null,
                 enabled = Preferences.NETWORK_PROXY_ENABLED,
-                type = Preferences.NETWORK_PROXY_TYPE,
-                host = Preferences.NETWORK_PROXY_HOST,
-                port = Preferences.NETWORK_PROXY_PORT,
+                type = Secrets.NETWORK_PROXY_TYPE,
+                host = Secrets.NETWORK_PROXY_HOST,
+                port = Secrets.NETWORK_PROXY_PORT,
                 username = Secrets.NETWORK_PROXY_USERNAME,
                 password = Secrets.NETWORK_PROXY_PASSWORD,
             )

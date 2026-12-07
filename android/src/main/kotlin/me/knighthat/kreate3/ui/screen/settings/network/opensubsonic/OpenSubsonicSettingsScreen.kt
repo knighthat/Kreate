@@ -453,9 +453,9 @@ fun OpenSubsonicSettingsScreen(
             ProxySettings(
                 source = server,
                 enabled = Preferences.OPEN_SUBSONIC_PROXY_ENABLED,
-                type = Preferences.OPEN_SUBSONIC_PROXY_TYPE,
-                host = Preferences.OPEN_SUBSONIC_PROXY_HOST,
-                port = Preferences.OPEN_SUBSONIC_PROXY_PORT,
+                type = Secrets.OPEN_SUBSONIC_PROXY_TYPE,
+                host = Secrets.OPEN_SUBSONIC_PROXY_HOST,
+                port = Secrets.OPEN_SUBSONIC_PROXY_PORT,
                 username = Secrets.OPEN_SUBSONIC_PROXY_USERNAME,
                 password = Secrets.OPEN_SUBSONIC_PROXY_PASSWORD,
             )

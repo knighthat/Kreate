@@ -19,10 +19,10 @@
 package me.knighthat.kreate3.provider.youtube
 
 import io.ktor.client.HttpClient
-import me.knighthat.kreate3.provider.StreamClient
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.provider.SourceProxy
+import me.knighthat.kreate3.provider.StreamClient
 import me.knighthat.kreate3.provider.sourceProxy
 
 /**
@@ -31,9 +31,9 @@ import me.knighthat.kreate3.provider.sourceProxy
 suspend fun youTubeProxy(): SourceProxy =
     sourceProxy(
         Preferences.YOUTUBE_PROXY_ENABLED,
-        Preferences.YOUTUBE_PROXY_TYPE,
-        Preferences.YOUTUBE_PROXY_HOST,
-        Preferences.YOUTUBE_PROXY_PORT,
+        Secrets.YOUTUBE_PROXY_TYPE,
+        Secrets.YOUTUBE_PROXY_HOST,
+        Secrets.YOUTUBE_PROXY_PORT,
         Secrets.YOUTUBE_PROXY_USERNAME,
         Secrets.YOUTUBE_PROXY_PASSWORD,
     )

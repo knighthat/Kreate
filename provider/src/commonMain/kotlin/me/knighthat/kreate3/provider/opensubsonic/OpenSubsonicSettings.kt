@@ -89,9 +89,9 @@ internal object ProfileOpenSubsonicSettings : OpenSubsonicSettings {
 
     override suspend fun proxy() = sourceProxy(
         Preferences.OPEN_SUBSONIC_PROXY_ENABLED,
-        Preferences.OPEN_SUBSONIC_PROXY_TYPE,
-        Preferences.OPEN_SUBSONIC_PROXY_HOST,
-        Preferences.OPEN_SUBSONIC_PROXY_PORT,
+        Secrets.OPEN_SUBSONIC_PROXY_TYPE,
+        Secrets.OPEN_SUBSONIC_PROXY_HOST,
+        Secrets.OPEN_SUBSONIC_PROXY_PORT,
         Secrets.OPEN_SUBSONIC_PROXY_USERNAME,
         Secrets.OPEN_SUBSONIC_PROXY_PASSWORD,
     )

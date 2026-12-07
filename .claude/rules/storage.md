@@ -39,7 +39,9 @@ Zip backup and restore: `backup.md`.
 ## Secrets
 
 - Credentials never go in `Preferences`: passwords, API keys, tokens, cookies, usernames and
-  account or channel ids (the YouTube channel page id too). Declare them in `Secrets`, which keeps
+  account or channel ids (the YouTube channel page id too), and a proxy's type, host and port (only
+  its on/off switch is a preference, so only that is backed up). Declare them in `Secrets`, which
+  keeps
   them in `secrets.preferences_pb` in the profile's folder under `noBackupFilesDir`, so they never
   leave the device. To move an existing preference there, add its name to
   `SecretStore.MOVED_FROM_PREFERENCES`; those entries are never removed, and a secret's key name is

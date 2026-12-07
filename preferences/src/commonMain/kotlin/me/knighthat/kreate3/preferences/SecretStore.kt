@@ -279,6 +279,18 @@ internal class SecretStore(
          * Names of the secrets that were stored in the preferences file before, under the same
          * name. Never remove one, an old file may still hold it.
          */
-        val MOVED_FROM_PREFERENCES = setOf("open_subsonic_username", "youtube_page_id")
+        val MOVED_FROM_PREFERENCES = setOf(
+            "open_subsonic_username",
+            "youtube_page_id",
+            "network_proxy_type",
+            "network_proxy_host",
+            "network_proxy_port",
+            "open_subsonic_proxy_type",
+            "open_subsonic_proxy_host",
+            "open_subsonic_proxy_port",
+            "youtube_proxy_type",
+            "youtube_proxy_host",
+            "youtube_proxy_port",
+        )
     }
 }
