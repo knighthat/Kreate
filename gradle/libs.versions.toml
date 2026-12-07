@@ -16,7 +16,7 @@ lifecycle = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.4.21"
 composeBom = "2026.11.01"
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0"
 # Compose Multiplatform's material3 is versioned on its own, not with the plugin
 composeMultiplatformMaterial3 = "1.9.0"
 koin = "4.2.2"
