@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.ui.screen.detail
 
+import app.cash.turbine.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -82,6 +83,21 @@ class SourceToggleTest {
         assertEquals(false, toggle.isOn.value)
         assertEquals(listOf(true, false), sent)
         assertTrue(messages.isEmpty())
+    }
+
+    @Test
+    fun aRefusedTapShowsOnThenOffToWhoWatches() = runTest {
+        val toggle = toggle { throw IOException("Unreachable") }
+        toggle.known(false)
+
+        toggle.isOn.test {
+            assertEquals(false, awaitItem())
+            toggle.toggle()
+            assertEquals(true, awaitItem())
+            runCurrent()
+            assertEquals(false, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

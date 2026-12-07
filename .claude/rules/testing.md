@@ -59,3 +59,6 @@ paths:
   flake.
 - Provider tests lack Robolectric (`Uri` is stubbed). YouTube cipher paths (innertubex's
   Kotlin-only QuackJS) need YouTube's player script, so they only run against the real service.
+- Turbine (`flow.test { awaitItem() }`) is available in `:android` and `:composeApp` tests for what
+  a flow
+  emits in order (`SourceToggleTest`).

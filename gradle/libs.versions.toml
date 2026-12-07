@@ -52,6 +52,8 @@ baselineprofile = "1.5.0"
 benchmark = "1.5.0"
 uiautomator = "2.4.1"
 profileinstaller = "1.4.1"
+# Tests: Flow assertions
+turbine = "1.2.1"
 
 [libraries]
 # Core
@@ -153,6 +155,8 @@ taglib = { module = "io.github.kyant0:taglib", version.ref = "taglib" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+# Test helpers
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 # Tooling
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

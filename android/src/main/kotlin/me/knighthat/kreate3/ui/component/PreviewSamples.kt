@@ -82,6 +82,7 @@ fun PreviewTheme(content: @Composable () -> Unit) =
  * @param mediaType what the item is, like `MediaMetadata.MEDIA_TYPE_MUSIC`
  * @param rated liked, bookmarked or followed, as [mediaType] says
  * @param disliked disliked, a song's thumbs down
+ * @param mediaId what identifies the item, a playlist of the device needs a number
  */
 @OptIn(UnstableApi::class)
 fun previewItem(
@@ -94,9 +95,10 @@ fun previewItem(
     mediaType: Int? = null,
     rated: Boolean = false,
     disliked: Boolean = false,
+    mediaId: String = "${origin?.name}:$title",
 ): MediaItem =
     MediaItem.Builder()
-        .setMediaId("${origin?.name}:$title")
+        .setMediaId(mediaId)
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)
@@ -153,10 +155,10 @@ fun previewArtists(origin: Origin = Origin.LOCAL): List<MediaItem> = listOf(
 )
 
 fun previewPlaylists(origin: Origin = Origin.LOCAL): List<MediaItem> = listOf(
-    previewItem("Road trip", "On this device", origin = origin),
-    previewItem("October 2026", "Monthly · On this device", origin = origin),
-    previewItem("Focus", "On this device", origin = origin),
-    previewItem("Gym", "On this device", origin = origin),
+    previewItem("Road trip", "On this device", origin = origin, mediaId = "1"),
+    previewItem("October 2026", "Monthly · On this device", origin = origin, mediaId = "2"),
+    previewItem("Focus", "On this device", origin = origin, mediaId = "3"),
+    previewItem("Gym", "On this device", origin = origin, mediaId = "4"),
 )
 
 /**
