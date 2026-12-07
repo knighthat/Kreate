@@ -18,7 +18,8 @@ paths:
   older zips.
 
 - A zip carries no downloaded files. `Backup.stage` lists the YouTube Music songs (and OpenSubsonic
-  ones while signed in to a server then; not during setup) its database marks
+  ones unless signed out or refused then, an unreachable server counts as signed in; not during
+  setup) its database marks
   as downloaded in `legacy_downloads.json` and unmarks them there (the start-up sweep would forget
   them and delete rows that keep nothing else), so the restart asks like after an old-app import
   (see below). Other songs' marks stay; rollbacks don't list.
@@ -59,10 +60,10 @@ paths:
   `noBackupFilesDir/legacy_downloads.json`, moved there by `applyPendingRestore` (every restore
   drops a
   list left from before). After the restart `KreateApp` asks: Download all / Select /
-  Close (the only way out; it forgets the list). The picker has Clear all / Select all and no
-  Download
-  button: leaving it (arrow or system back) downloads what is picked, nothing picked is fine and
-  forgets the list. Only songs some user has in `user_song` are offered:
+  Close (the only way out of the dialog; it forgets the list). In the picker a tap picks a song,
+  picked ones go on top and drag into download order (top first); a floating button confirms in a
+  dialog, then downloads them and forgets the rest. Back (arrow or system) leaves the picker,
+  downloads nothing and forgets the list. Only songs some user has in `user_song` are offered:
   the files are shared, then each user who has the song is marked `downloaded_at`, never a new
   library row (`SongDownloads.downloadUnmarked` + `markDownloadedForEveryUser`; Download all builds
   its items from

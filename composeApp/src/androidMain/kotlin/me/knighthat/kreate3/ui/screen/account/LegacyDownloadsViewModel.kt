@@ -50,22 +50,26 @@ data class LegacyLoading(
 }
 
 /**
- * The songs the old app had downloaded, looked up a hundred at a time as the page opens and shown
- * as they come, for the user to pick the ones to download. Nothing is picked at first.
+ * The songs downloaded before, for the user to pick the ones to download: those not from YouTube
+ * show at once from the library, YouTube's are looked up a hundred at a time as the page opens and
+ * shown as they come. Nothing is picked at first.
  */
 class LegacyDownloadsViewModel(private val legacy: LegacyDownloads) : ViewModel() {
 
-    private val ids = legacy.pending.value
+    private val stored = legacy.stored()
+    private val ids = legacy.youTubeIds()
 
-    private val _songs = MutableStateFlow<List<MediaItem>>(emptyList())
-    private val _selected = MutableStateFlow(emptySet<String>())
-    private val _loading = MutableStateFlow(LegacyLoading(total = ids.size))
+    private val _songs = MutableStateFlow(stored)
+    private val _selected = MutableStateFlow(emptyList<String>())
+    private val _loading = MutableStateFlow(
+        LegacyLoading(found = stored.size, done = stored.size, total = stored.size + ids.size)
+    )
 
-    /** The songs found so far, in the order of the old app's list. */
+    /** The songs found so far: the stored ones, then YouTube's, each in the order of the list. */
     val songs: StateFlow<List<MediaItem>> = _songs.asStateFlow()
 
-    /** Ids of the songs picked. */
-    val selected: StateFlow<Set<String>> = _selected.asStateFlow()
+    /** Ids of the songs picked, in the order they are to download in. */
+    val selected: StateFlow<List<String>> = _selected.asStateFlow()
 
     val loading: StateFlow<LegacyLoading> = _loading.asStateFlow()
 
@@ -91,25 +95,42 @@ class LegacyDownloadsViewModel(private val legacy: LegacyDownloads) : ViewModel(
         }
     }
 
+    /** Picks the song [id] after the ones picked already, or takes it back. */
     fun toggle(id: String) {
         _selected.update { if (id in it) it - id else it + id }
     }
 
-    fun clear() {
-        _selected.value = emptySet()
+    /** Puts the picked song [from] where the picked song [to] is. */
+    fun move(from: String, to: String) {
+        _selected.update {
+            val source = it.indexOf(from)
+            val target = it.indexOf(to)
+            if (source < 0 || target < 0)
+                it
+            else
+                it.toMutableList().apply { add(target, removeAt(source)) }
+        }
     }
 
-    /** Picks every song found so far. */
+    fun clear() {
+        _selected.value = emptyList()
+    }
+
+    /** Picks every song found so far, after the ones picked already. */
     fun selectAll() {
-        _selected.value = _songs.value.mapTo(HashSet()) { it.mediaId }
+        _selected.update { (it + _songs.value.map { song -> song.mediaId }).distinct() }
     }
 
     /**
-     * Downloads the songs picked and forgets the rest of the list, called when the page is left.
-     * Nothing picked is allowed: nothing is downloaded then.
+     * Downloads the songs picked, in their order, and forgets the rest of the list.
      */
     fun download() {
-        val picked = _selected.value
-        legacy.download(_songs.value.filter { it.mediaId in picked })
+        val byId = _songs.value.associateBy { it.mediaId }
+        legacy.download(_selected.value.mapNotNull(byId::get))
+    }
+
+    /** Forgets the list, nothing is downloaded and it isn't offered again. */
+    fun discard() {
+        legacy.dismiss()
     }
 }

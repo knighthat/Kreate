@@ -139,6 +139,8 @@
     <string name="screen_title_old_app_downloads">Old downloads</string>
     <!-- %1$d is how many songs were found so far, %2$d how many there are in all -->
     <string name="screen_old_app_downloads_status_loading">Loading songs… %1$d of %2$d</string>
+    <!-- Instruction above the list of songs to download again. %1$s is the icon of the floating download button -->
+    <string name="screen_old_app_downloads_hint_selection">Tap songs to select them. Drag the selected ones to set their order, those at the top download first. Then tap %1$s to download.</string>
     <string name="screen_old_app_downloads_status_nothing_found">None of the songs can be found anymore.</string>
     <string name="screen_playlist_hint_sort">Drag an icon to change what sorts first. Tap a name to turn it on or off. With none on, songs follow the playlist's order.</string>
     <string name="section_header_not_supported">Not supported</string>

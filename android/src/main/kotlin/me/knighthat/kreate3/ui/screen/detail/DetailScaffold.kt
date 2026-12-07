@@ -37,8 +37,8 @@ import me.knighthat.kreate3.ui.component.TooltipSide
 
 /**
  * The frame of a detail screen: a small top bar with a back button, the [title] of the item (with
- * a [subtitle] under it when given) and its [actions] at the end, and the [bottomBar] and
- * [snackbarHost] if there are any.
+ * a [subtitle] under it when given) and its [actions] at the end, and the [bottomBar],
+ * [snackbarHost] and [floatingActionButton] if there are any.
  *
  * @param contentPadding room [content] adds around its items on top of the bar's, e.g. so the last
  * one can scroll clear of what floats over the screen
@@ -54,6 +54,7 @@ fun DetailScaffold(
     bottomBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     subtitle: String? = null,
+    floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -83,6 +84,7 @@ fun DetailScaffold(
         },
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
+        floatingActionButton = floatingActionButton,
         modifier = modifier,
     ) { content(it + contentPadding) }
 }

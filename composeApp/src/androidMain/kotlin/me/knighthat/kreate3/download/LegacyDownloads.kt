@@ -34,10 +34,12 @@ import kotlinx.serialization.json.jsonPrimitive
 import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.database.isFile
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.youtube.YouTubeItem
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.youtube.toMediaItem
+import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.toMediaItem
 import okio.FileSystem
 import okio.Path
@@ -90,14 +92,27 @@ class LegacyDownloads(
         _pending.value = offered
     }
 
+    /** The offered songs that need no lookup, those not from YouTube, as the library has them. */
+    fun stored(): List<MediaItem> =
+        _pending.value.mapNotNull(known::get).filter { it.origin != Origin.YOUTUBE }
+
+    /** Ids of the offered songs of YouTube Music, to show with [details]. */
+    fun youTubeIds(): List<String> =
+        _pending.value.filter { known[it]?.origin == Origin.YOUTUBE }
+
     /**
-     * The details of [ids] as songs to show, a hundred to a request, in the order asked. Songs
-     * YouTube doesn't know are left out.
+     * The details of [ids] as songs to show, a hundred to a request, in the order asked. A song
+     * YouTube doesn't know, or has no title for anymore, shows as the library has it.
      *
      * @throws YouTubeException when YouTube can't be reached
      */
-    suspend fun details(ids: List<String>): List<MediaItem> =
-        youTube.songDetailsOf(ids).map { YouTubeItem.SongItem(it).toMediaItem(youTube) }
+    suspend fun details(ids: List<String>): List<MediaItem> {
+        val found = youTube.songDetailsOf(ids)
+            .map { YouTubeItem.SongItem(it).toMediaItem(youTube) }
+            .filterNot { it.mediaMetadata.title.isNullOrBlank() }
+            .associateBy { it.mediaId }
+        return ids.mapNotNull { found[it] ?: known[it] }
+    }
 
     /**
      * Downloads every offered song on the app's own scope. The songs are in the library, so

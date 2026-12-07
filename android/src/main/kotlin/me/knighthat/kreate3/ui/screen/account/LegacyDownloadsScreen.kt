@@ -18,6 +18,8 @@
 
 package me.knighthat.kreate3.ui.screen.account
 
+import android.content.Context
+import android.net.ConnectivityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,63 +33,95 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.action_clear_all
 import me.knighthat.kreate3.composeapp.resources.action_download_all
 import me.knighthat.kreate3.composeapp.resources.action_select
 import me.knighthat.kreate3.composeapp.resources.action_select_all
+import me.knighthat.kreate3.composeapp.resources.dialog_body_download_selected
 import me.knighthat.kreate3.composeapp.resources.dialog_body_old_app_downloads_1
+import me.knighthat.kreate3.composeapp.resources.dialog_title_download_selected
 import me.knighthat.kreate3.composeapp.resources.dialog_title_old_app_downloads
+import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_hint_selection
 import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_status_loading
 import me.knighthat.kreate3.composeapp.resources.screen_old_app_downloads_status_nothing_found
 import me.knighthat.kreate3.composeapp.resources.screen_title_old_app_downloads
-import me.knighthat.kreate3.composeapp.resources.semantic_selected
-import me.knighthat.kreate3.composeapp.resources.snackbar_old_app_downloads_confirm
+import me.knighthat.kreate3.composeapp.resources.semantic_drag_to_move
 import me.knighthat.kreate3.composeapp.resources.song
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.isMetered
-import me.knighthat.kreate3.ui.component.LocalNotifier
+import me.knighthat.kreate3.ui.component.CoverIcon
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
+import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
-/** Colour of the mark on a picked song. */
-private val PICKED = Color(0xFF2E7D32)
+/** Whether a network is there and it is metered; [isMetered] alone says so with none too. */
+private fun Context.isOnMeteredNetwork(): Boolean =
+    getSystemService<ConnectivityManager>()?.activeNetwork != null && isMetered()
+
+/** Room the list keeps after its last song for the download button over it. */
+private val BUTTON_SPACE = 88.dp
+
+/** Key of the hint's row, no song id has spaces. */
+private const val HINT_KEY = "selection hint"
+
+/** Where the hint shows the icon of the download button. */
+private const val DOWNLOAD_ICON = "download"
+
+/** Put in the hint's text where the icon goes, a character no translation has in its words. */
+private const val ICON_MARK = "\uFFFC"
 
 /**
- * The songs the old app had downloaded, to pick the ones to download. A tap picks a song or takes
- * it back, a picked song shows a check mark in place of its cover. Leaving the page with its back arrow (the system back does nothing) downloads
- * the songs picked.
+ * The songs that were downloaded before, to pick the ones to download. A tap picks a song or takes
+ * it back. Picked songs go above the others with their covers darkened under a drag handle, which
+ * sets the order they download in, the top one first. A floating button, there once a song is
+ * picked, asks to confirm, then downloads them and leaves. The back arrow and the system back
+ * leave too, downloading nothing and forgetting the list.
  *
- * @param onBack leaves the page, which downloads the songs picked (none is fine)
+ * @param onBack leaves the page
  * @param contentPadding room the list adds after its rows, e.g. so the last one can scroll clear
  * of what floats over the screen
  */
@@ -101,42 +135,63 @@ fun LegacyDownloadsScreen(
     val songs by viewModel.songs.collectAsStateWithLifecycle()
     val selected by viewModel.selected.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
-
-    // Only the page's back arrow confirms, the system back button and gesture do nothing
-    BackHandler {}
-    val notifier = LocalNotifier.current
-    val hint = stringResource(Res.string.snackbar_old_app_downloads_confirm)
-    LaunchedEffect(Unit) { notifier.post(hint) }
+    val context = LocalContext.current
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    val discard = {
+        viewModel.discard()
+        onBack()
+    }
+    BackHandler(onBack = discard)
 
     LegacyDownloadsContent(
         songs = songs,
         selected = selected,
         loading = loading,
+        onBack = discard,
         onToggle = viewModel::toggle,
+        onMove = viewModel::move,
         onClear = viewModel::clear,
         onSelectAll = viewModel::selectAll,
-        // Leaving keeps what is picked, which may be nothing
-        onBack = {
-            viewModel.download()
-            onBack()
-        },
+        onDownload = { confirming = true },
         modifier = modifier,
         contentPadding = contentPadding,
     )
+
+    if (confirming)
+        ConfirmDownloadDialog(
+            count = selected.size,
+            leavesSome = selected.size < loading.total,
+            metered = remember(context) { context.isOnMeteredNetwork() },
+            onConfirm = {
+                confirming = false
+                viewModel.download()
+                onBack()
+            },
+            onDismiss = { confirming = false },
+        )
 }
 
 @Composable
 private fun LegacyDownloadsContent(
     songs: List<MediaItem>,
-    selected: Set<String>,
+    selected: List<String>,
     loading: LegacyLoading,
     onBack: () -> Unit,
     onToggle: (String) -> Unit,
+    onMove: (from: String, to: String) -> Unit,
     onClear: () -> Unit,
     onSelectAll: () -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    // Picked songs first, in the order they download in, then the others as they were found
+    val picked = remember(selected) { selected.toSet() }
+    val shown = remember(songs, selected) {
+        val byId = songs.associateBy { it.mediaId }
+        selected.mapNotNull(byId::get) + songs.filterNot { it.mediaId in picked }
+    }
+
     DetailScaffold(
         title = stringResource(Res.string.screen_title_old_app_downloads),
         onBack = onBack,
@@ -150,14 +205,49 @@ private fun LegacyDownloadsContent(
                 Text(stringResource(Res.string.action_select_all))
             }
         },
+        floatingActionButton = {
+            if (selected.isNotEmpty()) {
+                val description = stringResource(R.string.semantic_download)
+                // Above what floats over the screen, like the mini player
+                Box(Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
+                    Tooltip(description) {
+                        FloatingActionButton(onClick = onDownload) {
+                            Icon(
+                                painterResource(R.drawable.download),
+                                contentDescription = description
+                            )
+                        }
+                    }
+                }
+            }
+        },
     ) { padding ->
+        val listPadding = PaddingValues(
+            top = padding.calculateTopPadding(),
+            bottom = padding.calculateBottomPadding() + BUTTON_SPACE,
+        )
+        val listState = rememberLazyListState()
+        val haptics = LocalHapticFeedback.current
+        val reorder = rememberReorderableLazyListState(listState, listPadding) { from, to ->
+            // Their indices count the hint too, the songs are found by key
+            val fromId = from.key as? String
+            val toId = to.key as? String
+            // Only picked songs drag and take a drop
+            if (fromId != null && toId != null) {
+                onMove(fromId, toId)
+                haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+            }
+        }
+        val lifted = MaterialTheme.colorScheme.surfaceContainerHighest
+
         LazyColumn(
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding(),
-            ),
+            state = listState,
+            contentPadding = listPadding,
             modifier = Modifier.fillMaxSize(),
         ) {
+            if (songs.isNotEmpty())
+                item(key = HINT_KEY) { Hint() }
+
             // Nothing to show yet: the loading takes the page
             if (songs.isEmpty() && loading.isLoading)
                 item(key = "loading") {
@@ -199,18 +289,42 @@ private fun LegacyDownloadsContent(
                     )
                 }
 
-            items(songs, key = { it.mediaId }) { item ->
-                val picked = item.mediaId in selected
-                SongItem(
-                    item = item,
-                    onClick = { onToggle(item.mediaId) },
-                    hasMenu = false,
-                    thumbnailOverlay = if (picked) {
-                        { PickedMark() }
-                    } else {
-                        null
-                    },
-                )
+            items(shown, key = { it.mediaId }) { item ->
+                val id = item.mediaId
+                val isPicked = id in picked
+                ReorderableItem(reorder, key = id, enabled = isPicked) { isDragging ->
+                    SongItem(
+                        item = item,
+                        onClick = {
+                            // The list would follow the first row in view as it moves away
+                            listState.requestScrollToItem(
+                                listState.firstVisibleItemIndex,
+                                listState.firstVisibleItemScrollOffset,
+                            )
+                            onToggle(id)
+                        },
+                        // Opaque, the songs it passes over don't show through it
+                        modifier = if (isDragging) Modifier.background(lifted) else Modifier,
+                        hasMenu = false,
+                        thumbnailOverlay = if (isPicked) {
+                            {
+                                CoverIcon(
+                                    icon = R.drawable.drag_handle,
+                                    description = stringResource(Res.string.semantic_drag_to_move),
+                                    modifier = Modifier.draggableHandle(
+                                        onDragStarted = {
+                                            haptics.performHapticFeedback(
+                                                HapticFeedbackType.GestureThresholdActivate
+                                            )
+                                        },
+                                    ),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
 
             // More songs are coming, seen once the list is scrolled to its end
@@ -237,6 +351,32 @@ private fun LegacyDownloadsContent(
     }
 }
 
+/** How to pick songs and order them, with the download button's icon in the text. */
+@Composable
+private fun Hint() {
+    val text = stringResource(Res.string.screen_old_app_downloads_hint_selection, ICON_MARK)
+    Text(
+        text = buildAnnotatedString {
+            append(text.substringBefore(ICON_MARK))
+            appendInlineContent(DOWNLOAD_ICON)
+            append(text.substringAfter(ICON_MARK, ""))
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        inlineContent = mapOf(
+            DOWNLOAD_ICON to InlineTextContent(
+                Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)
+            ) {
+                Icon(
+                    painterResource(R.drawable.download),
+                    contentDescription = stringResource(R.string.semantic_download),
+                )
+            },
+        ),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
 @Composable
 private fun LoadingText(loading: LegacyLoading) = Text(
     stringResource(
@@ -248,23 +388,50 @@ private fun LoadingText(loading: LegacyLoading) = Text(
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
-/** A green check mark over the cover of a picked song. */
+/**
+ * Asks before the [count] picked songs are downloaded.
+ *
+ * @param leavesSome whether songs of the list aren't picked, they are not offered again
+ */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.PickedMark() {
-    Box(
-        modifier = Modifier
-            .matchParentSize()
-            .clip(MaterialTheme.shapes.small)
-            .background(PICKED),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.check),
-            contentDescription = stringResource(Res.string.semantic_selected),
-            tint = Color.White,
+private fun ConfirmDownloadDialog(
+    count: Int,
+    leavesSome: Boolean,
+    metered: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+        Text(
+            stringResource(
+                Res.string.dialog_title_download_selected,
+                pluralStringResource(Res.plurals.song, count, count)
+            )
         )
-    }
-}
+    },
+    text = if (leavesSome || metered) {
+        {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (leavesSome)
+                    Text(stringResource(Res.string.dialog_body_download_selected))
+                if (metered)
+                    Text(
+                        text = stringResource(Res.string.dialog_body_old_app_downloads_1),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+            }
+        }
+    } else {
+        null
+    },
+    confirmButton = {
+        TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_download)) }
+    },
+    dismissButton = {
+        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
+    },
+)
 
 /**
  * Tells how many songs were downloaded before the import or restore and asks what to do. Only the last button
@@ -279,7 +446,7 @@ fun LegacyDownloadsDialog(
     onSkip: () -> Unit,
 ) {
     val context = LocalContext.current
-    val metered = remember(context) { context.isMetered() }
+    val metered = remember(context) { context.isOnMeteredNetwork() }
     LegacyDownloadsDialog(count, metered, onDownloadAll, onSelect, onSkip)
 }
 
@@ -325,12 +492,14 @@ private fun LegacyDownloadsPreview() = PreviewTheme {
     val songs = previewSongs(Origin.YOUTUBE)
     LegacyDownloadsContent(
         songs = songs,
-        selected = setOf(songs[0].mediaId, songs[2].mediaId),
+        selected = listOf(songs[2].mediaId, songs[0].mediaId),
         loading = LegacyLoading(found = songs.size, done = 200, total = 340),
         onBack = {},
         onToggle = {},
+        onMove = { _, _ -> },
         onClear = {},
         onSelectAll = {},
+        onDownload = {},
     )
 }
 
@@ -354,5 +523,16 @@ private fun LegacyDownloadsMeteredDialogPreview() = PreviewTheme {
         onDownloadAll = {},
         onSelect = {},
         onSkip = {})
+}
+
+@ScreenPreviews
+@Composable
+private fun ConfirmDownloadDialogPreview() = PreviewTheme {
+    ConfirmDownloadDialog(
+        count = 12,
+        leavesSome = true,
+        metered = true,
+        onConfirm = {},
+        onDismiss = {})
 }
 //</editor-fold>

@@ -92,8 +92,12 @@
     <string name="dialog_body_find_artist_no_matches">No artists found</string>
     <string name="dialog_body_sign_out_of_opensubsonic">The saved username, password and API key are removed. You can sign in again any time.</string>
     <string name="dialog_title_old_app_downloads">Download your songs again?</string>
-    <!-- Warning, second paragraph under dialog_body_old_app_downloads, which asks to download many songs again; only on a metered network (mobile data, or a network marked as metered) -->
+    <!-- Warning, second paragraph under dialog_body_old_app_downloads, which asks to download many songs again; only on a metered network (mobile data, or a network marked as metered). Also under dialog_title_download_selected -->
     <string name="dialog_body_old_app_downloads_1">You're on a metered network, so downloading many songs can be costly.</string>
+    <!-- Asked before the selected songs are downloaded again. %1$s is a counted plural, e.g. "3 songs" -->
+    <string name="dialog_title_download_selected">Download %1$s?</string>
+    <!-- Under dialog_title_download_selected, only when some songs of the list aren't selected -->
+    <string name="dialog_body_download_selected">The songs you didn't select won't be offered again.</string>
     <!-- %1$s is Discord -->
     <string name="dialog_body_sign_out_of_discord">Your %1$s profile stops showing what you play. You can sign in again any time.</string>
     <string name="dialog_title_reset_settings">Reset settings?</string>

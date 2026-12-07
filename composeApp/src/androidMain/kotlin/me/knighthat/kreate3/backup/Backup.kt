@@ -164,7 +164,9 @@ class Backup(
     suspend fun stage(input: InputStream) =
         stageBuilt { partial ->
             unpack(input, partial, preferences)
-            offerDownloads(partial)
+            // Also while the server hasn't answered, only a missing or refused sign in leaves
+            // its songs out
+            offerDownloads(partial, openSubsonic = !OpenSubsonicServer.isLoggedOut)
         }
 
     /**
@@ -219,7 +221,8 @@ class Backup(
             val preferences = PreferencesBackup(context.filesDir.toOkioPath())
             stageBuiltWithoutRollback(context) {
                 unpack(input, it, preferences)
-                offerDownloads(it)
+                // Nobody is signed in during setup
+                offerDownloads(it, openSubsonic = false)
             }
         }
 
@@ -309,16 +312,16 @@ class Backup(
 
         /**
          * A backup carries no downloaded files, so the YouTube Music songs, and the OpenSubsonic
-         * ones while the app is signed in to a server, that the unpacked database in [staged]
+         * ones when [openSubsonic], that the unpacked database in [staged]
          * marks as downloaded are put on the list [LegacyDownloads] asks the user
          * about after the restart, and unmarked there: the start-up sweep forgets marks with no
          * file, and takes the rows that keep nothing else with them. Songs of other origins are
          * left as they are. Nothing is offered when the database can't be read.
          */
-        private fun offerDownloads(staged: Path) {
+        private fun offerDownloads(staged: Path, openSubsonic: Boolean) {
             val origins = buildList {
                 add("'YOUTUBE'")
-                if (OpenSubsonicServer.isLoggedIn) add("'OPEN_SUBSONIC'")
+                if (openSubsonic) add("'OPEN_SUBSONIC'")
             }.joinToString()
             try {
                 val ids = SQLiteDatabase.openDatabase(
