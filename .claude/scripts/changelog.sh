@@ -18,7 +18,7 @@
 #
 
 # Drafts changelogs.yml with a local Ollama model: each commit since the last stable tag is
-# classified on its own (adds, removes, changes, fixes, or skip) following .claude/docs/versioning.md.
+# classified on its own (adds, removes, changes, fixes, or skip) following .claude/docs/common/versioning.md.
 #
 #   changelog.sh [<from-ref>] [--write] [--max N]
 #

@@ -17,7 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 
-# Bumps the app's version: one run is one release. Rules: .claude/docs/versioning.md
+# Bumps the app's version: one run is one release. Rules: .claude/docs/common/versioning.md
 #
 #   bump.sh <major|minor|patch|beta|X.Y.Z|X.Y.Z-beta.N> [--keep-code] [--dry-run]
 #

@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 /**
  * How long a cold start takes with nothing compiled ahead of time, and with the baseline profile
  * compiled, from the app's own data. Run on the benchmark variant, see
- * `.claude/docs/baseline-profile.md`; an emulator's times only show the difference, not the
+ * `.claude/docs/android/baseline-profile.md`; an emulator's times only show the difference, not the
  * real ones.
  */
 @RunWith(AndroidJUnit4::class)

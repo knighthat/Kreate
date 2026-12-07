@@ -13,7 +13,7 @@ Android app (Kotlin, Jetpack Compose, Material 3), built with the Gradle wrapper
 - Single unit test:
   `./gradlew :android:testGithubDebugUnitTest --tests "me.knighthat.kreate3.ExampleUnitTest"`
 - Instrumented tests (needs device/emulator): `./gradlew connectedGithubDebugAndroidTest`;
-  it uninstalls the app and wipes its data, read `.claude/rules/testing.md` before running it
+  it uninstalls the app and wipes its data, read `.claude/rules/common/testing.md` before running it
 - Lint: `./gradlew lint`
 
 ## Notes
@@ -41,8 +41,9 @@ Android app (Kotlin, Jetpack Compose, Material 3), built with the Gradle wrapper
   (`!` for
   below), not `Build.VERSION.SDK_INT`; add a missing version there.
 - Rules load from `.claude/rules/` by the paths they cover; `.claude/rule-index.md` lists which
-  rule or doc covers a topic. Check it before work no loaded rule covers (builds, planning, a new
-  area), and read only the rule or doc it names. Read `.claude/docs/` when a rule points there.
+  rule or doc covers a topic (folders: `common`, `android`, `phone`, `tv`, `desktop`). Check it
+  before work no loaded rule covers (builds, planning, a new area), and read only the rule or doc it
+  names. Read `.claude/docs/` when a rule points there.
 
 ## License
 
