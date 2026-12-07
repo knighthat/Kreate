@@ -182,6 +182,19 @@ or region read `Resources.getSystem().configuration.locales[0]`, which keeps the
 configuration (`youTubeRegion()` in `YouTubeRegion.kt` does this for System). Only checked by
 reading the code, not on a device.
 
+## `enableEdgeToEdge` resets the system bar icons
+
+`enableEdgeToEdge` adds a hidden view to the window that runs its setup again on every
+configuration change (activity 1.13.0, read from the sources jar), setting the status and
+navigation bar icons by the **system's** theme. `KreateActivity` handles rotation itself
+(`configChanges`), so a rotation overrode what the app had set (seen on an API 36 emulator,
+2026-12-07, with light status icons over a picture in the light theme).
+
+- Bar icons are set by `SystemBarIcons` (`SystemTheme.kt`) alone, which reads `LocalConfiguration`
+  to set them again after each change.
+- A screen that needs light status icons whatever the theme calls `LightStatusBarIcons()`, never
+  the insets controller itself.
+
 ## The keyboard: pan vs `imePadding()`
 
 `KreateActivity` sets no `windowSoftInputMode`, and Android resolves the unspecified mode to **pan**

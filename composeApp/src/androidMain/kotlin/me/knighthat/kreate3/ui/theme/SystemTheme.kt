@@ -23,7 +23,12 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
@@ -37,13 +42,34 @@ actual fun dynamicColorScheme(darkTheme: Boolean): ColorScheme? {
     return if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 }
 
+/** How many [LightStatusBarIcons] are shown right now. */
+private var lightStatusBarRequests by mutableIntStateOf(0)
+
+/**
+ * Keeps the status bar's icons light while shown, whatever the theme, for what draws a dark
+ * picture under them. [SystemBarIcons] stays the only one setting them, so a change of theme
+ * can't turn them back.
+ */
+@Composable
+fun LightStatusBarIcons() {
+    DisposableEffect(Unit) {
+        lightStatusBarRequests++
+        onDispose { lightStatusBarRequests-- }
+    }
+}
+
 @Composable
 actual fun SystemBarIcons(darkTheme: Boolean) {
     val window = LocalActivity.current?.window
+    // enableEdgeToEdge sets the icons by the system's theme on every configuration change, like a
+    // rotation: reading the configuration runs this again after it
+    LocalConfiguration.current
+    // Read here, so this runs again when it changes
+    val lightRequested = lightStatusBarRequests > 0
     SideEffect {
         if (window == null) return@SideEffect
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightStatusBars = !darkTheme && !lightRequested
             isAppearanceLightNavigationBars = !darkTheme
         }
     }

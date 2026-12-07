@@ -39,6 +39,8 @@ import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.BlurredCover
 import me.knighthat.kreate3.ui.component.LocalTooltipSide
 import me.knighthat.kreate3.ui.component.TooltipSide
+import me.knighthat.kreate3.ui.screen.player.LocalPlayerSheet
+import me.knighthat.kreate3.ui.theme.LightStatusBarIcons
 
 /**
  * The frame of a detail screen: a small top bar with a back button, the [title] of the item (with
@@ -48,7 +50,7 @@ import me.knighthat.kreate3.ui.component.TooltipSide
  * @param contentPadding room [content] adds around its items on top of the bar's, e.g. so the last
  * one can scroll clear of what floats over the screen
  * @param barPicture a picture shown blurred behind the bar, the first of these that loads, with
- * the bar's texts and buttons light over it; empty for the plain bar
+ * the bar's texts and buttons and the status bar's icons light over it; empty for the plain bar
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +72,9 @@ fun DetailScaffold(
             // Below its buttons, above them is the status bar
             CompositionLocalProvider(LocalTooltipSide provides TooltipSide.BELOW) {
                 val pictured = barPicture.isNotEmpty()
+                // The picture is dark under the status bar too. The open player covers it
+                if (pictured && LocalPlayerSheet.current?.isExpanded != true)
+                    LightStatusBarIcons()
 
                 Box {
                     if (pictured) {
