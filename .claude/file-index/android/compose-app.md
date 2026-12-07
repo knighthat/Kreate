@@ -20,8 +20,7 @@ Root
   (`:crash` process screen: Copy/Export/Close/Restart, no Koin), `NetworkLogger.kt` (Ktor
   `Logging`), `CoilLogger.kt` (Coil `Logger`), `WorkerLogging.kt` (`logged` for workers).
   `.claude/docs/common/logging.md`.
-- `NetworkModule.kt` — moved to `:composeApp`, see `common/compose-app.md`; `KreateApplication`
-  loads
+- `NetworkModule.kt` — see `common/compose-app.md`; `KreateApplication` loads
   `networkModule(BuildConfig.DEBUG)`.
 - backup/`Backup.kt` — zip export (one at a time, `Mutex`; `exportForBackup` drops the covers of
   files left out, like downloaded ones, the rollback keeps them; `cleanUp = true` for the cloud
@@ -160,13 +159,13 @@ describes, except
   the service class as
   `serviceClass`.
 - `auto/CoverSources.kt` — `Context.cover(source, size)`, `Uri.coverSource()` and the constants and
-  `isServedCover` checks of the cover addresses, taken out of `auto/ArtworkProvider.kt` (stays in
+  `isServedCover` checks of the cover addresses, used by `auto/ArtworkProvider.kt` (in
   `:android`).
 - `ui/screen/player/LyricsLoading.kt` — `LyricsState`, `LyricsSettings`, `LyricsRequest`,
-  `MediaItem.lyricsQuery()` and `loadLyrics`, taken out of `LyricsPage.kt` (the page stays in
-  `:android`).
-- `backup/` whole (`Backup.kt`, `LegacyBackup.kt`) and `musicbrainz/MusicBrainz.kt` —
-  `phone/app.md`. The
+  `MediaItem.lyricsQuery()` and `loadLyrics` (the page,
+  `LyricsPage.kt`, is in `:android`).
+- `backup/` whole (`Backup.kt`, `LegacyBackup.kt`) and `musicbrainz/MusicBrainz.kt` — see their
+  entries above and in `common/compose-app.md`. The
   app's version name is a constructor parameter of `MusicBrainz` (`appVersion`), for its
   User-Agent; the app passes `BuildConfig.VERSION_NAME`.
 - `ui/screen/home/` view models — `HomeSongsViewModel`, `HomeArtistsViewModel`,
@@ -183,24 +182,21 @@ describes, except
   `SongListOrder.kt` (Liked's and Disliked's sort fields and direction, never stored),
   `DownloadedOrder.kt` (`DownloadedSort`, `sortedBy`: the Downloaded page's in-memory sort),
   `HistoryGroups.kt`, `ListeningCharts.kt`, `SongReactions.kt` and `TimeSpent.kt`
-  (`Resources.timeSpent`,
-  taken out of `HistoryScreen.kt`). Also from mixed files of `:android`:
+  (`Resources.timeSpent`). Also:
   `ui/component/StorageSizes.kt`
-  (`StorageUse`, `storageUse`, `fileSize`, out of `StorageUsage.kt`), `ui/component/EnumLabels.kt`
-  (only `StreamQuality.labelRes` and `DownloadStage.labelRes`; the rest stays in `:android`) and
+  (`StorageUse`, `storageUse`, `fileSize`), `ui/component/EnumLabels.kt`
+  (only `StreamQuality.labelRes` and `DownloadStage.labelRes`; the rest is in `:android`) and
   `ui/screen/detail/SourceToggle.kt` (`itemName`, `serverFailure`, `youTubeFailure`, the toggles'
   logic).
 - `ui/screen/detail/` and `ui/screen/details/` view models — all of them (edit, local, OpenSubsonic,
   YouTube detail/more, song/album/artist details), with their tests, `PlaylistEdit.kt`, and what
-  they use taken out of mixed files of `:android`: `detail/LiveDetail.kt` (`LiveState`,
+  they use: `detail/LiveDetail.kt` (`LiveState`,
   `LiveDetailViewModel`, `LiveSection`, the server-off/not-found helpers), `detail/OpenedItem.kt`
-  (`OpenedItem`, `openedItem`, out of `DetailScaffold.kt`), `detail/ShareLinks.kt` (`canShare`,
-  `shareLinkOf`, out of `ShareAction.kt`), `detail/PlaylistCovers.kt` (`songCovers`, out of
-  `PlaylistDetail.kt`), `ui/component/CoverEditMode.kt` (out of `CoverEdit.kt`) and
+  (`OpenedItem`, `openedItem`), `detail/ShareLinks.kt` (`canShare`,
+  `shareLinkOf`), `detail/PlaylistCovers.kt` (`songCovers`), `ui/component/CoverEditMode.kt` and
   `ui/component/SongThumbnails.kt` (`songThumbnailModels`, `thumbnailModel`, `localSongId`,
-  `memoryCacheKey`, `GRID_COVERS`, out of `ItemParts.kt` and `PlaylistItem.kt`). The composables
-  stay
-  in `:android`.
+  `memoryCacheKey`, `GRID_COVERS`). The composables are in
+  `:android`.
 - `ui/screen/settings/` view models — `network/opensubsonic/OpenSubsonicSettingsViewModel`,
   `network/youtube/YouTubeAccountViewModel` and `about/OpenSourceLicensesViewModel`. The last takes
   the raw resource the AboutLibraries plugin wrote (`licensesRes`) from the app, which binds it with
@@ -210,15 +206,15 @@ describes, except
   implements it: `restartApp()`, `restartAfterPlayback()`) and `LanguageSelector.kt` (bound in
   `KreateApplication`'s Koin module to `AppLanguage.select`). `ServiceSignOut.kt`, `ImageCache.kt`
   (`Context.imageCacheDir()`) and `ui/screen/settings/data/DeviceStorage.kt` (`DeviceStorage`,
-  `PartUse`, `StoragePart`, out of `DeviceStorageUsage.kt`) came along. Only
-  `SongRecognitionViewModel` stays in `:android`.
+  `PartUse`, `StoragePart`) are here too.
+  Only `SongRecognitionViewModel` is in `:android`.
 - `ui/navigation/RouteViewModel.kt` — `routeExtras` (route args → ViewModel `SavedStateHandle`),
-  `routeViewModel`; phone and TV open the detail pages with it (moved from `:android`).
-- `ui/component/Durations.kt` — `formatDuration` (`m:ss`), out of `:android`'s `ItemParts.kt`.
+  `routeViewModel`; phone and TV open the detail pages with it.
+- `ui/component/Durations.kt` — `formatDuration` (`m:ss`).
 - `CoverSeed.kt` (`androidMain`) — `rememberCoverSeed(models)` (most fitting color of the first
   cover that loads), `extractSeed` (memory hit if not hardware, else a 48 px software request),
-  `rememberCoverShade(tint)` (HCT tone 30, animated; the album header pane's fill). Out of
-  `:android`'s `ThumbnailSeed.kt` and `AlbumDetail.kt`, the TV detail pages use them too.
+  `rememberCoverShade(tint)` (HCT tone 30, animated; the album header pane's fill); the TV
+  detail pages use them too.
 
 res/xml/ (`androidMain`)
 
@@ -227,7 +223,7 @@ res/xml/ (`androidMain`)
 
 ui/screen/settings/network/youtube/ (`androidMain`, used by the phone's and TV's sign in screens)
 
-- `SignInProxy.kt` — moved from `:android` (see `phone/screens.md`); `Unavailable.reason` is a
+- `SignInProxy.kt` — see `phone/screens.md`; `Unavailable.reason` is a
   `StringResource`.
 - `SignInWebView.kt` — `signInWebView(context, proxySignIn, onYouTubeMusic)` (Google's sign in
   page from cleared cookies, proxy sign in once, cookies on each YouTube Music page),

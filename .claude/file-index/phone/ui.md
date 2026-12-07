@@ -47,7 +47,7 @@ ui/component/ (shared composables; each file that draws something ends with its 
   as a row, given `close` like the buttons; the artist menu's). Used by the home tabs.
 - `BlurredCover.kt` — `Blur` (sample size + radius) and `BlurredCover` (a few pixels of a cover
   stretched and blurred, blurred on every Android version), for the full player and artist pages.
-- `SongMenu.kt` (2026-10-20) — `LabeledIconButton` / `LabeledIconToggle` (internal, the sheet's top
+- `SongMenu.kt` — `LabeledIconButton` / `LabeledIconToggle` (internal, the sheet's top
   row, `showLabel`; the toggle also in the artist menu (Follow); also
   History's and `ConfigSheet`'s
   sheet), `SongMenuHost`/`LocalSongMenuHost`/`SongMenuOverlay` (one menu for
@@ -126,7 +126,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
   memory goes first unless under `minCachedSize`, then it is only the placeholder, no shimmer, the
   loaded one cross-fades over it), `LoadingShimmer`,
   `thumbnailModel`, `ItemBadge(s)` (origin/explicit badges; `OriginBadge`, `ExplicitBadge` alone),
-  `MediaItem.localSongId`. `formatDuration` moved to `:composeApp` (`ui/component/Durations.kt`).
+  `MediaItem.localSongId`. `formatDuration` is in `:composeApp`
+  (`ui/component/Durations.kt`).
 - `QueueActions.kt` — (`QueueAction` enum is in `:preferences` `constant/`), `QueueActionRow`
   (detail screens: Play, then Shuffle / Play next / Add to queue icon buttons, optional `menu` for a
   more button), `QueuePlayButton` (labeled, filled icon when icon-only), `QueueMoreButton`,
@@ -220,12 +221,16 @@ ui/component/ (shared composables; each file that draws something ends with its 
   `PercentSetting`/`CountSetting`/`LufsSetting`/`SliderSetting` and the Data size dialog. The thumb
   keeps one
   shape: the maintainer rejected pointed corners at the track ends.
-- seekbar/`SeekBar.kt` — the full player's seek bar (moved out of PlayerSheet.kt by the maintainer),
+- seekbar/`SeekBar.kt` — the full player's seek bar,
   with previews and a private fake `PlaybackController`.
+- `StorageUsage.kt` — `StorageUse` (user/all/limit bytes and texts, `shared`, `limited`; off = 0,
+  unlimited = `Long.MAX_VALUE` drawn against used + free room), `Context.storageUse`,
+  `Resources.fileSize` (every size shown in the app, KiB/MiB or kB/MB by `BINARY_SIZES`),
+  `StorageUsage` (this user's and all users' text over one stacked bar); Downloaded and Data.
 
 ui/navigation/
 
-- `Navigator.kt` (2026-10-20) — `Navigator(current, open)` + `LocalNavigator`, provided by
+- `Navigator.kt` — `Navigator(current, open)` + `LocalNavigator`, provided by
   KreateApp, for opening screens from components that don't own the back stack (song menu).
 - `TopLevelBackStack.kt` — one back stack per Tab; `push` goes back to a page the tab already has
   open (`Route.screen`: detail routes without the name/picture they were opened with).
@@ -240,12 +245,8 @@ ui/navigation/
   Press/Swipe again to exit" for that many s (0 exits at once) (swipe = progress events or
   navigation_mode 2), second back moves the task back (API 31+) or finishes. Settings: General →
   Navigation.
-- `StorageUsage.kt` — `StorageUse` (user/all/limit bytes and texts, `shared`, `limited`; off = 0,
-  unlimited = `Long.MAX_VALUE` drawn against used + free room), `Context.storageUse`,
-  `Resources.fileSize` (every size shown in the app, KiB/MiB or kB/MB by `BINARY_SIZES`),
-  `StorageUsage` (this user's and all users' text over one stacked bar); Downloaded and Data.
 
-ui/theme/ — (`Theme.kt`, `ChartColors.kt` and `Type.kt` moved to `:composeApp`, see
+ui/theme/ — (`Theme.kt`, `ChartColors.kt` and `Type.kt` are in `:composeApp`, see
 `common/compose-app.md`)
 `ThumbnailSeed.kt` (
 `rememberThumbnailSeed`, runtime-only — `.claude/rules/android/storage.md`; `rememberCoverSeed` and

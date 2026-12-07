@@ -106,15 +106,15 @@ source/ (app-side glue for sources)
 ui/component/ (shared composables; each file that draws something ends with its own previews,
 `.claude/rules/phone/previews.md`)
 
-- `Messages.kt` — moved to `:composeApp` (`commonMain`, `ui/component/`; `MessageSnackbar` is public
-  now), its preview is in `MessagesPreview.kt`. `LocalNotifier`/`LocalMessageHost` (provided in
+- `Messages.kt` — `MessageSnackbar` and the rest below; its preview is `MessagesPreview.kt` in
+  `:android`. `LocalNotifier`/`LocalMessageHost` (provided in
   `KreateApp`), `ShowMessages` (collects only while STARTED, read from `currentStateFlow` — not
   repeatOnLifecycle, lint flags it
   since `KreateActivity` calls setContent in onStart; newest replaces current), `MessageHost` (the
   app scaffold shows it except on Search/SearchResults, which put it above their own bottom bar).
-  Screens no longer have their own SnackbarHostState.
+  Screens have no SnackbarHostState of their own.
 
-- `ProfileUserSync.kt` (`commonMain`, out of `:android`; its test stays in `android/src/test`) —
+- `ProfileUserSync.kt` (its test is in `android/src/test`) —
   keeps DB `user` table in step with `ProfileManager` ids; implements `ActiveUser`. Both apps
   bind it.
 
@@ -217,7 +217,7 @@ readers still need, in the files of the same names (`*.strings.xml`, `plurals.xm
 in `commonMain` for them: `ui/component/UiText.kt` (`UiText`
 `Res`/`Plural`/`Plain`/`Join`, `asString()` in a composition, `get()` in a coroutine),
 `ui/component/DecimalText.kt` (`decimalText`, `expect`, actuals in `androidMain` and `jvmMain`).
-Moved there with them: `notification/UndoMessage.kt` (suspend `undoMessage(text, undo)`),
+With them: `notification/UndoMessage.kt` (suspend `undoMessage(text, undo)`),
 `ui/component/EnumLabels.kt` (`StreamQuality.labelRes`), `SourceNames.kt` (`sourceRes`,
 `sourceName`, `openSubsonicName` as `UiText`), `StorageSizes.kt` (`fileSize` as `UiText`, suspend
 `storageUse`), `ui/screen/account/TimeSpent.kt` (`timeSpent` as `UiText`), `SongReactions.kt`

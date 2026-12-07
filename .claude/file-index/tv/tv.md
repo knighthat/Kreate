@@ -125,7 +125,7 @@ settings, playback and the player screen are built.
   `DstIn`) while the list can scroll that way, animated in and out; `EdgeClearBringIntoViewSpec`
   keeps the focused item clear of the fades. Used by the detail list and the description dialog.
   Also `Modifier.fadeUnderBars(top, start)`: a home page's rows fade out under the top bar (72 dp)
-  and the rail; Discover and the library tabs use it (moved out of `DiscoverScreen.kt`).
+  and the rail; Discover and the library tabs use it.
 - `ui/screen/DetailScreen.kt` — `DetailScreen(route)`: one page per phone route (Local,
   OpenSubsonic and YouTube album, artist, playlist) on the phone's view models via
   `routeViewModel`; `detailRoute(LibraryTab, item)`, `Route.hasTvPage`. Lines: albums artists ·

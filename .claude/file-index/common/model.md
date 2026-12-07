@@ -12,7 +12,7 @@ Kotlin Multiplatform (Android and JVM targets), common code only, package
 - `LibrarySort.kt` (`AlbumListSort`, `ArtistListSort`, `PlaylistListSort`: what the home tabs sort
   by; `readsHistory` for play time), `PlaylistSongSort.kt` (the fields an app playlist's songs are
   sorted by, in order of priority;
-  `readsHistory` for the play time ones), `Origin.kt` (moved from database/model 2026-10-19),
+  `readsHistory` for the play time ones), `Origin.kt`,
   `LyricsSync.kt` (NONE/LINE/WORD),
   `LyricsProvider.kt` (BETTER_LYRICS, LYRICS_PLUS, LRCLIB, YOUTUBE, OPEN_SUBSONIC — declaration
   order = ask order).
