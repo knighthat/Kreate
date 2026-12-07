@@ -984,11 +984,12 @@ fun KreateApp(
                                                         )
                                                     )
                                                 },
-                                                onOpenSongs = { name ->
+                                                onOpenSongs = { name, picture ->
                                                     topLevel.push(
                                                         OpenSubsonicArtistSongs(
                                                             it.id,
-                                                            name
+                                                            name,
+                                                            picture
                                                         )
                                                     )
                                                 },

@@ -56,6 +56,7 @@ import org.jetbrains.compose.resources.stringResource
  *
  * @param state see [LiveDetailViewModel.state]
  * @param contentPadding see [DetailScaffold]
+ * @param barPicture see [DetailScaffold]
  */
 @Composable
 fun <T : Any> LiveDetailScreen(
@@ -66,9 +67,17 @@ fun <T : Any> LiveDetailScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     actions: @Composable RowScope.() -> Unit = {},
+    barPicture: List<Any> = emptyList(),
     content: @Composable (T, PaddingValues) -> Unit,
 ) {
-    DetailScaffold(title, onBack, modifier, contentPadding, actions) { innerPadding ->
+    DetailScaffold(
+        title = title,
+        onBack = onBack,
+        modifier = modifier,
+        contentPadding = contentPadding,
+        actions = actions,
+        barPicture = barPicture,
+    ) { innerPadding ->
         when (val current = state) {
             is LiveState.Ready -> content(current.value, innerPadding)
 

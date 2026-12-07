@@ -58,13 +58,13 @@ import org.koin.androidx.compose.koinViewModel
 /**
  * An artist of the OpenSubsonic server, fetched when the screen opens and never stored.
  *
- * @param onOpenSongs opens every song of the artist, named as given
+ * @param onOpenSongs opens every song of the artist, with the name and picture given
  */
 @Composable
 fun OpenSubsonicArtistDetailScreen(
     onBack: () -> Unit,
     onOpenAlbum: (MediaItem) -> Unit,
-    onOpenSongs: (name: String?) -> Unit,
+    onOpenSongs: (name: String?, picture: String?) -> Unit,
     onOpenDetails: (name: String) -> Unit,
     onOpenStatistics: () -> Unit,
     onEdit: () -> Unit,
@@ -131,7 +131,7 @@ private fun OpenSubsonicArtistDetailContent(
     onRetry: () -> Unit,
     onBack: () -> Unit,
     onOpenAlbum: (MediaItem) -> Unit,
-    onOpenSongs: (name: String?) -> Unit,
+    onOpenSongs: (name: String?, picture: String?) -> Unit,
     action: QueueAction,
     onAction: (QueueAction) -> Unit,
     onSongClick: (MediaItem) -> Unit,
@@ -210,7 +210,12 @@ private fun OpenSubsonicArtistDetailContent(
             item(key = "songs-title") {
                 SectionTitle(
                     stringResource(Res.string.section_header_top_songs),
-                    onSeeMore = if (songs.hasMore) ({ onOpenSongs(name) }) else null,
+                    onSeeMore = if (songs.hasMore) ({
+                        onOpenSongs(
+                            name,
+                            (artist?.thumbnail ?: opened.picture)?.toString()
+                        )
+                    }) else null,
                 )
             }
             items(songs.songs, key = { it.mediaId }) {
@@ -245,7 +250,7 @@ private fun OpenSubsonicArtistDetailPreview() = PreviewTheme {
         onRetry = {},
         onBack = {},
         onOpenAlbum = {},
-        onOpenSongs = {},
+        onOpenSongs = { _, _ -> },
         action = QueueAction.PLAY,
         onAction = {},
         onSongClick = {},
@@ -277,7 +282,7 @@ private fun OpenSubsonicArtistDetailLoadingPreview() = PreviewTheme {
         onRetry = {},
         onBack = {},
         onOpenAlbum = {},
-        onOpenSongs = {},
+        onOpenSongs = { _, _ -> },
         action = QueueAction.PLAY,
         onAction = {},
         onSongClick = {},

@@ -21,6 +21,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -58,6 +59,9 @@ class OpenSubsonicArtistSongsViewModel(
 
     /** The artist's name as their screen had it, `null` when they have none. */
     val name: String? = savedStateHandle[OpenSubsonicArtistSongs.NAME]
+
+    /** The artist's picture as their screen had it, `null` when they have none. */
+    val picture: Uri? = savedStateHandle.openedItem().picture
 
     private val _searching = MutableStateFlow(false)
 

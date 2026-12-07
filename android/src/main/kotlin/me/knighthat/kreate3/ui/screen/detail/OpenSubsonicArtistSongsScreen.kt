@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -58,9 +59,11 @@ import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SortSheet
 import me.knighthat.kreate3.ui.component.icon
 import me.knighthat.kreate3.ui.component.labelRes
+import me.knighthat.kreate3.ui.component.previewCover
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberQueueActions
 import me.knighthat.kreate3.ui.component.rememberSongTap
+import me.knighthat.kreate3.ui.component.thumbnailModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
@@ -82,6 +85,7 @@ fun OpenSubsonicArtistSongsScreen(
     val minChars by Preferences.FUZZY_SEARCH_MIN_CHARS.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val reversed by viewModel.reversed.collectAsStateWithLifecycle()
+    val pictureModels = remember { listOfNotNull(thumbnailModel(viewModel.picture, null)) }
     // What the list shows, the search's songs while it has one
     val songs: suspend () -> List<MediaItem> =
         { (viewModel.shown.value as? LiveState.Ready)?.value.orEmpty() }
@@ -89,6 +93,7 @@ fun OpenSubsonicArtistSongsScreen(
     viewModel.RefreshOnPull {
         OpenSubsonicArtistSongsContent(
             name = viewModel.name,
+            pictureModels = pictureModels,
             state = state,
             searching = searching,
             onToggleSearching = viewModel::toggleSearching,
@@ -112,6 +117,7 @@ fun OpenSubsonicArtistSongsScreen(
 }
 
 /**
+ * @param pictureModels the artist's picture, shown blurred behind the bar
  * @param searching whether the search bar shows under the queue's buttons, turned on from the
  * sheet; [query] is what it holds, [state] has the songs it finds
  * @param sort what [state]'s songs are sorted by, set from the sheet the order button opens on a
@@ -120,6 +126,7 @@ fun OpenSubsonicArtistSongsScreen(
 @Composable
 private fun OpenSubsonicArtistSongsContent(
     name: String?,
+    pictureModels: List<Any>,
     state: LiveState<List<MediaItem>>,
     searching: Boolean,
     onToggleSearching: () -> Unit,
@@ -153,6 +160,7 @@ private fun OpenSubsonicArtistSongsContent(
             onRetry = onRetry,
             modifier = modifier,
             contentPadding = contentPadding,
+            barPicture = pictureModels,
             actions = {
                 if (hasSongs)
                     ListOrderButton(reversed, onToggleOrder, onLongClick = { sorting = true })
@@ -221,6 +229,7 @@ private fun OpenSubsonicArtistSongsContent(
 private fun OpenSubsonicArtistSongsPreview() = PreviewTheme {
     OpenSubsonicArtistSongsContent(
         name = "Neon Coast",
+        pictureModels = listOf(previewCover()),
         state = LiveState.Ready(previewSongs(Origin.OPEN_SUBSONIC)),
         searching = true,
         onToggleSearching = {},

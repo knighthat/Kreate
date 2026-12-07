@@ -154,13 +154,13 @@ import org.jetbrains.compose.resources.stringResource
 private const val FRAMED_COVER_WIDTH = 0.62f
 
 /** The field behind the cover: a few pixels of it stretched, heavily blurred. */
-private val FIELD_BLUR = Blur(sampleSize = 16, radius = 48.dp)
+internal val FIELD_BLUR = Blur(sampleSize = 16, radius = 48.dp)
 
 /** Share of the header's height, from the top, before the field fades into the page. */
 private const val FIELD_FADE_START = 0.45f
 
 /** How much the scrim darkens the blurred cover behind the bar, so its title reads. */
-private const val BAR_SCRIM_ALPHA = 0.35f
+internal const val BAR_SCRIM_ALPHA = 0.35f
 
 /** How dark the top of the bar is while it is over the field. */
 private const val FRAMED_BAR_SHADE_ALPHA = 0.5f

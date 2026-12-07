@@ -457,15 +457,24 @@ data class OpenSubsonicArtist(
 
 /**
  * Every song of the OpenSubsonic artist [id] named [name], fetched when they open and never stored.
+ *
+ * @param picture the address of the artist's picture as their screen had it
  */
 @Serializable
-data class OpenSubsonicArtistSongs(val id: String, val name: String?) : Route {
+data class OpenSubsonicArtistSongs(
+    val id: String,
+    val name: String?,
+    val picture: String? = null,
+) : Route {
 
     override val arguments: Bundle
         get() = Bundle().apply {
             putString(LocalArtist.ID, id)
             putString(NAME, name)
+            putString(OPENED_PICTURE, picture)
         }
+
+    override val screen: Any get() = copy(picture = null)
 
     companion object {
         const val NAME = "artistName"
