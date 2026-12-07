@@ -33,6 +33,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,15 +48,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.BaselineShift
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.PagingData
@@ -304,8 +303,8 @@ private fun HistoryContent(
 }
 
 /**
- * How long ago [bucket] is, with how many plays and songs and for how long of [summary] in small raised text
- * after it, like an exponent, then the quick actions of the group.
+ * How long ago [bucket] is, with how many plays and songs, then for how long, of [summary] in a
+ * subtitle line of a `ListItem`, with the quick actions of the group as its trailing content.
  */
 @Composable
 private fun GroupHeader(
@@ -324,48 +323,55 @@ private fun GroupHeader(
         HistoryPeriod.YEARS -> resources.ago(R.plurals.year, bucket.count)
     }
     // Known once its query answers, the group's songs may not all be loaded
-    val played = summary?.let {
+    val counts = summary?.let {
         listOf(
             resources.getQuantityString(R.plurals.play, it.plays, it.plays),
             resources.getQuantityString(R.plurals.song, it.songs, it.songs),
-            timeSpent(it.timeSpent).asString(),
         ).joinToString(" · ")
     }
+    val duration = summary?.let { timeSpent(it.timeSpent).asString() }
     val summaryColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     // Rows scroll under it
     Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp, top = HEADER_TOP_PADDING),
+        ListItem(
+            supportingContent = if (counts != null && duration != null) {
+                {
+                    Column {
+                        Text(counts, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(duration, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            } else {
+                null
+            },
+            trailingContent = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PlayAllButton(
+                        { onQueue(QueueAction.PLAY) },
+                        loading = waiting == QueueAction.PLAY
+                    )
+                    PlayNextButton(
+                        { onQueue(QueueAction.PLAY_NEXT) },
+                        loading = waiting == QueueAction.PLAY_NEXT
+                    )
+                    AddToQueueButton(
+                        { onQueue(QueueAction.ENQUEUE) },
+                        loading = waiting == QueueAction.ENQUEUE
+                    )
+                }
+            },
+            colors = ListItemDefaults.colors(
+                containerColor = Color.Transparent,
+                supportingContentColor = summaryColor,
+            ),
+            modifier = Modifier.padding(top = HEADER_TOP_PADDING),
         ) {
             Text(
-                buildAnnotatedString {
-                    append(label)
-                    if (played != null) {
-                        append(' ')
-                        withStyle(
-                            SpanStyle(
-                                fontSize = 0.6.em,
-                                baselineShift = BaselineShift.Superscript,
-                                color = summaryColor,
-                            )
-                        ) { append(played) }
-                    }
-                },
+                label,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-            PlayAllButton({ onQueue(QueueAction.PLAY) }, loading = waiting == QueueAction.PLAY)
-            PlayNextButton(
-                { onQueue(QueueAction.PLAY_NEXT) },
-                loading = waiting == QueueAction.PLAY_NEXT
-            )
-            AddToQueueButton(
-                { onQueue(QueueAction.ENQUEUE) },
-                loading = waiting == QueueAction.ENQUEUE
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         HorizontalDivider(

@@ -111,7 +111,8 @@ ui/screen/
   two halves to dodge Vico's filled full ring). `HistoryScreen.kt` + `HistoryViewModel.kt`
   (paged `HistoryRepository.plays` over `HistoryBuckets.spans()` clipped to the range, large
   pages; every play is a `HistoryRow` with its time in `SongItem`'s `trailing`, the day too with
-  a range; `insertSeparators` adds `HistoryHeader`s, sticky, with a superscript songs · time
+  a range; `insertSeparators` adds `HistoryHeader`s, sticky, with a `ListItem` whose subtitle is two
+  lines: plays · songs, then time
   summary from `periodSummaries` and Play/Play next/Add to queue, none while a range is picked; tap
   plays from
   that play on in its group (`songsFrom`); menu adds Delete from history (that play); top bar:
