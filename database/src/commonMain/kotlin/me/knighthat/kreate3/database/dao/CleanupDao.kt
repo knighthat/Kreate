@@ -97,8 +97,9 @@ internal interface CleanupDao {
     suspend fun deleteUnusedUserArtists(): Int
 
     /**
-     * Plays of a user, song and time that is recorded more than once, but for the one listened
-     * the longest (the first of them on a tie).
+     * Plays recorded twice: of the same user and song, a play that starts before an earlier row
+     * (lower id) of them has ended (`created_at` + `time_spent`), as one can't be listened to
+     * twice at once. The earliest row stays.
      */
     @Query(
         """
@@ -107,9 +108,8 @@ internal interface CleanupDao {
             SELECT 1 FROM playback_history o
             WHERE o.user_id = playback_history.user_id
               AND o.song_id = playback_history.song_id
-              AND o.created_at = playback_history.created_at
-              AND (o.time_spent > playback_history.time_spent
-                  OR (o.time_spent = playback_history.time_spent AND o.id < playback_history.id))
+              AND o.id < playback_history.id
+              AND playback_history.created_at < o.created_at + o.time_spent * 1000
         )
         """
     )

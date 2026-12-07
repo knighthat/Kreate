@@ -38,6 +38,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -226,7 +227,7 @@ internal class CleanupRepositoryTest : DatabaseTest() {
     }
 
     @Test
-    fun duplicatePlaysGoButTheLongest() = runBlocking {
+    fun duplicatePlaysGoButTheFirst() = runBlocking {
         addSong("song")
         addSong("other")
         suspend fun play(song: String, seconds: Int, user: String = USER, at: Instant = EPOCH) =
@@ -238,18 +239,19 @@ internal class CleanupRepositoryTest : DatabaseTest() {
                     createdAt = at,
                 )
             )
-        play("song", 5)
-        val longest = play("song", 9)
-        play("song", 9)
-        val later = play("song", 5, at = EPOCH + 1.seconds)
-        val otherUser = play("song", 5, user = OTHER)
-        val otherSong = play("other", 5)
+        val first = play("song", 60)
+        play("song", 60, at = EPOCH + 30.milliseconds)
+        play("song", 60, at = EPOCH + 2.seconds)
+        play("song", 20, at = EPOCH + 30.seconds)
+        val replay = play("song", 60, at = EPOCH + 63.seconds)
+        val otherUser = play("song", 60, user = OTHER)
+        val otherSong = play("other", 60)
 
         val result = repository.cleanUp()
 
-        assertEquals(2, result.duplicatePlays)
+        assertEquals(3, result.duplicatePlays)
         assertEquals(
-            listOf(longest, later, otherUser, otherSong).map(Long::toString),
+            listOf(first, replay, otherUser, otherSong).map(Long::toString),
             ids("SELECT id FROM playback_history ORDER BY id"),
         )
     }
