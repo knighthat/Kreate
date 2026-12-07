@@ -38,14 +38,19 @@ import me.knighthat.kreate3.database.model.PlayPeriod
 import me.knighthat.kreate3.database.model.PlaybackHistory
 import me.knighthat.kreate3.database.model.SearchHistory
 import me.knighthat.kreate3.database.normalizeComposed
+import me.knighthat.kreate3.database.paging.KeysetPage
 import me.knighthat.kreate3.database.paging.LARGE_PAGE_SIZE
 import me.knighthat.kreate3.database.paging.SearchSort
 import me.knighthat.kreate3.database.paging.SortOrder
+import me.knighthat.kreate3.database.paging.keysetPagedFlow
 import me.knighthat.kreate3.database.paging.pagedFlow
 import me.knighthat.kreate3.database.paging.toOrderBy
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Clock
 import kotlin.time.Duration
+
+/** Where a play is in the history: the time it was played at, then its id. */
+private data class PlayKey(val playedAt: Long, val playId: Long)
 
 /**
  * Room backed implementation of [HistoryRepository].
@@ -110,20 +115,15 @@ internal class HistoryRepositoryImpl(
             flowOf(PagingData.empty())
         } else {
             scope.observe(PagingData.empty()) { userId ->
-                database.pagedFlow(
+                database.keysetPagedFlow(
                     PeriodPlayRow::toModel,
+                    { PlayKey(it.playedAt, it.playId) },
                     "playback_history",
                     "user_song_view",
                     pageSize = LARGE_PAGE_SIZE,
-                ) {
-                    playbackHistoryDao.pagedPeriodPlays(
-                        periodPlays(
-                            userId,
-                            periods,
-                            origins,
-                            excluded,
-                            newestFirst,
-                        )
+                ) { page ->
+                    playbackHistoryDao.listPeriodPlays(
+                        periodPlays(userId, periods, origins, excluded, newestFirst, page)
                     )
                 }
             }
@@ -218,8 +218,16 @@ internal class HistoryRepositoryImpl(
     private fun String.normalized(): String = normalizeComposed(trim())
 
     /**
-     * The plays in [periods] with their songs, newest period and play first unless
-     * [newestFirst]. Its `?1` is the user.
+     * The plays in [periods] with their songs, newest first unless [newestFirst]: a [page] of them
+     * (all of them for `null`) in the order they are read from the database, which is backwards
+     * for a page of the plays before its key. Its `?1` is the user.
+     *
+     * The periods are ordered by time, so the plays are too, and the time index (`user_id`,
+     * `created_at`) gives them in order with no sort: a page reads the plays after its key and
+     * stops at its limit, wherever it is in the history. Only the plays of a page get their
+     * song's details, `user_song_view` works out artists for every row it gives, and their period,
+     * which is looked up after the limit. `LIMIT -1` keeps SQLite from merging the plays into the
+     * outer query, and `CROSS JOIN` keeps them its outer loop.
      */
     private fun periodPlays(
         userId: String,
@@ -227,14 +235,42 @@ internal class HistoryRepositoryImpl(
         origins: Set<Origin>,
         excluded: Set<Origin>,
         newestFirst: Boolean,
+        page: KeysetPage<PlayKey>? = null,
     ): RoomRawQuery {
-        val direction = if (newestFirst) "DESC" else "ASC"
+        // Newest first reads the history backwards, a page of the plays before a key the other way
+        val descending = newestFirst != (page?.backwards ?: false)
+        val direction = if (descending) "DESC" else "ASC"
+        val after = page?.key?.let {
+            val comparison = (if (descending) "<" else ">") + (if (page.inclusive) "=" else "")
+            "AND (h.created_at, h.id) $comparison (${it.playedAt}, ${it.playId})"
+        }.orEmpty()
+        val origin = originFilter(origins, excluded).replace("AND origin", "AND v.origin")
+        val spans = spansOf(periods)
+        // Bounds the index range, the periods are contiguous or the check below drops the gaps
+        val from = periods.minOf { it.start.toEpochMilliseconds() }
+        val until = periods.maxOf { it.end.toEpochMilliseconds() }
+
         return RoomRawQuery(
             sql = """
-                SELECT v.*, p.period AS period, h.id AS play_id, h.created_at AS played_at
-                ${playsIn(periods, origins, excluded)}
-                ORDER BY p.period ${if (newestFirst) "ASC" else "DESC"},
-                h.created_at $direction, h.id $direction
+                SELECT v.*, p.period AS period, k.play_id AS play_id, k.played_at AS played_at
+                FROM (
+                    SELECT h.id AS play_id, h.created_at AS played_at, h.song_id AS song_id
+                    FROM playback_history h
+                    WHERE h.user_id = ?1 AND h.created_at >= $from AND h.created_at < $until $after
+                    AND EXISTS (
+                        SELECT 1 FROM ($spans) p
+                        WHERE h.created_at >= p.start AND h.created_at < p.stop
+                    )
+                    AND EXISTS (
+                        SELECT 1 FROM user_song_view v
+                        WHERE v.user_id = h.user_id AND v.song_id = h.song_id $NOT_DISLIKED $origin
+                    )
+                    ORDER BY h.created_at $direction, h.id $direction
+                    LIMIT ${page?.limit ?: -1}
+                ) k
+                CROSS JOIN ($spans) p ON k.played_at >= p.start AND k.played_at < p.stop
+                CROSS JOIN user_song_view v ON v.user_id = ?1 AND v.song_id = k.song_id
+                ORDER BY k.played_at $direction, k.play_id $direction
             """.trimIndent(),
             onBindStatement = { it.bindText(1, userId) },
         )
@@ -248,29 +284,35 @@ internal class HistoryRepositoryImpl(
         /** Ids bound in one statement at most, under SQLite's limit of variables. */
         const val MAX_IDS = 500
 
+        /** The rows `period`, `start` and `stop` of [periods], numbers written into the query. */
+        fun spansOf(periods: List<PlayPeriod>): String =
+            periods.withIndex().joinToString(" UNION ALL ") { (index, period) ->
+                """
+                    SELECT $index AS period, ${period.start.toEpochMilliseconds()} AS start,
+                    ${period.end.toEpochMilliseconds()} AS stop
+                """.trimIndent()
+            }
+
         /**
          * `FROM` the plays of the user `?1` in [periods] (aliased `p`, with `period`, `start`,
          * `stop`) of songs from [origins] and not from [excluded] that the library keeps and aren't
-         * disliked, aliased `h`. The periods are numbers written into the query, never the user's
-         * input.
+         * disliked, aliased `h`. The songs are only checked, never read, so the query can't use
+         * their columns. The periods are numbers written into the query, never the user's input.
          */
         fun playsIn(
             periods: List<PlayPeriod>,
             origins: Set<Origin>,
             excluded: Set<Origin>,
         ): String {
-            val spans = periods.withIndex().joinToString(" UNION ALL ") { (index, period) ->
-                """
-                    SELECT $index AS period, ${period.start.toEpochMilliseconds()} AS start,
-                    ${period.end.toEpochMilliseconds()} AS stop
-                """.trimIndent()
-            }
+            val spans = spansOf(periods)
             val origin = originFilter(origins, excluded).replace("AND origin", "AND v.origin")
             return """
                 FROM playback_history h
                 JOIN ($spans) p ON h.created_at >= p.start AND h.created_at < p.stop
-                JOIN user_song_view v ON v.user_id = h.user_id AND v.song_id = h.song_id
-                WHERE h.user_id = ?1 $NOT_DISLIKED $origin
+                WHERE h.user_id = ?1 AND EXISTS (
+                    SELECT 1 FROM user_song_view v
+                    WHERE v.user_id = h.user_id AND v.song_id = h.song_id $NOT_DISLIKED $origin
+                )
             """.trimIndent()
         }
     }

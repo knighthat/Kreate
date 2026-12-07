@@ -48,6 +48,7 @@
     <string name="section_header_changelog_fixed">Fixed</string>
     <string name="section_header_today">Today</string>
     <string name="section_header_yesterday">Yesterday</string>
+    <string name="section_header_this_week">This week</string>
     <!-- %1$s is the name of a music source, e.g. YouTube Music, or of the user's OpenSubsonic server as the server calls itself (proper noun, don't decline it). Hint inside the search field; "Search" is a verb (imperative) -->
     <string name="screen_search_hint_source">Search %1$s</string>
     <!-- %1$s is the name of this app, Kreate. An example of what to say to a voice assistant, e.g. "Play ... on Kreate"; "Play" is a verb (imperative), "..." stands for a song, album or artist name the user says -->

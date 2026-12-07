@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.database.repository
 
+import androidx.paging.testing.asSnapshot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.database.DatabaseTest
@@ -334,5 +335,41 @@ internal class HistoryRepositoryTest : DatabaseTest() {
         assertEquals(0, repository.recentPlays(10).first().size)
         repository.restorePlays(all)
         assertEquals(before, repository.recentPlays(10).first())
+    }
+
+    /** Records [count] plays of [songId] a second apart from second 1 on. */
+    private suspend fun playsEverySecond(songId: String, count: Int) =
+        repeat(count) { playAt(songId, it + 1L) }
+
+    @Test
+    fun playsPageThroughTheWholeHistoryInOrder() = runBlocking {
+        librarySong("s1")
+        playsEverySecond("s1", 1_000)
+        val periods = listOf(period(0, 2_000))
+
+        val newest = repository.plays(periods, emptySet(), true)
+            .asSnapshot { scrollTo(999) }
+            .map { it.playedAt.toEpochMilliseconds() / 1_000 }
+        assertEquals((1_000L downTo 1L).toList(), newest)
+
+        val oldest = repository.plays(periods, emptySet(), false)
+            .asSnapshot { scrollTo(999) }
+            .map { it.playedAt.toEpochMilliseconds() / 1_000 }
+        assertEquals((1L..1_000L).toList(), oldest)
+    }
+
+    @Test
+    fun playsBetweenPeriodsAreLeftOut() = runBlocking {
+        librarySong("s1")
+        // 300 plays in the gap would fill a page, the periods hold only the ones around it
+        playsEverySecond("s1", 5)
+        repeat(300) { playAt("s1", 100L + it) }
+        playAt("s1", 1_000)
+        val periods = listOf(period(900, 1_100), period(0, 5))
+
+        assertEquals(
+            listOf("0:s1", "1:s1", "1:s1", "1:s1", "1:s1"),
+            played(periods)
+        )
     }
 }

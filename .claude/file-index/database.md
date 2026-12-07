@@ -72,7 +72,10 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
 - paging/ — `Paging.kt` (`RoomDatabase.pagedFlow(transform, tables…, pageSize)`, `LARGE_PAGE_SIZE`
   for bigger pages: also invalidates its sources
   on every change of the tables, because Room's paging source ignores changes made while its first
-  page loads — the Songs tab missed the startup scan; PagingConfig), `Sorting.kt` (`SortOrder`,
+  page loads — the Songs tab missed the startup scan; PagingConfig; `keysetPagedFlow` +
+  `KeysetPagingSource`
+  for lists ordered by a key, a page is the rows after one: History's plays, no count or OFFSET),
+  `Sorting.kt` (`SortOrder`,
   `*Sort` enums, `toOrderBy`).
 - repository/ — public interface + internal `*Impl` pairs: `Song`, `Album`, `Artist`, `Playlist`,
   `History`, `Statistics` (summary, top songs/albums/artists, time by origin, a song's plays,

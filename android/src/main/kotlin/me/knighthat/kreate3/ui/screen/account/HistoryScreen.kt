@@ -22,14 +22,19 @@ import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -60,6 +65,8 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,11 +82,14 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.ui.component.AddToQueueButton
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
+import me.knighthat.kreate3.ui.component.ItemRowPlaceholder
 import me.knighthat.kreate3.ui.component.LabeledIconButton
+import me.knighthat.kreate3.ui.component.LoadingBlock
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PlayAllButton
 import me.knighthat.kreate3.ui.component.PlayNextButton
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.QueueActionButton
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SongMenuAction
@@ -95,6 +105,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import java.util.TimeZone
+import kotlin.random.Random
+import kotlin.random.nextInt
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -206,6 +218,9 @@ private fun HistoryContent(
     val resources = LocalResources.current
     val filtered = range != null || !selected.isEmpty
     val empty = entries.loadState.refresh is LoadState.NotLoading && entries.itemCount == 0
+    // Nothing to show until the first page is in
+    val loadingFirstPage = entries.loadState.refresh is LoadState.Loading && entries.itemCount == 0
+    val placeholders = rememberPlaceholderGroups()
     val listState = rememberLazyListState()
 
     // Another order or filter starts at the top, coming back to the page keeps the place
@@ -247,6 +262,9 @@ private fun HistoryContent(
             ) {
                 if (paused)
                     item(key = "paused") { PausedBanner(onResume) }
+
+                if (loadingFirstPage)
+                    placeholderGroups(placeholders)
 
                 if (empty)
                     item(key = "empty") {
@@ -330,40 +348,55 @@ private fun GroupHeader(
         ).joinToString(" · ")
     }
     val duration = summary?.let { timeSpent(it.timeSpent).asString() }
-    val summaryColor = MaterialTheme.colorScheme.onSurfaceVariant
 
+    GroupHeaderShell(
+        label = label,
+        supporting = if (counts != null && duration != null) {
+            {
+                Column {
+                    Text(counts, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(duration, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        } else {
+            null
+        },
+    ) {
+        PlayAllButton(
+            { onQueue(QueueAction.PLAY) },
+            loading = waiting == QueueAction.PLAY
+        )
+        PlayNextButton(
+            { onQueue(QueueAction.PLAY_NEXT) },
+            loading = waiting == QueueAction.PLAY_NEXT
+        )
+        AddToQueueButton(
+            { onQueue(QueueAction.ENQUEUE) },
+            loading = waiting == QueueAction.ENQUEUE
+        )
+    }
+}
+
+/**
+ * The look of a group's header: [label], an optional [supporting] subtitle and [actions] after
+ * them, over the background the rows scroll under, with a hairline below.
+ */
+@Composable
+private fun GroupHeaderShell(
+    label: String,
+    supporting: (@Composable () -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
     // Rows scroll under it
     Column(Modifier.background(MaterialTheme.colorScheme.background)) {
         ListItem(
-            supportingContent = if (counts != null && duration != null) {
-                {
-                    Column {
-                        Text(counts, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(duration, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            } else {
-                null
-            },
+            supportingContent = supporting,
             trailingContent = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PlayAllButton(
-                        { onQueue(QueueAction.PLAY) },
-                        loading = waiting == QueueAction.PLAY
-                    )
-                    PlayNextButton(
-                        { onQueue(QueueAction.PLAY_NEXT) },
-                        loading = waiting == QueueAction.PLAY_NEXT
-                    )
-                    AddToQueueButton(
-                        { onQueue(QueueAction.ENQUEUE) },
-                        loading = waiting == QueueAction.ENQUEUE
-                    )
-                }
+                Row(verticalAlignment = Alignment.CenterVertically, content = actions)
             },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent,
-                supportingContentColor = summaryColor,
+                supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
             modifier = Modifier.padding(top = HEADER_TOP_PADDING),
         ) {
@@ -381,6 +414,63 @@ private fun GroupHeader(
         )
     }
 }
+
+/**
+ * Stands in for a group's header while the first page loads: its [label], bars where the
+ * subtitle goes and the quick actions, off.
+ */
+@Composable
+private fun GroupHeaderPlaceholder(label: String) =
+    GroupHeaderShell(
+        label = label,
+        supporting = {
+            Column(
+                // Two lines of the subtitle's height, so the real one doesn't move the rows
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 7.dp),
+            ) {
+                LoadingBlock(Modifier.size(width = 112.dp, height = 12.dp))
+                LoadingBlock(Modifier.size(width = 72.dp, height = 12.dp))
+            }
+        },
+    ) {
+        QueueActionButton(QueueAction.PLAY, {}, enabled = false)
+        QueueActionButton(QueueAction.PLAY_NEXT, {}, enabled = false)
+        QueueActionButton(QueueAction.ENQUEUE, {}, enabled = false)
+    }
+
+/** A group of [PlaceholderGroup.rows] song placeholders under a header reading [label]. */
+private data class PlaceholderGroup(val label: String, val rows: Int)
+
+/**
+ * The groups that stand in for the list while its first page loads: today, yesterday, this week
+ * and a week ago, each with 3 to 10 rows picked at random once.
+ */
+@Composable
+private fun rememberPlaceholderGroups(): List<PlaceholderGroup> {
+    val resources = LocalResources.current
+    return remember(resources) {
+        listOf(
+            resources.getString(R.string.section_header_today),
+            resources.getString(R.string.section_header_yesterday),
+            resources.getString(R.string.section_header_this_week),
+            resources.ago(R.plurals.week, 1),
+        ).map { PlaceholderGroup(it, Random.nextInt(PLACEHOLDER_ROWS)) }
+    }
+}
+
+/** Rows a placeholder group has, 3 to 10. */
+private val PLACEHOLDER_ROWS = 3..10
+
+private fun LazyListScope.placeholderGroups(groups: List<PlaceholderGroup>) =
+    groups.forEachIndexed { group, (label, rows) ->
+        item(key = "placeholder:header:$group") {
+            Box(Modifier.animateItem()) { GroupHeaderPlaceholder(label) }
+        }
+        items(rows, key = { "placeholder:row:$group:$it" }) {
+            ItemRowPlaceholder(Modifier.animateItem())
+        }
+    }
 
 /** Room above a [GroupHeader], setting a group apart from the rows of the one before. */
 private val HEADER_TOP_PADDING = 16.dp
@@ -507,6 +597,31 @@ private fun HistoryPreview() = PreviewTheme {
         range = null,
         newestFirst = true,
         paused = true,
+        onBack = {},
+        onToggleOrigin = {},
+        onPickRange = {},
+        onToggleOrder = {},
+        onResume = {},
+        onPlay = {},
+        waiting = null,
+        onQueue = { _, _ -> },
+        onDelete = {},
+    )
+}
+
+@ScreenPreviews
+@Composable
+private fun HistoryLoadingPreview() = PreviewTheme {
+    HistoryContent(
+        // Never answers, so the first page is still loading
+        entries = flow<PagingData<HistoryEntry>> { awaitCancellation() }
+            .collectAsLazyPagingItems(),
+        summaries = emptyMap(),
+        choices = listOf(Origin.LOCAL, Origin.YOUTUBE),
+        selected = OriginChoice(),
+        range = null,
+        newestFirst = true,
+        paused = false,
         onBack = {},
         onToggleOrigin = {},
         onPickRange = {},

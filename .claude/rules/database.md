@@ -40,3 +40,7 @@ paths:
   query reads, including tables used only in a filter or `ORDER BY` subquery. A view covers only
   its own tables: `user_song_view` doesn't read `song_playlist_map`, so a playlist's song list
   watching the view alone missed songs added, moved or removed.
+- A list ordered by a time and an id (History's plays) pages by key, `keysetPagedFlow`, not by
+  offset: Room's source counts the whole query on the first load and walks past every row before a
+  later page. Its order must follow the key (History's periods are time-ordered, so its plays are
+  too); sorting by anything else needs `pagedFlow` and a sort first.

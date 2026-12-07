@@ -115,7 +115,9 @@ ui/screen/
   lines: plays · songs, then time
   summary from `periodSummaries` and Play/Play next/Add to queue, none while a range is picked; tap
   plays from
-  that play on in its group (`songsFrom`); menu adds Delete from history (that play); top bar:
+  that play on in its group (`songsFrom`); while the first page loads, placeholder groups (Today,
+  Yesterday, This week, 1 week ago, 3–10 `ItemRowPlaceholder`s each, header buttons off); menu adds
+  Delete from history (that play); top bar:
   newest/oldest toggle and Config, which opens `HistorySheet` (a `ModalBottomSheet`: Play,
   Add next, Add last, Shuffle as a row of `LabeledIconButton`s (labels hidden
   while Icon only), origin chips and date presets with an inline
