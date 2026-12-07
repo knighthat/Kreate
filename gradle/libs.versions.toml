@@ -35,7 +35,7 @@ okio = "3.18.2"
 uri-kmp = "0.0.21"
 ktor = "3.6.2"
 # A JitPack tag, bumped by hand
-innertubex = "0.13.1"
+innertubex = "0.13.2"
 media3 = "1.11.1"
 navigation3 = "1.2.2"
 robolectric = "4.18.1"
