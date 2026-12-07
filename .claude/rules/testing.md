@@ -26,8 +26,9 @@ paths:
   name with empty credentials is fine. Say what stays untested instead. Older tests with fake
   credentials (`OpenSubsonicProviderTest`, `PreferencesBackupTest`) predate this; leave them unless
   asked.
-- Never run `connectedGithubDebugAndroidTest` against a device with real data: it
-  uninstalls the app and wipes its sign-ins. Use `am instrument` (`.claude/docs/emulator.md`).
+- Never run `connectedGithubDebugAndroidTest` (nor `generateBaselineProfile`) against a device with
+  real data: it uninstalls the app and wipes its sign-ins. Use `am instrument`
+  (`.claude/docs/emulator.md`).
 - A fresh git worktree has no `local.properties`: copy it from the main checkout or Gradle fails
   with "SDK location not found".
 

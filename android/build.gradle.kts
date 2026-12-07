@@ -40,6 +40,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.aboutlibraries.android)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -267,6 +268,13 @@ androidComponents {
     }
 }
 
+// The profile is made by :android:baselineProfile on a device and kept in src/main/generated/baselineProfiles
+// (one for every platform). A release build never makes it, that would need a device
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    mergeIntoMain = true
+}
+
 aboutLibraries {
     // Fixes for libraries whose POM lacks details, InnerTubeX's (JitPack) names no SPDX license,
     // and entries for code no POM names, like the TagLib built into its Android wrapper
@@ -303,6 +311,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.work.runtime)
+    // Installs the baseline profile at the first launch, and on Android before 9 too
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     // The proxy of the YouTube sign in page
     implementation(libs.androidx.webkit)
@@ -352,6 +362,9 @@ dependencies {
     // Tooling
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // The profile's recorded journey
+    baselineProfile(projects.android.baselineProfile)
 
     // Testing
     testImplementation(libs.junit)

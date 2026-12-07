@@ -9,6 +9,8 @@ paths:
   - "android/src/nonfree/**"
   - "android/src/updater/**"
   - "api/**"
+  - "android/baselineProfile/**"
+  - "tv/baselineProfile/**"
   - ".gitlab/ci/release.yml"
 ---
 
@@ -52,6 +54,11 @@ How ListenBrainz and an OpenSubsonic server's `scrobble` behave (errors, limits)
   `androidMain` also has the WebView and `Context`. Tests are JVM tests in
   `src/androidHostTest/` (see `testing.md`). `:api` has no `BuildConfig`: its build file writes
   `BuildConfig.kt` with the two addresses.
+- `:android:baselineProfile` and `:tv:baselineProfile` (`com.android.test`, inside the module they
+  target, not Kotlin Multiplatform) record the baseline profiles kept in
+  `android/src/main/generated/baselineProfiles/`
+  and `tv/src/main/generated/baselineProfiles/`; how to make them again, and why never through
+  Gradle on a device with data: `.claude/docs/baseline-profile.md`.
 - App-side modules: `:android` is the phone app (`me.knighthat.kreate3`, the old `:app`); `:tv`
   (Android TV app `me.knighthat.kreate3.tv`, name KreateTV, its own listing and data) has its
   own `KreateApplication` (its own Koin list: no `providerModule` or downloads) and

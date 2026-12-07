@@ -10,6 +10,7 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/android" />
+            <option value="$PROJECT_DIR$/android/baselineProfile" />
             <option value="$PROJECT_DIR$/api" />
             <option value="$PROJECT_DIR$/composeApp" />
             <option value="$PROJECT_DIR$/database" />
@@ -22,6 +23,7 @@
             <option value="$PROJECT_DIR$/provider" />
             <option value="$PROJECT_DIR$/shazam" />
             <option value="$PROJECT_DIR$/tv" />
+            <option value="$PROJECT_DIR$/tv/baselineProfile" />
           </set>
         </option>
       </GradleProjectSettings>

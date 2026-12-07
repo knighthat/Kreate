@@ -28,6 +28,8 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.aboutlibraries.android) apply false
+    alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.androidx.baselineprofile) apply false
 }
 // Calling a deprecated function fails the build instead of warning. A call that can't avoid one
 // (e.g. an old API kept for older Android versions) is marked @Suppress("DEPRECATION")

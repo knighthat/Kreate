@@ -52,8 +52,10 @@ dependencyResolutionManagement {
 rootProject.name = "Kreate"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":android")
+include(":android:baselineProfile")
 include(":composeApp")
 include(":tv")
+include(":tv:baselineProfile")
 include(":desktop")
 include(":database")
 include(":preferences")

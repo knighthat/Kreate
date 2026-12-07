@@ -34,6 +34,7 @@ val baseVersionCode = libs.versions.versionCode.get().toInt() * 10
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -106,6 +107,13 @@ android {
     }
 }
 
+// The profile is made by :tv:baselineProfile on a device and kept in
+// src/main/generated/baselineProfiles. A release build never makes it, that would need a device
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    mergeIntoMain = true
+}
+
 // composeApp brings it for Studio's previews, no release build may ship it
 configurations.configureEach {
     if (name.endsWith("ReleaseRuntimeClasspath"))
@@ -114,6 +122,10 @@ configurations.configureEach {
 
 dependencies {
     implementation(projects.composeApp)
+    // Installs the baseline profile at the first launch
+    implementation(libs.androidx.profileinstaller)
+    // The profile's recorded journey
+    baselineProfile(projects.tv.baselineProfile)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
