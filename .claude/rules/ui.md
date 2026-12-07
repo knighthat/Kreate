@@ -1,6 +1,7 @@
 ---
 paths:
   - "android/src/main/kotlin/**/ui/**"
+  - "composeApp/src/*/kotlin/**/ui/screen/**"
 ---
 
 # UI conventions

@@ -4,6 +4,9 @@ paths:
   - "android/src/main/kotlin/**/notification/**"
   - "android/src/main/kotlin/**/ui/screen/player/**"
   - "android/src/main/res/layout/**"
+  - "composeApp/src/*/kotlin/**/playback/**"
+  - "composeApp/src/*/kotlin/**/notification/**"
+  - "composeApp/src/*/kotlin/**/ui/screen/player/**"
 ---
 
 # Playback and notifications

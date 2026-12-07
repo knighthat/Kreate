@@ -26,7 +26,7 @@ atomicfu lock).
   (`secret(name, device = true)`: `PATREON_TOKEN`, `PATREON_REFRESH`, `PATREON_PROFILE`) are in
   `noBackupFilesDir/device_secrets.preferences_pb`, the same for every profile, kept through resets
   and profile deletion.
-- `android/res/xml/backup_rules.xml` (API ≤30) + `data_extraction_rules.xml` (API 31+) —
+- `android/src/main/res/xml/backup_rules.xml` (API ≤30) + `data_extraction_rules.xml` (API 31+) —
   backup/transfer
   exclusions (`.claude/rules/storage.md`).
 - `preferences/PreferencesBackup.kt` — preference files for a backup (global + profiles/<id>
@@ -53,4 +53,5 @@ atomicfu lock).
   (PLAY/SHUFFLE/ENQUEUE/PLAY_NEXT, quick actions of lists and the album/artist page button),
   `LogLevel` (VERBOSE/DEBUG/INFO/WARNING/ERROR), `AutoUpdateMode` (OFF/AUTOMATIC/ASK),
   `UpdateChannel`
-  (STABLE/BETA/ALPHA, patreon's releases) enums.
+  (STABLE/BETA/ALPHA, patreon's releases), `PlaylistButton` (what the two buttons under a
+  playlist's header do) enums.

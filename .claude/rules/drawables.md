@@ -1,6 +1,9 @@
 ---
 paths:
   - "android/src/main/res/drawable*/**"
+  - "tv/src/main/res/drawable*/**"
+  - "composeApp/src/androidMain/res/drawable*/**"
+  - "composeApp/src/commonMain/composeResources/drawable/**"
 ---
 
 # Drawables

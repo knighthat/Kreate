@@ -2,8 +2,9 @@
 paths:
   - "database/**"
   - "provider/**"
-  - "android/src/main/kotlin/**/source/**"
   - "android/src/main/kotlin/**/playback/**"
+  - "composeApp/src/*/kotlin/**/source/**"
+  - "composeApp/src/*/kotlin/**/playback/**"
 ---
 
 # Data model

@@ -1,10 +1,13 @@
 ---
 paths:
   - "provider/**"
-  - "android/src/main/kotlin/**/source/**"
   - "android/src/main/kotlin/**/playback/**"
   - "android/src/main/kotlin/**/ui/screen/settings/network/**"
   - "android/src/main/kotlin/**/ui/screen/detail/**"
+  - "composeApp/src/*/kotlin/**/source/**"
+  - "composeApp/src/*/kotlin/**/playback/**"
+  - "composeApp/src/*/kotlin/**/ui/screen/settings/network/**"
+  - "composeApp/src/*/kotlin/**/ui/screen/detail/**"
 ---
 
 # External sources (YouTube, OpenSubsonic)
@@ -37,7 +40,7 @@ mean not known yet, which is neither signed in nor out.
 
 The app proxy (`NETWORK_PROXY_*`, Network page) covers every request; a source whose own proxy is
 on uses that instead. A proxy that's on but has no host or port blocks the requests it covers, it
-never falls through. A new source reads its proxy through `sourceProxy()` (`Proxies.kt`); the
+never falls through. A new source reads its proxy through `sourceProxy()` (`SourceProxy.kt`); the
 shared Ktor client gets `networkProxy()` for free. Library pitfalls: `.claude/docs/proxies.md`.
 
 ## Settings pages

@@ -188,7 +188,8 @@ ui/screen/
   name and description fade out, ALBUM slides down over the name and stays beside the small cover,
   the bar (transparent over the shade) fades in the name
   with the badges under it; it grows back once the list is at its top. The cover grows from the
-  album card (`sharedPicture`, same shape) with the card's cover standing in, the rest fades in
+  album card (`rememberSharedPicture`, same shape) with the card's cover standing in, the rest fades
+  in
   after it (`rememberContentsAfterPicture`). The bar has a `QueueActionButton` before ⋮, its action
   `Preferences.ALBUM_PAGE_ACTION` (read by the album screens, off without songs). `AlbumMenu`:
   Play / Bookmark / Share buttons, Shuffle /
@@ -254,7 +255,8 @@ ui/screen/
   the artist screens, off without songs). `ArtistMenu`: `ConfigSheet` with Play / Follow / Share
   buttons, Shuffle / Play
   next / Add to queue / Details / Statistics rows; used by all three artist screens; the header
-  grows from the card (`sharedPicture`) with the card's picture standing in while the large one
+  grows from the card (`rememberSharedPicture`) with the card's picture standing in while the large
+  one
   loads),
   `SidePanes.kt` (pages 600dp wide and wider than tall, `isSideBySide`: the album, artist and
   playlist scaffolds put their header in a pane at the start, 40% of the width, at least 280dp,
@@ -272,7 +274,9 @@ ui/screen/
   card an artist or album was opened from, shown until the page has its own; optional `subtitle`
   under the title; `contentPadding` added
   to the bar's; lists take its padding as content
-  padding), `DetailHeader.kt` (`DetailHeader`, unused since the redesigns; `DetailDescription`;
+  padding), `EasedFade.kt` (`drawEasedFade`, `fadeCurve`/`softFadeCurve`: curved fades drawn in
+  two-stop pieces), `DetailHeader.kt` (`DetailHeader`, unused since the redesigns;
+  `DetailDescription`;
   `AlbumTrack` (track number in
   the cover's place, a download button there while `downloadButtons`), `DiscHeader`,
   `Resources.albumSummary`, `Resources.songCount`,
@@ -401,7 +405,7 @@ ui/screen/
   saved on release,
   optional
   summary, dimmed
-  while disabled), `prettyName`), `StreamQualitySettings.kt` (
+  while disabled)), `StreamQualitySettings.kt` (
   Wi-Fi + mobile quality sliders), `LibrarySyncSettings.kt` (per-section sync/show switches of a
   source); both, like `ProxySettings`, also have a stateless overload taking values that previews
   call. `ProxySettings.kt` (switch + a Server row opening `ProxyEditorScreen.kt`: HTTP/SOCKS5

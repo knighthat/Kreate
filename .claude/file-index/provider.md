@@ -37,9 +37,10 @@ package:
 - opensubsonic/ — `OpenSubsonicProvider.kt` (API client: ping, auth check, library, details, shares,
   cover URLs, `stream(id, quality)` via transcode decision or maxBitRate, `extensions()`; gated by
   `OPEN_SUBSONIC_ENABLED` — `.claude/rules/sources.md`), `OpenSubsonicLibrary.kt` (starred-song
-  sync both ways: pulls stars, `react` stars/unstars a song liked/unliked in the app,
-  `openSubsonicSyncSetting`), `OpenSubsonicSettings.kt`, `OpenSubsonicClients.kt` (dedicated
-  OkHttp client), `OpenSubsonicMappers.kt` (JSON → models, `toSongFormat` = `raw`,
+  sync both ways: pulls stars, `react` stars/unstars a song liked/unliked in the app),
+  `OpenSubsonicSettings.kt`, `OpenSubsonicClients.kt` (dedicated OkHttp client),
+  `ServerPlaylist.kt` (a server playlist with its songs and whether it's editable),
+  `OpenSubsonicMappers.kt` (JSON → models, `toSongFormat` = `raw`,
   `toTranscodedFormat`), `ServerStream.kt` (`ServerStream`, `RAW_FORMAT`, Content-Type → format
   tag), `SelfSignedTrustManager.kt` (cert pinning), `ServerCheck.kt`
   (`ServerInfo.name`),

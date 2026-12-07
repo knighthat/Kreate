@@ -15,7 +15,7 @@ paths:
 - A version bump also decides whether older backups restore, see `backup.md`.
 - Room's identity hash ignores column order and doesn't rewrite the current `N.json` while the
   hash matches: after reordering entity fields, delete that `N.json` and run
-  `./gradlew :database:kspDebugKotlin --rerun-tasks :database:copyRoomSchemas` (no version bump
+  `./gradlew :database:kspAndroidMain --rerun-tasks :database:copyRoomSchemas` (no version bump
   or data clear needed).
 - Keep `BundledSQLiteDriver` (~1.2 MB per ABI): queries use `NULLS LAST`, aggregate
   `FILTER (WHERE …)` and `json_group_array`, which the framework SQLite only has from API 31

@@ -7,7 +7,7 @@ a source's own proxy overrides it; an incomplete one, `SourceProxy.Incomplete`, 
 them:
 
 - With every proxy off, requests use the device's Wi-Fi proxy (the system `ProxySelector`).
-- The fallback lives in `sourceProxy()` (`provider/.../Proxies.kt`). The shared Ktor client is a
+- The fallback lives in `sourceProxy()` (`provider/.../SourceProxy.kt`). The shared Ktor client is a
   singleton and follows the proxy per request (the `proxy(source) { … }` overload with a
   `ProxySelector`); source clients are rebuilt per proxy.
 - Not yet tried on a device. Test it against a real proxy by making credentials wrong (requests must

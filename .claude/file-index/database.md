@@ -6,8 +6,10 @@ tree on
 `.claude/file-index.md`.
 
 Kotlin Multiplatform (`androidMain`, `jvmMain`, commonMain): `DatabasePlatform.kt` (the file and how
-Room builds it; `DatabasePlatform(context)` in `androidMain/`, `DatabasePlatform(file)` in
-`jvmMain/`), `Normalizing.kt` (`normalizeComposed`, expect/actual), `Compression.kt`
+Room builds it; `DatabasePlatform(context)` in `androidMain/`'s
+`AndroidDatabasePlatform.kt`, `DatabasePlatform(file)` in `jvmMain/`'s
+`DesktopDatabasePlatform.kt`), `Normalizing.kt` (`normalizeComposed`, expect/actual),
+`Compression.kt`
 (`deflate`/`inflate`, zlib stream, expect/actual), `AppDatabase.kt` has the
 `AppDatabaseConstructor` Room fills in per target.
 
@@ -51,6 +53,9 @@ Room schema: `database/schemas/me.knighthat.kreate3.database.AppDatabase/<versio
   own: deletes unused rows of every user, duplicate plays and album artists repeating the title for
   `CleanupRepository` (`EmptyPlaylistRow`).
 - model/ — public models mirroring entities/views (`Origin`/`LyricsSync` now come from `:model`);
+  `UserSongView.kt`/`UserAlbumView.kt`/`UserArtistView.kt` (library items as the active user sees
+  them), `DislikedSong.kt`/`DownloadedSong.kt` (a song and since when), `QueuedSongDetails.kt` (a
+  saved-queue song with the user's values where set);
   `ReleaseType.kt` (album/EP/single, read from the source, never stored); `SongClip.kt` (the part of
   a song the user has it play, `user_song.clip_start_ms`/`clip_end_ms`,
   `UserSongRepository.clips`); `Requirement.kt` (what a

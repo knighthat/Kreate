@@ -81,3 +81,15 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 - app: logging/ `RedactionTest`, `FileLogWriterTest` (level wait, rollover, keep, zip, tail, session
   filter, recent activity).
 - Gotchas: `.claude/rules/testing.md`.
+- more `:composeApp` tests: backup/`LegacyBackupTest` (reading the old app's archive),
+  download/`LegacyDownloadsTest`, export/ `AudioContainerTest`, `FileTagsTest`, `SongTagsTest`,
+  font/`FontFilesTest`, playback/ `DefaultModesTest`, `PersistentQueueTest`,
+  `QueueContinuationTest`, `SleepTimerTest`, `SongFormatRecorderTest`, `SongLoadControlTest`,
+  source/opensubsonic/`OpenSubsonicLyricsSourceTest`, ui/component/`PlaylistSongOrderTest`,
+  ui/screen/detail/ `EditItemStateTest`, `YouTubePlaylistMovesTest`,
+  ui/screen/home/`LibraryOrderTest`.
+- more database tests: legacy/`LegacyImportTest`, paging/`KeysetPagingSourceTest`.
+- more preferences tests: `GlobalPreferenceStorageTest`.
+- provider: `ProxiesTest`, `TestLocales.kt` (a `Locale` as a `DeviceLocale`),
+  opensubsonic/`ServerInfoTest`, youtube/ `PoTokenPageTest`, `YouTubeClientsTest`,
+  `YouTubeSongDetailsTest`.

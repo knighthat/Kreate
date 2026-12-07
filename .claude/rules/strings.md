@@ -4,6 +4,8 @@ paths:
   - "android/src/main/kotlin/**/ui/component/EnumLabels.kt"
   - "composeApp/src/commonMain/composeResources/values/**"
   - "composeApp/src/androidMain/res/values/**"
+  - "composeApp/src/commonMain/kotlin/**/ui/component/EnumLabels.kt"
+  - "tv/src/main/res/values/**"
 ---
 
 # String resources

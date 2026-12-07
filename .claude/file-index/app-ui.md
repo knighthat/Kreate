@@ -132,8 +132,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `QueueActions.kt` — (`QueueAction` enum is in `:preferences` `constant/`), `QueueActionRow`
   (detail screens: Play, then Shuffle / Play next / Add to queue icon buttons, optional `menu` for a
   more button), `QueuePlayButton` (labeled, filled icon when icon-only), `QueueMoreButton`,
-  `PlaybackController.queue` (quick actions). The app's playlists pass the move/remove switches as
-  its menu (`PlaylistActionRow` in `LocalPlaylistDetailScreen.kt`), device albums a Reorder switch.
+  `PlaybackController.queue` (quick actions). The move/remove switches of the app's playlists are in
+  `PlaylistMenu` (`PlaylistDetail.kt`), device albums have a Reorder switch.
 - `CoverEdit.kt` — `CoverEditMode` NONE/REORDER/REMOVE and `CoverEditOverlay` (drag handle or X
   button over a `SongItem` cover, the handle being the caller's reorderable `draggableHandle`), for
   the queue and the app's playlists; `DragHandle` (the handle alone in the cover's place, for

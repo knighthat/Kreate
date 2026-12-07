@@ -48,8 +48,6 @@ sources jar; not yet checked in Auto or the Desktop Head Unit):
   `artworkUri`, nothing is decoded in the service.
 - Root children become Auto's tabs (up to 4); `EXTRAS_KEY_CONTENT_STYLE_BROWSABLE`/`_PLAYABLE` on
   a browsable item set its children's list or grid layout.
-- Lint's `MissingIntentFilterForMediaSearch` fires once the app is an Auto media app; it's ignored
-  in the manifest until voice search exists.
 
 ## Intents that ask the UI to do something
 
@@ -147,8 +145,6 @@ Seen on API 36 building playlist import results (`PlaylistImportNotifications`, 
   two or more show, under "Kreate" with a count.
 - A progress notification collapsed shows its title and bar, not its text; the text shows once
   expanded.
-- A read-only `CacheDataSource` (no write sink) never writes the cache: hole spans are released,
-  content metadata is only written while writing, and `NoOpCacheEvictor` needs no span touches.
 - Starting a non-exported service from a notification button works from the background (the tap
   grants a short allowance); use `PendingIntent.getForegroundService` (API 26+) when the service
   must go foreground, `getService` otherwise. A `run-as … kill -9` keeps the app's notifications,

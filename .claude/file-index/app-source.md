@@ -15,9 +15,9 @@ source/ (app-side glue for sources)
   address).
 - `CoverFiles.kt` — covers kept as files under `noBackupFilesDir`: `download_covers` (2 sizes,
   `downloaded(address, size)`, `sizedLike`) and `custom(profileId)` =
-  `profiles/<id>/custom_thumbnails` (`backupFiles`/`restore` for the zip backup; `newPlaylistCover`/
-  `isPlaylistCover`: pictures of playlists,
-  `playlist-<id>-<millis>.<ext>`); `kindOf` → `CoverKind`
+  `profiles/<id>/custom_thumbnails` (`backupFiles`/`restore` for the zip backup; `newPicked`/
+  `isPickedBy`: pictures the user picked,
+  `<owner>-<millis>.<ext>`, e.g. `playlist-3-…`); `kindOf` → `CoverKind`
   (NONE/DOWNLOADED/CUSTOM/OTHER); `Mapper` (Coil, 1440 → 512 file when drawn small);
   `forgetMissing` (app start, gone files off every user's songs). Koin single in
   `KreateApplication`.

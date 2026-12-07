@@ -1,8 +1,8 @@
 ---
 paths:
   - "preferences/**"
-  - "android/src/main/kotlin/**/preferences/**"
   - "android/src/main/res/xml/**"
+  - "composeApp/src/*/kotlin/**/preferences/**"
 ---
 
 # Preferences and secrets

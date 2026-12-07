@@ -4,6 +4,7 @@ paths:
   - "**/PreferencesBackup.kt"
   - "**/DatabaseBackup.kt"
   - "database/**/legacy/**"
+  - "composeApp/src/*/kotlin/**/backup/**"
 ---
 
 # Zip backup / restore (`backup/Backup.kt`)

@@ -1,7 +1,7 @@
 # MusicBrainz
 
 How the MusicBrainz web service (`musicbrainz.org/ws/2`) behaved when probed on 2026-10-30, for
-`android/.../musicbrainz/MusicBrainz.kt` and the song Details page. Re-probe before changing how
+`composeApp/.../musicbrainz/MusicBrainz.kt` and the song Details page. Re-probe before changing how
 recordings are searched or picked.
 
 - **Rate limit:** at most one request a second per client, with a `User-Agent` naming the app and a

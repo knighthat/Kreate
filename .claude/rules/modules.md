@@ -18,7 +18,9 @@ paths:
 
 Shape: `:model` (Kotlin Multiplatform, common code, no deps) ← `:database`, `:preferences`,
 `:lyrics`, `:provider`,
-`:android`. `:provider` → `:database`, `:preferences`; `:android` → everything. `:lyrics` sees only
+`:android`. `:provider` → `:database`, `:preferences`; `:composeApp` → `:model`, `:database`,
+`:preferences`, `:provider`, `:lyrics`, `:listenbrainz`; `:android` → everything. `:lyrics` sees
+only
 `:model`; `:database` and `:preferences` don't know each other (`ProfileUserSync` in `:composeApp`
 bridges
 them). `:discord` (Discord's Rich Presence) depends on no module; `:android` keeps the tokens and
@@ -43,7 +45,8 @@ address is ever written anywhere in the repo, comments and docs included: name t
 How ListenBrainz and an OpenSubsonic server's `scrobble` behave (errors, limits):
 `.claude/docs/scrobbling.md`.
 
-- Every module but `:android` is Kotlin Multiplatform (`kotlin.multiplatform` + the AGP plugin
+- Every library module (all but the apps `:android`, `:tv`, `:desktop` and the two baseline profile
+  modules) is Kotlin Multiplatform (`kotlin.multiplatform` + the AGP plugin
   `com.android.kotlin.multiplatform.library`) with an `android` and a `jvm()` target; iOS
   isn't declared (it needs a Mac to check). Common code has no `java.*`, `javax.*`, `android.*` or
   OkHttp imports, and nothing checks it: with only JVM targets the compiler accepts them, so grep
