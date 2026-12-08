@@ -349,6 +349,9 @@ internal fun LibraryPage(
 
         items(count = stored.itemCount, key = stored.itemKey { it.mediaId }) { index ->
             stored[index]?.let {
+                val cardRequester = remember(it.mediaId) {
+                    cardFocus.getOrPut(it.mediaId) { FocusRequester() }
+                }
                 LibraryCard(
                     it,
                     tab.icon,
@@ -356,12 +359,15 @@ internal fun LibraryPage(
                     modifier = Modifier
                         .animateItem()
                         .onFocusChanged { state -> if (state.hasFocus) focusedCard = it.mediaId }
-                        .focusRequester(cardFocus.getOrPut(it.mediaId) { FocusRequester() })
+                        .focusRequester(cardRequester)
                         .then(focusReturn.target(it.mediaId))
                 )
             }
         }
         items(live, key = { it.liveKey }) {
+            val cardRequester = remember(it.liveKey) {
+                cardFocus.getOrPut(it.liveKey) { FocusRequester() }
+            }
             LibraryCard(
                 it,
                 tab.icon,
@@ -369,7 +375,7 @@ internal fun LibraryPage(
                 modifier = Modifier
                     .animateItem()
                     .onFocusChanged { state -> if (state.hasFocus) focusedCard = it.liveKey }
-                    .focusRequester(cardFocus.getOrPut(it.liveKey) { FocusRequester() })
+                    .focusRequester(cardRequester)
                     .then(focusReturn.target(it.liveKey))
             )
         }
