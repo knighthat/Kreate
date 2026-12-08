@@ -111,8 +111,12 @@ private const val HINT_KEY = "selection hint"
 /** Where the hint shows the icon of the download button. */
 private const val DOWNLOAD_ICON = "download"
 
-/** Put in the hint's text where the icon goes, a character no translation has in its words. */
-private const val ICON_MARK = "\uFFFC"
+/** Where the hint shows the icon of the drag handle. */
+private const val HANDLE_ICON = "handle"
+
+/** Put in the hint's text where an icon goes, characters no translation has in its words. */
+private const val DOWNLOAD_MARK = '\uFFFC'
+private const val HANDLE_MARK = '\uFFFD'
 
 /**
  * The songs that were downloaded before, to pick the ones to download. A tap picks a song or takes
@@ -351,26 +355,37 @@ private fun LegacyDownloadsContent(
     }
 }
 
-/** How to pick songs and order them, with the download button's icon in the text. */
+/** How to pick songs and order them, with the icons it names in the text. */
 @Composable
 private fun Hint() {
-    val text = stringResource(Res.string.screen_old_app_downloads_hint_selection, ICON_MARK)
+    val text = stringResource(
+        Res.string.screen_old_app_downloads_hint_selection,
+        DOWNLOAD_MARK,
+        HANDLE_MARK
+    )
+    val placeholder = Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)
     Text(
+        // A translation may name the icons in another order
         text = buildAnnotatedString {
-            append(text.substringBefore(ICON_MARK))
-            appendInlineContent(DOWNLOAD_ICON)
-            append(text.substringAfter(ICON_MARK, ""))
+            for (char in text)
+                when (char) {
+                    DOWNLOAD_MARK -> appendInlineContent(DOWNLOAD_ICON)
+                    HANDLE_MARK -> appendInlineContent(HANDLE_ICON)
+                    else -> append(char)
+                }
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         inlineContent = mapOf(
-            DOWNLOAD_ICON to InlineTextContent(
-                Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)
-            ) {
+            DOWNLOAD_ICON to InlineTextContent(placeholder) {
                 Icon(
                     painterResource(R.drawable.download),
                     contentDescription = stringResource(R.string.semantic_download),
                 )
+            },
+            // The text already says it's the handle
+            HANDLE_ICON to InlineTextContent(placeholder) {
+                Icon(painterResource(R.drawable.drag_handle), contentDescription = null)
             },
         ),
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
