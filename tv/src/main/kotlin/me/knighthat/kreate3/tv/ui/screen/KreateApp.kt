@@ -139,7 +139,7 @@ fun KreateApp() {
                     NavDisplay(
                         backStack = backStack,
                         modifier = Modifier.fillMaxSize(),
-                        onBack = { if (backStack.size > 1) backStack.removeLast() },
+                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
                         // A top tab slides in from its side, slow, quick, slow; the rest fades
                         transitionSpec = {
                             if (tabSlide == 0)
