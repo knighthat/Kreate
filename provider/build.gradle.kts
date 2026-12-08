@@ -69,7 +69,6 @@ kotlin {
             // The clients of the sources are made on top of the app's
             api(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.androidx.core.ktx)
             // Dispatchers.Main, the WebView of PO tokens lives on it
             implementation(libs.kotlinx.coroutines.android)
         }

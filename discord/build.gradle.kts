@@ -53,7 +53,6 @@ kotlin {
         // Tests run on the JVM through the Android host test, they use JUnit and runBlocking
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
-            implementation(libs.ktor.client.mock)
         }
     }
 }

@@ -314,8 +314,6 @@ dependencies {
     // Installs the baseline profile at the first launch, and on Android before 9 too
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    // The proxy of the YouTube sign in page
-    implementation(libs.androidx.webkit)
 
     // Compose
     implementation(libs.androidx.activity.compose)
@@ -334,7 +332,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
     implementation(libs.vico.compose)
-    implementation(libs.aboutlibraries.core)
     // The tags of exported songs, only the phone downloads
     implementation(libs.taglib)
 
@@ -356,7 +353,6 @@ dependencies {
     // Koin
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
-    implementation(libs.kotlin.csv)
     implementation(libs.koin.androidx.compose)
 
     // Tooling
@@ -370,16 +366,13 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
-    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)
 
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
+    // Not called by any test, it brings AndroidJUnitRunner
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
