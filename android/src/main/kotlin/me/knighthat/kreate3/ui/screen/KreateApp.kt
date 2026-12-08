@@ -497,6 +497,8 @@ fun KreateApp(
                                     // As long as the pictures they share take to move
                                     transitionSpec = { screenTransform() },
                                     popTransitionSpec = { screenTransform() },
+                                    // A swipe back too, following the finger
+                                    predictivePopTransitionSpec = { screenTransform() },
                                     entryDecorators = listOf(
                                         rememberSaveableStateHolderNavEntryDecorator(),
                                         rememberViewModelStoreNavEntryDecorator(),
