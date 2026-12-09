@@ -12,8 +12,41 @@ class PlaybackClientStrategyTest {
     private val allProviders = PoTokenProviderKind.entries.toSet()
 
     @Test
+    fun disablingBoundedRangesRetainsAllowedHlsTransport() {
+        val selection =
+            ContentAwareFallbackStrategy().selectClients(
+                ClientSelectionRequest(
+                    hints = ContentHints().withStreamCapabilities(allowHls = true, allowBoundedRange = false),
+                    authenticated = false,
+                    availablePoTokenProviders = allProviders,
+                    javaScriptRuntimeAvailable = true,
+                    webViewAvailable = true,
+                ),
+            )
+        assertTrue(selection.candidates.any { it.manifest?.id == "TVHTML5_SIMPLY" })
+        assertTrue(selection.candidates.none { it.client.clientName == "ANDROID_VR" })
+    }
+
+    @Test
+    fun disablingHlsRetainsMixedDirectCandidates() {
+        val selection =
+            ContentAwareFallbackStrategy().selectClients(
+                ClientSelectionRequest(
+                    hints = ContentHints().withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = false),
+                    authenticated = true,
+                    availablePoTokenProviders = allProviders,
+                    javaScriptRuntimeAvailable = true,
+                    webViewAvailable = true,
+                ),
+            )
+        assertTrue(selection.candidates.any { it.manifest?.id == "WEB_REMIX" })
+        assertTrue(selection.candidates.none { it.client.useSabr })
+        assertTrue(selection.rejected.any { "available transports disabled" in it.reasons })
+    }
+
+    @Test
     fun catalogProfilesHaveConsistentManifestInvariants() {
-        assertEquals(35, PlaybackClientCatalog.benchmarkOptions.size)
+        assertEquals(37, PlaybackClientCatalog.benchmarkOptions.size)
         assertEquals(
             PlaybackClientCatalog.manifests.size,
             PlaybackClientCatalog.manifests
@@ -24,6 +57,38 @@ class PlaybackClientStrategyTest {
         assertTrue(
             PlaybackClientCatalog.manifests.all { it.client.clientName.isNotBlank() },
         )
+    }
+
+    @Test
+    fun progressiveFallbackRunsLastOnlyForHostsThatAllowIt() {
+        val strategy = ContentAwareFallbackStrategy()
+
+        fun ids(
+            hints: ContentHints,
+            providers: Set<PoTokenProviderKind> = allProviders,
+            fastPathOnly: Boolean = false,
+        ) = strategy
+            .selectClients(
+                ClientSelectionRequest(
+                    hints = hints,
+                    authenticated = false,
+                    availablePoTokenProviders = providers,
+                    webViewAvailable = true,
+                    fastPathOnly = fastPathOnly,
+                ),
+            ).candidates
+            .mapNotNull { it.manifest?.id }
+
+        val progressive = ContentHints().withStreamCapabilities(allowProgressive = true)
+        val allowed = ids(progressive)
+        assertEquals("IOS_PRODUCER", allowed.last())
+        assertTrue(allowed.any { it.endsWith("_SABR") })
+        assertEquals("IOS_PRODUCER", ids(progressive.copy(isKidsContent = true)).last())
+        assertTrue("IOS_PRODUCER" in ids(progressive, providers = emptySet()))
+        assertTrue("IOS_PRODUCER" !in ids(ContentHints()))
+        assertTrue("IOS_PRODUCER" !in ids(progressive.copy(wantVideo = true)))
+        assertTrue("IOS_PRODUCER" !in ids(progressive.copy(isLive = true)))
+        assertTrue("IOS_PRODUCER" !in ids(progressive, fastPathOnly = true))
     }
 
     @Test
@@ -48,7 +113,7 @@ class PlaybackClientStrategyTest {
     }
 
     @Test
-    fun premiumDemotionRequiresHighQualityIntent() {
+    fun premiumNormalAudioKeepsTokenBackedDirectForBothQualityIntents() {
         val strategy = ContentAwareFallbackStrategy()
         val request =
             ClientSelectionRequest(
@@ -63,7 +128,7 @@ class PlaybackClientStrategyTest {
         val high = strategy.selectClients(request, premiumHighQuality = true)
 
         assertEquals(
-            "WEB_EMBEDDED_PLAYER",
+            "WEB_REMIX",
             normal.candidates
                 .first()
                 .manifest
@@ -114,7 +179,7 @@ class PlaybackClientStrategyTest {
         )
         assertTrue(signedOutPremium.rejected.any { it.manifest.id == "WEB_REMIX" })
         assertEquals(
-            "WEB_EMBEDDED_PLAYER",
+            "VISIONOS_SABR",
             signedOutPremium.candidates
                 .first()
                 .manifest
@@ -136,7 +201,12 @@ class PlaybackClientStrategyTest {
                     ),
                 ).candidates
 
-        assertEquals("WEB_EMBEDDED_PLAYER", candidates.first().manifest?.id)
+        assertEquals("WEB_REMIX", candidates.first().manifest?.id)
+        assertTrue(candidates.none { it.manifest?.id == "WEB_EMBEDDED_PLAYER" })
+        assertEquals(
+            CapabilitySupport.UNSUPPORTED,
+            PlaybackClientCatalog.findManifest("WEB_EMBEDDED_PLAYER")?.content?.supportFor(ContentHints()),
+        )
         assertTrue(candidates.none { it.manifest?.id == "VISIONOS_0_1" })
         assertTrue(strategy.resolveClients(ContentHints()).none { it == YouTubeClient.VISIONOS_0_1 })
         assertTrue(PlaybackClientCatalog.automaticManifests.none { it.id == "VISIONOS_0_1" })
@@ -327,6 +397,32 @@ class PlaybackClientStrategyTest {
                 .reasons
                 .any { it.startsWith("ignored:") },
         )
+    }
+
+    @Test
+    fun unavailableManualOverrideNeverSelectsAutomaticClients() {
+        val strategy = ContentAwareFallbackStrategy()
+        val request =
+            ClientSelectionRequest(
+                hints = ContentHints(playbackClientOverrideId = "VISIONOS_SABR"),
+                authenticated = true,
+                availablePoTokenProviders = allProviders,
+                webViewAvailable = true,
+            )
+
+        assertTrue(strategy.selectClients(request.copy(hints = ContentHints())).candidates.isNotEmpty())
+        assertTrue(
+            strategy
+                .selectClients(request.copy(hints = ContentHints(playbackClientOverrideId = "unknown-profile")))
+                .candidates
+                .isEmpty(),
+        )
+        for (excludedId in listOf("VISIONOS_SABR", "VISIONOS_SABR__nopo", YouTubeClient.VISIONOS_SABR.clientName)) {
+            val result = strategy.selectClients(request.copy(excludedClients = setOf(excludedId)))
+            assertTrue(result.candidates.isEmpty(), excludedId)
+            assertEquals(listOf("VISIONOS_SABR"), result.rejected.map { it.manifest.id })
+        }
+        assertEquals(listOf("VISIONOS_SABR"), strategy.selectClients(request).candidates.map { it.manifest?.id })
     }
 
     @Test

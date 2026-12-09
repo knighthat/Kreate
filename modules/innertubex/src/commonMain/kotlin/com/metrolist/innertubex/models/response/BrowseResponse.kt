@@ -15,6 +15,10 @@ data class BrowseResponse(
     val onResponseReceivedEndpoints: JsonArray? = null,
     val background: JsonObject? = null,
 ) {
+    /** Response metadata, excluded from data-class copy, equality and string output. */
+    var responseContext: JsonObject? = null
+        private set
+
     @Serializable
     data class Contents(
         val singleColumnBrowseResultsRenderer: JsonObject? = null,

@@ -37,7 +37,14 @@ data class SabrBootstrap(
     val requestOrigin: String? = null,
     /** Video renditions this session can also stream, one per height, lowest first. */
     val videoVariants: List<SabrVideoVariant> = emptyList(),
+    /** Visitor used by the player request, retained for late streaming-token binding. Never log it. */
+    val tokenVisitorData: String? = null,
 ) {
+    override fun toString(): String =
+        "SabrBootstrap(audioItag=${audioFormat.itag}, videoItag=${selectedVideoFormat?.itag}, " +
+            "streamingUrlPresent=${serverAbrStreamingUrl.isNotEmpty()}, " +
+            "ustreamerConfigSize=${videoPlaybackUstreamerConfig.size}, poTokenSize=${poToken?.size ?: 0})"
+
     /** Returns this session retargeted at [variant]; audio and session state are unchanged. */
     fun withVideoVariant(variant: SabrVideoVariant): SabrBootstrap {
         require(variant in videoVariants) { "Video variant is not part of this SABR session" }
@@ -75,6 +82,7 @@ data class SabrBootstrap(
             requestUserAgent == other.requestUserAgent &&
             requestOrigin == other.requestOrigin &&
             videoVariants == other.videoVariants &&
+            tokenVisitorData == other.tokenVisitorData &&
             if (poToken == null) other.poToken == null else other.poToken != null && poToken.contentEquals(other.poToken)
 
     override fun hashCode(): Int =
@@ -101,6 +109,7 @@ data class SabrBootstrap(
             requestUserAgent,
             requestOrigin,
             videoVariants,
+            tokenVisitorData,
         ).hashCode()
 }
 
@@ -229,6 +238,9 @@ data class SabrContext(
     val sendByDefault: Boolean,
     val writePolicy: Int,
 ) {
+    override fun toString(): String =
+        "SabrContext(type=$type, valueSize=${value.size}, sendByDefault=$sendByDefault, writePolicy=$writePolicy)"
+
     override fun equals(other: Any?): Boolean =
         other is SabrContext &&
             type == other.type &&
@@ -258,11 +270,18 @@ sealed interface SabrEvent {
         val backoffTimeMs: Long,
         val minAudioReadaheadMs: Long,
         val playbackCookie: ByteArray?,
-    ) : SabrEvent
+    ) : SabrEvent {
+        override fun toString(): String =
+            "NextRequestPolicy(targetAudioReadaheadMs=$targetAudioReadaheadMs, " +
+                "maxTimeSinceLastRequestMs=$maxTimeSinceLastRequestMs, backoffTimeMs=$backoffTimeMs, " +
+                "minAudioReadaheadMs=$minAudioReadaheadMs, playbackCookieSize=${playbackCookie?.size ?: 0})"
+    }
 
     data class Redirect(
         val url: String,
-    ) : SabrEvent
+    ) : SabrEvent {
+        override fun toString(): String = "Redirect(urlPresent=${url.isNotEmpty()})"
+    }
 
     data class ContextUpdate(
         val context: SabrContext,

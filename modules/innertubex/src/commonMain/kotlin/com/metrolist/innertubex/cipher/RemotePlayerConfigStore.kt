@@ -8,13 +8,23 @@ import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
+import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
+import kotlin.time.TimeSource
 
 /**
  * Runtime store for Faraday/Zemer-style player configs.
@@ -29,18 +39,26 @@ class RemotePlayerConfigStore private constructor(
     internal val repository: PlayerConfigRepository,
     private val logger: InnerTubeLogger,
     private val nowMs: () -> Long,
+    private val cooldownNowMs: () -> Long,
 ) {
     constructor(
         httpClient: HttpClient,
         repository: PlayerConfigRepository,
         logger: InnerTubeLogger = InnerTubeLogger.NONE,
-    ) : this(httpClient, repository, logger, { Clock.System.now().toEpochMilliseconds() })
+    ) : this(httpClient, repository, logger, { Clock.System.now().toEpochMilliseconds() }, monotonicClock())
 
     internal constructor(
         httpClient: HttpClient,
         repository: PlayerConfigRepository,
         nowMs: () -> Long,
-    ) : this(httpClient, repository, InnerTubeLogger.NONE, nowMs)
+    ) : this(httpClient, repository, InnerTubeLogger.NONE, nowMs, nowMs)
+
+    internal constructor(
+        httpClient: HttpClient,
+        repository: PlayerConfigRepository,
+        nowMs: () -> Long,
+        cooldownNowMs: () -> Long,
+    ) : this(httpClient, repository, InnerTubeLogger.NONE, nowMs, cooldownNowMs)
 
     private companion object {
         private const val TAG = "RemotePlayerConfigStore"
@@ -53,16 +71,25 @@ class RemotePlayerConfigStore private constructor(
         private const val LEGACY_FARADAY_CONFIG_URL =
             "https://github.com/MetrolistGroup/faraday/releases/download/{playerTag}/{playerHash}.json"
         private const val OKHTTP_USER_AGENT = "okhttp/5.4.0"
+
+        private fun monotonicClock(): () -> Long {
+            val origin = TimeSource.Monotonic.markNow()
+            return { origin.elapsedNow().inWholeMilliseconds }
+        }
     }
 
     private val mutex = Mutex()
     private val refreshMutex = Mutex()
-    private val legacyTimestampCache = LinkedHashMap<String, CachedLegacyTimestamp>()
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Volatile
+    private var backgroundRefresh: Job? = null
+    private val legacyTimestampCache = LinkedHashMap<Pair<String, String>, CachedLegacyTimestamp>()
+    private val legacyTimestampDownloads = mutableMapOf<Pair<String, String>, CompletableDeferred<Int?>>()
+
+    // Guarded by mutex together with configSourceUrl.
     private var configs: Map<String, RemotePlayerConfigParser.HardcodedPlayerConfig> = emptyMap()
 
-    @Volatile
     private var configSourceUrl: String? = null
 
     /** Advances whenever a newly fetched or cached table changes the active config set. */
@@ -98,15 +125,17 @@ class RemotePlayerConfigStore private constructor(
         val requestAttempted: Boolean,
     )
 
+    internal data class ConfigSnapshot(
+        val config: RemotePlayerConfigParser.HardcodedPlayerConfig?,
+        val epoch: Long,
+    )
+
     internal suspend fun refreshIfStale() {
         if (!repository.enabled) return
         val now = nowMs()
         val sourceUrl = configuredUrl() ?: return
-        if (hasFreshCache(sourceUrl, now)) {
-            mutex.withLock { ensureLoadedFromCache(sourceUrl) }
-            return
-        }
-        if (hasRecentRefreshAttempt(sourceUrl, now)) {
+        if (hasFreshCache(sourceUrl, now)) return
+        if (hasRecentRefreshAttempt(sourceUrl, cooldownNowMs())) {
             mutex.withLock { ensureLoadedFromCache(sourceUrl) }
             return
         }
@@ -153,7 +182,7 @@ class RemotePlayerConfigStore private constructor(
 
     private suspend fun reserveUnknownHashRefresh(sourceUrl: String): Long? =
         mutex.withLock {
-            val now = nowMs()
+            val now = cooldownNowMs()
             if (withinCooldown(lastUnknownHashRefreshSourceUrl, lastUnknownHashRefreshAtMs, sourceUrl, now)) {
                 return@withLock null
             }
@@ -164,7 +193,7 @@ class RemotePlayerConfigStore private constructor(
 
     private suspend fun reserveStreamRejectionRefresh(sourceUrl: String): Long? =
         mutex.withLock {
-            val now = nowMs()
+            val now = cooldownNowMs()
             if (withinCooldown(lastStreamRejectionRefreshSourceUrl, lastStreamRejectionRefreshAtMs, sourceUrl, now)) {
                 return@withLock null
             }
@@ -205,32 +234,37 @@ class RemotePlayerConfigStore private constructor(
         refreshMutex.withLock refreshLock@{
             if (configuredUrl() != sourceUrl) return@refreshLock RefreshResult(false, false)
             val now = nowMs()
-            if (!force && hasFreshCache(sourceUrl, now)) {
-                mutex.withLock { ensureLoadedFromCache(sourceUrl) }
-                return@refreshLock RefreshResult(false, false)
-            }
-            if ((!force || skipRecentAttempt) && hasRecentRefreshAttempt(sourceUrl, now)) {
+            if (!force && hasFreshCache(sourceUrl, now)) return@refreshLock RefreshResult(false, false)
+            if ((!force || skipRecentAttempt) && hasRecentRefreshAttempt(sourceUrl, cooldownNowMs())) {
                 mutex.withLock { ensureLoadedFromCache(sourceUrl) }
                 return@refreshLock RefreshResult(false, false)
             }
 
             val cachedEtag =
-                repository.cachedEtag
-                    .takeIf { repository.cachedSourceUrl == sourceUrl }
-                    ?.takeIf { it.isNotBlank() }
+                mutex.withLock {
+                    ensureLoadedFromCache(sourceUrl)
+                    repository.cachedEtag.takeIf {
+                        configSourceUrl == sourceUrl && repository.cachedSourceUrl == sourceUrl && it.isNotBlank()
+                    }
+                }
             val response =
                 try {
                     val validatedSourceUrl = validatedSourceUrlOrNull(sourceUrl) ?: return@refreshLock RefreshResult(false, false)
-                    httpClient.getTextWithoutRedirects(validatedSourceUrl, MAX_CONFIG_RESPONSE_BYTES) {
-                        header(HttpHeaders.UserAgent, OKHTTP_USER_AGENT)
-                        header(HttpHeaders.Accept, "application/json")
-                        cachedEtag?.let { header(HttpHeaders.IfNoneMatch, it) }
-                        timeout {
-                            requestTimeoutMillis = REQUEST_TIMEOUT_MS
-                            connectTimeoutMillis = REQUEST_TIMEOUT_MS
-                            socketTimeoutMillis = REQUEST_TIMEOUT_MS
+
+                    suspend fun fetch(etag: String?): RestrictedTextResponse =
+                        httpClient.getTextWithoutRedirects(validatedSourceUrl, MAX_CONFIG_RESPONSE_BYTES) {
+                            header(HttpHeaders.UserAgent, OKHTTP_USER_AGENT)
+                            header(HttpHeaders.Accept, "application/json")
+                            etag?.let { header(HttpHeaders.IfNoneMatch, it) }
+                            timeout {
+                                requestTimeoutMillis = REQUEST_TIMEOUT_MS
+                                connectTimeoutMillis = REQUEST_TIMEOUT_MS
+                                socketTimeoutMillis = REQUEST_TIMEOUT_MS
+                            }
                         }
-                    }
+                    val first = fetch(cachedEtag)
+                    val usable = mutex.withLock { configSourceUrl == sourceUrl }
+                    if (first.status.value == 304 && !usable) fetch(null) else first
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -239,7 +273,7 @@ class RemotePlayerConfigStore private constructor(
                 }
 
             lastRefreshAttemptSourceUrl = sourceUrl
-            lastRefreshAttemptAtMs = nowMs()
+            lastRefreshAttemptAtMs = cooldownNowMs()
 
             mutex.withLock stateLock@{
                 if (configuredUrl() != sourceUrl) return@stateLock RefreshResult(false, true)
@@ -251,6 +285,7 @@ class RemotePlayerConfigStore private constructor(
                 val status = response.status.value
                 val responseEtag = response.headers[HttpHeaders.ETag]
                 if (status == 304) {
+                    if (configSourceUrl != sourceUrl) return@stateLock RefreshResult(false, true)
                     val fetchedAt = nowMs()
                     repository.cachedAtMs = fetchedAt
                     if (!responseEtag.isNullOrBlank()) repository.cachedEtag = responseEtag
@@ -271,7 +306,7 @@ class RemotePlayerConfigStore private constructor(
                         repository.cachedJson = body
                         repository.cachedAtMs = nowMs()
                         repository.cachedSourceUrl = sourceUrl
-                        responseEtag?.let { repository.cachedEtag = it }
+                        repository.cachedEtag = responseEtag.orEmpty()
                         logger.d(
                             TAG,
                             "Remote player configs applied (${result.configs.size} entries) changed=$changed epoch=$configEpoch",
@@ -288,24 +323,78 @@ class RemotePlayerConfigStore private constructor(
             }
         }
 
+    internal suspend fun getCachedSignatureTimestamp(playerUrl: String): Int? {
+        if (!repository.enabled) return null
+        val hash = RemotePlayerConfigParser.extractPlayerHash(playerUrl) ?: return null
+        return mutex.withLock {
+            configuredUrl()?.let { sourceUrl ->
+                ensureLoadedFromCache(sourceUrl)
+                configs
+                    .takeIf { configSourceUrl == sourceUrl }
+                    ?.get(hash)
+                    ?.signatureTimestamp
+                    ?.let { return@withLock it }
+            }
+            legacyConfigUrl(hash)?.let { url ->
+                legacyTimestampCache[url to hash]?.takeIf { hasFreshAge(it.fetchedAtMs, nowMs()) }?.value
+            }
+        }
+    }
+
     suspend fun getSignatureTimestamp(playerUrl: String): Int? =
         getConfig(playerUrl)?.signatureTimestamp ?: getLegacySignatureTimestamp(playerUrl)
+
+    internal suspend fun cachedConfigSnapshot(playerUrl: String): ConfigSnapshot =
+        mutex.withLock {
+            val sourceUrl = if (repository.enabled) configuredUrl() else null
+            if (sourceUrl != null) ensureLoadedFromCache(sourceUrl)
+            val hash = RemotePlayerConfigParser.extractPlayerHash(playerUrl)
+            val config = if (sourceUrl != null && configSourceUrl == sourceUrl && hash != null) configs[hash] else null
+            ConfigSnapshot(config, configEpoch)
+        }
 
     internal suspend fun getConfig(playerUrl: String): RemotePlayerConfigParser.HardcodedPlayerConfig? {
         if (!repository.enabled) return null
         val hash = RemotePlayerConfigParser.extractPlayerHash(playerUrl) ?: return null
         val sourceUrl = configuredUrl() ?: return null
-        refreshIfStale()
-        return configs.takeIf { configSourceUrl == sourceUrl }?.get(hash)
+        val fresh = hasFreshCache(sourceUrl, nowMs())
+        if (!fresh) {
+            // Serve a known player from the stale table and revalidate in the background, keeping the refresh
+            // round-trip off the playback path. Unknown hashes still wait for the refresh.
+            val known =
+                mutex.withLock { configs.takeIf { configSourceUrl == sourceUrl }?.get(hash) }
+            known?.let {
+                refreshInBackground()
+                return known
+            }
+        }
+        if (!fresh) refreshIfStale()
+        return mutex.withLock { configs.takeIf { configSourceUrl == sourceUrl }?.get(hash) }
+    }
+
+    internal fun refreshInBackground(missingHash: String? = null) {
+        if (backgroundRefresh?.isActive == true) return
+        backgroundRefresh =
+            backgroundScope.launch {
+                try {
+                    refreshIfStale()
+                    if (missingHash != null) forceRefresh(missingHash)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // refresh() already records the attempt; the next lookup retries after its cooldown.
+                }
+            }
     }
 
     private suspend fun isKnownHash(
         hash: String,
         sourceUrl: String,
-    ): Boolean {
-        mutex.withLock { ensureLoadedFromCache(sourceUrl) }
-        return configs.takeIf { configSourceUrl == sourceUrl }?.containsKey(hash) == true
-    }
+    ): Boolean =
+        mutex.withLock {
+            ensureLoadedFromCache(sourceUrl)
+            configs.takeIf { configSourceUrl == sourceUrl }?.containsKey(hash) == true
+        }
 
     private fun applyConfigs(
         sourceUrl: String,
@@ -318,13 +407,20 @@ class RemotePlayerConfigStore private constructor(
         return changed
     }
 
-    private fun hasFreshCache(
+    private suspend fun hasFreshCache(
         sourceUrl: String,
         now: Long,
     ): Boolean =
-        repository.cachedJson.isNotBlank() &&
-            repository.cachedSourceUrl == sourceUrl &&
-            now - repository.cachedAtMs < REFRESH_TTL_MS
+        mutex.withLock {
+            ensureLoadedFromCache(sourceUrl)
+            configSourceUrl == sourceUrl &&
+                repository.cachedSourceUrl == sourceUrl && hasFreshAge(repository.cachedAtMs, now)
+        }
+
+    private fun hasFreshAge(
+        fetchedAtMs: Long,
+        now: Long,
+    ): Boolean = now >= fetchedAtMs && now - fetchedAtMs in 0 until REFRESH_TTL_MS
 
     private fun hasRecentRefreshAttempt(
         sourceUrl: String,
@@ -340,19 +436,26 @@ class RemotePlayerConfigStore private constructor(
         now: Long,
     ): Boolean =
         previousSourceUrl == sourceUrl &&
-            (now <= previousAtMs || now - previousAtMs < FAILURE_REFRESH_COOLDOWN_MS)
+            now >= previousAtMs && now - previousAtMs in 0 until FAILURE_REFRESH_COOLDOWN_MS
 
     private fun ensureLoadedFromCache(sourceUrl: String) {
-        if (configSourceUrl == sourceUrl && configs.isNotEmpty()) return
+        if (configSourceUrl == sourceUrl) return
         if (repository.cachedSourceUrl != sourceUrl) return
         val cached = repository.cachedJson
-        if (cached.isBlank()) return
+        if (cached.isBlank()) {
+            repository.cachedEtag = ""
+            repository.cachedAtMs = 0L
+            return
+        }
         when (val result = RemotePlayerConfigParser.parse(cached)) {
             is RemotePlayerConfigParser.ParseResult.Success -> {
                 applyConfigs(sourceUrl, result.configs)
             }
 
             is RemotePlayerConfigParser.ParseResult.Failure -> {
+                repository.cachedEtag = ""
+                repository.cachedAtMs = 0L
+                repository.cachedJson = ""
                 logger.w(TAG, "Cached remote player configs rejected: ${result.reason}")
             }
         }
@@ -362,44 +465,80 @@ class RemotePlayerConfigStore private constructor(
         if (!repository.enabled) return null
         val playerHash = RemotePlayerConfigParser.extractPlayerHash(playerUrl) ?: return null
         val url = legacyConfigUrl(playerHash) ?: return null
-        val now = nowMs()
-        mutex.withLock {
-            legacyTimestampCache
-                .remove(url)
-                ?.takeIf { now - it.fetchedAtMs < REFRESH_TTL_MS }
-                ?.let { cached ->
-                    legacyTimestampCache[url] = cached
-                    return cached.value
-                }
-        }
-
-        val value =
-            try {
-                val response =
-                    httpClient.getTextWithoutRedirects(Url(url), MAX_CONFIG_RESPONSE_BYTES) {
-                        header(HttpHeaders.UserAgent, OKHTTP_USER_AGENT)
-                        header(HttpHeaders.Accept, "application/json")
-                        timeout {
-                            requestTimeoutMillis = REQUEST_TIMEOUT_MS
-                            connectTimeoutMillis = REQUEST_TIMEOUT_MS
-                            socketTimeoutMillis = REQUEST_TIMEOUT_MS
-                        }
+        val key = url to playerHash
+        while (true) {
+            var download: CompletableDeferred<Int?>? = null
+            var ownsDownload = false
+            mutex.withLock {
+                legacyTimestampCache
+                    .remove(key)
+                    ?.takeIf { hasFreshAge(it.fetchedAtMs, nowMs()) }
+                    ?.let { cached ->
+                        legacyTimestampCache[key] = cached
+                        return cached.value
                     }
-                response.body?.let { body -> RemotePlayerConfigParser.parseLegacySignatureTimestamp(body, playerHash) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.d(TAG, "Legacy player config timestamp unavailable hash=$playerHash type=${e.logType()}")
-                null
+                download = legacyTimestampDownloads[key]
+                if (download == null) {
+                    download = CompletableDeferred()
+                    legacyTimestampDownloads[key] = checkNotNull(download)
+                    ownsDownload = true
+                }
+            }
+            val activeDownload = checkNotNull(download)
+            if (!ownsDownload) {
+                try {
+                    return activeDownload.await()
+                } catch (e: CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    mutex.withLock {
+                        if (legacyTimestampDownloads[key] === activeDownload) legacyTimestampDownloads.remove(key)
+                    }
+                    continue
+                }
             }
 
-        mutex.withLock {
-            legacyTimestampCache[url] = CachedLegacyTimestamp(value, now)
-            while (legacyTimestampCache.size > MAX_LEGACY_TIMESTAMP_CACHE_ENTRIES) {
-                legacyTimestampCache.remove(legacyTimestampCache.keys.firstOrNull() ?: break)
+            try {
+                val value =
+                    try {
+                        val response =
+                            httpClient.getTextWithoutRedirects(Url(url), MAX_CONFIG_RESPONSE_BYTES) {
+                                header(HttpHeaders.UserAgent, OKHTTP_USER_AGENT)
+                                header(HttpHeaders.Accept, "application/json")
+                                timeout {
+                                    requestTimeoutMillis = REQUEST_TIMEOUT_MS
+                                    connectTimeoutMillis = REQUEST_TIMEOUT_MS
+                                    socketTimeoutMillis = REQUEST_TIMEOUT_MS
+                                }
+                            }
+                        response.body?.let { body -> RemotePlayerConfigParser.parseLegacySignatureTimestamp(body, playerHash) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        logger.d(TAG, "Legacy player config timestamp unavailable hash=$playerHash type=${e.logType()}")
+                        null
+                    }
+                currentCoroutineContext().ensureActive()
+                val result =
+                    mutex.withLock {
+                        legacyTimestampCache[key] = CachedLegacyTimestamp(value, nowMs())
+                        while (legacyTimestampCache.size > MAX_LEGACY_TIMESTAMP_CACHE_ENTRIES) {
+                            legacyTimestampCache.remove(legacyTimestampCache.keys.firstOrNull() ?: break)
+                        }
+                        if (legacyTimestampDownloads[key] === activeDownload) legacyTimestampDownloads.remove(key)
+                        value
+                    }
+                activeDownload.complete(result)
+                return result
+            } catch (e: Exception) {
+                withContext(NonCancellable) {
+                    activeDownload.completeExceptionally(e)
+                    mutex.withLock {
+                        if (legacyTimestampDownloads[key] === activeDownload) legacyTimestampDownloads.remove(key)
+                    }
+                }
+                throw e
             }
         }
-        return value
     }
 
     private fun legacyConfigUrl(playerHash: String): String? {
@@ -434,6 +573,11 @@ class RemotePlayerConfigStore private constructor(
             .getOrNull()
             ?.takeIf { url ->
                 url.protocol.name == "https" &&
+                    url.port == 443 && url.user == null && url.password == null &&
+                    url.encodedPath.split('/').all {
+                        val segment = runCatching { it.decodeURLPart() }.getOrNull()
+                        segment != null && segment != "." && segment != ".."
+                    } &&
                     when (url.host) {
                         "raw.githubusercontent.com" -> url.encodedPath.startsWith("/MetrolistGroup/faraday/")
                         "cdn.jsdelivr.net" -> url.encodedPath.startsWith("/gh/MetrolistGroup/faraday@")

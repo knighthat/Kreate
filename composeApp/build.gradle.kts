@@ -184,7 +184,7 @@ android {
     defaultConfig {
         applicationId = "me.knighthat.kreate"
         minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.compileSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
 
         /*
                 UNIVERSAL VARIABLES

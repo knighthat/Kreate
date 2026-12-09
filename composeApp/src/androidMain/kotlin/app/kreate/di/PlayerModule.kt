@@ -93,7 +93,11 @@ val playerModule = module {
             DefaultDataSource.Factory(
                 get(),
                 OkHttpDataSource.Factory(get<OkHttpClient>())
-                    .setUserAgent( UserAgents.CHROME_WINDOWS )
+                    // Don't use setUserAgent(): OkHttpDataSource appends it as an extra
+                    // header, so it'd be sent alongside the User-Agent that innertubex
+                    // puts in each stream's headers, and googlevideo rejects the mismatch.
+                    // Default request properties are overridden by DataSpec's headers.
+                    .setDefaultRequestProperties( mapOf( "User-Agent" to UserAgents.CHROME_WINDOWS ) )
             )
         ) { dataSpec ->
             if ( dataSpec.uri.isLocalFile() )

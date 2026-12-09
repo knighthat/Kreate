@@ -39,7 +39,9 @@
 
       // Execute the BotGuard program
       try {
-        bgVm.a(bgProgram, vmFunctionsCallback, true, undefined, function () {/** no-op */ }, [ [], [] ]);
+        bgVm.a(bgProgram, vmFunctionsCallback, true, undefined, function () {/** no-op */ }, [ [], [] ],
+          undefined, false,
+          [function () {}, function () {}, function () {}, function () {}, function () {}]);
       } catch (e) {
         throw new Error('[BotGuardClient]: Failed to execute program: ' + e.message);
       }

@@ -32,6 +32,9 @@ enum class PlaybackTransport {
     SABR,
     HLS,
     DASH,
+
+    /** Muxed audio/video file. Hosts opt in through `ContentHints.allowProgressive`. */
+    PROGRESSIVE,
 }
 
 enum class CapabilitySupport {
@@ -100,11 +103,22 @@ data class ClientContentCapabilities(
 ) {
     fun supportFor(hints: ContentHints): CapabilitySupport =
         when {
+            (hints.isUploaded == true && uploads == CapabilitySupport.UNSUPPORTED) ||
+                (hints.isLive == true && live == CapabilitySupport.UNSUPPORTED) ||
+                (hints.isAgeRestricted == true && ageRestricted == CapabilitySupport.UNSUPPORTED) ||
+                (hints.isKidsContent == true && kids == CapabilitySupport.UNSUPPORTED) ||
+                (hints.isExplicit == true && explicit == CapabilitySupport.UNSUPPORTED) -> CapabilitySupport.UNSUPPORTED
+
             hints.isUploaded == true -> uploads
+
             hints.isLive == true -> live
+
             hints.isAgeRestricted == true -> ageRestricted
+
             hints.isKidsContent == true -> kids
+
             hints.isExplicit == true -> explicit
+
             else -> normal
         }
 }
@@ -165,6 +179,8 @@ data class PlaybackClientManifest(
 
     val isPlaybackClient: Boolean
         get() = selectionMode != ClientSelectionMode.API_ONLY
+
+    internal fun isProgressiveOnly(): Boolean = transports == setOf(PlaybackTransport.PROGRESSIVE)
 
     fun supportsProvider(kinds: Set<PoTokenProviderKind>): Boolean {
         val requiredRules = listOf(poTokens.player, poTokens.gvs).filter { it.requirement == PoTokenRequirement.REQUIRED }

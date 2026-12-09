@@ -30,17 +30,23 @@ kotlin {
             api(libs.ktor.core)
             api(libs.kotlinx.serialization.json)
             api(libs.kotlinx.coroutines)
-            implementation(libs.quickjs)
+            implementation(libs.ktor.content.negotiation)
+            implementation(libs.ktor.encoding)
+            implementation(libs.ktor.serialization.json)
+            implementation(libs.quackjs)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.content.negotiation)
             implementation(libs.ktor.serialization.json)
         }
         val jvmCommonMain = create("jvmCommonMain") { dependsOn(commonMain.get()) }
         androidMain.get().dependsOn(jvmCommonMain)
         getByName("desktopMain").dependsOn(jvmCommonMain)
+        val jvmCommonTest = create("jvmCommonTest") { dependsOn(commonTest.get()) }
+        getByName("desktopTest").dependsOn(jvmCommonTest)
         getByName("desktopTest").dependencies {
             implementation(libs.junit4)
         }

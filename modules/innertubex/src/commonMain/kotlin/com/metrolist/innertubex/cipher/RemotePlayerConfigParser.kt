@@ -7,6 +7,9 @@ import kotlinx.serialization.json.jsonArray
 
 internal object RemotePlayerConfigParser {
     const val SUPPORTED_SCHEMA_VERSION = 1
+    private const val MAX_CONFIG_BYTES = 4 * 1024 * 1024
+    private const val MAX_CONFIG_DEPTH = 16
+    private const val MAX_CONFIG_TOKENS = 16 * 1024
 
     private val SIG_RE = Regex($$"""^[A-Za-z0-9$_]{1,8}\(\d+,\d+,INPUT\)$""")
     private val NCLASS_RE = Regex($$"""^[A-Za-z0-9$_]{1,8}$""")
@@ -19,16 +22,8 @@ internal object RemotePlayerConfigParser {
         )
 
     data class HardcodedPlayerConfig(
-        val sigFuncName: String,
-        val sigConstantArg: Int?,
-        val sigConstantArgs: List<Int>? = null,
-        val sigPreprocessFunc: String? = null,
-        val sigPreprocessArgs: List<Int>? = null,
-        val sigJsExpression: String? = null,
-        val nFuncName: String,
-        val nArrayIndex: Int?,
-        val nConstantArgs: List<Int>?,
-        val nJsExpression: String? = null,
+        val signatureExpression: String,
+        val nClass: String,
         val signatureTimestamp: Int,
     )
 
@@ -43,11 +38,8 @@ internal object RemotePlayerConfigParser {
         ) : ParseResult()
     }
 
-    fun buildNJsExpression(nClass: String): String =
-        "(function(n){try{var u=new g.$nClass('https://x.googlevideo.com/videoplayback?n='+n,true);" +
-            "var t=u.get('n');return(t&&t!==n)?t:n;}catch(e){return n;}})(INPUT)"
-
     fun parse(jsonText: String): ParseResult {
+        if (!withinJsonLimits(jsonText)) return ParseResult.Failure("config JSON exceeded supported limits")
         val root =
             try {
                 Json.parseToJsonElement(jsonText) as? JsonObject
@@ -112,6 +104,7 @@ internal object RemotePlayerConfigParser {
         jsonText: String,
         expectedPlayerHash: String,
     ): Int? {
+        if (!withinJsonLimits(jsonText)) return null
         val root = runCatching { Json.parseToJsonElement(jsonText) as? JsonObject }.getOrNull() ?: return null
         val playerHash = (root["playerHash"] as? JsonPrimitive)?.content
         if (playerHash != null && playerHash != expectedPlayerHash) return null
@@ -120,6 +113,67 @@ internal object RemotePlayerConfigParser {
             ?: root.positiveInt("sts")
             ?: player?.positiveInt("signatureTimestamp")
             ?: player?.positiveInt("sts")
+    }
+
+    // Count keys and ignored values too, before the JSON decoder allocates their tree.
+    private fun withinJsonLimits(text: String): Boolean {
+        if (text.length > MAX_CONFIG_BYTES) return false
+        var bytes = 0
+        var depth = 0
+        var tokens = 0
+        var inString = false
+        var escaped = false
+        var inPrimitive = false
+        for (index in text.indices) {
+            val char = text[index]
+            bytes +=
+                when {
+                    char.code < 0x80 -> 1
+                    char.code < 0x800 -> 2
+                    char.isHighSurrogate() && text.getOrNull(index + 1)?.isLowSurrogate() == true -> 2
+                    char.isLowSurrogate() && text.getOrNull(index - 1)?.isHighSurrogate() == true -> 2
+                    else -> 3
+                }
+            if (bytes > MAX_CONFIG_BYTES) return false
+            if (inString) {
+                when {
+                    escaped -> escaped = false
+                    char == '\\' -> escaped = true
+                    char == '"' -> inString = false
+                }
+                continue
+            }
+            when (char) {
+                '"' -> {
+                    tokens++
+                    inString = true
+                    inPrimitive = false
+                }
+
+                '{', '[' -> {
+                    tokens++
+                    depth++
+                    inPrimitive = false
+                    if (depth > MAX_CONFIG_DEPTH) return false
+                }
+
+                '}', ']' -> {
+                    depth--
+                    inPrimitive = false
+                }
+
+                ',', ':', ' ', '\t', '\r', '\n' -> {
+                    inPrimitive = false
+                }
+
+                else -> {
+                    if (!inPrimitive) tokens++
+                    inPrimitive = true
+                }
+            }
+            if (tokens > MAX_CONFIG_TOKENS) return false
+        }
+        return true
     }
 
     private fun JsonObject.positiveInt(name: String): Int? = (get(name) as? JsonPrimitive)?.content?.toIntOrNull()?.takeIf { it > 0 }
@@ -163,13 +217,8 @@ internal object RemotePlayerConfigParser {
 
         val config =
             HardcodedPlayerConfig(
-                sigFuncName = "_expr_sig",
-                sigConstantArg = null,
-                sigJsExpression = sig,
-                nFuncName = "_expr_n",
-                nArrayIndex = null,
-                nConstantArgs = null,
-                nJsExpression = buildNJsExpression(nClass),
+                signatureExpression = sig,
+                nClass = nClass,
                 signatureTimestamp = sts,
             )
         return config to aliases
@@ -181,14 +230,12 @@ internal fun faradayCipherPlayerUrl(playerUrl: String): String? =
         "https://www.youtube.com/s/player/$hash/player_ias.vflset/en_GB/base.js"
     }
 
-private val LOCALIZED_IAS_PLAYER_URL =
-    Regex("^https://www\\.youtube\\.com/s/player/([A-Za-z0-9_-]+)/player_ias\\.vflset/[A-Za-z]{2,3}(?:_[A-Za-z]{2,4})?/base\\.js$")
+private val PLAYER_VARIANT_PATH = Regex("/s/player/[a-f0-9]{8}/[^/]+\\.vflset/")
 
 /**
- * Locale variants of the same `player_ias` build are functionally identical. Mapping them to the variant
- * the remote configs are validated against lets every cipher path share one download and cache entry.
+ * Every script variant of one player build (locale, `es6`, embed, TV) carries the same signature and n code.
+ * Mapping them to the `player_ias` variant the Kotlin runtime and remote configs are verified against lets
+ * every cipher path share one download, and keeps variants the runtime cannot parse from disabling ciphers.
  */
 internal fun canonicalPlayerUrl(playerUrl: String): String =
-    LOCALIZED_IAS_PLAYER_URL.matchEntire(playerUrl)?.let { match ->
-        "https://www.youtube.com/s/player/${match.groupValues[1]}/player_ias.vflset/en_GB/base.js"
-    } ?: playerUrl
+    if (PLAYER_VARIANT_PATH.containsMatchIn(playerUrl)) faradayCipherPlayerUrl(playerUrl) ?: playerUrl else playerUrl

@@ -34,6 +34,7 @@ class PoTokenWebView private constructor(
 ) {
     private val logger = Logger.withTag(TAG)
     private val webView = WebView(context)
+    private val userAgent: String = webView.settings.userAgentString
     private val scope = MainScope()
     private val poTokenContinuations =
         Collections.synchronizedMap(ArrayMap<String, Continuation<String>>())
@@ -47,7 +48,9 @@ class PoTokenWebView private constructor(
         val webViewSettings = webView.settings
         //noinspection SetJavaScriptEnabled we want to use JavaScript!
         webViewSettings.javaScriptEnabled = true
-        webViewSettings.userAgentString = USER_AGENT
+        // Keep the WebView's own user agent: BotGuard fingerprints the real engine and platform,
+        // and googlevideo rejects (403) tokens minted under a UA claiming another one once a
+        // stream passes its first ~1 MB.
         webViewSettings.blockNetworkLoads = true // the WebView does not need internet access
 
         // so that we can run async functions and get back the result
@@ -279,7 +282,7 @@ class PoTokenWebView private constructor(
             val requestBuilder = okhttp3.Request.Builder()
                 .post(data.toRequestBody())
                 .headers(mapOf(
-                    "User-Agent" to USER_AGENT,
+                    "User-Agent" to userAgent,
                     "Accept" to "application/json",
                     "Content-Type" to "application/json+protobuf",
                     "x-goog-api-key" to GOOGLE_API_KEY,
@@ -325,8 +328,6 @@ class PoTokenWebView private constructor(
         private const val TAG = "PoTokenWebView"
         private const val GOOGLE_API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw"
         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
-        private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
-                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.3"
         private const val JS_INTERFACE = "PoTokenWebView"
 
         private val httpClient: OkHttpClient by lazy {

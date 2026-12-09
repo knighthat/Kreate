@@ -7,11 +7,40 @@ internal class SabrUmpProcessor(
     private val maxCollectedSegmentSize: Int = DEFAULT_MAX_COLLECTED_SEGMENT_SIZE,
     private val maxPendingMediaBytes: Int = DEFAULT_MAX_PENDING_MEDIA_BYTES,
     private val maxResponseBytes: Long = DEFAULT_MAX_RESPONSE_BYTES,
+    private val shouldDiscardMedia: (SabrMediaHeader) -> Boolean = { false },
+    private val maxResponseMediaBytes: Long = Long.MAX_VALUE,
 ) {
-    private val reader = UmpReader(maxPartSize)
+    private val reader =
+        UmpReader(maxPartSize) { type ->
+            if (type == UmpPartType.SABR_CONTEXT_UPDATE || type == UmpPartType.NEXT_REQUEST_POLICY) {
+                MAX_CONTROL_PART_BYTES
+            } else {
+                maxPartSize
+            }
+        }
     private val pendingSegments = mutableMapOf<Int, PendingSegment>()
+    internal val retainedMediaBufferCount: Int
+        get() = pendingSegments.values.count { it.bytes != null }
+
     private var pendingMediaBytes = 0L
     private var responseBytes = 0L
+    private var responseMediaBytes = 0L
+    private var responseHeaderCount = 0
+    private var terminalProtection = false
+    private var activeMediaSegment: PendingSegment? = null
+    private var expectingMediaHeaderId = false
+
+    internal fun resetForNextResponse() {
+        reader.reset()
+        pendingSegments.clear()
+        pendingMediaBytes = 0L
+        responseBytes = 0L
+        responseMediaBytes = 0L
+        responseHeaderCount = 0
+        terminalProtection = false
+        activeMediaSegment = null
+        expectingMediaHeaderId = false
+    }
 
     fun feed(chunk: ByteArray): List<SabrEvent> = feed(chunk, chunk.size)
 
@@ -19,17 +48,50 @@ internal class SabrUmpProcessor(
         chunk: ByteArray,
         length: Int,
     ): List<SabrEvent> {
-        accountResponseBytes(length)
+        if (terminalProtection) return emptyList()
         val events = mutableListOf<SabrEvent>()
-        reader.feed(chunk, offset = 0, length = length) { type, data, from, to ->
-            // MEDIA payloads go straight from the reader buffer into the segment; other parts are small.
-            if (type == UmpPartType.MEDIA) {
-                appendMedia(data, from, to)
-            } else {
-                events += process(UmpPart(type, data.copyOfRange(from, to)))
-            }
-        }
+        feed(chunk, length) { events += it }
         return events
+    }
+
+    internal fun feed(
+        chunk: ByteArray,
+        length: Int,
+        onEvent: (SabrEvent) -> Unit,
+    ) {
+        if (terminalProtection) return
+        accountResponseBytes(length)
+        reader.feedStreaming(
+            chunk = chunk,
+            offset = 0,
+            length = length,
+            streamPartType = UmpPartType.MEDIA,
+            onStreamStart = { _, size ->
+                if (size == 0) throw SabrProtocolException("Empty UMP MEDIA part")
+                activeMediaSegment = null
+                expectingMediaHeaderId = true
+                true
+            },
+            onStreamChunk = { data, from, to ->
+                appendMediaSlice(data, from, to)
+                true
+            },
+            onStreamEnd = {
+                activeMediaSegment = null
+                expectingMediaHeaderId = false
+                true
+            },
+            onPart = { type, data, from, to ->
+                val event = process(type, data, from, to)
+                if (event != null) {
+                    onEvent(event)
+                    if (event is SabrEvent.StreamProtectionStatus && event.status >= 3) {
+                        terminalProtection = true
+                    }
+                }
+                !terminalProtection
+            },
+        )
     }
 
     private fun accountResponseBytes(bytes: Int) {
@@ -41,6 +103,7 @@ internal class SabrUmpProcessor(
     }
 
     fun finish() {
+        if (terminalProtection) return
         reader.finish()
         if (pendingSegments.isNotEmpty()) {
             throw SabrProtocolException(
@@ -49,109 +112,126 @@ internal class SabrUmpProcessor(
         }
     }
 
-    private fun process(part: UmpPart): List<SabrEvent> =
-        when (part.type) {
+    private fun process(
+        type: Int,
+        data: ByteArray,
+        from: Int,
+        to: Int,
+    ): SabrEvent? =
+        when (type) {
             UmpPartType.MEDIA_HEADER -> {
-                val header = SabrProtoCodec.decodeMediaHeader(part.data)
+                if (++responseHeaderCount > MAX_RESPONSE_HEADERS) {
+                    throw SabrProtocolException("SABR response exceeded the media header limit")
+                }
+                val header = SabrProtoCodec.decodeMediaHeader(data, from, to)
                 if (pendingSegments.containsKey(header.headerId)) {
                     throw SabrProtocolException("Duplicate SABR media header ID ${header.headerId}")
                 }
-                val collect = shouldCollectMedia(header)
-                if (collect && header.compressionAlgorithm != COMPRESSION_NONE) {
+                val selected = shouldCollectMedia(header)
+                if (selected && header.compressionAlgorithm != COMPRESSION_NONE) {
                     throw SabrProtocolException(
                         "Unsupported compression ${header.compressionAlgorithm} for SABR media segment",
                     )
                 }
-                if (collect && header.contentLength > maxCollectedSegmentSize) {
+                if (selected && header.contentLength > maxCollectedSegmentSize) {
                     throw SabrProtocolException("SABR segment is too large: ${header.contentLength} bytes")
                 }
-                pendingSegments[header.headerId] = PendingSegment(header, collect)
-                listOf(SabrEvent.MediaHeader(header))
-            }
-
-            UmpPartType.MEDIA -> {
-                appendMedia(part.data, 0, part.data.size)
-                emptyList()
+                pendingSegments[header.headerId] = PendingSegment(header, selected, selected && !shouldDiscardMedia(header))
+                SabrEvent.MediaHeader(header)
             }
 
             UmpPartType.MEDIA_END -> {
-                listOfNotNull(finalizeMedia(part.data))
+                finalizeMedia(data, from, to)
             }
 
             UmpPartType.FORMAT_INITIALIZATION_METADATA -> {
-                listOf(SabrEvent.FormatInitialized(SabrProtoCodec.decodeFormatInitialization(part.data)))
+                SabrEvent.FormatInitialized(SabrProtoCodec.decodeFormatInitialization(data, from, to))
             }
 
             UmpPartType.NEXT_REQUEST_POLICY -> {
-                listOf(SabrProtoCodec.decodeNextRequestPolicy(part.data))
+                SabrProtoCodec.decodeNextRequestPolicy(data, from, to)
             }
 
             UmpPartType.SABR_REDIRECT -> {
-                SabrProtoCodec.decodeRedirect(part.data)?.let { listOf(SabrEvent.Redirect(it)) }.orEmpty()
+                SabrProtoCodec.decodeRedirect(data, from, to)?.let(SabrEvent::Redirect)
             }
 
             UmpPartType.SABR_ERROR -> {
-                listOf(SabrProtoCodec.decodeError(part.data))
+                SabrProtoCodec.decodeError(data, from, to)
             }
 
             UmpPartType.RELOAD_PLAYER_RESPONSE -> {
-                listOf(SabrEvent.ReloadPlayerResponse)
+                SabrEvent.ReloadPlayerResponse
             }
 
             UmpPartType.SABR_CONTEXT_UPDATE -> {
-                SabrProtoCodec.decodeContextUpdate(part.data)?.let { listOf(SabrEvent.ContextUpdate(it)) }.orEmpty()
+                SabrProtoCodec.decodeContextUpdate(data, from, to)?.let(SabrEvent::ContextUpdate)
             }
 
             UmpPartType.STREAM_PROTECTION_STATUS -> {
-                listOf(SabrProtoCodec.decodeStreamProtectionStatus(part.data))
+                SabrProtoCodec.decodeStreamProtectionStatus(data, from, to)
             }
 
             UmpPartType.SABR_CONTEXT_SENDING_POLICY -> {
-                listOf(SabrProtoCodec.decodeContextSendingPolicy(part.data))
+                SabrProtoCodec.decodeContextSendingPolicy(data, from, to)
             }
 
             UmpPartType.END_OF_TRACK -> {
-                listOf(SabrEvent.EndOfTrack)
+                SabrEvent.EndOfTrack
             }
 
             else -> {
-                emptyList()
+                null
             }
         }
 
-    private fun appendMedia(
+    private fun appendMediaSlice(
         data: ByteArray,
         from: Int,
         to: Int,
     ) {
-        if (from >= to) throw SabrProtocolException("Empty UMP MEDIA part")
-        val headerId = data[from].toInt() and 0xff
-        val segment =
-            pendingSegments[headerId]
-                ?: throw SabrProtocolException("UMP MEDIA refers to unknown header ID $headerId")
-        val payloadSize = to - from - 1
+        var pos = from
+        if (expectingMediaHeaderId) {
+            if (pos >= to) return
+            val headerId = data[pos++].toInt() and 0xff
+            activeMediaSegment =
+                pendingSegments[headerId]
+                    ?: throw SabrProtocolException("UMP MEDIA refers to unknown header ID $headerId")
+            expectingMediaHeaderId = false
+        }
+        val segment = checkNotNull(activeMediaSegment)
+        val payloadSize = to - pos
+        if (payloadSize <= 0) return
         val destinationOffset = segment.byteCount.toInt()
         segment.byteCount += payloadSize
         if (segment.header.contentLength > 0 && segment.byteCount > segment.header.contentLength) {
             throw SabrProtocolException("SABR segment ${segment.header.sequenceNumber} exceeded its content length")
         }
-        if (!segment.collect || payloadSize == 0) return
-        if (segment.byteCount > maxCollectedSegmentSize) {
+        if (segment.selected && segment.byteCount > maxCollectedSegmentSize) {
             throw SabrProtocolException("SABR segment is too large: ${segment.byteCount} bytes")
         }
-        if (segment.header.contentLength > 0) {
-            var bytes = segment.bytes
-            if (bytes == null) {
-                val contentLength = segment.header.contentLength.toInt()
-                reservePendingBytes(segment, contentLength)
-                bytes = ByteArray(contentLength)
-                segment.bytes = bytes
-            }
-            data.copyInto(bytes, destinationOffset = destinationOffset, startIndex = from + 1, endIndex = to)
-        } else {
-            reservePendingBytes(segment, payloadSize)
-            segment.chunks += data.copyOfRange(from + 1, to)
+        if (!segment.collect) return
+        var bytes = segment.bytes
+        if (bytes == null || bytes.size < segment.byteCount) {
+            val capacity =
+                if (segment.header.contentLength > 0) {
+                    segment.header.contentLength.toInt()
+                } else {
+                    maxOf(segment.byteCount, (bytes?.size?.toLong() ?: INITIAL_SEGMENT_CAPACITY / 2L) * 2)
+                        .coerceAtMost(maxCollectedSegmentSize.toLong())
+                        .toInt()
+                }
+            // Reserve both buffers during growth; the previous allocation is still live during the copy.
+            reservePendingBytes(segment, capacity)
+            val expanded = ByteArray(capacity)
+            bytes?.copyInto(expanded, endIndex = destinationOffset)
+            val previousCapacity = bytes?.size ?: 0
+            pendingMediaBytes -= previousCapacity
+            segment.reservedBytes -= previousCapacity
+            bytes = expanded
+            segment.bytes = expanded
         }
+        data.copyInto(bytes, destinationOffset = destinationOffset, startIndex = pos, endIndex = to)
     }
 
     private fun reservePendingBytes(
@@ -165,9 +245,13 @@ internal class SabrUmpProcessor(
         segment.reservedBytes += bytes
     }
 
-    private fun finalizeMedia(data: ByteArray): SabrEvent.Segment? {
-        if (data.isEmpty()) throw SabrProtocolException("Empty UMP MEDIA_END part")
-        val headerId = data[0].toInt() and 0xff
+    private fun finalizeMedia(
+        data: ByteArray,
+        from: Int,
+        to: Int,
+    ): SabrEvent.Segment? {
+        if (from >= to) throw SabrProtocolException("Empty UMP MEDIA_END part")
+        val headerId = data[from].toInt() and 0xff
         val pending =
             pendingSegments.remove(headerId)
                 ?: throw SabrProtocolException("UMP MEDIA_END refers to unknown header ID $headerId")
@@ -177,29 +261,39 @@ internal class SabrUmpProcessor(
                     "expected ${pending.header.contentLength}",
             )
         }
+        if (!pending.selected) return null
+        if (pending.byteCount == 0L) throw SabrProtocolException("Empty selected SABR media segment")
+        if (responseMediaBytes > maxResponseMediaBytes - pending.byteCount) {
+            throw SabrProtocolException("SABR response media exceeded the memory limit")
+        }
+        responseMediaBytes += pending.byteCount
         if (!pending.collect) return null
-        pendingMediaBytes -= pending.reservedBytes
+        val buffer = checkNotNull(pending.bytes)
+        val size = pending.byteCount.toInt()
         val bytes =
-            pending.bytes ?: ByteArray(pending.byteCount.toInt()).also { combined ->
-                var offset = 0
-                pending.chunks.forEach { chunk ->
-                    chunk.copyInto(combined, destinationOffset = offset)
-                    offset += chunk.size
-                }
+            if (buffer.size == size) {
+                buffer
+            } else {
+                reservePendingBytes(pending, size)
+                buffer.copyOf(size)
             }
+        pendingMediaBytes -= pending.reservedBytes
         return SabrEvent.Segment(SabrSegment(pending.header, bytes))
     }
 
     private data class PendingSegment(
         val header: SabrMediaHeader,
+        val selected: Boolean,
         val collect: Boolean,
-        val chunks: MutableList<ByteArray> = mutableListOf(),
         var bytes: ByteArray? = null,
         var byteCount: Long = 0,
         var reservedBytes: Long = 0,
     )
 
     private companion object {
+        const val INITIAL_SEGMENT_CAPACITY = 4 * 1024
+        const val MAX_CONTROL_PART_BYTES = 128 * 1024
+        const val MAX_RESPONSE_HEADERS = 4_096
         const val COMPRESSION_NONE = 0
         const val DEFAULT_MAX_COLLECTED_SEGMENT_SIZE = 16 * 1024 * 1024
         const val DEFAULT_MAX_PENDING_MEDIA_BYTES = 32 * 1024 * 1024

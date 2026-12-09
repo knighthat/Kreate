@@ -105,7 +105,11 @@ class PoTokenGenerator( private val context: Context ) {
 
                     // The streaming poToken needs to be generated exactly once before generating
                     // any other (player) tokens.
-                    webPoTokenStreamingPot = webPoTokenGenerator!!.generatePoToken(webPoTokenSessionId!!)
+                    // Visitor data arrives percent-encoded ("...%3D%3D"), but the token must be
+                    // bound to the decoded value ("...=="), otherwise googlevideo rejects it.
+                    webPoTokenStreamingPot = webPoTokenGenerator!!.generatePoToken(
+                        java.net.URLDecoder.decode(webPoTokenSessionId!!, "UTF-8")
+                    )
                     logger.d("Streaming poToken generated for sessionId=${webPoTokenSessionId?.take(20)}...")
                 }
 
@@ -130,6 +134,11 @@ class PoTokenGenerator( private val context: Context ) {
 
         logger.d("poToken generated successfully: session=${streamingPot.take(20)}..., video=${playerPot.take(20)}...")
 
+        // Field names are NOT swapped by mistake: innertubex maps
+        // PoTokenBinding.VISITOR_DATA -> playerRequestToken and
+        // PoTokenBinding.VIDEO_ID -> streamingDataToken (see PlayerClientDirector.tokenFor),
+        // and web clients' GVS tokens are bound to the video id.
+        // [streamingPot] is bound to the session, [playerPot] to the video.
         return PoTokenResult(
             playerRequestPoToken = streamingPot,
             streamingDataPoToken = playerPot,
