@@ -222,6 +222,10 @@
     <string name="setting_title_remove_button">Remove button</string>
     <string name="setting_title_add_button">Add button</string>
     <string name="setting_title_minimum_play_time">Minimum play time</string>
+    <string name="setting_title_center_lyrics_ends">Add paddings to lyrics</string>
+    <string name="setting_description_center_lyrics_ends">Highlighted lyrics are always centered vertically</string>
+    <string name="setting_title_centered_lyrics">Centered lyrics</string>
+    <string name="setting_description_centered_lyrics">Align every line of the lyrics horizontally to the center</string>
     <string name="setting_title_text_size">Text size</string>
     <string name="setting_title_tapping_an_album">Tapping an album</string>
     <string name="setting_title_tapping_an_artist">Tapping an artist</string>

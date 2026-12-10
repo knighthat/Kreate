@@ -20,10 +20,12 @@ package me.knighthat.kreate3.ui.screen.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -243,6 +245,8 @@ internal fun LyricsPage(
     }
 
     val textSize by Preferences.LYRICS_TEXT_SIZE.collectAsStateWithLifecycle()
+    val centerEnds by Preferences.LYRICS_CENTER_ENDS.collectAsStateWithLifecycle()
+    val centered by Preferences.LYRICS_CENTERED.collectAsStateWithLifecycle()
     val density = LocalDensity.current
     val scaled = remember(density, textSize) {
         Density(density.density, density.fontScale * textSize / 100f)
@@ -256,6 +260,8 @@ internal fun LyricsPage(
             isPlaying = isPlaying,
             controller = controller,
             contentPadding = contentPadding,
+            centerEnds = centerEnds,
+            centered = centered,
             onFetchAgain = {
                 fetchAgain = true
                 attempt++
@@ -278,6 +284,8 @@ private fun LyricsPageContent(
     isPlaying: Boolean,
     controller: PlaybackController,
     contentPadding: PaddingValues,
+    centerEnds: Boolean,
+    centered: Boolean,
     onFetchAgain: () -> Unit,
     onImport: () -> Unit,
     modifier: Modifier = Modifier,
@@ -297,26 +305,39 @@ private fun LyricsPageContent(
             }
             val drawn = content
             if (drawn is SyncedLyrics) {
-                SyncedLyricsList(drawn, footer, isPlaying, controller, contentPadding, modifier)
-            } else {
+                SyncedLyricsList(
+                    drawn, footer, isPlaying, controller, contentPadding, modifier, centerEnds,
+                    centered,
+                )
+            } else BoxWithConstraints(modifier.fillMaxSize()) {
+                // Half of what shows between the page's padding
+                val half = ((maxHeight - contentPadding.calculateTopPadding() -
+                        contentPadding.calculateBottomPadding()) / 2).coerceAtLeast(0.dp)
                 Column(
-                    modifier = modifier
+                    modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(contentPadding)
                         .padding(horizontal = 24.dp, vertical = 16.dp),
                 ) {
+                    // Half the page, the first line can be scrolled down to its middle
+                    if (centerEnds) Spacer(Modifier.height(half))
                     Text(
                         text = drawn.text,
                         style = MaterialTheme.typography.titleLarge.forLyrics(),
                         fontWeight = FontWeight.SemiBold,
+                        textAlign = if (centered) TextAlign.Center else null,
+                        modifier = if (centered) Modifier.fillMaxWidth() else Modifier,
                     )
                     Spacer(Modifier.height(24.dp))
                     Text(
                         text = footer,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = if (centered) TextAlign.Center else null,
+                        modifier = if (centered) Modifier.fillMaxWidth() else Modifier,
                     )
+                    if (centerEnds) Spacer(Modifier.height(half))
                 }
             }
         }

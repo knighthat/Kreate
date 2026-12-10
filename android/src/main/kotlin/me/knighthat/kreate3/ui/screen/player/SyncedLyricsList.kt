@@ -23,6 +23,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.lyrics.LyricsLine
 import me.knighthat.kreate3.lyrics.SyncedLyrics
@@ -65,6 +67,9 @@ private const val FOCUS_FRACTION = 1f / 3
  * down the page, unless the user is dragging it. Tapping a line plays the song from it.
  *
  * @param footer shown under the last line, like who provides the lyrics
+ * @param centerEnds pads half the page before the first line and after the footer, and keeps the
+ * line being sung in the middle of the page, so the first and the last lines can get there
+ * @param centered aligns every line, and the footer, to the center horizontally
  */
 @Composable
 internal fun SyncedLyricsList(
@@ -74,7 +79,9 @@ internal fun SyncedLyricsList(
     controller: PlaybackController,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-) {
+    centerEnds: Boolean = false,
+    centered: Boolean = false,
+) = BoxWithConstraints(modifier.fillMaxSize()) {
     val lines = lyrics.lines
     // Where a line stops being sung, a line without an end lasts until the next main line
     val ends = remember(lyrics) {
@@ -113,9 +120,14 @@ internal fun SyncedLyricsList(
 
     val listState = rememberLazyListState()
     val dragged by listState.interactionSource.collectIsDraggedAsState()
-    LaunchedEffect(focus) {
+    LaunchedEffect(focus, centerEnds) {
         if (dragged) return@LaunchedEffect
-        val target = (listState.layoutInfo.viewportSize.height * FOCUS_FRACTION).toInt()
+        // Lines are placed from where the padding ends, which is the middle of what shows when
+        // the ends are centered
+        val target = if (centerEnds)
+            0
+        else
+            (listState.layoutInfo.viewportSize.height * FOCUS_FRACTION).toInt()
         val shown = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == focus }
         if (shown != null) {
             listState.animateScrollBy((shown.offset - target).toFloat())
@@ -125,16 +137,27 @@ internal fun SyncedLyricsList(
         }
     }
 
+    // Room for the first line to be scrolled down to the middle of what shows, between the status
+    // bar and the tabs, and the last one up to it
+    val padding = if (centerEnds) {
+        val top = contentPadding.calculateTopPadding()
+        val bottom = contentPadding.calculateBottomPadding()
+        val half = ((maxHeight - top - bottom) / 2).coerceAtLeast(0.dp)
+        PaddingValues(top = top + half, bottom = bottom + half)
+    } else {
+        contentPadding
+    }
     LazyColumn(
         state = listState,
-        contentPadding = contentPadding,
-        modifier = modifier.fillMaxSize(),
+        contentPadding = padding,
+        modifier = Modifier.fillMaxSize(),
     ) {
         itemsIndexed(lines) { i, line ->
             LyricsLineText(
                 line = line,
                 isSung = i in sung,
                 lineEnd = ends[i],
+                centered = centered,
                 position = { position },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -151,7 +174,10 @@ internal fun SyncedLyricsList(
                 text = footer,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                textAlign = if (centered) TextAlign.Center else null,
+                modifier = Modifier
+                    .then(if (centered) Modifier.fillMaxWidth() else Modifier)
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
             )
         }
     }
@@ -168,6 +194,7 @@ private fun LyricsLineText(
     lineEnd: Long,
     position: () -> Long,
     modifier: Modifier = Modifier,
+    centered: Boolean = false,
 ) {
     val lit = MaterialTheme.colorScheme.onSurface
     val filling = isSung && line.words.isNotEmpty()
@@ -187,6 +214,7 @@ private fun LyricsLineText(
             MaterialTheme.typography.headlineSmall).forLyrics(),
         fontWeight = FontWeight.SemiBold,
         color = color,
+        textAlign = if (centered) TextAlign.Center else null,
         onTextLayout = { layout = it },
         modifier = modifier.drawWithContent {
             drawContent()

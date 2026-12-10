@@ -770,6 +770,19 @@ object Preferences : KoinComponent {
      */
     val LYRICS_ALWAYS_LIVE by lazy { boolean("lyrics_always_live", false) }
 
+    /**
+     * Pads the lyrics before their first line and after their last one by half the page, so the
+     * first and the last line can come to the middle of it, and the line being sung stays in the
+     * middle instead of a third down. Off by default; read by `LyricsPage`.
+     */
+    val LYRICS_CENTER_ENDS by lazy { boolean("lyrics_center_ends", false) }
+
+    /**
+     * Centers every line of the lyrics across the page instead of starting them at its edge. Off
+     * by default; read by `LyricsPage`.
+     */
+    val LYRICS_CENTERED by lazy { boolean("lyrics_centered", false) }
+
     /** Size of the lyrics' text in percent of its normal size, `100` by default. */
     val LYRICS_TEXT_SIZE by lazy { int("lyrics_text_size", 100) }
 

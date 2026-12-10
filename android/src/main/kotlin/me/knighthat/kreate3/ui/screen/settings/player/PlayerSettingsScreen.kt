@@ -59,6 +59,8 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_allow_chang
 import me.knighthat.kreate3.composeapp.resources.setting_description_allow_change_in_player_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_off
 import me.knighthat.kreate3.composeapp.resources.setting_description_always_fetch_lyrics_on
+import me.knighthat.kreate3.composeapp.resources.setting_description_center_lyrics_ends
+import me.knighthat.kreate3.composeapp.resources.setting_description_centered_lyrics
 import me.knighthat.kreate3.composeapp.resources.setting_description_default_shuffle
 import me.knighthat.kreate3.composeapp.resources.setting_description_even_out_loudness
 import me.knighthat.kreate3.composeapp.resources.setting_description_give_up_loading_after_off
@@ -79,6 +81,8 @@ import me.knighthat.kreate3.composeapp.resources.setting_header_sound
 import me.knighthat.kreate3.composeapp.resources.setting_title_add_button
 import me.knighthat.kreate3.composeapp.resources.setting_title_allow_change_in_player
 import me.knighthat.kreate3.composeapp.resources.setting_title_always_fetch_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_center_lyrics_ends
+import me.knighthat.kreate3.composeapp.resources.setting_title_centered_lyrics
 import me.knighthat.kreate3.composeapp.resources.setting_title_default_pitch
 import me.knighthat.kreate3.composeapp.resources.setting_title_default_player_volume
 import me.knighthat.kreate3.composeapp.resources.setting_title_default_repeat
@@ -193,6 +197,8 @@ fun PlayerSettingsScreen(
     val lyricsSync by Preferences.LYRICS_SYNC.collectAsStateWithLifecycle()
     val lyricsAlwaysLive by Preferences.LYRICS_ALWAYS_LIVE.collectAsStateWithLifecycle()
     val lyricsTextSize by Preferences.LYRICS_TEXT_SIZE.collectAsStateWithLifecycle()
+    val lyricsCenterEnds by Preferences.LYRICS_CENTER_ENDS.collectAsStateWithLifecycle()
+    val lyricsCentered by Preferences.LYRICS_CENTERED.collectAsStateWithLifecycle()
     val sleepTimerRemove by Preferences.SLEEP_TIMER_REMOVE_STEP.collectAsStateWithLifecycle()
     val sleepTimerAdd by Preferences.SLEEP_TIMER_ADD_STEP.collectAsStateWithLifecycle()
     val autoAlbumTap by Preferences.AUTO_ALBUM_TAP.collectAsStateWithLifecycle()
@@ -228,6 +234,8 @@ fun PlayerSettingsScreen(
         lyricsSync = lyricsSync,
         lyricsAlwaysLive = lyricsAlwaysLive,
         lyricsTextSize = lyricsTextSize,
+        lyricsCenterEnds = lyricsCenterEnds,
+        lyricsCentered = lyricsCentered,
         sleepTimerRemove = sleepTimerRemove,
         sleepTimerAdd = sleepTimerAdd,
         autoAlbumTap = autoAlbumTap,
@@ -281,6 +289,8 @@ private fun PlayerSettingsContent(
     lyricsSync: LyricsSync,
     lyricsAlwaysLive: Boolean,
     lyricsTextSize: Int,
+    lyricsCenterEnds: Boolean,
+    lyricsCentered: Boolean,
     sleepTimerRemove: SleepTimerStep,
     sleepTimerAdd: SleepTimerStep,
     autoAlbumTap: AutoTapAction,
@@ -547,6 +557,18 @@ private fun PlayerSettingsContent(
             else
                 stringResource(Res.string.setting_description_always_fetch_lyrics_off),
         )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_center_lyrics_ends),
+            checked = lyricsCenterEnds,
+            onCheckedChange = { Preferences.LYRICS_CENTER_ENDS.update(it) },
+            summary = stringResource(Res.string.setting_description_center_lyrics_ends),
+        )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_centered_lyrics),
+            checked = lyricsCentered,
+            onCheckedChange = { Preferences.LYRICS_CENTERED.update(it) },
+            summary = stringResource(Res.string.setting_description_centered_lyrics),
+        )
         PercentSetting(
             title = stringResource(Res.string.setting_title_text_size),
             value = lyricsTextSize,
@@ -655,6 +677,8 @@ private fun PlayerSettingsPreview() = PreviewTheme {
         lyricsSync = LyricsSync.WORD,
         lyricsAlwaysLive = false,
         lyricsTextSize = 100,
+        lyricsCenterEnds = false,
+        lyricsCentered = false,
         sleepTimerRemove = SleepTimerStep.FIVE_MINUTES,
         sleepTimerAdd = SleepTimerStep.FIVE_MINUTES,
         autoAlbumTap = AutoTapAction.OPEN,
