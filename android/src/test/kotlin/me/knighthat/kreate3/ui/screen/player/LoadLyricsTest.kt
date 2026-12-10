@@ -34,6 +34,7 @@ import me.knighthat.kreate3.ui.component.sourceRes
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,6 +94,8 @@ class LoadLyricsTest {
         request: LyricsRequest? = null,
         remote: Boolean = false,
         stored: List<Lyrics> = emptyList(),
+        query: LyricsQuery = this.query,
+        embedded: (suspend () -> String?)? = null,
     ) = runBlocking {
         loadLyrics(
             query = query,
@@ -101,7 +104,9 @@ class LoadLyricsTest {
             remote = remote,
             finder = finder,
             stored = { provider -> stored.firstOrNull { it.source == provider } },
-        ) { saved += it }
+            save = { saved += it },
+            embedded = embedded,
+        )
     }
 
     @Test
@@ -384,6 +389,82 @@ class LoadLyricsTest {
 
         assertEquals(LyricsState.Missing, state)
         assertEquals(0, chosenSource.asked)
+    }
+    // </editor-fold>
+
+    // <editor-fold desc="Songs on the device">
+    private val deviceQuery = query.copy(origin = Origin.LOCAL)
+
+    @Test
+    fun theFileOfASongOnTheDeviceIsReadBeforeFetchingAndNotSaved() = withApp {
+        val chosenSource = FakeSource(chosen, LyricsSync.WORD)
+
+        val state = load(
+            LyricsFinder(listOf(chosenSource)),
+            query = deviceQuery,
+            embedded = { " [00:01.00]La la\n" },
+        )
+
+        assertEquals("[00:01.00]La la", (state as LyricsState.Found).text)
+        assertEquals(0, chosenSource.asked)
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun storedLyricsOfASongOnTheDeviceComeBeforeItsFileEvenWhenAlwaysLive() = withApp {
+        var read = false
+
+        val state = load(
+            LyricsFinder(listOf(FakeSource(chosen, LyricsSync.WORD))),
+            settings(alwaysLive = true),
+            query = deviceQuery,
+            stored = listOf(stored(old)),
+            embedded = { read = true; "From the file" },
+        )
+
+        assertEquals("$old stored", (state as LyricsState.Found).text)
+        assertFalse(read)
+    }
+
+    @Test
+    fun aSongOnTheDeviceWithoutATagIsFetched() = withApp {
+        val state = load(
+            LyricsFinder(listOf(FakeSource(chosen, LyricsSync.WORD))),
+            query = deviceQuery,
+            embedded = { "  " },
+        )
+
+        assertEquals("$chosen lyrics", (state as LyricsState.Found).text)
+        assertEquals(LyricsProvider.LRCLIB, saved.single().source)
+    }
+
+    @Test
+    fun fetchingAgainAndSearchingSkipTheFile() = withApp {
+        val finder = LyricsFinder(listOf(FakeSource(chosen, LyricsSync.WORD)))
+        var read = false
+        val embedded: suspend () -> String? = { read = true; "From the file" }
+
+        load(finder, query = deviceQuery, remote = true, embedded = embedded)
+        load(
+            finder,
+            query = deviceQuery,
+            request = LyricsRequest(title = "Typed"),
+            embedded = embedded,
+        )
+
+        assertFalse(read)
+    }
+
+    @Test
+    fun otherSongsNeverReadAFile() = withApp {
+        var read = false
+
+        load(
+            LyricsFinder(listOf(FakeSource(chosen, LyricsSync.WORD))),
+            embedded = { read = true; "From the file" },
+        )
+
+        assertFalse(read)
     }
     // </editor-fold>
 }

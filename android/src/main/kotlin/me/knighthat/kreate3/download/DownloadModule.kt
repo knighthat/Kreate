@@ -26,6 +26,7 @@ import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.scheduler.Requirements
 import kotlinx.coroutines.runBlocking
 import me.knighthat.kreate3.export.AudioTagger
+import me.knighthat.kreate3.export.EmbeddedLyrics
 import me.knighthat.kreate3.export.SongExporter
 import me.knighthat.kreate3.export.SongTagsReader
 import me.knighthat.kreate3.export.TagLibTagger
@@ -95,6 +96,8 @@ val downloadModule = module {
     single { LegacyDownloads(androidContext(), get(), get(), get(), get(), get()) }
     // Downloaded songs written to files
     single<AudioTagger> { TagLibTagger() }
+    // Lyrics tags of songs on the device, read by the lyrics page
+    single { EmbeddedLyrics(androidContext()) }
     single {
         SongTagsReader(
             context = androidContext(),

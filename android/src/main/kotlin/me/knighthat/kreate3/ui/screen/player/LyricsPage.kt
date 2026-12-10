@@ -83,6 +83,7 @@ import me.knighthat.kreate3.composeapp.resources.screen_lyrics_status_missing
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.database.repository.SongRepository
+import me.knighthat.kreate3.export.EmbeddedLyrics
 import me.knighthat.kreate3.lyrics.LyricsFinder
 import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.lyrics.coarsenedTo
@@ -163,6 +164,7 @@ internal val LyricsSync.labelRes: StringResource
  * @param isShown whether any part of the page is on screen, which a load waits for: the pager also
  * makes the page ahead of a swipe. A load that started goes on when this turns `false`
  * @param controls made for [item]
+ * @param embedded reads the lyrics tag of a song on the device, see [loadLyrics]
  * @param scope stores the lyrics found, the page may be gone by then
  */
 @Composable
@@ -176,6 +178,7 @@ internal fun LyricsPage(
     modifier: Modifier = Modifier,
     songs: SongRepository = koinInject(),
     finder: LyricsFinder = koinInject(),
+    embedded: EmbeddedLyrics = koinInject(),
     scope: CoroutineScope = koinInject(),
 ) {
     val latestIsShown by rememberUpdatedState(isShown)
@@ -229,6 +232,7 @@ internal fun LyricsPage(
                 finder = finder,
                 stored = { songs.lyricsOf(item.mediaId, it).first() },
                 save = save,
+                embedded = { embedded.read(item.mediaId) },
             )
         }
     }

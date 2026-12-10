@@ -17,6 +17,11 @@ asking:
 0. Lyrics imported from a file (`LyricsProvider.FILE`, `LyricsImport.kt`) show before any source's,
    even with `LYRICS_ALWAYS_LIVE`, unless a source was picked from the bar or words were typed.
    `FILE` is never a `LyricsSource`, never in the settings' source list, and only ever stored.
+   0b. A song on the device (`Origin.LOCAL`) with no source picked ignores the settings' source and
+   `LYRICS_ALWAYS_LIVE`: stored rows in ask order, then the lyrics tag of its file
+   (`EmbeddedLyrics`, TagLib; read each time, never saved, since scans don't read tags), then the
+   fetch. Reload and typed searches skip the file. The phone only: the TV player passes no reader
+   (maintainer, 2026-12-09, no setting for it).
 1. Opening the page: if the DB has a row for any source, show it whatever its timing (maintainer,
    2026-12-05): the row of the source from settings (`LYRICS_SOURCE`) first, else the other
    sources' in ask order. The setting only decides what is fetched when none is stored.

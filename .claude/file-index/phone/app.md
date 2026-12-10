@@ -212,6 +212,8 @@ export/
 
 - `TagLibTagger.kt` — `AudioTagger` over TagLib (`io.github.kyant0:taglib`, only this app carries
   it), a duplicated file descriptor for each call.
+- `EmbeddedLyrics.kt` — reads the lyrics tag of a device song's file (TagLib, no pictures) for the
+  lyrics page, `null` when there is none.
 
 auto/ (Android Auto, browsed through `PlaybackService`)
 

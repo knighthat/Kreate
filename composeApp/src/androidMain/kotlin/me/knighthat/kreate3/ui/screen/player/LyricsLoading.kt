@@ -21,6 +21,8 @@ package me.knighthat.kreate3.ui.screen.player
 import androidx.media3.common.MediaItem
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.source_lyrics_embedded
 import me.knighthat.kreate3.database.model.Lyrics
 import me.knighthat.kreate3.lyrics.FoundLyrics
 import me.knighthat.kreate3.lyrics.LyricsContent
@@ -30,7 +32,9 @@ import me.knighthat.kreate3.lyrics.coarsenedTo
 import me.knighthat.kreate3.lyrics.parseLyrics
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.ui.component.UiText
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.sourceName
@@ -148,6 +152,11 @@ fun MediaItem.lyricsQuery(): LyricsQuery? {
  * A [request] with typed words always fetches, the first lyrics timed as the user wants of every
  * source.
  *
+ * A song on the device ([Origin.LOCAL]) with no source picked ignores the settings' source and
+ * [LyricsSettings.alwaysLive]: the stored lyrics (the imported file's first), then the ones
+ * [embedded] reads from the song's file, come before the fetch. The file's lyrics are never
+ * saved, the file is read each time. [remote] skips both, it fetches the source again.
+ *
  * Lyrics shown are read with [parseLyrics] and timed no more finely than the user wants. Lyrics
  * fetched are given to [save], replacing the stored ones of their source.
  */
@@ -159,6 +168,7 @@ suspend fun loadLyrics(
     finder: LyricsFinder,
     stored: suspend (LyricsProvider) -> Lyrics?,
     save: (Lyrics) -> Unit,
+    embedded: (suspend () -> String?)? = null,
 ): LyricsState {
     val search = request?.takeIf { it.isSearch }
     val picked = request?.provider
@@ -169,13 +179,27 @@ suspend fun loadLyrics(
     }
 
     val source = finder.source(picked ?: settings.source) ?: finder.sources.first()
-    if (search == null && !remote && !settings.alwaysLive) {
+    val onDevice = query.origin == Origin.LOCAL && picked == null
+    if (search == null && !remote && (!settings.alwaysLive || onDevice)) {
         val providers = if (picked != null)
             listOf(source.provider)
+        else if (onDevice)
+            LyricsProvider.entries
         else
             (listOf(source.provider) + LyricsProvider.entries).distinct()
         for (provider in providers)
             stored(provider)?.let { return it.toState(settings) }
+    }
+
+    if (search == null && !remote && onDevice && embedded != null) {
+        val text = embedded()?.trim()
+        if (!text.isNullOrEmpty()) {
+            val content = parseLyrics(text)
+            if (content.text.isNotBlank()) {
+                val name = UiText.Res(Res.string.source_lyrics_embedded).get()
+                return shown(text, name, null, settings)
+            }
+        }
     }
 
     val found: FoundLyrics = try {
