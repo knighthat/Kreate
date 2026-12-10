@@ -264,6 +264,7 @@ data class YouTubeChannel(
  * @property client the client that found it, like `VISIONOS_0_1__nopo`. When YouTube refuses
  * [url], ask again with it in `refused`.
  * @property itag YouTube's id of the format, like `251` for Opus in WebM
+ * @property sabr how to read a song YouTube sends in parts, [url] is no address then
  */
 data class YouTubeStream(
     val url: String,
@@ -276,6 +277,7 @@ data class YouTubeStream(
     val rangeSize: Long?,
     val client: String,
     val itag: Int,
+    val sabr: SabrSource? = null,
 ) {
 
     /**

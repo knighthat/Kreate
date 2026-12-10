@@ -73,7 +73,11 @@ package:
   (HTTP +
   `YouTubeSession` + `YouTubeException`; `stream` delegates to `YouTubeStreams.kt`, the innertubex
   extractor: signed-out and session extractors, `StreamQuality.audioQuality`, Original = session +
-  premium hint), `WebPoTokenProvider.kt` + `PoTokenWebView.kt` + `BotGuard.kt` (PO tokens via a
+  premium hint; asks for songs in parts first while `YouTubeSabr.kt`'s switch is on),
+  `SabrSource.kt` (a SABR
+  song read like a file from any byte, PO token late; `SabrReadException`), `ClusterIndex.kt` +
+  `WebmIndex.kt` (Cues) + `Mp4Index.kt` (sidx): where the parts start, for
+  seeks, `WebPoTokenProvider.kt` + `PoTokenWebView.kt` + `BotGuard.kt` (PO tokens via a
   hidden WebView, page in `provider/src/main/assets/po_token.html`), `YouTubeParser.kt` (InnerTube
   JSON → models), `YouTubeJson.kt` (JSON path helpers), `YouTubeModels.kt` (`YouTubeItem`,
   page/section/account/channel models, `YouTubeSearchFilter`, `YouTubeStream`, `SongLookup`),

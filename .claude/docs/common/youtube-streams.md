@@ -17,6 +17,45 @@
 - R8: `provider/consumer-rules.pro` keeps the `@JavascriptInterface` methods. Re-check the release
   dex when the stream chain changes.
 
+## SABR (songs in parts)
+
+Added 2026-12-10, debug build only (`YouTubeSabr.enabled`, set in `KreateApplication`), signed out,
+every quality but ORIGINAL (the session); that and any song after a SABR client was refused takes
+the clients with addresses as before.
+
+- `YouTubeStreams.extractParts` asks innertubex with `sabrFirst`, through its own extractor that
+  asks for no PO token, so the song starts at once. `YouTubeStream.sabr` (`SabrSource`) replaces
+  `url` (`sabr://<id>`); the player reads it with `SabrDataSource`.
+- Probed 2026-12-10 (one song, `WEB_REMIX_SABR__nopo`, no token): extraction 1.7–3.5 s cold, first
+  audio 0.5 s after the first POST, about 340 kB (20 s) per POST. The parts are the file's bytes in
+  order from byte 0 (init chunk 613 bytes starting `1A 45 DF A3`, then 10 s clusters, contiguous).
+  Without a PO token YouTube stops after about 1 MB (60 s) with "stream protection requires
+  attestation". innertubex's late token (`tokenSupplier`, 30 s, waits at 80 s of media) is meant for
+  this: `SabrSource` is given `WebPoTokenProvider`'s `streamingDataToken`. NOT tested with a token.
+- Device log 2026-12-10 (High, Wi-Fi or mobile unknown): `VISIONOS_SABR__nopo` was the client, the
+  direct VISIONOS answered "no playable clients"; tap to audio 0.8-3.2 s, seeks 0.4 s, PO token made
+  0.4-2.7 s after the start (64 ms for the same song's next read); a 192 s song played start to end
+  in one stream with no warning.
+- MP4 (itag 140 AAC, 139 HE-AAC, LOW and MEDIUM) probed the same day: the same layout, the first
+  chunk is `ftyp` + `moov` + `sidx` (1043 bytes for itag 140), then one `moof`+`mdat` per ~10 s,
+  contiguous from byte 0 (the first `moof` starts right where the `sidx` ends). `Mp4Index` reads the
+  `sidx`. The MP4 seek itself isn't tried on a device or against YouTube.
+- A seek reads the header's index (`ClusterIndex`: `WebmIndex` Cues or `Mp4Index` sidx, a first
+  request at time 0 when no read of the song
+  did), starts the stream 1 ms before the cluster and skips the bytes before the wanted one. Probed:
+  `read(400000)` gave bytes identical to the same bytes of a read from 0, first piece in 0.4 s.
+- Checked on the emulator (2026-12-10): the byte cache serves replays and a seek into a hole opens a
+  new stream at the right byte (cue index, 0.05–0.5 s); a download over SABR ends at exactly
+  `contentLength` and plays offline; `SabrDataSource` reopens after 30 s unread. A foss release
+  build with the switch forced on (signed with the debug key) streams and seeks over SABR, so R8
+  keeps what it needs. The switch (`YouTubeSabr.enabled`) is on in every build since 2026-12-10;
+  SABR is tried first and the direct clients are the fallback (a refused SABR profile id goes into
+  `refused`).
+- Not done: Original and the session (they skip SABR), a test on mobile data where direct
+  addresses answer 403.
+- innertubex's catalog marks only `WEB_REMIX_SABR`, `WEB_SABR` and `TVHTML5_SIMPLY_SABR` as
+  automatic; VISIONOS, Android and iOS SABR profiles are broken or probe-only.
+
 ## Signed-out vs session
 
 - Streams stay signed out except ORIGINAL and what `YOUTUBE_PLAYBACK_LOGIN` says. Signed out, an

@@ -70,6 +70,7 @@ import me.knighthat.kreate3.presence.PresenceState
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.providerModule
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.provider.youtube.YouTubeSabr
 import me.knighthat.kreate3.scrobble.LISTENBRAINZ
 import me.knighthat.kreate3.scrobble.ListenFailureReporter
 import me.knighthat.kreate3.scrobble.listenBrainzModule
@@ -196,6 +197,9 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
         // First, so what the rest of the startup logs and any crash of it are kept
         AppLog.install(this)
         CrashHandler.install(this)
+
+        // Songs YouTube sends in parts are asked for first in the debug build only, for now
+        YouTubeSabr.enabled = true
 
         // Before anything opens the files it replaces
         Backup.applyPendingRestore(this)

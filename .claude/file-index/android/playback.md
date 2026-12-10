@@ -91,6 +91,9 @@ playback/
 - `CacheCopies.kt` — picks the per-quality cache copy at song start (best whole ≥ setting → part ≥
   setting → new copy → offline best), pins it for seeks, `readEnded` drops lower copies once the
   read one is whole.
+- `SabrDataSource.kt` — reads a `sabr://<id>` song (YouTube sends it in parts) through `SabrSource`,
+  a few
+  pieces ahead on its own thread; a failed read calls `refused`.
 - `SongDataSource.kt` — `songDataSourceFactory`: local → direct, remote → downloads (read-only) →
   cache → ResolvingDataSource → `StreamDataSource` (android/OpenSubsonic OkHttp, 403 → `refused`,
   server

@@ -37,6 +37,7 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.ServerStream
+import me.knighthat.kreate3.provider.youtube.SabrSource
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeStream
@@ -264,6 +265,10 @@ class DataSourceResolver internal constructor(
         if (stream.format != null || stream.maxBitRate == null) return
         runBlocking { answered(song, stream, contentType) }
     }
+
+    /** How to read [song], a YouTube song YouTube sends in parts, `null` for any other. */
+    fun sabrOf(song: QueuedSong): SabrSource? =
+        synchronized(youTubeSongs) { youTubeSongs[song.id]?.stream?.sabr }
 
     /**
      * YouTube refused the address it gave for [song], the next read asks without its client.

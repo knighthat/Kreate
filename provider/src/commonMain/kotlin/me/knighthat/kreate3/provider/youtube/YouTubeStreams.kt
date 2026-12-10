@@ -33,11 +33,15 @@ import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.models.YouTubeLocale
+import com.metrolist.innertubex.sabr.ExperimentalSabrApi
+import com.metrolist.innertubex.sabr.SabrBootstrap
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import me.knighthat.kreate3.constant.PlaybackLogin
 import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.provider.DeviceLocale
+import kotlin.io.encoding.Base64
+import kotlin.time.TimeSource
 import com.metrolist.innertubex.InnerTube as InnerTubeX
 
 /**
@@ -72,6 +76,16 @@ internal class YouTubeStreams(
     /** Asks in the user's session, its visitor id is another than the signed out one's. */
     private val sessionInnerTube = InnerTubeX(client, logger = LOGGER)
     private val sessionExtractor by lazy { extractor(client, sessionInnerTube, poTokens) }
+
+    private val tokens = poTokens ?: NO_PO_TOKENS
+
+    /**
+     * Finds the songs sent in parts (SABR). It asks for no PO token: the song starts without one
+     * and [SabrSource] asks for it while playing.
+     */
+    private val sabrInnerTube = InnerTubeX(client, logger = LOGGER)
+    private val sabrExtractor by lazy { extractor(client, sabrInnerTube, null) }
+    private val sabrClient = client
 
     private fun extractor(client: HttpClient, innerTube: InnerTubeX, poTokens: TokenProvider?) =
         InnerTubeExtractor(
@@ -149,6 +163,19 @@ internal class YouTubeStreams(
         premium: Boolean,
         cookies: String?,
     ): Extraction {
+        // A song in parts is found without the session
+        val tryParts = YouTubeSabr.enabled && !inSession && !premium &&
+                refused.none { PARTS in it }
+        if (tryParts) {
+            val stream = extractParts(videoId, refused, audioQuality)
+            if (stream != null) return Extraction(stream)
+        } else {
+            Logger.d(tag = TAG) {
+                "No parts of $videoId asked for: on ${YouTubeSabr.enabled}, session $inSession, " +
+                        "premium $premium, quality $audioQuality, refused ${refused.joinToString()}"
+            }
+        }
+
         val innerTube = if (inSession) sessionInnerTube else innerTube
         innerTube.locale = YouTubeLocale(gl = region(), hl = locale().youTubeHl)
         // The same cookies change nothing, other ones start another session in the library
@@ -198,8 +225,86 @@ internal class YouTubeStreams(
         return Extraction(stream)
     }
 
+    /**
+     * The song as parts YouTube sends while it plays (SABR), asked before the clients with
+     * addresses: it starts at once, the PO token comes while it plays. Only WebM and MP4, whose
+     * header says where each part is.
+     *
+     * @return `null` when there is none, the clients with addresses are asked then
+     */
+    @OptIn(ExperimentalSabrApi::class)
+    private suspend fun extractParts(
+        videoId: String,
+        refused: Set<String>,
+        audioQuality: AudioQuality,
+    ): YouTubeStream? {
+        sabrInnerTube.locale = YouTubeLocale(gl = region(), hl = locale().youTubeHl)
+        val hints = ContentHints(sabrFirst = true)
+            .withStreamCapabilities(allowHls = false, allowSabr = true)
+        val extracted = try {
+            sabrExtractor.extract(
+                videoId = videoId,
+                hints = hints,
+                excludedClients = refused,
+                audioQuality = audioQuality,
+                clientPlaybackNonce = generateClientPlaybackNonce(),
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(e, TAG) { "No parts of $videoId to read: ${e.message}" }
+            return null
+        }
+        val bootstrap = extracted?.sabrBootstrap ?: return null
+        // Only the files whose header says where each part is
+        val mime = extracted.mimeType.orEmpty()
+        if (!mime.startsWith("audio/webm") && !mime.startsWith("audio/mp4")) {
+            Logger.w(tag = TAG) { "Parts of $videoId in $mime, can't be read" }
+            return null
+        }
+        val source = SabrSource(
+            client = sabrClient,
+            bootstrap = bootstrap,
+            poToken = { poToken(videoId, bootstrap) },
+            logger = LOGGER,
+        )
+        val stream = extracted.toYouTubeStream { source }
+        Logger.d(tag = TAG) {
+            "Parts of $videoId: client ${stream?.client}, itag ${stream?.itag}, " +
+                    "${stream?.contentLength} bytes"
+        }
+        return stream
+    }
+
+    /** The PO token of the stream of [videoId], made while it plays; `null` when none can be. */
+    @OptIn(ExperimentalSabrApi::class)
+    private suspend fun poToken(videoId: String, bootstrap: SabrBootstrap): ByteArray? {
+        val visitorData = bootstrap.tokenVisitorData ?: sabrInnerTube.visitorData
+        if (visitorData == null) {
+            Logger.w(tag = TAG) { "No PO token for the parts of $videoId, no visitor id" }
+            return null
+        }
+        val asked = TimeSource.Monotonic.markNow()
+        val token = tokens.getPoToken(videoId, visitorData)?.streamingDataToken
+            ?.takeIf { it.isNotBlank() }
+        Logger.d(tag = TAG) {
+            "PO token for the parts of $videoId: ${if (token == null) "none" else "made"} " +
+                    "after ${asked.elapsedNow().inWholeMilliseconds} ms"
+        }
+        if (token == null) return null
+        val standard = token.replace('-', '+').replace('_', '/')
+        return try {
+            Base64.decode(standard.padEnd(standard.length + (4 - standard.length % 4) % 4, '='))
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
     private companion object {
         const val TAG = "InnerTubeX"
+
+        /** In the profile id of a client that sends songs in parts. */
+        const val PARTS = "SABR"
 
         /**
          * The library's choices: the smallest MP4 (48 kbps AAC), the best MP4 (128 kbps AAC
@@ -230,9 +335,15 @@ internal class YouTubeStreams(
     }
 }
 
-/** `null` for a stream in parts (SABR), which the player can't play. */
-internal fun ExtractedStream.toYouTubeStream(): YouTubeStream? {
-    if (sabrBootstrap != null) return null
+/**
+ * @param sabr how to read a stream in parts (SABR) from its bootstrap, `null` leaves it out
+ * @return `null` for a stream in parts that [sabr] leaves out, the player can't play it
+ */
+@OptIn(ExperimentalSabrApi::class)
+internal fun ExtractedStream.toYouTubeStream(
+    sabr: ((SabrBootstrap) -> SabrSource)? = null,
+): YouTubeStream? {
+    val source = sabrBootstrap?.let { bootstrap -> sabr?.invoke(bootstrap) ?: return null }
     return YouTubeStream(
         url = audioUrl,
         headers = headers,
@@ -244,5 +355,6 @@ internal fun ExtractedStream.toYouTubeStream(): YouTubeStream? {
         rangeSize = rangeChunkSizeBytes.takeIf { requireBoundedRange },
         client = profileId,
         itag = itag,
+        sabr = source,
     )
 }

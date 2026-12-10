@@ -194,6 +194,7 @@ private fun streamDataSourceFactory(
                 app = app.createDataSource(),
                 server = server.createDataSource(),
                 youTube = youTubeStreams.createDataSource(),
+                sabr = SabrDataSource(resolver::sabrOf, resolver::refused),
                 resolver = resolver,
                 sized = sized,
                 tellsGuess = tellsGuess,
@@ -304,6 +305,7 @@ private class StreamDataSource(
     private val app: DataSource,
     private val server: DataSource,
     private val youTube: DataSource,
+    private val sabr: DataSource,
     private val resolver: DataSourceResolver,
     private val sized: (key: String, length: Long) -> Unit,
     private val tellsGuess: Boolean,
@@ -327,14 +329,18 @@ private class StreamDataSource(
         app.addTransferListener(transferListener)
         server.addTransferListener(transferListener)
         youTube.addTransferListener(transferListener)
+        sabr.addTransferListener(transferListener)
     }
 
     override fun open(dataSpec: DataSpec): Long {
         val song = dataSpec.customData as? QueuedSong
-        val source = when (song?.origin) {
-            Origin.OPEN_SUBSONIC -> server
-            Origin.YOUTUBE -> youTube
-            else -> app
+        val source = when {
+            dataSpec.uri.scheme == SabrDataSource.SCHEME -> sabr
+            else -> when (song?.origin) {
+                Origin.OPEN_SUBSONIC -> server
+                Origin.YOUTUBE -> youTube
+                else -> app
+            }
         }
         current = source
 
