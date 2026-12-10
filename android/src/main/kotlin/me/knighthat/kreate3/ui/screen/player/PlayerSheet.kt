@@ -323,8 +323,10 @@ fun rememberPlayerSheetState(): PlayerSheetState =
 val LocalPlayerSheet = staticCompositionLocalOf<PlayerSheetState?> { null }
 
 /**
- * Lets a list in the player drag it down once the list is at its top, and back up before the
- * list scrolls again. Only the finger moves the player, a fling of the list never does.
+ * Lets a list in the player drag it down when the list is at its top as the finger goes down, and
+ * back up before the list scrolls again. A list that scrolled during the drag never closes the
+ * player in the same drag: reaching the top of the list is not a swipe to close, the finger lifts
+ * and swipes again. Only the finger moves the player, a fling of the list never does.
  *
  * @param threshold speed in pixels per second above which a drag let go goes where it heads
  */
@@ -332,6 +334,9 @@ private class PlayerSheetScroll(
     private val state: PlayerSheetState,
     private val threshold: Float,
 ) : NestedScrollConnection {
+
+    /** Whether the list moved since the finger went down. */
+    private var listScrolled = false
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         if (source != NestedScrollSource.UserInput || available.y >= 0f || !state.isMoved)
@@ -344,11 +349,15 @@ private class PlayerSheetScroll(
         available: Offset,
         source: NestedScrollSource,
     ): Offset {
-        if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        if (consumed.y != 0f) listScrolled = true
+        if (available.y <= 0f || listScrolled) return Offset.Zero
         return Offset(0f, state.draggable.dispatchRawDelta(available.y))
     }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
+        // The drag is over
+        listScrolled = false
         if (!state.isMoved) return Velocity.Zero
         state.settle(available.y, threshold)
         return available
