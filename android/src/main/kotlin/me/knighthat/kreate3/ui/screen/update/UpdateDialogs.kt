@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -173,7 +171,7 @@ private fun UpdateAvailableDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.dialog_title_update_available)) },
     text = {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column {
             Text(
                 stringResource(
                     Res.string.dialog_body_update_available,

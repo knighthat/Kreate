@@ -457,7 +457,7 @@ fun <T> ChoiceSetting(
             title = { Text(title) },
             text = {
                 // Long lists (languages) scroll inside the dialog
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column {
                     options.forEach { option ->
                         ListItem(
                             content = { Text(label(option)) },

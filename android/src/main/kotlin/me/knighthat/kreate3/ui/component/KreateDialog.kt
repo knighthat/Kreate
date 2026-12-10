@@ -27,8 +27,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +63,9 @@ import me.knighthat.kreate3.R
  *
  * Takes the same slots as Material's `AlertDialog`. [confirmButton] comes first, [dismissButton]
  * under it; a slot may hold several buttons in a `Column(horizontalAlignment = Alignment.End)`.
- * The body slot does not scroll by itself: a body that can outgrow the window scrolls on its own.
+ * The dialog never outgrows the window: the title and the buttons stay, the body scrolls while
+ * [scrollable]. A body with a lazy list of its own (`LazyColumn`) passes `false`, a lazy list
+ * can't sit in a scrolling parent; it shrinks to the room left instead.
  */
 @Composable
 fun KreateDialog(
@@ -72,6 +77,7 @@ fun KreateDialog(
     trailingIcon: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
+    scrollable: Boolean = true,
     properties: DialogProperties = DialogProperties(),
 ) {
     // Drawn full width of the window by hand: the platform's default width is narrow in landscape
@@ -82,8 +88,7 @@ fun KreateDialog(
         usePlatformDefaultWidth = false,
         decorFitsSystemWindows = properties.decorFitsSystemWindows,
     )
-    val windowSize = LocalWindowInfo.current.containerSize
-    val isLandscape = windowSize.width > windowSize.height
+    val isLandscape = rememberIsLandscape()
 
     Dialog(onDismissRequest, dialogProperties) {
         Box(Modifier
@@ -120,6 +125,8 @@ fun KreateDialog(
                                 }
                         }
 
+                    val bodyScroll =
+                        if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
                     val body: @Composable () -> Unit = {
                         if (text != null)
                             CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.textContentColor) {
@@ -138,11 +145,15 @@ fun KreateDialog(
 
                     if (isLandscape) {
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                            Box(Modifier.weight(1f)) { body() }
+                            Box(Modifier
+                                .weight(1f)
+                                .then(bodyScroll)) { body() }
                             Box(Modifier.align(Alignment.Bottom)) { buttons() }
                         }
                     } else {
-                        Box(Modifier.weight(1f, fill = false)) { body() }
+                        Box(Modifier
+                            .weight(1f, fill = false)
+                            .then(bodyScroll)) { body() }
                         if (confirmButton != null || dismissButton != null)
                             Box(
                                 Modifier
@@ -155,6 +166,32 @@ fun KreateDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Whether the window is wider than it is tall, so a dialog can spread over its width. */
+@Composable
+fun rememberIsLandscape(): Boolean {
+    val windowSize = LocalWindowInfo.current.containerSize
+    return windowSize.width > windowSize.height
+}
+
+/**
+ * A dialog body in two parts: stacked in portrait, side by side in landscape, where a dialog has
+ * width to spare and little height. Each part takes half the width.
+ */
+@Composable
+fun SplitInLandscape(first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    if (rememberIsLandscape()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Box(Modifier.weight(1f)) { first() }
+            Box(Modifier.weight(1f)) { second() }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            first()
+            second()
         }
     }
 }
@@ -181,6 +218,43 @@ private fun KreateDialogIconsPreview() = PreviewTheme {
         trailingIcon = { ResetButton(onClick = {}) },
         title = { Text("Sound") },
         text = { Text("A dialog with no buttons: the reset sits after the title.") },
+    )
+}
+
+@ComponentPreviews
+@Composable
+private fun KreateDialogSplitPreview() = PreviewTheme {
+    KreateDialog(
+        onDismissRequest = {},
+        icon = { Icon(painterResource(R.drawable.tune), contentDescription = null) },
+        trailingIcon = { ResetButton(onClick = {}) },
+        title = { Text("Sound") },
+        text = {
+            SplitInLandscape(
+                first = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Volume"); LinearProgressIndicator(
+                        progress = { 0.5f },
+                        modifier = Modifier.fillMaxWidth()
+                    ); Text("Device volume"); LinearProgressIndicator(
+                        progress = { 0.7f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    }
+                },
+                second = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Speed"); LinearProgressIndicator(
+                        progress = { 0.5f },
+                        modifier = Modifier.fillMaxWidth()
+                    ); Text("Pitch"); LinearProgressIndicator(
+                        progress = { 0.5f },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    }
+                },
+            )
+        },
     )
 }
 //</editor-fold>

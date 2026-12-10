@@ -76,6 +76,16 @@ config sheets: `sheets.md`; sorting, filtering and search:
   preview-only text, and what Discord's presence reads (`presence/DiscordTexts.kt`, English on
   purpose: Discord shows it as it is to everyone).
 
+## Dialogs
+
+- Dialogs are `KreateDialog` (`KreateDialog.kt`), never Material's `AlertDialog`. Portrait: title,
+  body, then the buttons one per row aligned to the end (maintainer, 2026-12-10). Landscape: the
+  title on top, the body on the left, the button column at the bottom right. The title row is
+  `icon`, `title`, `trailingIcon`; a dialog that only adjusts values (the player's Sound and
+  Background) has a `ResetButton` as `trailingIcon` and no Close button. A body of two groups
+  uses `SplitInLandscape`; a body with a `LazyColumn` passes `scrollable = false`, any other
+  body must not scroll by itself.
+
 ## Permissions
 
 - A button asking for a runtime permission launches the request first and opens the system's

@@ -64,6 +64,7 @@ fun YouTubeChannelPicker(
     KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_choose_a_channel)) },
+        scrollable = false,
         text = {
             LazyColumn {
                 items(channels, key = { it.pageId.orEmpty() }) { channel ->

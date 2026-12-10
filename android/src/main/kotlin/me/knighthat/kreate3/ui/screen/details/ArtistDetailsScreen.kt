@@ -79,6 +79,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
 import me.knighthat.kreate3.ui.component.SectionTitle
+import me.knighthat.kreate3.ui.component.SplitInLandscape
 import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
@@ -286,8 +287,9 @@ private fun ArtistSearchDialog(
     KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_find_artist)) },
+        scrollable = false,
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SplitInLandscape(first = {
                 OutlinedTextField(
                     value = typedName,
                     onValueChange = { typedName = it },
@@ -296,8 +298,7 @@ private fun ArtistSearchDialog(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { start() }),
                 )
-                ArtistMatchList(search, current, onPick)
-            }
+            }, second = { ArtistMatchList(search, current, onPick) })
         },
         confirmButton = {
             TextButton(

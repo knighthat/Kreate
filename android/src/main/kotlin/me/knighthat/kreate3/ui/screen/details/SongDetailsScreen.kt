@@ -87,6 +87,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
 import me.knighthat.kreate3.ui.component.SectionTitle
+import me.knighthat.kreate3.ui.component.SplitInLandscape
 import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.rememberOpenLink
@@ -370,8 +371,10 @@ private fun RecordingSearchDialog(
     KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_find_recording)) },
+        scrollable = false,
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SplitInLandscape(first = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = typedTitle,
                     onValueChange = { typedTitle = it },
@@ -390,8 +393,8 @@ private fun RecordingSearchDialog(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { start() }),
                 )
-                MatchList(search, current, onPick)
-            }
+                }
+            }, second = { MatchList(search, current, onPick) })
         },
         confirmButton = {
             TextButton(

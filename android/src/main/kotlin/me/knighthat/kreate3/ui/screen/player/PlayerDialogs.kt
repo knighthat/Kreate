@@ -66,6 +66,7 @@ import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PercentSlider
 import me.knighthat.kreate3.ui.component.ResetButton
 import me.knighthat.kreate3.ui.component.SliderIcon
+import me.knighthat.kreate3.ui.component.SplitInLandscape
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -125,7 +126,8 @@ internal fun PlayerSoundDialog(controller: PlaybackController, onDismiss: () -> 
         title = { Text(stringResource(Res.string.dialog_title_player_sound)) },
         text = {
             NoDim()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SplitInLandscape(first = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SliderRow(stringResource(Res.string.setting_title_player_volume)) {
                     PercentSlider(
                         value = (sound.volume * 100).roundToInt(),
@@ -138,6 +140,9 @@ internal fun PlayerSoundDialog(controller: PlaybackController, onDismiss: () -> 
                 SliderRow(stringResource(Res.string.setting_title_device_volume)) {
                     DeviceVolumeSlider()
                 }
+                }
+            }, second = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SliderRow(stringResource(Res.string.setting_title_playback_speed)) {
                     PercentSlider(
                         value = (sound.speed * 100).roundToInt(),
@@ -156,7 +161,8 @@ internal fun PlayerSoundDialog(controller: PlaybackController, onDismiss: () -> 
                         trailingIcon = { SliderIcon(R.drawable.music_note, R.drawable.add) },
                     )
                 }
-            }
+                }
+            })
         },
         trailingIcon = {
             ResetButton(
@@ -218,7 +224,7 @@ internal fun PlayerBackgroundDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(Res.string.dialog_title_player_background)) },
         text = {
             NoDim()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SplitInLandscape(first = {
                 SliderRow(stringResource(Res.string.setting_title_blur_strength)) {
                     PercentSlider(
                         value = strength,
@@ -228,6 +234,7 @@ internal fun PlayerBackgroundDialog(onDismiss: () -> Unit) {
                         trailingIcon = { SliderIcon(R.drawable.blur_on, R.drawable.add) },
                     )
                 }
+            }, second = {
                 SliderRow(stringResource(Res.string.setting_title_blur_backdrop)) {
                     PercentSlider(
                         value = backdrop,
@@ -237,7 +244,7 @@ internal fun PlayerBackgroundDialog(onDismiss: () -> Unit) {
                         trailingIcon = { SliderIcon(R.drawable.contrast, R.drawable.add) },
                     )
                 }
-            }
+            })
         },
         trailingIcon = {
             ResetButton(

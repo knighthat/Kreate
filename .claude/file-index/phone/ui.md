@@ -9,7 +9,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
 
 - `Buttons.kt` —
   Back/Search/Profile/Settings/More/Share/PlayAll/Shuffle/PlayNext/AddToQueue/Random/CreatePlaylist/
-  PlayPause/SeeMore/ClearSearch/Config/SortOrder (newest/oldest first)
+  PlayPause/SeeMore/ClearSearch/Config/SortOrder (newest/oldest first)/`ResetButton` (a dialog's or
+  sheet's reset)
   /PlaylistOrder/UndislikeAll/DeleteAllDownloads
   buttons, `QueueActionButton` (the one of PlayAll/Shuffle/PlayNext/AddToQueue a `QueueAction`
   names, album/artist page bars), `FilterIconButton` (a filter as its icon alone, origin chips while
@@ -65,6 +66,13 @@ ui/component/ (shared composables; each file that draws something ends with its 
   nothing else uses it) saying the app is made for phones, with full-width buttons for a remote
   (filled with the cursor, which starts on Close): Get app (KreateTV's F-Droid page), Don't show
   again (turns the setting off), Close (until next launch).
+- `KreateDialog.kt` — `KreateDialog`, every dialog of the phone app (Material's `AlertDialog` takes
+  no part): title row (`icon`, `title`, `trailingIcon`, like a `ListItem`), body, buttons one per
+  row
+  aligned to the end, `confirmButton` first; landscape puts the body on the left and the buttons at
+  the bottom right. Never taller than the window, the body scrolls unless `scrollable = false` (a
+  `LazyColumn` body). `SplitInLandscape(first, second)` (two columns in landscape),
+  `rememberIsLandscape()`.
 - `LoadPlaylistDialog.kt` — `LoadPlaylistDialog(name, onConfirm, onDismiss, onSkip)`: asks before
   the rest of a YouTube playlist is loaded (its page's order button, move and remove), warns on a
   metered network; with `onSkip` it is Yes / No / Cancel, No goes on with the songs loaded.
