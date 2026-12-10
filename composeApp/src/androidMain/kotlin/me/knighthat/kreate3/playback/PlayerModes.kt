@@ -18,15 +18,17 @@
 
 package me.knighthat.kreate3.playback
 
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import me.knighthat.kreate3.constant.DefaultRepeat
 import me.knighthat.kreate3.preferences.Preferences
+import kotlin.math.roundToInt
 
 /**
- * Gives a new [player] the default repeat and shuffle, and saves what is changed on it as the
- * new defaults while [Preferences.PLAYBACK_REMEMBER_MODES] is on, whichever control changed it.
+ * Gives a new [player] the default repeat, shuffle, volume, speed and pitch. It saves what is changed on the player as the new defaults while
+ * [Preferences.PLAYBACK_REMEMBER_MODES] is on, whichever control changed it.
  *
  * @param scope the session's, on the main thread like the player
  */
@@ -36,9 +38,18 @@ internal class PlayerModes(
     scope: CoroutineScope,
 ) {
 
+    /** Set while the defaults are put on the player, they are not a change to remember. */
+    private var applying = false
+
     init {
         player.onRepeatChosen = ::remember
         player.onShuffleChosen = ::remember
+        player.addListener(object : Player.Listener {
+            override fun onVolumeChanged(volume: Float) = rememberSound()
+
+            override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) =
+                rememberSound()
+        })
         // A service just started may not have read the settings yet
         if (Preferences.isLoaded)
             applyDefaults()
@@ -52,9 +63,31 @@ internal class PlayerModes(
     private fun applyDefaults() {
         val repeat = Preferences.PLAYBACK_DEFAULT_REPEAT.value
         val shuffle = Preferences.PLAYBACK_DEFAULT_SHUFFLE.value
+        applySound()
         // Not over what was chosen while the settings were read
         if (!player.modesChosen) player.applyModes(repeat.toPlayerMode(), shuffle)
         lifecycle.modesTaken { it.copy(repeat = repeat, shuffle = shuffle) }
+    }
+
+    private fun applySound() {
+        applying = true
+        try {
+            player.volume = Preferences.PLAYBACK_DEFAULT_VOLUME.value / 100f
+            player.playbackParameters = PlaybackParameters(
+                Preferences.PLAYBACK_DEFAULT_SPEED.value / 100f,
+                Preferences.PLAYBACK_DEFAULT_PITCH.value / 100f,
+            )
+        } finally {
+            applying = false
+        }
+    }
+
+    private fun rememberSound() {
+        if (applying || !Preferences.PLAYBACK_REMEMBER_MODES.value) return
+
+        Preferences.PLAYBACK_DEFAULT_VOLUME.update((player.volume * 100).roundToInt())
+        Preferences.PLAYBACK_DEFAULT_SPEED.update((player.playbackParameters.speed * 100).roundToInt())
+        Preferences.PLAYBACK_DEFAULT_PITCH.update((player.playbackParameters.pitch * 100).roundToInt())
     }
 
     private fun remember(@Player.RepeatMode repeatMode: Int) {

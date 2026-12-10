@@ -60,6 +60,25 @@ data class PlaybackState(
     val jumps: Int = 0,
 )
 
+/** The slowest and the lowest the player goes, see [PlayerSound]. */
+const val MIN_SPEED_PITCH = 0.25f
+
+/** The fastest and the highest the player goes, see [PlayerSound]. */
+const val MAX_SPEED_PITCH = 5f
+
+/**
+ * How the player sounds, besides what the song itself says, each `1` for unchanged.
+ *
+ * @param speed how fast songs play, `0.25` to `5`, a second of song takes `1 / speed` seconds
+ * @param pitch how high songs sound, `0.25` to `5`, apart from [speed]
+ * @param volume the player's own volume from `0` to `1`, under the device's volume
+ */
+data class PlayerSound(
+    val speed: Float = 1f,
+    val pitch: Float = 1f,
+    val volume: Float = 1f,
+)
+
 /**
  * How screens control playback, without knowing about the service or the player behind it.
  * Every function can be called from any thread and returns at once.
@@ -95,6 +114,18 @@ interface PlaybackController {
      * happens while the queue has no [continuation] or a part is already coming.
      */
     fun loadMore()
+
+    /** How the player sounds, see [PlayerSound]. The service keeps it while it runs. */
+    val sound: StateFlow<PlayerSound>
+
+    /** Sets [PlayerSound.speed], without changing the pitch. */
+    fun setSpeed(speed: Float)
+
+    /** Sets [PlayerSound.pitch], without changing the speed. */
+    fun setPitch(pitch: Float)
+
+    /** Sets [PlayerSound.volume]. */
+    fun setVolume(volume: Float)
 
     /** When playback pauses by itself, `null` while the sleep timer is off. */
     val sleepTimer: StateFlow<SleepTimer?>

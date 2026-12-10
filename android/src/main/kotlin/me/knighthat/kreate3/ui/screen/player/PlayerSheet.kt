@@ -30,6 +30,7 @@ import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -88,7 +89,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -177,16 +177,13 @@ private const val COVER_HEIGHT = 0.55f
  */
 private const val COVER_FADE = 0.4f
 
-/** Share of the player's height where the blurred background starts to fade into the color. */
-private const val BACKGROUND_FADE_START = 0.6f
-
 /** Stops of the eased gradients, more of them is smoother. */
 private const val EASED_STOPS = 12
 
-/** The copy behind the whole player. */
+/** The copy behind the whole player, at [Preferences.PLAYER_BLUR_STRENGTH] 100. */
 private val HEAVY_BLUR = Blur(sampleSize = 16, radius = 64.dp)
 
-/** The copy over the bottom of the cover. */
+/** The copy over the bottom of the cover, at [Preferences.PLAYER_BLUR_STRENGTH] 100. */
 private val COVER_BLUR = Blur(sampleSize = 24, radius = 40.dp)
 
 /** The shades at the top and the bottom of the player, behind the status bar and the tabs. */
@@ -196,7 +193,7 @@ private val SHADE_HEIGHT = 120.dp
 private const val SHADE_ALPHA = 0.6f
 
 /** The row with the tabs, above the bar of buttons. */
-private val TAB_BAR_HEIGHT = 56.dp
+private val TAB_BAR_HEIGHT = 48.dp
 
 /** The bar under the tabs with the buttons of the page shown, above the navigation bar. */
 private val BUTTON_BAR_HEIGHT = 48.dp
@@ -648,26 +645,9 @@ private fun VerticalPlayer(
     val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     // From top to bottom, the sides are cut
-    BlurredCover(covers, HEAVY_BLUR, Modifier.matchParentSize())
-    // Its lower part fades into the color, where the buttons are
-    Box(
-        modifier = Modifier
-            .matchParentSize()
-            .background(
-                Brush.verticalGradient(
-                    *easedStops(BACKGROUND_FADE_START, rising = true, color = background)
-                )
-            ),
-    )
-    // Read while drawing, it follows the finger between the pages
-    Box(
-        modifier = Modifier
-            .matchParentSize()
-            .drawBehind {
-                val away = pagerState.distanceTo(PlayerTab.PLAYER, tabs)
-                drawRect(background.copy(alpha = PAGE_SCRIM_ALPHA * away))
-            },
-    )
+    PlayerBackdrop(covers)
+    // The same behind every page, as blurred and dark as the player's dialog says: swiping moves
+    // the pages only
 
     // Under the status bar and above the tabs, the lists scroll behind both
     val pagePadding = PaddingValues(
@@ -689,20 +669,13 @@ private fun VerticalPlayer(
                 )
             ),
     )
-    // The lyrics and the queue fade out above the tabs, solid color behind them
+    // Solid color behind the tabs and their buttons, the lists scroll behind it
     Box(
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
-            .height(SHADE_HEIGHT + BUTTON_BAR_HEIGHT + navigationBarHeight)
-            .drawBehind {
-                drawRect(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, background),
-                        endY = (SHADE_HEIGHT - TAB_BAR_HEIGHT).toPx(),
-                    )
-                )
-            },
+            .height(TAB_BAR_HEIGHT + BUTTON_BAR_HEIGHT + navigationBarHeight)
+            .background(background),
     )
     PlayerTabRow(
         pagerState = pagerState,
@@ -746,7 +719,7 @@ private fun HorizontalPlayer(
     val background = MaterialTheme.colorScheme.background
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    BlurredCover(covers, HEAVY_BLUR, Modifier.matchParentSize())
+    PlayerBackdrop(covers)
     Row(Modifier.fillMaxSize()) {
         nowPlaying(
             Modifier
@@ -924,6 +897,24 @@ private fun PagerState.distanceTo(tab: PlayerTab, tabs: List<PlayerTab>): Float 
 }
 
 /**
+ * The cover blurred behind the whole player, as blurred and as dark as the settings of
+ * [PlayerBackgroundDialog] say.
+ */
+@Composable
+private fun BoxScope.PlayerBackdrop(covers: List<Any>) {
+    val strength by Preferences.PLAYER_BLUR_STRENGTH.collectAsStateWithLifecycle()
+    val backdrop by Preferences.PLAYER_BLUR_BACKDROP.collectAsStateWithLifecycle()
+
+    BlurredCover(covers, HEAVY_BLUR.scaled(strength), Modifier.matchParentSize())
+    if (backdrop > 0)
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(Color.Black.copy(alpha = backdrop / 100f))
+        )
+}
+
+/**
  * The song playing, large: its cover across the top [COVER_HEIGHT] of the player, fading out
  * into the same cover blurred behind the whole player; under it its name between the dislike
  * and like buttons, its badges on a bar to move in it, and the buttons to shuffle, go back, play
@@ -939,10 +930,14 @@ private fun NowPlayingPage(
     controller: PlaybackController,
     coverHeight: Dp,
 ) = Box(modifier = Modifier.fillMaxSize()) {
+    var editsBackground by remember { mutableStateOf(false) }
+    if (editsBackground) PlayerBackgroundDialog(onDismiss = { editsBackground = false })
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(coverHeight)
+            .onHold { editsBackground = true }
             // Its bottom turns see-through, so it dissolves into the blurred cover
             .mask { Brush.verticalGradient(*easedStops(1f - COVER_FADE, rising = false)) },
     ) {
@@ -955,9 +950,10 @@ private fun NowPlayingPage(
             minCachedSize = coverHeight,
         )
         // The same cover blurred over it, more and more of it as the cover fades out
+        val strength by Preferences.PLAYER_BLUR_STRENGTH.collectAsStateWithLifecycle()
         BlurredCover(
             models = covers,
-            blur = COVER_BLUR,
+            blur = COVER_BLUR.scaled(strength),
             modifier = Modifier
                 .matchParentSize()
                 .mask {
@@ -998,6 +994,9 @@ private fun NowPlayingPane(
     controller: PlaybackController,
     modifier: Modifier = Modifier,
 ) = Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+    var editsBackground by remember { mutableStateOf(false) }
+    if (editsBackground) PlayerBackgroundDialog(onDismiss = { editsBackground = false })
+
     BoxWithConstraints(
         Modifier
             .weight(1f)
@@ -1022,7 +1021,8 @@ private fun NowPlayingPane(
                     shape = shape,
                     modifier = Modifier
                         .size(cover)
-                        .shadow(24.dp, shape),
+                        .shadow(24.dp, shape)
+                        .onHold { editsBackground = true },
                     // A list's small cover in memory only stands in while the sharp one loads
                     minCachedSize = cover,
                 )

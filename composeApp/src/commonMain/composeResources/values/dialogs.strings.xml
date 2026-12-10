@@ -120,4 +120,6 @@
     <!-- A "listen" is one entry of a listening history: a song the user played -->
     <string name="dialog_title_songs_sent_twice">Songs may be sent twice</string>
     <string name="dialog_body_sign_out_of_scrobbler">Listens not sent yet are deleted. You can sign in again any time.</string>
+    <string name="dialog_title_player_sound">Sound</string>
+    <string name="dialog_title_player_background">Background</string>
 </resources>

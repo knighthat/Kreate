@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.PlaybackState
+import me.knighthat.kreate3.playback.PlayerSound
 import me.knighthat.kreate3.playback.QueueContinuation
 import me.knighthat.kreate3.playback.SleepTimer
 import me.knighthat.kreate3.playback.SleepTimerAction
@@ -170,6 +171,11 @@ private class PreviewController(
     override val continuation: StateFlow<QueueContinuation?> = MutableStateFlow(null)
     override val isLoadingMore: StateFlow<Boolean> = MutableStateFlow(false)
     override val sleepTimer: StateFlow<SleepTimer?> = MutableStateFlow(null)
+    override val sound: StateFlow<PlayerSound> = MutableStateFlow(PlayerSound())
+
+    override fun setSpeed(speed: Float) = Unit
+    override fun setPitch(pitch: Float) = Unit
+    override fun setVolume(volume: Float) = Unit
 
     override fun play(items: List<MediaItem>, index: Int, continuation: QueueContinuation?) = Unit
     override fun loadMore() = Unit

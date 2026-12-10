@@ -64,6 +64,7 @@ import me.knighthat.kreate3.composeapp.resources.minute
 import me.knighthat.kreate3.composeapp.resources.screen_player_status_timer_on_hold_song_end
 import me.knighthat.kreate3.composeapp.resources.screen_player_status_timer_song_end
 import me.knighthat.kreate3.composeapp.resources.semantic_equalizer
+import me.knighthat.kreate3.composeapp.resources.semantic_player_sound
 import me.knighthat.kreate3.composeapp.resources.semantic_set
 import me.knighthat.kreate3.composeapp.resources.semantic_sleep_timer
 import me.knighthat.kreate3.playback.PlaybackController
@@ -86,7 +87,7 @@ import kotlin.time.Duration.Companion.minutes
 private val SLEEP_TIMER_MINUTES = listOf(5, 10, 15, 30, 45, 60)
 
 /**
- * The buttons of [NowPlayingPage]: the equalizer, the sleep timer, in the primary color while it
+ * The buttons of [NowPlayingPage]: the equalizer, the sound's volume, speed and pitch, the sleep timer, in the primary color while it
  * runs, and the song's menu.
  */
 @Composable
@@ -100,6 +101,7 @@ internal fun PlayerButtons(
     modifier = modifier,
 ) {
     EqualizerButton(controller)
+    SoundButton(controller)
     SleepTimerButton(controller)
     SongMenuButton(item)
 }
@@ -139,6 +141,20 @@ private fun EqualizerButton(controller: PlaybackController) {
             }
         },
     )
+}
+
+/** Opens [PlayerSoundDialog]: the volumes, the speed and the pitch of the player. */
+@Composable
+private fun SoundButton(controller: PlaybackController) {
+    var open by remember { mutableStateOf(false) }
+
+    ModeButton(
+        icon = R.drawable.tune,
+        description = stringResource(Res.string.semantic_player_sound),
+        isOn = false,
+        onClick = { open = true },
+    )
+    if (open) PlayerSoundDialog(controller, onDismiss = { open = false })
 }
 
 /**

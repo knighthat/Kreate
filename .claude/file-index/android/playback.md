@@ -56,7 +56,8 @@ playback/
   next in the shuffled order while shuffling) and scrambling those on every shuffle toggle;
   `onRepeatChosen`/`onShuffleChosen` report changes, `applyModes`/`resetModes` don't.
 - `PlayerModes.kt` — made by `SessionListeners`: gives a new player the default repeat and shuffle,
-  saves chosen ones while `PLAYBACK_REMEMBER_MODES` is on.
+  saves chosen ones (and volume, speed, pitch, applying `PLAYBACK_DEFAULT_*` to each new player)
+  while `PLAYBACK_REMEMBER_MODES` is on.
 - `DefaultModes.kt` — writes the default repeat/shuffle, keeping repeat one and shuffle apart.
 - `ResetModesCommand.kt` — session command of the controller's `resetModes` (never saved).
 - `PositionSmoother.kt` — runs the shown position on the clock and eases it toward the controller's

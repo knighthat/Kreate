@@ -107,4 +107,5 @@
     <string name="semantic_ascending_order">Ascending order</string>
     <!-- Read out for the same button while the list runs from the end of its order -->
     <string name="semantic_descending_order">Descending order</string>
+    <string name="semantic_player_sound">Volume, speed and pitch</string>
 </resources>

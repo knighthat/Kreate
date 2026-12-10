@@ -671,10 +671,20 @@ object Preferences : KoinComponent {
     /** Whether a new player shuffles, off by default, see [PLAYBACK_DEFAULT_REPEAT]. */
     val PLAYBACK_DEFAULT_SHUFFLE by lazy { boolean("playback_default_shuffle", false) }
 
+    /** The player's own volume in percent a new player starts at, `100` by default. */
+    val PLAYBACK_DEFAULT_VOLUME by lazy { int("playback_default_volume", 100) }
+
+    /** The speed in percent a new player plays at, `100` by default. */
+    val PLAYBACK_DEFAULT_SPEED by lazy { int("playback_default_speed", 100) }
+
+    /** The pitch in percent a new player plays at, `100` by default. */
+    val PLAYBACK_DEFAULT_PITCH by lazy { int("playback_default_pitch", 100) }
+
     /**
-     * Saves repeat and shuffle changed while playing as [PLAYBACK_DEFAULT_REPEAT] and
-     * [PLAYBACK_DEFAULT_SHUFFLE], off by default: a change then lasts as long as its player.
-     * Quick actions turning both off are never saved.
+     * Saves repeat, shuffle, volume, speed and pitch changed while playing as
+     * [PLAYBACK_DEFAULT_REPEAT], [PLAYBACK_DEFAULT_SHUFFLE], [PLAYBACK_DEFAULT_VOLUME],
+     * [PLAYBACK_DEFAULT_SPEED] and [PLAYBACK_DEFAULT_PITCH], off by default: a change then lasts as long as its player. Quick actions turning both
+     * repeat and shuffle off are never saved.
      */
     val PLAYBACK_REMEMBER_MODES by lazy { boolean("playback_remember_modes", false) }
 
@@ -768,6 +778,20 @@ object Preferences : KoinComponent {
      * (no outline) by default. Read by `NowPlayingInfo`.
      */
     val PLAYER_TEXT_OUTLINE_WIDTH by lazy { int("player_text_outline_width", 0) }
+
+    /**
+     * How blurred the cover behind the full player is, in percent of its normal blur, `100` by
+     * default, `0` (no blur) to `200`. Set from the dialog opened by holding the cover, read by
+     * the full player.
+     */
+    val PLAYER_BLUR_STRENGTH by lazy { int("player_blur_strength", 100) }
+
+    /**
+     * How much the blurred cover behind the full player is darkened, in percent, `0` (not at all)
+     * by default, up to `80`. Set from the dialog opened by holding the cover, read by the full
+     * player.
+     */
+    val PLAYER_BLUR_BACKDROP by lazy { int("player_blur_backdrop", 20) }
 
     /**
      * Leaving the app while a song plays opens a small picture-in-picture window: the cover, or the

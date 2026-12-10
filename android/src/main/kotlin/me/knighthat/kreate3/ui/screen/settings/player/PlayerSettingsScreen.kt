@@ -79,8 +79,11 @@ import me.knighthat.kreate3.composeapp.resources.setting_header_sound
 import me.knighthat.kreate3.composeapp.resources.setting_title_add_button
 import me.knighthat.kreate3.composeapp.resources.setting_title_allow_change_in_player
 import me.knighthat.kreate3.composeapp.resources.setting_title_always_fetch_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_pitch
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_player_volume
 import me.knighthat.kreate3.composeapp.resources.setting_title_default_repeat
 import me.knighthat.kreate3.composeapp.resources.setting_title_default_shuffle
+import me.knighthat.kreate3.composeapp.resources.setting_title_default_speed
 import me.knighthat.kreate3.composeapp.resources.setting_title_even_out_loudness
 import me.knighthat.kreate3.composeapp.resources.setting_title_fetch_more_songs
 import me.knighthat.kreate3.composeapp.resources.setting_title_give_up_loading_after
@@ -115,6 +118,8 @@ import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.DefaultModes
+import me.knighthat.kreate3.playback.MAX_SPEED_PITCH
+import me.knighthat.kreate3.playback.MIN_SPEED_PITCH
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.PlaybackLifecycle
 import me.knighthat.kreate3.playback.PlayerBuild
@@ -146,6 +151,7 @@ import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -174,6 +180,9 @@ fun PlayerSettingsScreen(
     val defaultRepeat by Preferences.PLAYBACK_DEFAULT_REPEAT.collectAsStateWithLifecycle()
     val defaultShuffle by Preferences.PLAYBACK_DEFAULT_SHUFFLE.collectAsStateWithLifecycle()
     val rememberModes by Preferences.PLAYBACK_REMEMBER_MODES.collectAsStateWithLifecycle()
+    val defaultVolume by Preferences.PLAYBACK_DEFAULT_VOLUME.collectAsStateWithLifecycle()
+    val defaultSpeed by Preferences.PLAYBACK_DEFAULT_SPEED.collectAsStateWithLifecycle()
+    val defaultPitch by Preferences.PLAYBACK_DEFAULT_PITCH.collectAsStateWithLifecycle()
     val stallSeconds by Preferences.PLAYBACK_STALL_SECONDS.collectAsStateWithLifecycle()
     val loudnessNormalization by Preferences.LOUDNESS_NORMALIZATION.collectAsStateWithLifecycle()
     val loudnessTarget by Preferences.LOUDNESS_TARGET_LUFS.collectAsStateWithLifecycle()
@@ -205,6 +214,9 @@ fun PlayerSettingsScreen(
         defaultRepeat = defaultRepeat,
         defaultShuffle = defaultShuffle,
         rememberModes = rememberModes,
+        defaultVolume = defaultVolume,
+        defaultSpeed = defaultSpeed,
+        defaultPitch = defaultPitch,
         stallSeconds = stallSeconds,
         loudnessNormalization = loudnessNormalization,
         loudnessTarget = loudnessTarget,
@@ -255,6 +267,9 @@ private fun PlayerSettingsContent(
     defaultRepeat: DefaultRepeat,
     defaultShuffle: Boolean,
     rememberModes: Boolean,
+    defaultVolume: Int,
+    defaultSpeed: Int,
+    defaultPitch: Int,
     stallSeconds: Int,
     loudnessNormalization: Boolean,
     loudnessTarget: Float,
@@ -381,6 +396,24 @@ private fun PlayerSettingsContent(
             checked = defaultShuffle,
             onCheckedChange = DefaultModes::setShuffle,
             summary = stringResource(Res.string.setting_description_default_shuffle),
+        )
+        PercentSetting(
+            title = stringResource(Res.string.setting_title_default_player_volume),
+            value = defaultVolume,
+            range = 0..100,
+            onSelect = { Preferences.PLAYBACK_DEFAULT_VOLUME.update(it) },
+        )
+        PercentSetting(
+            title = stringResource(Res.string.setting_title_default_speed),
+            value = defaultSpeed,
+            range = (MIN_SPEED_PITCH * 100).roundToInt()..(MAX_SPEED_PITCH * 100).roundToInt(),
+            onSelect = { Preferences.PLAYBACK_DEFAULT_SPEED.update(it) },
+        )
+        PercentSetting(
+            title = stringResource(Res.string.setting_title_default_pitch),
+            value = defaultPitch,
+            range = (MIN_SPEED_PITCH * 100).roundToInt()..(MAX_SPEED_PITCH * 100).roundToInt(),
+            onSelect = { Preferences.PLAYBACK_DEFAULT_PITCH.update(it) },
         )
         SwitchSetting(
             title = stringResource(Res.string.setting_title_allow_change_in_player),
@@ -606,6 +639,9 @@ private fun PlayerSettingsPreview() = PreviewTheme {
         defaultRepeat = DefaultRepeat.OFF,
         defaultShuffle = false,
         rememberModes = false,
+        defaultVolume = 100,
+        defaultSpeed = 100,
+        defaultPitch = 100,
         stallSeconds = 15,
         loudnessNormalization = true,
         loudnessTarget = -13.5f,

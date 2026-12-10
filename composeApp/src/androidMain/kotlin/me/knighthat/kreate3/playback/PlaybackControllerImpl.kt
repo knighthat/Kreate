@@ -26,6 +26,7 @@ import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
@@ -78,6 +79,9 @@ class PlaybackControllerImpl(
     private val _shuffledOrder = MutableStateFlow<List<Int>?>(null)
     override val shuffledOrder: StateFlow<List<Int>?> = _shuffledOrder.asStateFlow()
 
+    private val _sound = MutableStateFlow(PlayerSound())
+    override val sound: StateFlow<PlayerSound> = _sound.asStateFlow()
+
     private val _sleepTimer = MutableStateFlow<SleepTimer?>(null)
     override val sleepTimer: StateFlow<SleepTimer?> = _sleepTimer.asStateFlow()
 
@@ -117,6 +121,22 @@ class PlaybackControllerImpl(
 
     override fun clipStart(): Long =
         controller?.currentMediaItem?.clippingConfiguration?.startPositionMs ?: 0
+
+    override fun setSpeed(speed: Float) = run("set the speed to $speed") {
+        it.setPlaybackSpeed(speed.coerceIn(MIN_SPEED_PITCH, MAX_SPEED_PITCH))
+    }
+
+    override fun setPitch(pitch: Float) = run("set the pitch to $pitch") {
+        it.playbackParameters =
+            PlaybackParameters(
+                it.playbackParameters.speed,
+                pitch.coerceIn(MIN_SPEED_PITCH, MAX_SPEED_PITCH)
+            )
+    }
+
+    override fun setVolume(volume: Float) = run("set the volume to $volume") {
+        it.volume = volume.coerceIn(0f, 1f)
+    }
 
     override fun next() = run("skip to next") { it.seekToNext() }
 
@@ -341,6 +361,7 @@ class PlaybackControllerImpl(
         _queue.value = emptyList()
         _shuffledOrder.value = null
         _sleepTimer.value = null
+        _sound.value = PlayerSound()
     }
 
     /**
@@ -360,6 +381,7 @@ class PlaybackControllerImpl(
                     _queue.value = emptyList()
                     _shuffledOrder.value = null
                     _sleepTimer.value = null
+                    _sound.value = PlayerSound()
                 }
 
                 // The service keeps the sleep timer, see SleepTimerRunner
@@ -387,10 +409,12 @@ class PlaybackControllerImpl(
                             connected,
                             jumped = events.contains(Player.EVENT_POSITION_DISCONTINUITY),
                         )
+                        publishSound(connected)
                     }
                 })
                 publishQueue(connected)
                 publish(connected)
+                publishSound(connected)
                 _sleepTimer.value = connected.sessionExtras.sleepTimer()
             } catch (e: CancellationException) {
                 throw e
@@ -410,6 +434,14 @@ class PlaybackControllerImpl(
             repeatMode = controller.repeatMode.toRepeatMode(),
             isShuffled = controller.shuffleModeEnabled,
             jumps = _state.value.jumps + if (jumped) 1 else 0,
+        )
+    }
+
+    private fun publishSound(controller: MediaController) {
+        _sound.value = PlayerSound(
+            speed = controller.playbackParameters.speed,
+            pitch = controller.playbackParameters.pitch,
+            volume = controller.volume,
         )
     }
 

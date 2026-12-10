@@ -349,8 +349,13 @@ ui/screen/
   `LyricsProvider.FILE` lyrics, file name as credit; `decodeLyricsFile` BOM/UTF-8/legacy charset of
   the device language, 2 MB cap, NUL = not text; `removeImportedLyrics`), `PlayerButtons.kt` (Player
   page bar: EQ = system effect panel via
-  StartActivityForResult, sleep timer menu with countdown, more button opening the song menu via
-  `SongMenuHost.openPlaying`), `QueuePage.kt` (`PlaybackController.queue`,
+  StartActivityForResult, sound button opening `PlayerSoundDialog`, sleep timer menu with countdown,
+  more button opening the song menu via
+  `SongMenuHost.openPlaying`), `PlayerDialogs.kt` (`PlayerSoundDialog`: player volume, device
+  volume (`AudioManager`), speed and pitch (`PlaybackController.sound`, 25–500 %);
+  `PlayerBackgroundDialog`: `PLAYER_BLUR_STRENGTH` / `PLAYER_BLUR_BACKDROP`, opened by holding the
+  cover (`onHold`) in `NowPlayingPage` and `NowPlayingPane`; `Blur.scaled`), `QueuePage.kt`
+  (`PlaybackController.queue`,
   rows in `shuffledOrder` while shuffled (queue order while its size lags), tap → `jumpTo` and
   remove at `positionOf` (row in queue order, queue index less pending removals when shuffled),
   `FullPlayer` scrolls the list to the playing song's row when the order switches; entries keyed
