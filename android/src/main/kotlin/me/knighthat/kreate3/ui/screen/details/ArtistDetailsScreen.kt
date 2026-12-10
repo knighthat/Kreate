@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +74,7 @@ import me.knighthat.kreate3.composeapp.resources.source_musicbrainz
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzArtistMatch
 import me.knighthat.kreate3.musicbrainz.MusicBrainzLink
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
@@ -283,7 +283,7 @@ private fun ArtistSearchDialog(
     var typedName by rememberSaveable { mutableStateOf(search.name) }
     val start = { if (typedName.isNotBlank()) onSearch(typedName) }
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_find_artist)) },
         text = {

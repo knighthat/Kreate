@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,6 +70,7 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigButton
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
@@ -297,7 +297,7 @@ private fun DislikedContent(
 
 @Composable
 private fun UndislikeAllDialog(filtered: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_undislike_all)) },
         text = {

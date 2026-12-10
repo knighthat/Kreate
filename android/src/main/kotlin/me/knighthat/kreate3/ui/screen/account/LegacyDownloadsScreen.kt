@@ -36,7 +36,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -86,6 +85,7 @@ import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playback.isMetered
 import me.knighthat.kreate3.ui.component.CoverIcon
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SongItem
@@ -415,7 +415,7 @@ private fun ConfirmDownloadDialog(
     metered: Boolean,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onDismiss,
     title = {
         Text(
@@ -472,7 +472,7 @@ private fun LegacyDownloadsDialog(
     onDownloadAll: () -> Unit,
     onSelect: () -> Unit,
     onSkip: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = {},
     title = { Text(stringResource(Res.string.dialog_title_old_app_downloads)) },
     text = {

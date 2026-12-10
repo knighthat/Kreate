@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -224,7 +223,7 @@ private fun CachedSongDialog(
     onDownload: (() -> Unit)?,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.dialog_title_cached_song)) },
     text = {
@@ -278,7 +277,7 @@ private fun DeleteDownloadDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     onResume: (() -> Unit)? = null,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onDismiss,
     title = {
         Text(

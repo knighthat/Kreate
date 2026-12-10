@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -645,7 +644,7 @@ internal fun CollectionMenuContent(
         val repository = koinInject<PlaylistRepository>()
         val created = koinInject<CreatedPlaylists>()
 
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(Res.string.dialog_title_delete_playlist)) },
             text = {

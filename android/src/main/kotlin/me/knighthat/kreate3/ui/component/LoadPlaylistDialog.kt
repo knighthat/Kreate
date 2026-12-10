@@ -20,7 +20,6 @@ package me.knighthat.kreate3.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,7 +69,7 @@ private fun LoadPlaylistDialog(
     onConfirm: () -> Unit,
     onSkip: (() -> Unit)?,
     onDismiss: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.dialog_title_load_playlist)) },
     text = {

@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,6 +92,7 @@ import me.knighthat.kreate3.ui.component.ConfigEntry
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.FilterField
 import me.knighthat.kreate3.ui.component.ImportingPlaylistItem
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.LabeledIconButton
 import me.knighthat.kreate3.ui.component.ListOrderButton
 import me.knighthat.kreate3.ui.component.LocalNotifier
@@ -233,7 +233,7 @@ private fun LookUpSongsDialog(
     songs: Int,
     searchTime: Duration,
     onAnswer: (Boolean?) -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = { onAnswer(null) },
     title = { Text(stringResource(Res.string.dialog_title_look_up_songs)) },
     text = {
@@ -284,7 +284,7 @@ private fun SearchSongsDialog(
     var draft by rememberSaveable { mutableStateOf(name.orEmpty()) }
     val canSearch = name == null || draft.isNotBlank()
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = { onAnswer(null) },
         title = { Text(stringResource(Res.string.dialog_title_search_songs)) },
         text = {

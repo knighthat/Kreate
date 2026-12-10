@@ -22,7 +22,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +61,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.source.local.albumArtUri
 import me.knighthat.kreate3.ui.component.DragHandle
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ProvideDownloadProgress
@@ -320,7 +320,7 @@ private fun LocalAlbumDetailContent(
     }
 
     if (confirmReset)
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(stringResource(Res.string.dialog_title_reset_the_order)) },
             text = { Text(stringResource(Res.string.dialog_body_reset_the_order)) },

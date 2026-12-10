@@ -18,7 +18,7 @@
 
 package me.knighthat.kreate3.ui.screen.settings.network.patreon
 
-import androidx.compose.material3.AlertDialog
+import me.knighthat.kreate3.ui.component.KreateDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -212,7 +212,7 @@ private fun PatreonSettingsContent(
         )
 
         if (askSignOut)
-            AlertDialog(
+            KreateDialog(
                 onDismissRequest = { askSignOut = false },
                 title = { Text(stringResource(Res.string.dialog_title_sign_out, patreon)) },
                 text = { Text(stringResource(R.string.dialog_body_sign_out_of_patreon)) },

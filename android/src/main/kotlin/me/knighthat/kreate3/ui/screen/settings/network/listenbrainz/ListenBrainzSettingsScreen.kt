@@ -21,7 +21,6 @@ package me.knighthat.kreate3.ui.screen.settings.network.listenbrainz
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +51,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.scrobble.ListenBrainz
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.screen.settings.CredentialField
@@ -243,7 +243,7 @@ private fun TokenDialog(
         }
     }
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.sign_in_to, service)) },
         text = {

@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import me.knighthat.kreate3.ui.component.KreateDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -239,7 +239,7 @@ private fun RemoteBackupsContent(
     }
 
     confirmDelete?.let { file ->
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text(stringResource(R.string.dialog_title_delete_backup)) },
             text = {
@@ -291,7 +291,7 @@ private fun RowButton(
 }
 
 @Composable
-private fun RestoreDialog(onRestore: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
+private fun RestoreDialog(onRestore: () -> Unit, onDismiss: () -> Unit) = KreateDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.dialog_title_restore_a_backup)) },
     text = { Text(stringResource(Res.string.dialog_body_restore_a_backup)) },

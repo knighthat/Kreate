@@ -21,7 +21,6 @@ package me.knighthat.kreate3.ui.screen.settings.network
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,6 +57,7 @@ import me.knighthat.kreate3.composeapp.resources.status_off
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ComponentPreviews
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.screen.settings.MainSwitch
@@ -216,7 +216,7 @@ private fun SentTwiceDialog(
     onEnable: () -> Unit,
     onStopReporting: () -> Unit,
     onClose: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.dialog_title_songs_sent_twice)) },
     text = {
@@ -244,7 +244,7 @@ private fun SentTwiceDialog(
 /** Asks whether to sign out of [service], which deletes what it hasn't been sent. */
 @Composable
 internal fun ScrobblerSignOutDialog(service: String, onSignOut: () -> Unit, onDismiss: () -> Unit) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_sign_out, service)) },
         text = { Text(stringResource(Res.string.dialog_body_sign_out_of_scrobbler)) },

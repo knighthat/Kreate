@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -93,6 +92,7 @@ import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.recognition.RecognizedSong
 import me.knighthat.kreate3.ui.component.ComponentPreviews
 import me.knighthat.kreate3.ui.component.ExplicitBadge
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ThemedTooltip
 import me.knighthat.kreate3.ui.component.Thumbnail
@@ -358,7 +358,7 @@ private fun SongRecognitionDialog(
 
     val closable = state !is RecognitionState.Listening && state != RecognitionState.Identifying
     val resources = LocalResources.current
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onClose,
         properties = DialogProperties(
             dismissOnBackPress = closable,

@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,6 +60,7 @@ import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverEditOverlay
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.SongItem
 import me.knighthat.kreate3.ui.component.SongMenuAction
 import me.knighthat.kreate3.ui.component.songsLabel
@@ -303,7 +303,7 @@ fun PlaylistLeaveDialog(
     onDiscard: () -> Unit,
     onClose: () -> Unit,
     @StringRes body: Int = R.string.dialog_body_unsaved_changes,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.dialog_title_unsaved_changes)) },
     text = { Text(stringResource(body)) },
@@ -329,7 +329,7 @@ fun PlaylistDeleteDialog(
     deleting: Boolean,
     onDelete: () -> Unit,
     onCancel: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onCancel,
     title = { Text(stringResource(Res.string.dialog_title_delete_playlist)) },
     text = {

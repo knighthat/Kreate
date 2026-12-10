@@ -36,7 +36,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +77,7 @@ import me.knighthat.kreate3.composeapp.resources.dialog_title_restart_the_app
 import me.knighthat.kreate3.composeapp.resources.setting_description_between
 import me.knighthat.kreate3.composeapp.resources.status_not_set
 import me.knighthat.kreate3.ui.component.CountSlider
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.LufsSlider
 import me.knighthat.kreate3.ui.component.MinuteSlider
 import me.knighthat.kreate3.ui.component.PercentSlider
@@ -140,7 +140,7 @@ fun SettingsPage(
  */
 @Composable
 private fun RestartAppDialog(onRestart: () -> Unit, onDismiss: () -> Unit) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_restart_the_app)) },
         text = { Text(stringResource(Res.string.dialog_body_restart_the_app)) },
@@ -226,7 +226,7 @@ fun ConfirmSetting(
     )
 
     if (asking)
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { asking = false },
             title = { Text(dialogTitle) },
             text = { Text(dialogBody) },
@@ -452,7 +452,7 @@ fun <T> ChoiceSetting(
     )
 
     if (open)
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { open = false },
             title = { Text(title) },
             text = {
@@ -802,7 +802,7 @@ fun TextSetting(
         var text by remember { mutableStateOf(value) }
         val error = validate(text)
 
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { open = false },
             title = { Text(title) },
             text = {

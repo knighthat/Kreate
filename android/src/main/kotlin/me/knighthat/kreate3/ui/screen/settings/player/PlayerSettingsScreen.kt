@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -130,6 +129,7 @@ import me.knighthat.kreate3.playback.PlayerBuild
 import me.knighthat.kreate3.playback.SongLoadControl
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.RestartPlayerButton
 import me.knighthat.kreate3.ui.component.ScreenPreviews
@@ -629,7 +629,7 @@ private fun RestartPlayerDialog(
     onRestart: () -> Unit,
     onDismiss: () -> Unit
 ) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_restart_the_player)) },
         text = {

@@ -19,7 +19,6 @@
 package me.knighthat.kreate3.ui.screen.settings.network.youtube
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,6 +63,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeAccount
 import me.knighthat.kreate3.provider.youtube.YouTubeAccountState
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.youTubeSyncSetting
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
@@ -277,7 +277,7 @@ private fun YouTubeSettingsContent(
                     },
                 )
             if (askSignOut)
-                AlertDialog(
+                KreateDialog(
                     onDismissRequest = { askSignOut = false },
                     title = {
                         Text(

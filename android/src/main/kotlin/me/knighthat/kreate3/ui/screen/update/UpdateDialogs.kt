@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,6 +58,7 @@ import me.knighthat.kreate3.composeapp.resources.dialog_title_updating
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.ui.component.ComponentPreviews
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.navigation.Route
@@ -169,7 +169,7 @@ private fun UpdateAvailableDialog(
     onInstall: () -> Unit,
     onIgnore: () -> Unit,
     onClose: () -> Unit,
-) = AlertDialog(
+) = KreateDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.dialog_title_update_available)) },
     text = {
@@ -228,7 +228,7 @@ private fun NotesList(@StringRes title: Int, items: List<String>) {
  */
 @Composable
 private fun UpdateProgressDialog(version: String, @StringRes status: Int, progress: Float?) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(stringResource(Res.string.dialog_title_updating, version)) },
@@ -250,7 +250,7 @@ private fun UpdateProgressDialog(version: String, @StringRes status: Int, progre
 /** Why the update to [version] stopped. */
 @Composable
 private fun UpdateFailedDialog(version: String, reason: UpdateFailure, onClose: () -> Unit) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(Res.string.dialog_title_updating, version)) },
         text = {

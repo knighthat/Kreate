@@ -37,7 +37,6 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +82,7 @@ import me.knighthat.kreate3.composeapp.resources.unit_artist
 import me.knighthat.kreate3.musicbrainz.MusicBrainzMatch
 import me.knighthat.kreate3.musicbrainz.MusicBrainzRecording
 import me.knighthat.kreate3.musicbrainz.MusicBrainzRelease
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SearchButton
@@ -367,7 +367,7 @@ private fun RecordingSearchDialog(
     var typedArtist by rememberSaveable { mutableStateOf(search.artist) }
     val start = { if (typedTitle.isNotBlank()) onSearch(typedTitle, typedArtist) }
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_find_recording)) },
         text = {

@@ -28,11 +28,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -50,8 +48,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
-import me.knighthat.kreate3.composeapp.resources.action_close
-import me.knighthat.kreate3.composeapp.resources.action_reset
 import me.knighthat.kreate3.composeapp.resources.dialog_title_player_background
 import me.knighthat.kreate3.composeapp.resources.dialog_title_player_sound
 import me.knighthat.kreate3.composeapp.resources.setting_title_blur_backdrop
@@ -66,7 +62,9 @@ import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.Blur
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PercentSlider
+import me.knighthat.kreate3.ui.component.ResetButton
 import me.knighthat.kreate3.ui.component.SliderIcon
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -121,7 +119,7 @@ internal fun Modifier.onHold(onHold: () -> Unit): Modifier {
 internal fun PlayerSoundDialog(controller: PlaybackController, onDismiss: () -> Unit) {
     val sound by controller.sound.collectAsStateWithLifecycle()
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(R.drawable.tune), contentDescription = null) },
         title = { Text(stringResource(Res.string.dialog_title_player_sound)) },
@@ -160,17 +158,14 @@ internal fun PlayerSoundDialog(controller: PlaybackController, onDismiss: () -> 
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_close)) }
-        },
-        dismissButton = {
-            TextButton(
+        trailingIcon = {
+            ResetButton(
                 onClick = {
                     controller.setVolume(1f)
                     controller.setSpeed(1f)
                     controller.setPitch(1f)
                 },
-            ) { Text(stringResource(Res.string.action_reset)) }
+            )
         },
     )
 }
@@ -217,7 +212,7 @@ internal fun PlayerBackgroundDialog(onDismiss: () -> Unit) {
     val strength by Preferences.PLAYER_BLUR_STRENGTH.collectAsStateWithLifecycle()
     val backdrop by Preferences.PLAYER_BLUR_BACKDROP.collectAsStateWithLifecycle()
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(R.drawable.blur_on), contentDescription = null) },
         title = { Text(stringResource(Res.string.dialog_title_player_background)) },
@@ -244,16 +239,13 @@ internal fun PlayerBackgroundDialog(onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_close)) }
-        },
-        dismissButton = {
-            TextButton(
+        trailingIcon = {
+            ResetButton(
                 onClick = {
                     Preferences.PLAYER_BLUR_STRENGTH.update(100)
                     Preferences.PLAYER_BLUR_BACKDROP.update(0)
                 },
-            ) { Text(stringResource(Res.string.action_reset)) }
+            )
         },
     )
 }

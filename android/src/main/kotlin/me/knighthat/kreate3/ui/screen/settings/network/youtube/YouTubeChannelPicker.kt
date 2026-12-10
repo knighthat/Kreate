@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.action_cancel
 import me.knighthat.kreate3.composeapp.resources.dialog_title_choose_a_channel
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.Thumbnail
 import org.jetbrains.compose.resources.stringResource
 
@@ -61,7 +61,7 @@ fun YouTubeChannelPicker(
     dismissLabel: String = stringResource(Res.string.action_cancel),
     onDismissClick: () -> Unit = onDismiss,
 ) {
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_choose_a_channel)) },
         text = {

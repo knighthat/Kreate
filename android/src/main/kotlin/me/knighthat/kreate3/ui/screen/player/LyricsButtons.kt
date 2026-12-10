@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -87,6 +86,7 @@ import me.knighthat.kreate3.model.LyricsSync
 import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.Tooltip
 import me.knighthat.kreate3.ui.component.name
 import me.knighthat.kreate3.utils.IS_ANDROID_13_AND_UP
@@ -353,7 +353,7 @@ private fun LyricsSearchDialog(
     LaunchedEffect(Unit) { focus.requestFocus() }
     val search = { if (typedTitle.isNotBlank()) onSearch(typedTitle, typedArtist) }
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_search_lyrics)) },
         text = {

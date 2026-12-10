@@ -21,7 +21,6 @@ package me.knighthat.kreate3.ui.screen.settings.network.opensubsonic
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -100,6 +99,7 @@ import me.knighthat.kreate3.provider.opensubsonic.CheckState
 import me.knighthat.kreate3.provider.opensubsonic.SelfSignedCertificate
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerInfo
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
@@ -259,7 +259,7 @@ private fun CertificateChangedDialog(
     onTrust: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_certificate_changed)) },
         text = {
@@ -295,7 +295,7 @@ internal fun SelfSignedCertificateDialog(
     onDeny: () -> Unit,
 ) {
     val date = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDeny,
         title = { Text(stringResource(Res.string.dialog_title_trust_certificate)) },
         text = {
@@ -348,7 +348,7 @@ private fun Fingerprint(label: String, fingerprint: String) =
  */
 @Composable
 private fun ForgetCertificateDialog(server: String, onForget: () -> Unit, onDismiss: () -> Unit) =
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_forget_certificate)) },
         text = { Text(stringResource(Res.string.dialog_body_forget_certificate, server)) },

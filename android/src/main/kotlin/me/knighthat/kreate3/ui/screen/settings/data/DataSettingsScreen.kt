@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -112,6 +111,7 @@ import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Profile
 import me.knighthat.kreate3.preferences.ProfileManager
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.SliderIcon
@@ -565,7 +565,7 @@ private fun StorageSetting(
         )
 
     shrinkTo?.let { picked ->
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { shrinkTo = null },
             title = {
                 Text(
@@ -601,7 +601,7 @@ private fun StorageSetting(
 
     if (wiping && wipe != null) {
         var ticked by remember { mutableStateOf(false) }
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { wiping = false },
             title = { Text(wipe.title) },
             text = {
@@ -673,7 +673,7 @@ private fun SizeDialog(
         mutableIntStateOf(index)
     }
 
-    AlertDialog(
+    KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

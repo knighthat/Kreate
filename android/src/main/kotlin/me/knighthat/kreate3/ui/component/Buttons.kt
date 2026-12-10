@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.PopupPositionProvider
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.action_reset
 import me.knighthat.kreate3.composeapp.resources.semantic_ascending_order
 import me.knighthat.kreate3.composeapp.resources.semantic_back
 import me.knighthat.kreate3.composeapp.resources.semantic_bookmark
@@ -393,6 +394,11 @@ fun ShareButton(
             Icon(painterResource(R.drawable.share), stringResource(Res.string.semantic_share))
     }
 }
+
+/** Puts what a dialog or sheet sets back to how it was. */
+@Composable
+fun ResetButton(onClick: () -> Unit, modifier: Modifier = Modifier) =
+    IconAction(R.drawable.restart_alt, stringResource(Res.string.action_reset), onClick, modifier)
 
 /** Restarts the app, off while [enabled] is `false`. */
 @Composable

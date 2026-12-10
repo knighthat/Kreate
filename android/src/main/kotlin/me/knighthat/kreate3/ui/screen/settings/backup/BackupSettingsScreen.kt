@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
@@ -59,6 +58,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_back_up
 import me.knighthat.kreate3.composeapp.resources.setting_title_restore
 import me.knighthat.kreate3.composeapp.resources.status_reading
 import me.knighthat.kreate3.composeapp.resources.status_saving
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.LocalIconOnly
 import me.knighthat.kreate3.ui.component.MessageHost
 import me.knighthat.kreate3.ui.component.NavigationIcon
@@ -160,7 +160,7 @@ private fun BackupSettingsContent(
     }
 
     if (confirmRestore)
-        AlertDialog(
+        KreateDialog(
             onDismissRequest = { confirmRestore = false },
             title = { Text(stringResource(Res.string.dialog_title_restore_a_backup)) },
             text = {

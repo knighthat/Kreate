@@ -18,7 +18,6 @@
 
 package me.knighthat.kreate3.ui.screen.settings.network.discord
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,6 +68,7 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.presence.DiscordAccount
 import me.knighthat.kreate3.presence.DiscordAccountState
 import me.knighthat.kreate3.presence.DiscordCovers
+import me.knighthat.kreate3.ui.component.KreateDialog
 import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.asString
@@ -289,7 +289,7 @@ private fun DiscordSettingsContent(
         )
 
         if (askSignOut)
-            AlertDialog(
+            KreateDialog(
                 onDismissRequest = { askSignOut = false },
                 title = { Text(stringResource(Res.string.dialog_title_sign_out, discord)) },
                 text = {
