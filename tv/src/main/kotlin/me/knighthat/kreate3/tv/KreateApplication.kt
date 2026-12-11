@@ -83,6 +83,9 @@ import me.knighthat.kreate3.ui.navigation.Tab
 import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinPlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicPlaylistDetailViewModel
@@ -179,7 +182,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                 // neither
                 module {
                     single { OpenSubsonicProvider(get<OkHttpClient>(), get<Json>()) }
-                    // No Jellyfin screens on TV yet, the shared player still asks for it
+                    // The sign in, the library, search and the pages of its albums and artists
                     single {
                         val context = androidContext()
                         val app = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -267,6 +270,9 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     viewModelOf(::LocalAlbumDetailViewModel)
                     viewModelOf(::LocalArtistDetailViewModel)
                     viewModelOf(::LocalPlaylistDetailViewModel)
+                    viewModelOf(::JellyfinAlbumDetailViewModel)
+                    viewModelOf(::JellyfinArtistDetailViewModel)
+                    viewModelOf(::JellyfinPlaylistDetailViewModel)
                     viewModelOf(::OpenSubsonicAlbumDetailViewModel)
                     viewModelOf(::OpenSubsonicArtistDetailViewModel)
                     viewModelOf(::OpenSubsonicPlaylistDetailViewModel)

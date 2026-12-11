@@ -27,8 +27,11 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
   their favorites are bookmark and follow (`JELLYFIN_SYNC_ALBUMS`/`_ARTISTS`, `SyncMode`). The server's playlists show live (`JELLYFIN_SYNC_PLAYLISTS`), songs can be added to them and
   they can be made in the app; they are not edited, renamed or deleted there. Plays are reported to the server
   (`JELLYFIN_REPORT_PLAYS`, `JellyfinScrobbleService`: now playing and a counted play). Volume levelling uses the
-  server's normalization gain (`SongFormatRecorder`, kept as a loudness against -18 LUFS). Not offered
-  yet: transcoding, TV, Android Auto, voice search.
+  server's normalization gain (`SongFormatRecorder`, kept as a loudness against -18 LUFS). ListenBrainz
+  (`LISTENBRAINZ_JELLYFIN`, off) and Discord (`DISCORD_JELLYFIN`, on) take Jellyfin songs like
+  OpenSubsonic ones; the setup wizard signs in with `stagedJellyfinProvider`, TV has the sign in,
+  library, search and album, artist and playlist pages. Not offered yet: transcoding, Android Auto,
+  voice search.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**
   (`IOException`), never return `null` (see `OpenSubsonicCoverFetcher`).

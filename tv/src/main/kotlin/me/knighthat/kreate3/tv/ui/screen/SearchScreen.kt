@@ -159,12 +159,12 @@ fun SearchScreen(
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val serverEnabled by Preferences.OPEN_SUBSONIC_ENABLED.collectAsStateWithLifecycle()
+    val jellyfinEnabled by Preferences.JELLYFIN_ENABLED.collectAsStateWithLifecycle()
     val savedOrigin by Preferences.SEARCH_ORIGIN.collectAsStateWithLifecycle()
 
     // The same sources and fallback as the phone's search: the server only while it is in use
     val origins = Origin.entries.filter {
-        // No Jellyfin on TV yet
-        it != Origin.JELLYFIN && (it != Origin.OPEN_SUBSONIC || serverEnabled)
+        (it != Origin.JELLYFIN || jellyfinEnabled) && (it != Origin.OPEN_SUBSONIC || serverEnabled)
     }
     val origin = Origin.entries.firstOrNull { it.name == savedOrigin }
         ?.takeIf { it in origins }
