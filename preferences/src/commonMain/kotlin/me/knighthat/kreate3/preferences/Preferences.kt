@@ -851,6 +851,12 @@ object Preferences : KoinComponent {
      */
     val LISTENBRAINZ_OPEN_SUBSONIC by lazy { boolean("listenbrainz_open_subsonic", false) }
 
+    /**
+     * Whether songs of the Jellyfin server are sent to ListenBrainz. Off by default, like
+     * [LISTENBRAINZ_OPEN_SUBSONIC]: a server that sends them itself would have each listed twice.
+     */
+    val LISTENBRAINZ_JELLYFIN by lazy { boolean("listenbrainz_jellyfin", false) }
+
     /** Whether the music on the device is sent to ListenBrainz. On by default. */
     val LISTENBRAINZ_LOCAL by lazy { boolean("listenbrainz_local", true) }
     //</editor-fold>

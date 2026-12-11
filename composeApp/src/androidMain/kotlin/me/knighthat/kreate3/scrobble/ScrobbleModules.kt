@@ -68,6 +68,7 @@ fun listenBrainzModule(appVersion: String): Module = module {
                 enabled = Preferences.LISTENBRAINZ_ENABLED,
                 youTube = Preferences.LISTENBRAINZ_YOUTUBE,
                 openSubsonic = Preferences.LISTENBRAINZ_OPEN_SUBSONIC,
+                jellyfin = Preferences.LISTENBRAINZ_JELLYFIN,
                 local = Preferences.LISTENBRAINZ_LOCAL,
                 user = Secrets.LISTENBRAINZ_USER,
                 token = Secrets.LISTENBRAINZ_TOKEN,

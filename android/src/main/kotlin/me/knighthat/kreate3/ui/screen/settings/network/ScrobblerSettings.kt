@@ -50,6 +50,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_header_sources
 import me.knighthat.kreate3.composeapp.resources.setting_title_account
 import me.knighthat.kreate3.composeapp.resources.setting_title_scrobbler_enabled
 import me.knighthat.kreate3.composeapp.resources.setting_title_unsent_listens
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_local
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
@@ -92,6 +93,14 @@ internal fun reportingServer(): String? {
     return if (enabled && reports) openSubsonicName() else null
 }
 
+/** Whether the Jellyfin server is told what plays, so it may pass them on itself. */
+@Composable
+internal fun reportingJellyfin(): Boolean {
+    val enabled by Preferences.JELLYFIN_ENABLED.collectAsStateWithLifecycle()
+    val reports by Preferences.JELLYFIN_REPORT_PLAYS.collectAsStateWithLifecycle()
+    return enabled && reports
+}
+
 /**
  * The page of a service listens are sent to: its switch, the [account] rows, the listens waiting
  * to be sent and which sources are sent. Everything under the switch hides while it is off.
@@ -101,6 +110,7 @@ internal fun reportingServer(): String? {
  * @param sending whether they are being sent
  * @param reportingServer see [reportingServer], turning the OpenSubsonic source on warns while
  * there is one
+ * @param reportingJellyfin see [reportingJellyfin], the same for the Jellyfin source
  * @param account the rows under the Account header
  */
 @Composable
@@ -116,6 +126,9 @@ internal fun ScrobblerSettingsContent(
     openSubsonic: Boolean,
     onOpenSubsonicChange: (Boolean) -> Unit,
     reportingServer: String?,
+    jellyfin: Boolean,
+    onJellyfinChange: (Boolean) -> Unit,
+    reportingJellyfin: Boolean,
     local: Boolean,
     onLocalChange: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -123,6 +136,7 @@ internal fun ScrobblerSettingsContent(
     account: @Composable () -> Unit,
 ) {
     var warnTwice by rememberSaveable { mutableStateOf(false) }
+    var warnTwiceJellyfin by rememberSaveable { mutableStateOf(false) }
 
     SettingsPage(service, onBack, modifier) {
         MainSwitch(
@@ -180,11 +194,41 @@ internal fun ScrobblerSettingsContent(
             ),
         )
         SwitchSetting(
+            title = stringResource(Res.string.source_jellyfin),
+            checked = jellyfin,
+            onCheckedChange = {
+                if (it && reportingJellyfin)
+                    warnTwiceJellyfin = true
+                else
+                    onJellyfinChange(it)
+            },
+            summary = stringResource(
+                R.string.setting_description_scrobbler_source_opensubsonic,
+                service
+            ),
+        )
+        SwitchSetting(
             title = stringResource(Res.string.source_local),
             checked = local,
             onCheckedChange = onLocalChange,
         )
     }
+
+    if (warnTwiceJellyfin && reportingJellyfin)
+        SentTwiceDialog(
+            server = stringResource(Res.string.source_jellyfin),
+            service = service,
+            onEnable = {
+                warnTwiceJellyfin = false
+                onJellyfinChange(true)
+            },
+            onStopReporting = {
+                warnTwiceJellyfin = false
+                Preferences.JELLYFIN_REPORT_PLAYS.update(false)
+                onJellyfinChange(true)
+            },
+            onClose = { warnTwiceJellyfin = false },
+        )
 
     if (warnTwice && reportingServer != null)
         SentTwiceDialog(
