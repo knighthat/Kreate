@@ -177,6 +177,17 @@ class JellyfinProvider(
     suspend fun libraryPlaylists(): List<UserPlaylist>? =
         client.items(JellyfinType.PLAYLIST)?.items?.map { it.toPlaylist(client::imageUrl) }
 
+    /** The playlists of the user whose name matches [search]. */
+    suspend fun findPlaylists(
+        search: String,
+        offset: Int = 0,
+        limit: Int? = null,
+    ): JellyfinList<UserPlaylist> {
+        val page = client.items(JellyfinType.PLAYLIST, search = search, offset = offset, limit = limit)
+
+        return list(page) { it.toPlaylist(client::imageUrl) }
+    }
+
     /**
      * The playlist with its songs, in its order.
      *

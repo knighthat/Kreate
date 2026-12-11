@@ -41,7 +41,7 @@ private const val SUGGESTIONS_PER_KIND = 3
 
 /**
  * The results of searching the server for [query], the items of [tab] only, fetched page after
- * page as the list scrolls. They are shown live and never stored. Playlists aren't searched yet.
+ * page as the list scrolls. They are shown live and never stored.
  */
 fun searchJellyfin(
     provider: JellyfinProvider,
@@ -83,7 +83,7 @@ private suspend fun JellyfinProvider.page(
             .map { it.toLiveMediaItem() }
 
         Tab.ARTISTS -> findArtists(query, offset, limit).map { it.toLiveMediaItem() }
-        Tab.PLAYLISTS -> JellyfinList(emptyList(), 0, 0)
+        Tab.PLAYLISTS -> findPlaylists(query, offset, limit).map { it.toLiveMediaItem() }
     }
 
 private fun <T> JellyfinList<T>.map(change: (T) -> MediaItem): JellyfinList<MediaItem> =
