@@ -23,7 +23,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
+import me.knighthat.kreate3.database.repository.UserAlbumRepository
+import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
@@ -38,17 +41,30 @@ import kotlin.time.Instant
 /**
  * Keeps the songs marked as favorites on the Jellyfin server liked in the active user's library,
  * and the likes given in the app marked as favorites on the server. Favorites are the only part of
- * the server's library that is added to the database, see `sync.md`. Turning the server or the
- * syncing off only stops the syncing, the likes stay as they are.
+ * the server's library that is added to the database, its albums, artists and playlists are
+ * fetched each time they show. The albums and artists already stored take their bookmark and
+ * follow from the server's favorites, see [UserAlbumRepository.syncBookmarks] and
+ * [UserArtistRepository.syncFollows]. Turning the server or the syncing off only stops the
+ * syncing, the likes, bookmarks and follows stay as they are.
  *
+ * @param syncsAlbums whether the bookmarks of stored albums are synced, [Preferences.JELLYFIN_SYNC_ALBUMS] isn't off
+ * @param syncsArtists whether the follows of stored artists are synced, [Preferences.JELLYFIN_SYNC_ARTISTS] isn't off
  * @param syncs whether the favorite songs are synced, [Preferences.JELLYFIN_SYNC_SONGS]
  */
 class JellyfinLibrary(
     private val provider: JellyfinProvider,
     private val repository: RemoteCatalogRepository,
     userSongs: UserSongRepository,
+    private val userAlbums: UserAlbumRepository,
+    private val userArtists: UserArtistRepository,
     private val scope: CoroutineScope,
     private val clock: Clock = Clock.System,
+    private val syncsAlbums: () -> Boolean = {
+        Preferences.JELLYFIN_SYNC_ALBUMS.value != SyncMode.OFF
+    },
+    private val syncsArtists: () -> Boolean = {
+        Preferences.JELLYFIN_SYNC_ARTISTS.value != SyncMode.OFF
+    },
     private val syncs: () -> Boolean = { Preferences.JELLYFIN_SYNC_SONGS.value },
 ) {
 
@@ -65,7 +81,7 @@ class JellyfinLibrary(
      */
     fun refresh(): Job =
         scope.launch {
-            if (!syncs()) return@launch
+            if (!syncs() && !syncsAlbums() && !syncsArtists()) return@launch
             val server = provider.serverUrl ?: return@launch
             val now = clock.now()
 
@@ -76,7 +92,10 @@ class JellyfinLibrary(
             if (last != null && !refreshed.replace(server, last, now)) return@launch
 
             try {
-                if (!sync(server)) refreshed.remove(server)
+                val stored = !syncs() || sync(server)
+                syncAlbums(server)
+                syncArtists(server)
+                if (!stored) refreshed.remove(server)
             } catch (e: CancellationException) {
                 refreshed.remove(server)
                 throw e
@@ -139,6 +158,42 @@ class JellyfinLibrary(
             Logger.i(tag = TAG) { "Storing ${songs.size} favorite songs" }
             repository.syncLikedSongs(Origin.JELLYFIN, songs)
             true
+        }
+    }
+
+    /**
+     * Brings the bookmarks of the albums stored up to date when their syncing is on. A failure
+     * leaves them as they were.
+     */
+    private suspend fun syncAlbums(server: String) {
+        if (!syncsAlbums()) return
+        try {
+            val favorites = provider.libraryAlbums(favoritesOnly = true) ?: return
+            if (provider.serverUrl != server || !syncsAlbums()) return
+            Logger.i(tag = TAG) { "Syncing the bookmarks of ${favorites.size} albums" }
+            userAlbums.syncBookmarks(Origin.JELLYFIN, favorites.map { it.item.id }.toSet())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(e, TAG) { "Couldn't bring the bookmarked albums up to date" }
+        }
+    }
+
+    /**
+     * Brings the follows of the artists stored up to date when their syncing is on. A failure
+     * leaves them as they were.
+     */
+    private suspend fun syncArtists(server: String) {
+        if (!syncsArtists()) return
+        try {
+            val favorites = provider.libraryArtists(favoritesOnly = true) ?: return
+            if (provider.serverUrl != server || !syncsArtists()) return
+            Logger.i(tag = TAG) { "Syncing the follows of ${favorites.size} artists" }
+            userArtists.syncFollows(Origin.JELLYFIN, favorites.map { it.item.id }.toSet())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(e, TAG) { "Couldn't bring the followed artists up to date" }
         }
     }
 

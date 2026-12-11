@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.update
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
@@ -57,9 +58,10 @@ class HomeAlbumsViewModel(
     private val library: CollectionSongs,
     openSubsonic: OpenSubsonicProvider,
     youTube: YouTubeProvider,
+    jellyfin: JellyfinProvider,
 ) : ViewModel() {
 
-    private val remote = LiveItems(viewModelScope) { liveAlbums(openSubsonic, youTube) }
+    private val remote = LiveItems(viewModelScope) { liveAlbums(openSubsonic, youTube, jellyfin) }
 
     val filter = OriginFilter(
         viewModelScope,

@@ -40,7 +40,10 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_use_opensub
 import me.knighthat.kreate3.composeapp.resources.setting_title_allow_self_signed_certificate
 import me.knighthat.kreate3.composeapp.resources.setting_header_server_library
 import me.knighthat.kreate3.composeapp.resources.setting_title_server
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_albums
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_artists
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_songs
+import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.status_checking_server
@@ -54,7 +57,10 @@ import me.knighthat.kreate3.provider.opensubsonic.SelfSignedCertificate
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerInfo
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.labelRes
+import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.ScreenPreviews
+import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.MainSwitch
 import me.knighthat.kreate3.ui.screen.settings.PreviewProxySettings
 import me.knighthat.kreate3.ui.screen.settings.ProxySettings
@@ -63,6 +69,8 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import me.knighthat.kreate3.ui.screen.settings.syncAlbumsDescription
+import me.knighthat.kreate3.ui.screen.settings.syncArtistsDescription
 import me.knighthat.kreate3.ui.screen.settings.syncSongsDescription
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CertificateChangedDialog
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CheckRow
@@ -138,6 +146,8 @@ fun JellyfinSettingsScreen(
     val certificateHost by Preferences.JELLYFIN_CERTIFICATE_HOST.collectAsStateWithLifecycle()
     val certificate by Preferences.JELLYFIN_CERTIFICATE_SHA256.collectAsStateWithLifecycle()
     val syncSongs by Preferences.JELLYFIN_SYNC_SONGS.collectAsStateWithLifecycle()
+    val syncAlbums by Preferences.JELLYFIN_SYNC_ALBUMS.collectAsStateWithLifecycle()
+    val syncArtists by Preferences.JELLYFIN_SYNC_ARTISTS.collectAsStateWithLifecycle()
 
     JellyfinSettingsContent(
         enabled = enabled,
@@ -148,6 +158,8 @@ fun JellyfinSettingsScreen(
         certificateHost = certificateHost,
         certificate = certificate,
         syncSongs = syncSongs,
+        syncAlbums = syncAlbums,
+        syncArtists = syncArtists,
         onEnabledChange = { Preferences.JELLYFIN_ENABLED.update(it) },
         onSongSyncChange = viewModel::setSongSync,
         onRetry = viewModel::retry,
@@ -182,6 +194,8 @@ private fun JellyfinSettingsContent(
     certificateHost: String,
     certificate: String,
     syncSongs: Boolean,
+    syncAlbums: SyncMode,
+    syncArtists: SyncMode,
     onEnabledChange: (Boolean) -> Unit,
     onSongSyncChange: (Boolean) -> Unit,
     onRetry: () -> Unit,
@@ -314,6 +328,22 @@ private fun JellyfinSettingsContent(
             checked = syncSongs,
             onCheckedChange = onSongSyncChange,
         )
+        ChoiceSetting(
+            title = stringResource(Res.string.setting_title_sync_albums),
+            value = syncAlbums,
+            options = SyncMode.entries,
+            label = labelsOf(SyncMode.entries) { it.labelRes },
+            onSelect = { Preferences.JELLYFIN_SYNC_ALBUMS.update(it) },
+            summary = syncAlbumsDescription(syncAlbums),
+        )
+        ChoiceSetting(
+            title = stringResource(Res.string.setting_title_sync_artists),
+            value = syncArtists,
+            options = SyncMode.entries,
+            label = labelsOf(SyncMode.entries) { it.labelRes },
+            onSelect = { Preferences.JELLYFIN_SYNC_ARTISTS.update(it) },
+            summary = syncArtistsDescription(syncArtists),
+        )
 
         proxy()
     }
@@ -333,6 +363,8 @@ private fun JellyfinSettingsPreview() = PreviewTheme {
         certificateHost = "",
         certificate = "",
         syncSongs = true,
+        syncAlbums = SyncMode.ALL,
+        syncArtists = SyncMode.LIKED,
         onEnabledChange = {},
         onSongSyncChange = {},
         onRetry = {},

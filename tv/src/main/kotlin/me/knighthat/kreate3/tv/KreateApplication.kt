@@ -211,7 +211,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     }
                     // Bring the likes of the sources into the library, like on the phone
                     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
-                    single { JellyfinLibrary(get(), get(), get(), get()) }
+                    single { JellyfinLibrary(get(), get(), get(), get(), get(), get()) }
                     single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
                     // Who is signed in and which channel is acted as, the settings' account row
                     single { YouTubeAccountStore(get(), get()) }

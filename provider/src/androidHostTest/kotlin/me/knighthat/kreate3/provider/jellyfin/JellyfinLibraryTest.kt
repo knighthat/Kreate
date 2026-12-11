@@ -29,6 +29,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.knighthat.kreate3.database.model.UserSong
+import me.knighthat.kreate3.database.repository.UserAlbumRepository
+import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.SongReplacement
@@ -97,7 +99,35 @@ class JellyfinLibraryTest {
         }
     }
 
+    /** Remembers the bookmarks it was asked to sync, as the origin and the ids. */
+    private class Bookmarks : UserAlbumRepository by unused() {
+        val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
+
+        override suspend fun syncBookmarks(
+            origin: Origin,
+            bookmarked: Set<String>,
+            complete: Boolean,
+        ) {
+            calls += "$origin ${bookmarked.sorted()}"
+        }
+    }
+
+    /** Remembers the follows it was asked to sync, as the origin and the ids. */
+    private class Follows : UserArtistRepository by unused() {
+        val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
+
+        override suspend fun syncFollows(
+            origin: Origin,
+            followed: Set<String>,
+            complete: Boolean,
+        ) {
+            calls += "$origin ${followed.sorted()}"
+        }
+    }
+
     private val settings = Settings()
+    private val bookmarks = Bookmarks()
+    private val follows = Follows()
     private val repository = Recorder()
     private val reactions = Reactions()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -116,6 +146,16 @@ class JellyfinLibraryTest {
             if ("FavoriteItems" in path) {
                 sent += "${request.method.value} ${path.substringAfterLast('/')}"
                 respond("""{"IsFavorite":true}""", status)
+            } else if ("Artists" in path) {
+                respond(
+                    """{"Items":[{"Id":"r1","Name":"Who","Type":"MusicArtist"}],"TotalRecordCount":1}""",
+                    status,
+                )
+            } else if (request.url.parameters["IncludeItemTypes"] == "MusicAlbum") {
+                respond(
+                    """{"Items":[{"Id":"a1","Name":"Disc","Type":"MusicAlbum"},{"Id":"a2","Name":"Other","Type":"MusicAlbum"}],"TotalRecordCount":2}""",
+                    status,
+                )
             } else {
                 respond(
                     """{"Items":[{"Id":"s1","Name":"One","Type":"Audio"},{"Id":"s2","Name":"Two","Type":"Audio"}],"TotalRecordCount":2}""",
@@ -128,12 +168,18 @@ class JellyfinLibraryTest {
     }
 
     private var syncs = true
+    private var syncsAlbums = false
+    private var syncsArtists = false
 
     private val library = JellyfinLibrary(
         provider,
         repository,
         reactions,
+        bookmarks,
+        follows,
         scope,
+        syncsAlbums = { syncsAlbums },
+        syncsArtists = { syncsArtists },
         syncs = { syncs },
     )
 
@@ -213,6 +259,27 @@ class JellyfinLibraryTest {
         library.refresh().join()
 
         assertTrue(repository.calls.isEmpty())
+    }
+
+    @Test
+    fun theStoredAlbumsAndArtistsTakeTheirMarksFromTheFavorites() = runBlocking {
+        syncs = false
+        syncsAlbums = true
+        syncsArtists = true
+
+        library.refresh().join()
+
+        assertEquals(listOf("JELLYFIN [a1, a2]"), bookmarks.calls)
+        assertEquals(listOf("JELLYFIN [r1]"), follows.calls)
+        assertTrue(repository.calls.isEmpty())
+    }
+
+    @Test
+    fun albumsAndArtistsAreLeftAloneWhileTheirSyncingIsOff() = runBlocking {
+        library.refresh().join()
+
+        assertTrue(bookmarks.calls.isEmpty())
+        assertTrue(follows.calls.isEmpty())
     }
 
     @Test

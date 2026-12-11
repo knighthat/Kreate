@@ -972,6 +972,9 @@ fun KreateApp(
                                         entry<JellyfinAlbum>(metadata = pictureFirst()) {
                                             JellyfinAlbumDetailScreen(
                                                 onBack = topLevel::pop,
+                                                onOpenStatistics = {
+                                                    topLevel.push(AlbumStatistics(it.id))
+                                                },
                                                 modifier = edgeModifier,
                                                 contentPadding = contentPadding,
                                                 viewModel = routeViewModel(it),
@@ -982,6 +985,12 @@ fun KreateApp(
                                                 onBack = topLevel::pop,
                                                 onOpenAlbum = { item ->
                                                     topLevel.push(albumRoute(item))
+                                                },
+                                                onOpenDetails = { name ->
+                                                    topLevel.push(ArtistDetails(name))
+                                                },
+                                                onOpenStatistics = {
+                                                    topLevel.push(ArtistStatistics(it.id))
                                                 },
                                                 modifier = edgeModifier,
                                                 contentPadding = contentPadding,

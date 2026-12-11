@@ -32,6 +32,7 @@ import me.knighthat.kreate3.provider.opensubsonic.CertificateChangedException
 import me.knighthat.kreate3.provider.opensubsonic.CertificatePin
 import me.knighthat.kreate3.provider.opensubsonic.SelfSignedCertificate
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
+import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.opensubsonic.ServerInfo
 import me.knighthat.kreate3.provider.opensubsonic.UntrustedSelfSignedException
 
@@ -42,6 +43,9 @@ import me.knighthat.kreate3.provider.opensubsonic.UntrustedSelfSignedException
  * @property total how many it has
  */
 data class JellyfinList<T>(val items: List<T>, val listed: Int, val total: Int)
+
+/** An [item] of the server and whether the user marked it as a favorite. */
+data class Favorited<T>(val item: T, val isFavorite: Boolean)
 
 /**
  * The Jellyfin server of the active profile as a [Provider]. Everything answers empty while it is
@@ -104,6 +108,63 @@ class JellyfinProvider(
     suspend fun setFavorite(songId: String, favorite: Boolean): Boolean =
         client.setFavorite(songId, favorite)
 
+    /**
+     * The albums of the library, only the favorites when [favoritesOnly], all of them.
+     *
+     * @return `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun libraryAlbums(favoritesOnly: Boolean): List<Favorited<Album>>? {
+        val page = client.items(JellyfinType.ALBUM, favoritesOnly = favoritesOnly) ?: return null
+        return page.items.map { Favorited(it.toAlbum(client::imageUrl), it.isFavorite) }
+    }
+
+    /**
+     * The artists who have albums, only the favorites when [favoritesOnly], all of them.
+     *
+     * @return `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun libraryArtists(favoritesOnly: Boolean): List<Favorited<Artist>>? {
+        val page = client.albumArtists(favoritesOnly = favoritesOnly) ?: return null
+        return page.items.map { Favorited(it.toArtist(client::imageUrl), it.isFavorite) }
+    }
+
+    /**
+     * The album with whether it is a favorite.
+     *
+     * @return `null` while the server is off or signed out, or when it has no such album
+     * @throws JellyfinException
+     */
+    suspend fun albumWithFavorite(albumId: String): Favorited<Album>? =
+        client.items(JellyfinType.ALBUM, ids = listOf(albumId))?.items?.firstOrNull()
+            ?.let { Favorited(it.toAlbum(client::imageUrl), it.isFavorite) }
+
+    /**
+     * The artist with whether they are a favorite.
+     *
+     * @return `null` while the server is off or signed out, or when it has no such artist
+     * @throws JellyfinException
+     */
+    suspend fun artistWithFavorite(artistId: String): Favorited<Artist>? =
+        client.items(JellyfinType.ARTIST, ids = listOf(artistId))?.items?.firstOrNull()
+            ?.let { Favorited(it.toArtist(client::imageUrl), it.isFavorite) }
+
+    /**
+     * Marks [itemId], an album or an artist, as a favorite on the server, or takes the mark away.
+     *
+     * @throws ServerException when the server can't be used or refuses, also while it is off or
+     * signed out
+     */
+    suspend fun markFavorite(itemId: String, favorite: Boolean) {
+        val sent = try {
+            client.setFavorite(itemId, favorite)
+        } catch (e: JellyfinException) {
+            throw ServerException(checkOf(e))
+        }
+        if (!sent) throw ServerException(ServerCheck.Disabled)
+    }
+
     suspend fun findAlbums(
         search: String? = null,
         artistId: String? = null,
@@ -138,7 +199,7 @@ class JellyfinProvider(
         offset: Int = 0,
         limit: Int? = null,
     ): JellyfinList<Artist> =
-        list(client.albumArtists(search, offset, limit)) { it.toArtist(client::imageUrl) }
+        list(client.albumArtists(search, offset = offset, limit = limit)) { it.toArtist(client::imageUrl) }
 
     override suspend fun search(query: String, limit: Int, offset: Int): SearchResults {
         if (query.isBlank() || limit <= 0) return SearchResults.EMPTY

@@ -55,6 +55,7 @@ private val ALBUM_WIDTH = 140.dp
 @Composable
 fun JellyfinAlbumDetailScreen(
     onBack: () -> Unit,
+    onOpenStatistics: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: JellyfinAlbumDetailViewModel = koinViewModel(),
@@ -68,6 +69,7 @@ fun JellyfinAlbumDetailScreen(
     val onAction = rememberQueueActions { songs() }
     val onSongClick = rememberSongTap(null) { songs() }
     val resources = LocalResources.current
+    val isBookmarked by viewModel.bookmark.isOn.collectAsStateWithLifecycle()
 
     viewModel.RefreshOnPull {
         CoverTheme(models) {
@@ -90,6 +92,18 @@ fun JellyfinAlbumDetailScreen(
                 contentPadding = contentPadding,
                 action = action,
                 onAction = onAction.takeIf { album?.songs?.isNotEmpty() == true },
+                menu = { onDismiss ->
+                    AlbumMenu(
+                        name = album?.name,
+                        onDismiss = onDismiss,
+                        onAction = onAction.takeIf { album?.songs?.isNotEmpty() == true },
+                        isBookmarked = isBookmarked.takeIf { album != null },
+                        onToggleBookmark = viewModel.bookmark::toggle,
+                        share = null,
+                        onOpenArtist = null,
+                        onOpenStatistics = onOpenStatistics,
+                    )
+                },
             ) {
                 if (album == null) {
                     item(key = "status") {
@@ -110,6 +124,8 @@ fun JellyfinAlbumDetailScreen(
 fun JellyfinArtistDetailScreen(
     onBack: () -> Unit,
     onOpenAlbum: (MediaItem) -> Unit,
+    onOpenDetails: (name: String) -> Unit,
+    onOpenStatistics: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: JellyfinArtistDetailViewModel = koinViewModel(),
@@ -120,6 +136,7 @@ fun JellyfinArtistDetailScreen(
     val songs = { (viewModel.state.value as? LiveState.Ready)?.value?.songs.orEmpty() }
     val onAction = rememberQueueActions { songs() }
     val onSongClick = rememberSongTap(null) { songs() }
+    val isFollowed by viewModel.follow.isOn.collectAsStateWithLifecycle()
 
     viewModel.RefreshOnPull {
         ArtistDetailScaffold(
@@ -133,6 +150,18 @@ fun JellyfinArtistDetailScreen(
             contentPadding = contentPadding,
             action = action,
             onAction = onAction.takeIf { artist?.songs?.isNotEmpty() == true },
+            menu = { onDismiss ->
+                ArtistMenu(
+                    name = artist?.name,
+                    onDismiss = onDismiss,
+                    onAction = onAction.takeIf { artist?.songs?.isNotEmpty() == true },
+                    isFollowed = isFollowed.takeIf { artist != null },
+                    onToggleFollow = viewModel.follow::toggle,
+                    share = null,
+                    onOpenDetails = artist?.name?.let { { onOpenDetails(it) } },
+                    onOpenStatistics = onOpenStatistics,
+                )
+            },
         ) {
             if (artist == null) {
                 item(key = "status") {

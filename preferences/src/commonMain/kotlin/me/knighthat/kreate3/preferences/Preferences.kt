@@ -406,6 +406,16 @@ object Preferences : KoinComponent {
      */
     val JELLYFIN_SYNC_SONGS by lazy { boolean("jellyfin_sync_songs", true) }
 
+    /**
+     * Which albums of the Jellyfin server show in the library, like
+     * [OPEN_SUBSONIC_SYNC_ALBUMS]: none, the favorites or all. While it isn't off, the stored
+     * albums take their bookmark from the server's favorites.
+     */
+    val JELLYFIN_SYNC_ALBUMS by lazy { enum("jellyfin_sync_albums", SyncMode.ALL) }
+
+    /** Like [JELLYFIN_SYNC_ALBUMS], for the artists and their follow. */
+    val JELLYFIN_SYNC_ARTISTS by lazy { enum("jellyfin_sync_artists", SyncMode.ALL) }
+
     /** Like [OPEN_SUBSONIC_CERTIFICATE_HOST], for [JELLYFIN_ALLOW_SELF_SIGNED]. */
     val JELLYFIN_CERTIFICATE_HOST by lazy { string("jellyfin_certificate_host", "") }
 

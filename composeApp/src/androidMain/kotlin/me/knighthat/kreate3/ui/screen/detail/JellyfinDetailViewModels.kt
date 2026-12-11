@@ -19,10 +19,19 @@
 package me.knighthat.kreate3.ui.screen.detail
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.SavedStateHandle
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
+import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
+import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
+import me.knighthat.kreate3.database.repository.UserAlbumRepository
+import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.notification.Notifier
+import me.knighthat.kreate3.ui.component.sourceName
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.source.withoutDisliked
@@ -42,12 +51,19 @@ data class JellyfinAlbumDetail(
     val songs: List<MediaItem>,
 )
 
-/** Fetches the album whose id is in the saved state, and its songs. Nothing is stored. */
+/**
+ * Fetches the album whose id is in the saved state, and its songs. Nothing is stored.
+ *
+ * @param scope the app's, where a bookmark is sent
+ */
 class JellyfinAlbumDetailViewModel(
     context: Context,
     savedStateHandle: SavedStateHandle,
     private val provider: JellyfinProvider,
     library: UserSongRepository,
+    scope: CoroutineScope,
+    notifier: Notifier,
+    private val userAlbums: UserAlbumRepository,
 ) : LiveDetailViewModel<JellyfinAlbumDetail>(context, library.dislikedIds()) {
 
     val albumId: String = checkNotNull(savedStateHandle[LocalAlbum.ID]) {
@@ -57,6 +73,23 @@ class JellyfinAlbumDetailViewModel(
     /** What the screen shows of the album until the server answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
+    /** Whether the album is bookmarked, which is its favorite mark on the server. */
+    val bookmark = SourceToggle(
+        scope,
+        notifier,
+        send = { on ->
+            provider.markFavorite(albumId, on)
+            // The server took it, a row of the library follows it
+            userAlbums.syncBookmark(albumId, on)
+        },
+        failure = { e, _ ->
+            e.serverFailure(
+                itemName(opened.name, Res.string.snackbar_this_album),
+                sourceName(Origin.JELLYFIN),
+            )
+        },
+    )
+
     init {
         load()
     }
@@ -64,7 +97,8 @@ class JellyfinAlbumDetailViewModel(
     override suspend fun notFound(): String = jellyfinOff()
 
     override suspend fun fetch(): JellyfinAlbumDetail? {
-        val album = provider.album(albumId) ?: return null
+        val (album, favorite) = provider.albumWithFavorite(albumId) ?: return null
+        bookmark.known(favorite)
         val songs = provider.findSongs(albumId = albumId).items
 
         return JellyfinAlbumDetail(
@@ -88,12 +122,19 @@ data class JellyfinArtistDetail(
     val songs: List<MediaItem>,
 )
 
-/** Fetches the artist whose id is in the saved state. Nothing is stored. */
+/**
+ * Fetches the artist whose id is in the saved state. Nothing is stored.
+ *
+ * @param scope the app's, where a follow is sent
+ */
 class JellyfinArtistDetailViewModel(
     context: Context,
     savedStateHandle: SavedStateHandle,
     private val provider: JellyfinProvider,
     library: UserSongRepository,
+    scope: CoroutineScope,
+    notifier: Notifier,
+    private val userArtists: UserArtistRepository,
 ) : LiveDetailViewModel<JellyfinArtistDetail>(context, library.dislikedIds()) {
 
     val artistId: String = checkNotNull(savedStateHandle[LocalArtist.ID]) {
@@ -103,6 +144,23 @@ class JellyfinArtistDetailViewModel(
     /** What the screen shows of the artist until the server answers. */
     val opened: OpenedItem = savedStateHandle.openedItem()
 
+    /** Whether the artist is followed, which is their favorite mark on the server. */
+    val follow = SourceToggle(
+        scope,
+        notifier,
+        send = { on ->
+            provider.markFavorite(artistId, on)
+            // The server took it, a row of the library follows it
+            userArtists.syncFollow(artistId, on)
+        },
+        failure = { e, _ ->
+            e.serverFailure(
+                itemName(opened.name, Res.string.snackbar_this_artist),
+                sourceName(Origin.JELLYFIN),
+            )
+        },
+    )
+
     init {
         load()
     }
@@ -110,7 +168,8 @@ class JellyfinArtistDetailViewModel(
     override suspend fun notFound(): String = jellyfinOff()
 
     override suspend fun fetch(): JellyfinArtistDetail? {
-        val artist = provider.artist(artistId) ?: return null
+        val (artist, favorite) = provider.artistWithFavorite(artistId) ?: return null
+        follow.known(favorite)
 
         return JellyfinArtistDetail(
             name = artist.name,

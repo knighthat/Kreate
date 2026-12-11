@@ -23,7 +23,8 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
   password, and a new server address forgets it before anything is sent there. Stream addresses
   carry the token (`ApiKey`): never store or log them, and read none (kept, paused or seeked) once
   the source is off (`DataSourceResolver.requireOn`, OpenSubsonic too). Radio is the instant mix. Liked songs sync with the server's favorites
-  (`JellyfinLibrary`, `JELLYFIN_SYNC_SONGS`). Not offered yet: server playlists, transcoding, play
+  (`JellyfinLibrary`, `JELLYFIN_SYNC_SONGS`); albums and artists show live on the home tabs and
+  their favorites are bookmark and follow (`JELLYFIN_SYNC_ALBUMS`/`_ARTISTS`, `SyncMode`). Not offered yet: server playlists, transcoding, play
   reporting, TV, Android Auto, voice search.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**

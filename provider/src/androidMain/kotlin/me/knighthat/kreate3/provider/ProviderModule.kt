@@ -58,7 +58,7 @@ val providerModule = module {
     }
     // The scope is the app's long lived one
     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
-    single { JellyfinLibrary(get(), get(), get(), get()) }
+    single { JellyfinLibrary(get(), get(), get(), get(), get(), get()) }
     single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
     // Who is signed in to each source, asked at the app's start and when the settings change
     single(createdAtStart = true) { YouTubeAccountStore(get(), get()) }

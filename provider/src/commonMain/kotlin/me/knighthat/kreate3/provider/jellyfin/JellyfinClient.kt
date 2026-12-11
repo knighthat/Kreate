@@ -191,6 +191,7 @@ class JellyfinClient(
      */
     suspend fun albumArtists(
         search: String? = null,
+        favoritesOnly: Boolean = false,
         offset: Int = 0,
         limit: Int? = null,
     ): JellyfinPage? {
@@ -199,6 +200,7 @@ class JellyfinClient(
         val parameters = buildList {
             add("userId" to session.userId)
             search?.let { add("SearchTerm" to it) }
+            if (favoritesOnly) add("isFavorite" to "true")
             if (offset > 0) add("StartIndex" to offset.toString())
             limit?.let { add("Limit" to it.toString()) }
         }
