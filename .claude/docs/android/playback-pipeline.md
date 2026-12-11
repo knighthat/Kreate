@@ -177,6 +177,18 @@ guess).
 - Offered, not taken up: an emulator check against Navidrome (play at Low, check `song_format`
   rows, seek in a cold transcode); lowering High's Opus cap to 256.
 
+## Jellyfin downloads in segments
+
+A Jellyfin song set to a quality below Original downloads as HLS (`SongDownloaderFactory`, Media3
+`HlsDownloader`): the request is the playlist address (`HlsAddress`), with no custom cache key
+(Media3 refuses one for a manifest), so the quality is read from the address
+(`DownloadRequest.quality`). Segments and the playlist sit in `SongCaches.downloads` under their
+`kreate://JELLYFIN/<id>/<QUALITY>/` addresses; once all are there a small note is written under
+`QueuedSong.cacheKey`, which is what `SongCaches.downloaded` sees as whole. A downloaded converted
+song plays by its playlist at the downloaded quality (`convertedJellyfin`); `SongDataSource` never
+reads the note as a file. Dropping a quality (`dropDownload`, `dropAll`) also drops its segments.
+Export refuses these downloads for now. Tests: `SongDownloaderFactoryTest`.
+
 A Jellyfin song read in segments through the song cache counts as cached once every segment its
 cached playlist lists is there (`SongCaches.copies`, `cachedSongs`); `SongDataSource` tells
 `SongCaches.changed` when a segment read ends. The TV Network page has a Jellyfin quality row

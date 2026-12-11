@@ -93,3 +93,5 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
 - provider: `ProxiesTest`, `TestLocales.kt` (a `Locale` as a `DeviceLocale`),
   opensubsonic/`ServerInfoTest`, youtube/ `PoTokenPageTest`, `YouTubeClientsTest`,
   `YouTubeSongDetailsTest`.
+- `composeApp/.../download/SongDownloaderFactoryTest.kt`: HLS download of a converted song, its
+  note, removal, quality drop, the download request

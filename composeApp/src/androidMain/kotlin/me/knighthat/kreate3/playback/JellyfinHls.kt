@@ -70,9 +70,13 @@ internal data class HlsAddress(
         fun segment(song: QueuedSong, quality: StreamQuality, index: Int) =
             HlsAddress(song.song, quality, "$index$SEGMENT_SUFFIX")
 
+        /** What every address of [song] in [quality] starts with, to find them in a cache. */
+        fun prefix(song: QueuedSong, quality: StreamQuality): String =
+            playlist(song, quality).uri.toString().removeSuffix(PLAYLIST)
+
         /**
          * Whether a song of [origin] in [quality] is converted by its server and read in segments,
-         * the other qualities are the file itself.
+         * which a download keeps as segments too, the other qualities are the file itself.
          */
         fun converts(origin: Origin, quality: StreamQuality?) =
             origin == Origin.JELLYFIN && quality != null && quality != StreamQuality.ORIGINAL

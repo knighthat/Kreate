@@ -30,6 +30,7 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaLibraryInfo
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.exoplayer.offline.Download
@@ -66,6 +67,7 @@ import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Notifier
+import me.knighthat.kreate3.playback.HlsAddress
 import me.knighthat.kreate3.playback.QueuedSong
 import me.knighthat.kreate3.playback.SongCaches
 import me.knighthat.kreate3.playback.playbackReasonRes
@@ -270,8 +272,7 @@ class SongDownloads(
                     Download.STATE_COMPLETED -> {
                         notifications.downloaded(download)
                         download.request.songItem?.let { scope.launch { stored.completed(it) } }
-                        val quality = download.request.customCacheKey
-                            ?.let(QueuedSong::ofCacheKey)?.quality
+                        val quality = download.request.quality
                         // The download replaces the copies of the cache, and its worse copies
                         QueuedSong.ofCacheKey(download.request.id)?.let {
                             scope.launch(Dispatchers.IO) {
@@ -477,7 +478,7 @@ class SongDownloads(
             )
         }
 
-        val quality = existing?.request?.customCacheKey?.let(QueuedSong::ofCacheKey)?.quality
+        val quality = existing?.request?.quality
         val shared = existing != null && quality != null && quality >= wanted
                 && existing.state != Download.STATE_FAILED
                 && existing.state != Download.STATE_REMOVING
@@ -496,10 +497,7 @@ class SongDownloads(
             return false
         }
 
-        val request = DownloadRequest.Builder(key(song), song.uri.toAndroidUri())
-            .setCustomCacheKey(song.copy(quality = wanted).cacheKey)
-            .setData(item.toDownloadData())
-            .build()
+        val request = downloadRequest(song, wanted, item.toDownloadData())
         setDownload(request.id, Download.STATE_QUEUED)
         withContext(Dispatchers.Main) {
             notifications.removed(request.id)
@@ -635,8 +633,7 @@ class SongDownloads(
             val files = downloads.filter { it.state == Download.STATE_COMPLETED }
                 .mapNotNull { download ->
                     val song = QueuedSong.ofCacheKey(download.request.id) ?: return@mapNotNull null
-                    val quality = download.request.customCacheKey
-                        ?.let(QueuedSong::ofCacheKey)?.quality
+                    val quality = download.request.quality
                     song.id to DownloadedFile(download.bytesDownloaded, quality)
                 }.toMap()
             val unfinished = downloads.mapNotNull { download ->
@@ -784,6 +781,40 @@ fun MediaItem.toDownloadData(): ByteArray {
         parcel.recycle()
     }
 }
+
+/**
+ * The request to download [song] in [quality] with [data] (see [toDownloadData]). A song its
+ * server converts is downloaded as the segments the player reads, from its playlist, any other as
+ * one file under the key of its copy.
+ */
+@OptIn(UnstableApi::class)
+internal fun downloadRequest(
+    song: QueuedSong,
+    quality: StreamQuality,
+    data: ByteArray
+): DownloadRequest {
+    val converted = HlsAddress.converts(song.origin, quality)
+    return DownloadRequest.Builder(
+        SongDownloads.key(song),
+        if (converted)
+            HlsAddress.playlist(song, quality).uri.toAndroidUri()
+        else
+            song.uri.toAndroidUri()
+    )
+        .setMimeType(if (converted) MimeTypes.APPLICATION_M3U8 else null)
+        // Media3 takes a key for a file only, the quality of segments is in their address
+        .setCustomCacheKey(if (converted) null else song.copy(quality = quality).cacheKey)
+        .setData(data)
+        .build()
+}
+
+/**
+ * The quality the request downloads the song in, `null` when it doesn't say: a song in segments
+ * has it in the address of its playlist, any other in the key of its file.
+ */
+@OptIn(UnstableApi::class)
+private val DownloadRequest.quality: StreamQuality?
+    get() = HlsAddress.of(uri)?.quality ?: customCacheKey?.let(QueuedSong::ofCacheKey)?.quality
 
 /** The song downloaded, `null` when the request doesn't hold one. */
 @OptIn(UnstableApi::class)

@@ -198,8 +198,7 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
      * once a better one is whole. Only the downloader calls it, playback never writes [downloads].
      */
     fun dropDownloads(song: QueuedSong, kept: StreamQuality? = null) =
-        StreamQuality.entries.filter { it != kept }
-            .forEach { downloads.removeResource(song.copy(quality = it).cacheKey) }
+        StreamQuality.entries.filter { it != kept }.forEach { dropDownload(song, it) }
 
     /** Drops what [cache] keeps of [song], of its [QueuedSong.quality]. */
     fun drop(song: QueuedSong) {
@@ -209,7 +208,10 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
 
     /** Drops every copy [cache] keeps of [song], in any quality. */
     fun dropAll(song: QueuedSong) {
-        StreamQuality.entries.forEach { cache.removeResource(song.copy(quality = it).cacheKey) }
+        StreamQuality.entries.forEach {
+            cache.removeResource(song.copy(quality = it).cacheKey)
+            cache.removeSegments(song, it)
+        }
         changed(song)
     }
 
@@ -225,6 +227,22 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
     /** Tells [changed] that the copies of [song] in [cache] may have changed. */
     fun changed(song: QueuedSong) {
         _changed.tryEmit(song.song)
+    }
+
+    /**
+     * Drops the playlist and the segments of [song] in [quality], which a server converting it
+     * sent, see [HlsAddress]. Nothing happens for a song no server converts.
+     */
+    private fun Cache.removeSegments(song: QueuedSong, quality: StreamQuality) {
+        if (!HlsAddress.converts(song.origin, quality)) return
+        val prefix = HlsAddress.prefix(song, quality)
+        keys.filter { it.startsWith(prefix) }.forEach(::removeResource)
+    }
+
+    /** Drops what [downloads] keeps of [song] in [quality], the file or its segments. */
+    fun dropDownload(song: QueuedSong, quality: StreamQuality) {
+        downloads.removeResource(song.copy(quality = quality).cacheKey)
+        downloads.removeSegments(song, quality)
     }
 
     /**

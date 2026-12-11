@@ -33,6 +33,7 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.knighthat.kreate3.playback.HlsAddress
 import me.knighthat.kreate3.playback.QueuedSong
 import me.knighthat.kreate3.playback.ReadOnlyCache
 import me.knighthat.kreate3.playback.SongCaches
@@ -189,6 +190,9 @@ class SongExporter(
      */
     private fun open(song: QueuedSong): InputStream {
         val quality = caches.downloaded(song) ?: throw IOException("Not downloaded")
+        // Its segments aren't a file yet
+        if (HlsAddress.converts(song.origin, quality))
+            throw IOException("Downloaded in segments")
         val source = CacheDataSource.Factory()
             .setCache(ReadOnlyCache(caches.downloads))
             .setCacheWriteDataSinkFactory(null)

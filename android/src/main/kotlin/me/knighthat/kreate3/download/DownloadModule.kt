@@ -22,6 +22,7 @@ package me.knighthat.kreate3.download
 
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.scheduler.Requirements
 import kotlinx.coroutines.runBlocking
@@ -50,20 +51,22 @@ val downloadModule = module {
         val jellyfin = get<JellyfinProvider>()
         DownloadManager(
             androidContext(),
-            caches.database,
-            caches.downloads,
-            downloadDataSourceFactory(
-                context = androidContext(),
-                client = get(),
-                // Asked for each request like the player's, on the downloader's thread
-                openSubsonic = { runBlocking { openSubsonic.streamClient() }.newCall(it) },
-                youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
-                jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
-                resolver = get(),
-                caches = caches,
+            DefaultDownloadIndex(caches.database),
+            SongDownloaderFactory(
+                caches,
+                downloadDataSourceFactory(
+                    context = androidContext(),
+                    client = get(),
+                    // Asked for each request like the player's, on the downloader's thread
+                    openSubsonic = { runBlocking { openSubsonic.streamClient() }.newCall(it) },
+                    youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
+                    jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
+                    resolver = get(),
+                    caches = caches,
+                ),
+                // Each song on its own thread
+                Runnable::run,
             ),
-            // Each song on its own thread
-            Runnable::run,
         ).apply {
             // A cached song moves without a network, any other fails offline. How many run at
             // once and their retries follow the settings, see SongDownloads

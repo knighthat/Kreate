@@ -186,7 +186,7 @@ private fun songMediaSourceFactory(
 /**
  * The playlist a song of the Jellyfin server is read from when the server converts it, `null`
  * when it is read as the file it is: the quality it is set to is the original, or the file is
- * downloaded.
+ * downloaded in it. A song downloaded in segments is read as them, in the quality they have.
  */
 private fun convertedJellyfin(
     context: Context,
@@ -195,8 +195,15 @@ private fun convertedJellyfin(
     caches: SongCaches,
 ): HlsAddress? {
     val song = QueuedSong(Origin.JELLYFIN, id)
+    // A download is read in the quality it was made in, whatever the song is set to now
+    caches.downloaded(song)?.let { downloaded ->
+        return if (HlsAddress.converts(Origin.JELLYFIN, downloaded))
+            HlsAddress.playlist(song, downloaded)
+        else
+            null
+    }
     val quality = runBlocking { context.streamQuality(Origin.JELLYFIN, youTube) }
-    if (quality == StreamQuality.ORIGINAL || caches.downloaded(song) != null) return null
+    if (quality == StreamQuality.ORIGINAL) return null
     return HlsAddress.playlist(song, quality)
 }
 

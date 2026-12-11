@@ -198,3 +198,5 @@ playback/
   `MIN_AHEAD_SECONDS`..`MAX_AHEAD_SECONDS` = 30..300, the old whole-song `0` loads 300);
   `shouldStartPlayback` own: `PLAYBACK_BUFFER_TO_START_SECONDS` (≤ ahead), ≥ 2 s after running out;
   `KEPT_PLAYED_MS` 60 s back buffer.
+- `composeApp/.../download/SongDownloaderFactory.kt`: downloaders of `SongDownloads`; a converted
+  Jellyfin song is downloaded as HLS segments plus a note that marks it whole

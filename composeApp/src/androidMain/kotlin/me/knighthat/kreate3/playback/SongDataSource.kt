@@ -265,9 +265,14 @@ private class SongDataSource(
         }
         val song = QueuedSong.of(dataSpec.uri)
         val origin = song?.origin
-        if (song != null && origin != Origin.LOCAL) downloaded(song)?.let { quality ->
+        // A download in segments isn't one file, it is read by its playlist
+        val file = if (song != null && origin != Origin.LOCAL)
+            downloaded(song)?.takeUnless { HlsAddress.converts(song.origin, it) }
+        else
+            null
+        if (song != null && file != null) {
             current = uncached
-            val copy = song.copy(quality = quality)
+            val copy = song.copy(quality = file)
             return uncached.open(
                 dataSpec.buildUpon().setKey(copy.cacheKey).setCustomData(copy).build()
             )
