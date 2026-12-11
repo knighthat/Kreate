@@ -28,6 +28,7 @@ import me.knighthat.kreate3.playback.isOnline
 import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -107,6 +108,29 @@ val openSubsonicScrobbleModule: Module = module {
     // A settings reset forgets what waits to be sent
     single<ServiceSignOut>(OPEN_SUBSONIC_PLAYS) {
         ServiceSignOut { get<QueuedScrobbler>(OPEN_SUBSONIC_PLAYS).signOut() }
+    }
+}
+
+/** Like [LISTENBRAINZ], for the plays reported to the Jellyfin server. */
+val JELLYFIN_PLAYS = named("jellyfin")
+
+/** Reporting plays to the Jellyfin server, like [openSubsonicScrobbleModule]. */
+val jellyfinScrobbleModule: Module = module {
+    single(JELLYFIN_PLAYS) {
+        val context = androidContext()
+        QueuedScrobbler(
+            name = "Jellyfin",
+            service = JellyfinScrobbleService(get<JellyfinProvider>()::scrobble),
+            queue = ListenQueue(get<AppDirectories>().noBackupFiles, "jellyfin_queue.json"),
+            settings = JellyfinScrobblerSettings(get()),
+            retries = ScrobbleRetries(context, JELLYFIN_PLAYS),
+            failures = { _, _ -> },
+            network = { context.hasNetwork() },
+            scope = get(),
+        )
+    } bind Scrobbler::class
+    single<ServiceSignOut>(JELLYFIN_PLAYS) {
+        ServiceSignOut { get<QueuedScrobbler>(JELLYFIN_PLAYS).signOut() }
     }
 }
 

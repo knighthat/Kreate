@@ -413,6 +413,9 @@ object Preferences : KoinComponent {
      */
     val JELLYFIN_SYNC_ALBUMS by lazy { enum("jellyfin_sync_albums", SyncMode.ALL) }
 
+    /** Whether plays are reported to the Jellyfin server, like [OPEN_SUBSONIC_REPORT_PLAYS]. */
+    val JELLYFIN_REPORT_PLAYS by lazy { boolean("jellyfin_report_plays", true) }
+
     /** Whether the playlists of the Jellyfin server show in the library, like [OPEN_SUBSONIC_SYNC_PLAYLISTS]. */
     val JELLYFIN_SYNC_PLAYLISTS by lazy { boolean("jellyfin_sync_playlists", true) }
 

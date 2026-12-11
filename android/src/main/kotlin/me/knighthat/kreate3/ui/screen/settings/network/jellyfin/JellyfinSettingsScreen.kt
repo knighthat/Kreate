@@ -40,6 +40,9 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_use_opensub
 import me.knighthat.kreate3.composeapp.resources.setting_title_allow_self_signed_certificate
 import me.knighthat.kreate3.composeapp.resources.setting_header_server_library
 import me.knighthat.kreate3.composeapp.resources.setting_title_server
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
+import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_albums
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_artists
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_playlists
@@ -151,6 +154,7 @@ fun JellyfinSettingsScreen(
     val syncAlbums by Preferences.JELLYFIN_SYNC_ALBUMS.collectAsStateWithLifecycle()
     val syncArtists by Preferences.JELLYFIN_SYNC_ARTISTS.collectAsStateWithLifecycle()
     val syncPlaylists by Preferences.JELLYFIN_SYNC_PLAYLISTS.collectAsStateWithLifecycle()
+    val reportPlays by Preferences.JELLYFIN_REPORT_PLAYS.collectAsStateWithLifecycle()
 
     JellyfinSettingsContent(
         enabled = enabled,
@@ -164,6 +168,7 @@ fun JellyfinSettingsScreen(
         syncAlbums = syncAlbums,
         syncArtists = syncArtists,
         syncPlaylists = syncPlaylists,
+        reportPlays = reportPlays,
         onEnabledChange = { Preferences.JELLYFIN_ENABLED.update(it) },
         onSongSyncChange = viewModel::setSongSync,
         onRetry = viewModel::retry,
@@ -201,6 +206,7 @@ private fun JellyfinSettingsContent(
     syncAlbums: SyncMode,
     syncArtists: SyncMode,
     syncPlaylists: Boolean,
+    reportPlays: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     onSongSyncChange: (Boolean) -> Unit,
     onRetry: () -> Unit,
@@ -326,6 +332,19 @@ private fun JellyfinSettingsContent(
             },
         )
 
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_report_plays),
+            summary = stringResource(
+                if (reportPlays)
+                    Res.string.setting_description_report_plays_on
+                else
+                    Res.string.setting_description_report_plays_off,
+                server,
+            ),
+            checked = reportPlays,
+            onCheckedChange = { Preferences.JELLYFIN_REPORT_PLAYS.update(it) },
+        )
+
         SettingsSection(stringResource(Res.string.setting_header_server_library))
         SwitchSetting(
             title = stringResource(Res.string.setting_title_sync_songs),
@@ -377,6 +396,7 @@ private fun JellyfinSettingsPreview() = PreviewTheme {
         syncAlbums = SyncMode.ALL,
         syncArtists = SyncMode.LIKED,
         syncPlaylists = true,
+        reportPlays = true,
         onEnabledChange = {},
         onSongSyncChange = {},
         onRetry = {},

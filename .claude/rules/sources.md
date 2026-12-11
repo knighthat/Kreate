@@ -25,8 +25,9 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
   the source is off (`DataSourceResolver.requireOn`, OpenSubsonic too). Radio is the instant mix. Liked songs sync with the server's favorites
   (`JellyfinLibrary`, `JELLYFIN_SYNC_SONGS`); albums and artists show live on the home tabs and
   their favorites are bookmark and follow (`JELLYFIN_SYNC_ALBUMS`/`_ARTISTS`, `SyncMode`). The server's playlists show live (`JELLYFIN_SYNC_PLAYLISTS`), songs can be added to them and
-  they can be made in the app; they are not edited, renamed or deleted there. Not offered yet:
-  transcoding, play reporting, TV, Android Auto, voice search.
+  they can be made in the app; they are not edited, renamed or deleted there. Plays are reported to the server
+  (`JELLYFIN_REPORT_PLAYS`, `JellyfinScrobbleService`: now playing and a counted play). Not offered
+  yet: transcoding, TV, Android Auto, voice search.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**
   (`IOException`), never return `null` (see `OpenSubsonicCoverFetcher`).

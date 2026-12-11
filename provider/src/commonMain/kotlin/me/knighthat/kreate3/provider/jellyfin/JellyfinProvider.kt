@@ -36,6 +36,7 @@ import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.opensubsonic.ServerInfo
 import me.knighthat.kreate3.provider.opensubsonic.UntrustedSelfSignedException
+import kotlin.time.Instant
 
 /**
  * One page of a list.
@@ -213,6 +214,20 @@ class JellyfinProvider(
      */
     suspend fun createPlaylist(name: String, songIds: List<String>): String? = serverCall {
         client.createPlaylist(name, songIds)
+    }
+
+    /**
+     * Reports a play to the server: the song playing now when [playedAt] is `null`, else one
+     * that was played from then on, which the server counts.
+     *
+     * @return `false` while the server is off or signed out, nothing is sent then
+     * @throws ServerException when the server can't be used or refuses
+     */
+    suspend fun scrobble(songId: String, playedAt: Instant?): Boolean = serverCall {
+        if (playedAt == null)
+            client.reportPlaying(songId)
+        else
+            client.markPlayed(songId, playedAt.toString())
     }
 
     private suspend fun <T> serverCall(block: suspend () -> T): T =

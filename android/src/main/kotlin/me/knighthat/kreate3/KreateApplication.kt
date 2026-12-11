@@ -74,6 +74,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.scrobble.LISTENBRAINZ
 import me.knighthat.kreate3.scrobble.ListenFailureReporter
 import me.knighthat.kreate3.scrobble.listenBrainzModule
+import me.knighthat.kreate3.scrobble.jellyfinScrobbleModule
 import me.knighthat.kreate3.scrobble.openSubsonicScrobbleModule
 import me.knighthat.kreate3.scrobble.scrobbleModule
 import me.knighthat.kreate3.source.ArtistPictures
@@ -312,6 +313,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                 scrobbleModule,
                 listenBrainzModule(BuildConfig.VERSION_NAME),
                 openSubsonicScrobbleModule,
+                jellyfinScrobbleModule,
                 viewModelModule
             )
             // Discord's presence and Shazam's song recognition, none in the foss build

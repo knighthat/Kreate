@@ -166,6 +166,36 @@ class JellyfinClient(
     }
 
     /**
+     * Says the song [songId] started playing.
+     *
+     * @return `false` while the server is off or signed out, nothing is sent then
+     * @throws JellyfinException
+     */
+    suspend fun reportPlaying(songId: String): Boolean {
+        val url = serverUrl ?: return false
+        val session = settings.session() ?: return false
+        val body = buildJsonObject { put("ItemId", songId) }.toString()
+        answerOf(url, listOf("Sessions", "Playing"), session.token, body = body, allowEmpty = true)
+        return true
+    }
+
+    /**
+     * Counts a play of the song [songId] that began at [playedAt] (ISO 8601).
+     *
+     * @return `false` while the server is off or signed out, nothing is sent then
+     * @throws JellyfinException
+     */
+    suspend fun markPlayed(songId: String, playedAt: String): Boolean {
+        val url = serverUrl ?: return false
+        val session = settings.session() ?: return false
+        answerOf(
+            url, listOf("Users", session.userId, "PlayedItems", songId), session.token,
+            query = listOf("datePlayed" to playedAt), method = HttpMethod.Post, allowEmpty = true,
+        )
+        return true
+    }
+
+    /**
      * The songs of the playlist [playlistId], in its order.
      *
      * @return `null` while the server is off or signed out
