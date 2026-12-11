@@ -27,10 +27,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -82,6 +80,7 @@ import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.openSubsonicName
 import me.knighthat.kreate3.ui.component.playlistOrigins
 import me.knighthat.kreate3.ui.component.rememberMiniPlayerSpace
+import me.knighthat.kreate3.ui.component.scrollUnderBars
 import me.knighthat.kreate3.ui.component.sourceRes
 import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
 import org.jetbrains.compose.resources.stringResource
@@ -258,14 +257,13 @@ private fun CreatePlaylistContent(
             },
             label = "CreatePlaylistPage",
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+                .fillMaxSize(),
         ) { page ->
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .scrollUnderBars(padding)
                     .padding(vertical = 16.dp),
             ) {
                 OutlinedTextField(

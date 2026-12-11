@@ -21,12 +21,7 @@ package me.knighthat.kreate3.ui.screen.account
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -50,7 +45,7 @@ import me.knighthat.kreate3.ui.navigation.History
 import me.knighthat.kreate3.ui.navigation.Liked
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.navigation.Statistics
-import me.knighthat.kreate3.ui.screen.detail.DetailScaffold
+import me.knighthat.kreate3.ui.screen.detail.ScrollingDetailScaffold
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -96,33 +91,26 @@ private fun AccountContent(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    DetailScaffold(
+    ScrollingDetailScaffold(
         title = stringResource(Res.string.screen_title_account),
         onBack = onBack,
         modifier = modifier,
         contentPadding = contentPadding,
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(padding),
-        ) {
-            AccountEntry(R.drawable.history, R.string.screen_title_history) { onOpen(History) }
-            AccountEntry(R.drawable.insert_chart, R.string.screen_title_statistics) {
-                onOpen(Statistics)
-            }
-            AccountEntry(R.drawable.thumb_up, R.string.screen_title_liked) { onOpen(Liked) }
-            AccountEntry(R.drawable.thumb_down, R.string.screen_title_disliked) { onOpen(Disliked) }
-            AccountEntry(R.drawable.downloaded, R.string.screen_title_downloaded) {
-                onOpen(Downloaded)
-            }
-            AccountEntry(
-                R.drawable.switch_account,
-                R.string.screen_title_switch_profile,
-                onSwitchProfile
-            )
+    ) {
+        AccountEntry(R.drawable.history, R.string.screen_title_history) { onOpen(History) }
+        AccountEntry(R.drawable.insert_chart, R.string.screen_title_statistics) {
+            onOpen(Statistics)
         }
+        AccountEntry(R.drawable.thumb_up, R.string.screen_title_liked) { onOpen(Liked) }
+        AccountEntry(R.drawable.thumb_down, R.string.screen_title_disliked) { onOpen(Disliked) }
+        AccountEntry(R.drawable.downloaded, R.string.screen_title_downloaded) {
+            onOpen(Downloaded)
+        }
+        AccountEntry(
+            R.drawable.switch_account,
+            R.string.screen_title_switch_profile,
+            onSwitchProfile
+        )
     }
 }
 

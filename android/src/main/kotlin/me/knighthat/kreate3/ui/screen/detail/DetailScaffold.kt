@@ -19,10 +19,14 @@
 package me.knighthat.kreate3.ui.screen.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -35,10 +39,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.ui.component.BackButton
 import me.knighthat.kreate3.ui.component.BlurredCover
 import me.knighthat.kreate3.ui.component.LocalTooltipSide
 import me.knighthat.kreate3.ui.component.TooltipSide
+import me.knighthat.kreate3.ui.component.scrollUnderBars
 import me.knighthat.kreate3.ui.screen.player.LocalPlayerSheet
 import me.knighthat.kreate3.ui.theme.LightStatusBarIcons
 
@@ -133,4 +140,38 @@ fun DetailScaffold(
         floatingActionButton = floatingActionButton,
         modifier = modifier,
     ) { content(it + contentPadding) }
+}
+
+/**
+ * A [DetailScaffold] whose page is a column that scrolls under the mini player and the bars, see
+ * [scrollUnderBars].
+ *
+ * @param verticalPadding room above the first and below the last item of the column
+ * @param verticalArrangement how the column places its items
+ */
+@Composable
+fun ScrollingDetailScaffold(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    actions: @Composable RowScope.() -> Unit = {},
+    verticalPadding: Dp = 0.dp,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    content: @Composable ColumnScope.() -> Unit,
+) = DetailScaffold(
+    title = title,
+    onBack = onBack,
+    modifier = modifier,
+    contentPadding = contentPadding,
+    actions = actions,
+) { padding ->
+    Column(
+        verticalArrangement = verticalArrangement,
+        modifier = Modifier
+            .fillMaxSize()
+            .scrollUnderBars(padding)
+            .padding(vertical = verticalPadding),
+        content = content,
+    )
 }

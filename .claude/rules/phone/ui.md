@@ -47,10 +47,20 @@ config sheets: `sheets.md`; sorting, filtering and search:
 - Origin badges and the source chips both use `Origin.icon`; keep them in step. The YouTube
   Music and OpenSubsonic logos are the maintainer's choice and the trademark risk was discussed:
   don't raise it again or swap in a generic icon unless asked.
-- Screens with the mini player never pad around it from outside, or swiping it away leaves an
-  empty band: they pad only for the rest of the bottom bar (`MiniPlayerSpace.outside`) and end
-  their lists with room for it as content padding (`MiniPlayerSpace.inside`). `PlaybackMiniPlayer`
-  measures into the `MiniPlayerSpace` it's given.
+- The mini player is an overlay: on a screen that shows it, the content runs down to the bottom of
+  the mini player (under it, and under the bar below it) and ends with room for it as bottom
+  content padding, so the last item scrolls clear and swiping the mini player away leaves no empty
+  band. Never pad around it from outside: pad only for the rest of the bottom bar
+  (`MiniPlayerSpace.outside`) and end the lists with `MiniPlayerSpace.inside` as content padding
+  (`DetailScaffold` and `HomeScaffold` add it to the padding they hand their content).
+  `PlaybackMiniPlayer` measures into the `MiniPlayerSpace` it's given. A page that scrolls but is
+  not
+  a lazy list (forms, `verticalScroll` columns) is a `ScrollingDetailScaffold` (or
+  `Modifier.scrollUnderBars(padding)`
+  where it can't be one, `MiniPlayer.kt`), which puts the bottom of that padding inside the
+  scrolled content, never `.padding(padding)` before a `verticalScroll`, which clips the page above
+  the mini player. Centered loading and error notices may stay inside the
+  whole padding.
 - A screen with a bottom bar of its own (search results' tabs, the new playlist screen's sources)
   draws the mini player **on top of that bar**, like the home screens: its scaffold's `bottomBar` is
   `Column { PlaybackMiniPlayer(rememberMiniPlayerSpace()); bar }`, its route is `false` in

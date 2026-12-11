@@ -28,8 +28,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -106,6 +109,33 @@ class MiniPlayerSpace {
             (padding.calculateBottomPadding() - height).coerceAtLeast(0.dp)
     }
 }
+
+/**
+ * This padding without its bottom, for a page that scrolls: the bottom goes inside the scrolled
+ * content instead, so the page runs under the mini player and the bar and shows through.
+ */
+fun PaddingValues.withoutBottom(): PaddingValues = object : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection) =
+        this@withoutBottom.calculateLeftPadding(layoutDirection)
+
+    override fun calculateTopPadding() = this@withoutBottom.calculateTopPadding()
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection) =
+        this@withoutBottom.calculateRightPadding(layoutDirection)
+
+    override fun calculateBottomPadding() = 0.dp
+}
+
+/**
+ * Scrolls a page that isn't a lazy list under the mini player and the bar: [padding] (what a
+ * `DetailScaffold` or `HomeScaffold` hands its content) applies around the scroll except its
+ * bottom, which ends the scrolled content, so the last item scrolls clear.
+ */
+@Composable
+fun Modifier.scrollUnderBars(padding: PaddingValues): Modifier =
+    padding(padding.withoutBottom())
+        .verticalScroll(rememberScrollState())
+        .padding(bottom = padding.calculateBottomPadding())
 
 @Composable
 fun rememberMiniPlayerSpace(): MiniPlayerSpace = remember { MiniPlayerSpace() }

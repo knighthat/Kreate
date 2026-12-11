@@ -26,16 +26,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -235,7 +232,7 @@ private fun EditItemContent(
     val original = state.original
     val enabled = !state.saving
 
-    DetailScaffold(
+    ScrollingDetailScaffold(
         title = title,
         onBack = onBack,
         modifier = modifier,
@@ -248,83 +245,76 @@ private fun EditItemContent(
                 Text(stringResource(Res.string.action_apply))
             }
         },
-    ) { padding ->
+        verticalPadding = 16.dp,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                EditablePicture(
-                    thumbnail = draft.thumbnail,
-                    localSongId = localSongId,
+            EditablePicture(
+                thumbnail = draft.thumbnail,
+                localSongId = localSongId,
+                enabled = enabled,
+                onPick = onPickImage,
+            )
+            if (draft.thumbnail != original.thumbnail)
+                TextButton(
+                    onClick = { onChange { it.copy(thumbnail = original.thumbnail) } },
                     enabled = enabled,
-                    onPick = onPickImage,
-                )
-                if (draft.thumbnail != original.thumbnail)
-                    TextButton(
-                        onClick = { onChange { it.copy(thumbnail = original.thumbnail) } },
-                        enabled = enabled,
-                    ) { Text(stringResource(Res.string.action_use_original)) }
-            }
+                ) { Text(stringResource(Res.string.action_use_original)) }
+        }
 
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = { value -> onChange { it.copy(name = value) } },
+            label = { Text(nameLabel) },
+            singleLine = true,
+            isError = !state.valid,
+            trailingIcon = original.takeIf { draft.name.trim() != it.name.trim() }?.let {
+                { UseOriginal(enabled) { onChange { d -> d.copy(name = it.name) } } }
+            },
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = if (hasArtists) ImeAction.Next else ImeAction.Done,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        )
+
+        if (hasArtists)
             OutlinedTextField(
-                value = draft.name,
-                onValueChange = { value -> onChange { it.copy(name = value) } },
-                label = { Text(nameLabel) },
-                singleLine = true,
-                isError = !state.valid,
-                trailingIcon = original.takeIf { draft.name.trim() != it.name.trim() }?.let {
-                    { UseOriginal(enabled) { onChange { d -> d.copy(name = it.name) } } }
+                value = draft.artists,
+                onValueChange = { value -> onChange { it.copy(artists = value) } },
+                label = { Text(stringResource(Res.string.artists)) },
+                supportingText = { Text(stringResource(Res.string.screen_edit_hint_artists)) },
+                minLines = 2,
+                trailingIcon = original.takeIf { draft.artistList != it.artistList }?.let {
+                    { UseOriginal(enabled) { onChange { d -> d.copy(artists = it.artists) } } }
                 },
                 enabled = enabled,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = if (hasArtists) ImeAction.Next else ImeAction.Done,
-                ),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
             )
 
-            if (hasArtists)
-                OutlinedTextField(
-                    value = draft.artists,
-                    onValueChange = { value -> onChange { it.copy(artists = value) } },
-                    label = { Text(stringResource(Res.string.artists)) },
-                    supportingText = { Text(stringResource(Res.string.screen_edit_hint_artists)) },
-                    minLines = 2,
-                    trailingIcon = original.takeIf { draft.artistList != it.artistList }?.let {
-                        { UseOriginal(enabled) { onChange { d -> d.copy(artists = it.artists) } } }
-                    },
-                    enabled = enabled,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                )
-
-            // A song under two seconds, or of unknown length, has no part to pick
-            val seconds = state.length?.inWholeSeconds?.toInt()
-            if (seconds != null && seconds >= 2)
-                PlaybackRange(
-                    clip = draft.clip,
-                    length = seconds,
-                    enabled = enabled,
-                    isChanged = draft.clip != original.clip,
-                    onChange = { clip -> onChange { it.copy(clip = clip) } },
-                    onUseOriginal = { onChange { it.copy(clip = original.clip) } },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                )
-        }
+        // A song under two seconds, or of unknown length, has no part to pick
+        val seconds = state.length?.inWholeSeconds?.toInt()
+        if (seconds != null && seconds >= 2)
+            PlaybackRange(
+                clip = draft.clip,
+                length = seconds,
+                enabled = enabled,
+                isChanged = draft.clip != original.clip,
+                onChange = { clip -> onChange { it.copy(clip = clip) } },
+                onUseOriginal = { onChange { it.copy(clip = original.clip) } },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+            )
     }
 }
 

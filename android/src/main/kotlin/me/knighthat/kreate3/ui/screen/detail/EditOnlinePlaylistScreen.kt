@@ -22,12 +22,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -148,7 +145,7 @@ private fun EditOnlinePlaylistContent(
     val draft = state.draft
     val enabled = !state.saving
 
-    DetailScaffold(
+    ScrollingDetailScaffold(
         title = stringResource(Res.string.screen_title_edit_playlist),
         onBack = onBack,
         modifier = modifier,
@@ -161,69 +158,62 @@ private fun EditOnlinePlaylistContent(
                 Text(stringResource(Res.string.action_apply))
             }
         },
-    ) { padding ->
+        verticalPadding = 16.dp,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Shown as it is, neither source takes a picture for a playlist
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            // Shown as it is, neither source takes a picture for a playlist
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                EditablePicture(thumbnail = draft.thumbnail, enabled = enabled, onPick = null)
-            }
+            EditablePicture(thumbnail = draft.thumbnail, enabled = enabled, onPick = null)
+        }
 
-            OutlinedTextField(
-                value = draft.name,
-                onValueChange = { value -> onChange { it.copy(name = value) } },
-                label = { Text(stringResource(R.string.name)) },
-                singleLine = true,
-                isError = !state.valid,
-                enabled = enabled,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Next,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            )
-            OutlinedTextField(
-                value = draft.description,
-                onValueChange = { value -> onChange { it.copy(description = value) } },
-                label = { Text(stringResource(Res.string.description)) },
-                minLines = 3,
-                enabled = enabled,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            )
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = { value -> onChange { it.copy(name = value) } },
+            label = { Text(stringResource(R.string.name)) },
+            singleLine = true,
+            isError = !state.valid,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        )
+        OutlinedTextField(
+            value = draft.description,
+            onValueChange = { value -> onChange { it.copy(description = value) } },
+            label = { Text(stringResource(Res.string.description)) },
+            minLines = 3,
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        )
 
-            if (origin == Origin.YOUTUBE) {
-                PrivacyChoices(
-                    selected = draft.privacy,
-                    enabled = enabled,
-                    onSelect = { value -> onChange { it.copy(privacy = value) } },
-                )
-            } else {
-                SwitchRow(
-                    title = stringResource(Res.string.setting_title_public_playlist),
-                    description = stringResource(Res.string.setting_description_public_playlist),
-                    checked = draft.privacy == PlaylistPrivacy.PUBLIC,
-                    enabled = enabled,
-                    onChange = { on ->
-                        onChange {
-                            it.copy(privacy = if (on) PlaylistPrivacy.PUBLIC else PlaylistPrivacy.PRIVATE)
-                        }
-                    },
-                )
-            }
+        if (origin == Origin.YOUTUBE) {
+            PrivacyChoices(
+                selected = draft.privacy,
+                enabled = enabled,
+                onSelect = { value -> onChange { it.copy(privacy = value) } },
+            )
+        } else {
+            SwitchRow(
+                title = stringResource(Res.string.setting_title_public_playlist),
+                description = stringResource(Res.string.setting_description_public_playlist),
+                checked = draft.privacy == PlaylistPrivacy.PUBLIC,
+                enabled = enabled,
+                onChange = { on ->
+                    onChange {
+                        it.copy(privacy = if (on) PlaylistPrivacy.PUBLIC else PlaylistPrivacy.PRIVATE)
+                    }
+                },
+            )
         }
     }
 }

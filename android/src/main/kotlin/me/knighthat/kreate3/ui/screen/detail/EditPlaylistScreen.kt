@@ -23,14 +23,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -139,7 +135,7 @@ private fun EditPlaylistContent(
     val draft = state.draft
     val enabled = !state.saving
 
-    DetailScaffold(
+    ScrollingDetailScaffold(
         title = stringResource(Res.string.screen_title_edit_playlist),
         onBack = onBack,
         modifier = modifier,
@@ -152,47 +148,40 @@ private fun EditPlaylistContent(
                 Text(stringResource(Res.string.action_apply))
             }
         },
-    ) { padding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(vertical = 16.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
-                EditablePicture(
-                    thumbnail = draft.thumbnail,
-                    enabled = enabled,
-                    onPick = onPickImage,
-                )
-            }
-
-            OutlinedTextField(
-                value = draft.name,
-                onValueChange = { value -> onChange { it.copy(name = value) } },
-                label = { Text(stringResource(R.string.name)) },
-                singleLine = true,
-                isError = draft.name.isBlank(),
+        verticalPadding = 16.dp,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+            EditablePicture(
+                thumbnail = draft.thumbnail,
                 enabled = enabled,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Done,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            )
-
-            SwitchRow(
-                title = stringResource(Res.string.setting_title_pin_playlist),
-                description = stringResource(Res.string.setting_description_pin_playlist),
-                checked = draft.pinned,
-                enabled = enabled,
-                onChange = { value -> onChange { it.copy(pinned = value) } },
+                onPick = onPickImage,
             )
         }
+
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = { value -> onChange { it.copy(name = value) } },
+            label = { Text(stringResource(R.string.name)) },
+            singleLine = true,
+            isError = draft.name.isBlank(),
+            enabled = enabled,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Done,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+        )
+
+        SwitchRow(
+            title = stringResource(Res.string.setting_title_pin_playlist),
+            description = stringResource(Res.string.setting_description_pin_playlist),
+            checked = draft.pinned,
+            enabled = enabled,
+            onChange = { value -> onChange { it.copy(pinned = value) } },
+        )
     }
 }
 
