@@ -83,6 +83,27 @@ class JellyfinProvider(
         return list(page) { it.toRemoteSong(client::imageUrl) }
     }
 
+    /**
+     * The songs the user marked as favorites, all of them.
+     *
+     * @return `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun favoriteSongs(): List<RemoteSong>? {
+        val page = client.items(JellyfinType.SONG, favoritesOnly = true) ?: return null
+        return page.items.map { it.toRemoteSong(client::imageUrl) }
+    }
+
+    /**
+     * Marks [songId] as a favorite on the server, or takes the mark away. The API has no dislike,
+     * a favorite is all the server keeps of what the user thinks of a song.
+     *
+     * @return `false` while the server is off or signed out, nothing is sent then
+     * @throws JellyfinException
+     */
+    suspend fun setFavorite(songId: String, favorite: Boolean): Boolean =
+        client.setFavorite(songId, favorite)
+
     suspend fun findAlbums(
         search: String? = null,
         artistId: String? = null,

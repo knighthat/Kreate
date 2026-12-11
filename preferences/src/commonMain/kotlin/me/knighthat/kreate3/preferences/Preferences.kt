@@ -399,6 +399,13 @@ object Preferences : KoinComponent {
     /** Like [OPEN_SUBSONIC_ALLOW_SELF_SIGNED], for the Jellyfin server. */
     val JELLYFIN_ALLOW_SELF_SIGNED by lazy { boolean("jellyfin_allow_self_signed", false) }
 
+    /**
+     * Whether the songs marked as favorites on the Jellyfin server are kept liked in the library,
+     * and the likes given in the app are sent there as favorites. Turning it off only stops the
+     * syncing, the likes stay. On by default.
+     */
+    val JELLYFIN_SYNC_SONGS by lazy { boolean("jellyfin_sync_songs", true) }
+
     /** Like [OPEN_SUBSONIC_CERTIFICATE_HOST], for [JELLYFIN_ALLOW_SELF_SIGNED]. */
     val JELLYFIN_CERTIFICATE_HOST by lazy { string("jellyfin_certificate_host", "") }
 

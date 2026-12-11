@@ -43,6 +43,7 @@ import kotlinx.coroutines.withContext
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.download.KeptSongs
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.provider.jellyfin.JellyfinLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.toMediaItem
@@ -60,6 +61,7 @@ import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
 class HomeSongsViewModel(
     private val songRepository: UserSongRepository,
     private val openSubsonicLibrary: OpenSubsonicLibrary,
+    private val jellyfinLibrary: JellyfinLibrary,
     private val youtubeLibrary: YouTubeLibrary,
     private val keptSongs: KeptSongs,
 ) : ViewModel() {
@@ -129,6 +131,7 @@ class HomeSongsViewModel(
      */
     fun refresh() {
         openSubsonicLibrary.refresh()
+        jellyfinLibrary.refresh()
         youtubeLibrary.refresh()
     }
 
@@ -141,7 +144,11 @@ class HomeSongsViewModel(
         _pulling.value = true
         viewModelScope.launch {
             try {
-                joinAll(openSubsonicLibrary.refreshNow(), youtubeLibrary.refreshNow())
+                joinAll(
+                    openSubsonicLibrary.refreshNow(),
+                    jellyfinLibrary.refreshNow(),
+                    youtubeLibrary.refreshNow(),
+                )
             } finally {
                 _pulling.value = false
             }

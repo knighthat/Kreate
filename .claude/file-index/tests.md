@@ -70,7 +70,7 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   ui/screen/player/`LoadLyricsTest`, `LyricsImportTest` (decoding and reading lyrics files),
   ui/component/`UndoAddTest` (what Undo of Play next and Add to queue takes back),
   `TooltipPlacementTest` (where a tooltip's bubble goes, near a window's sides too).
-- provider: jellyfin/ `JellyfinClientTest`; opensubsonic/ `OpenSubsonicLibraryTest`, `OpenSubsonicMappersTest`,
+- provider: jellyfin/ `JellyfinClientTest`, `JellyfinLibraryTest`; opensubsonic/ `OpenSubsonicLibraryTest`, `OpenSubsonicMappersTest`,
   `OpenSubsonicProviderTest`, `ServerStreamTest`, `SelfSignedTrustManagerTest`; youtube/
   `BotGuardTest`, `YouTubeStreamsTest`, `YouTubeLibraryTest`, `YouTubeLinksTest`,
   `YouTubeParserTest`, `YouTubeProviderTest`, `YouTubeSignInTest`.

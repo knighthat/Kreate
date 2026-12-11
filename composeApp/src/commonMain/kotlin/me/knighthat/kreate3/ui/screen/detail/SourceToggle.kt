@@ -124,11 +124,10 @@ fun named(
 }
 
 /**
- * What to tell the user when the OpenSubsonic server didn't take a change to [item], see
- * [itemName]. The change is already reverted.
+ * What to tell the user when a server ([server], the OpenSubsonic one unless said) didn't take a
+ * change to [item], see [itemName]. The change is already reverted.
  */
-fun Exception.serverFailure(item: UiText): UiText {
-    val server = openSubsonicName()
+fun Exception.serverFailure(item: UiText, server: UiText = openSubsonicName()): UiText {
     val reason = when ((this as? ServerException)?.check) {
         is ServerCheck.Rejected -> UiText.Res(Res.string.error_reason_refused, server)
         is ServerCheck.Unreachable -> UiText.Res(Res.string.error_reason_unreachable, server)

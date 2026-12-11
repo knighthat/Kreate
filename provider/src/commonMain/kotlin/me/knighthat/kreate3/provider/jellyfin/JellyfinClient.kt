@@ -23,11 +23,13 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
 import io.ktor.http.appendPathSegments
 import io.ktor.http.content.TextContent
@@ -205,6 +207,26 @@ class JellyfinClient(
     }
 
     /**
+     * Marks [itemId], a song, album or artist, as a favorite of the signed in user, or takes the
+     * mark away.
+     *
+     * @return `false` while the server is off or signed out, nothing is sent then
+     * @throws JellyfinException
+     */
+    suspend fun setFavorite(itemId: String, favorite: Boolean): Boolean {
+        val url = serverUrl ?: return false
+        val session = settings.session() ?: return false
+
+        answerOf(
+            url,
+            listOf("Users", session.userId, "FavoriteItems", itemId),
+            session.token,
+            method = if (favorite) HttpMethod.Post else HttpMethod.Delete,
+        )
+        return true
+    }
+
+    /**
      * The file of the song as it is on the server, no transcoding. The address carries the token,
      * so it must not be stored or logged.
      *
@@ -298,26 +320,33 @@ class JellyfinClient(
         )
     }
 
-    /** Sends a `POST` when there is a [body], a `GET` otherwise. */
+    /**
+     * Sends [method] when it is given, else a `POST` when there is a [body] and a `GET` otherwise.
+     */
     private suspend fun answerOf(
         base: String,
         path: List<String>,
         token: String?,
         query: List<Pair<String, String>> = emptyList(),
         body: String? = null,
+        method: HttpMethod? = null,
     ): JsonObject = withContext(Dispatchers.Default) {
         val self = device()
         val (status, text) = try {
             // Inside: an address the user mistyped, like a port that isn't a number, throws here
             val address = urlOf(base, path, query)
-            val response =
-                if (body == null)
-                    client().get(address) { authorize(self, token) }
-                else
-                    client().post(address) {
-                        authorize(self, token)
-                        setBody(TextContent(body, ContentType.Application.Json))
-                    }
+            val response = when {
+                method != null -> client().request(address) {
+                    this.method = method
+                    authorize(self, token)
+                }
+
+                body == null -> client().get(address) { authorize(self, token) }
+                else -> client().post(address) {
+                    authorize(self, token)
+                    setBody(TextContent(body, ContentType.Application.Json))
+                }
+            }
             response.status to response.bodyAsText()
         } catch (e: CancellationException) {
             throw e

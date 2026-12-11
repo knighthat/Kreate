@@ -37,7 +37,8 @@ package:
 - `ServerConnection.kt` (how to reach a server the user set up: self-signed trust, proxy).
 - jellyfin/ — `JellyfinProvider.kt` (the `Provider`: paged finds, `check`, sign in, certificate
 trust, pictures, `streamClient`), `JellyfinMappers.kt` (items → models), `JellyfinClient.kt` (HTTP API: server version, sign in,
-  songs/albums, album artists, stream and picture addresses; `JellyfinType`),
+  songs/albums, album artists, favorites, stream and picture addresses; `JellyfinType`),
+  `JellyfinLibrary.kt` (favorite songs ⇄ liked songs, sends reactions),
   `JellyfinSettings.kt` (interface, `JellyfinSession`, `JellyfinDevice`), `JellyfinItem.kt`
   (`JellyfinItem` and its JSON reading, `JellyfinPage`), `JellyfinException.kt`; the profile's
   settings are `ProfileJellyfinSettings`, and `JellyfinClients.kt` (androidMain and jvmMain) makes the

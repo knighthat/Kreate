@@ -56,6 +56,7 @@ import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.provider.HttpClientFactory
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.provider.jellyfin.JellyfinLibrary
 import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.jellyfin.jellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
@@ -210,6 +211,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     }
                     // Bring the likes of the sources into the library, like on the phone
                     single { OpenSubsonicLibrary(get(), get(), get(), get(), get(), get()) }
+                    single { JellyfinLibrary(get(), get(), get(), get()) }
                     single { YouTubeLibrary(get(), get(), get(), get(), get(), get()) }
                     // Who is signed in and which channel is acted as, the settings' account row
                     single { YouTubeAccountStore(get(), get()) }

@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.provider.jellyfin.JellyfinException
+import me.knighthat.kreate3.provider.jellyfin.JellyfinLibrary
 import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.CheckState
 import me.knighthat.kreate3.provider.opensubsonic.SelfSignedCertificate
@@ -45,6 +46,7 @@ import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 @OptIn(ExperimentalCoroutinesApi::class)
 class JellyfinSettingsViewModel(
     private val provider: JellyfinProvider,
+    private val library: JellyfinLibrary,
 ) : ViewModel() {
 
     private val attempt = MutableStateFlow(0)
@@ -84,6 +86,15 @@ class JellyfinSettingsViewModel(
     val signInFailure: StateFlow<ServerCheck?> = _signInFailure.asStateFlow()
 
     fun retry() = attempt.update { it + 1 }
+
+    /**
+     * Syncs the favorite songs from now on, right away, or stops when [on] is `false`. Turning
+     * them off only stops the syncing.
+     */
+    fun setSongSync(on: Boolean) {
+        Preferences.JELLYFIN_SYNC_SONGS.update(on)
+        if (on) library.refreshNow()
+    }
 
     /**
      * Signs in at [url] and keeps the token, never the password. A token of another address is

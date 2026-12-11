@@ -38,7 +38,9 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_server_stat
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_as
 import me.knighthat.kreate3.composeapp.resources.setting_description_use_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.setting_title_allow_self_signed_certificate
+import me.knighthat.kreate3.composeapp.resources.setting_header_server_library
 import me.knighthat.kreate3.composeapp.resources.setting_title_server
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_songs
 import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.status_checking_server
@@ -60,6 +62,8 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
+import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
+import me.knighthat.kreate3.ui.screen.settings.syncSongsDescription
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CertificateChangedDialog
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CheckRow
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.ForgetCertificateDialog
@@ -133,6 +137,7 @@ fun JellyfinSettingsScreen(
     val allowSelfSigned by Preferences.JELLYFIN_ALLOW_SELF_SIGNED.collectAsStateWithLifecycle()
     val certificateHost by Preferences.JELLYFIN_CERTIFICATE_HOST.collectAsStateWithLifecycle()
     val certificate by Preferences.JELLYFIN_CERTIFICATE_SHA256.collectAsStateWithLifecycle()
+    val syncSongs by Preferences.JELLYFIN_SYNC_SONGS.collectAsStateWithLifecycle()
 
     JellyfinSettingsContent(
         enabled = enabled,
@@ -142,7 +147,9 @@ fun JellyfinSettingsScreen(
         allowSelfSigned = allowSelfSigned,
         certificateHost = certificateHost,
         certificate = certificate,
+        syncSongs = syncSongs,
         onEnabledChange = { Preferences.JELLYFIN_ENABLED.update(it) },
+        onSongSyncChange = viewModel::setSongSync,
         onRetry = viewModel::retry,
         onTrust = viewModel::trust,
         onAccept = viewModel::trust,
@@ -174,7 +181,9 @@ private fun JellyfinSettingsContent(
     allowSelfSigned: Boolean,
     certificateHost: String,
     certificate: String,
+    syncSongs: Boolean,
     onEnabledChange: (Boolean) -> Unit,
+    onSongSyncChange: (Boolean) -> Unit,
     onRetry: () -> Unit,
     onTrust: (ServerCheck.CertificateChanged) -> Unit,
     onAccept: (SelfSignedCertificate) -> Unit,
@@ -298,6 +307,14 @@ private fun JellyfinSettingsContent(
             },
         )
 
+        SettingsSection(stringResource(Res.string.setting_header_server_library))
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_sync_songs),
+            summary = syncSongsDescription(syncSongs, server),
+            checked = syncSongs,
+            onCheckedChange = onSongSyncChange,
+        )
+
         proxy()
     }
 }
@@ -315,7 +332,9 @@ private fun JellyfinSettingsPreview() = PreviewTheme {
         allowSelfSigned = false,
         certificateHost = "",
         certificate = "",
+        syncSongs = true,
         onEnabledChange = {},
+        onSongSyncChange = {},
         onRetry = {},
         onTrust = {},
         onAccept = {},

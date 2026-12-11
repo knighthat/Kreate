@@ -24,11 +24,13 @@ import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.screen.detail.serverFailure
 import me.knighthat.kreate3.ui.screen.detail.youTubeFailure
@@ -47,6 +49,7 @@ private const val TAG = "SongReactions"
 suspend fun reactToSong(
     songRepository: UserSongRepository,
     openSubsonicLibrary: OpenSubsonicLibrary,
+    jellyfinLibrary: JellyfinLibrary,
     youTubeLibrary: YouTubeLibrary,
     songId: String,
     origin: Origin,
@@ -58,6 +61,7 @@ suspend fun reactToSong(
     return try {
         when (origin) {
             Origin.OPEN_SUBSONIC -> openSubsonicLibrary.react(songId, change)
+            Origin.JELLYFIN -> jellyfinLibrary.react(songId, change)
             Origin.YOUTUBE -> youTubeLibrary.react(songId, change)
             else -> songRepository.update(songId) { it.copy(likedAt = change(it.likedAt)) }
         }
@@ -65,7 +69,7 @@ suspend fun reactToSong(
     } catch (e: CancellationException) {
         throw e
     } catch (e: ServerException) {
-        e.serverFailure(song)
+        e.serverFailure(song, sourceName(origin))
     } catch (e: YouTubeException) {
         e.youTubeFailure(song)
     } catch (e: Exception) {
