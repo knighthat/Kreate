@@ -101,20 +101,7 @@ fun JellyfinSignInScreen(
         url = url,
         username = username,
         signingIn = signingIn,
-        failure = failure?.let {
-            when {
-                it is ServerCheck.Rejected && it.code == 401 ->
-                    stringResource(Res.string.setting_description_sign_in_status_wrong_credentials)
-
-                // The server's row says "below", the switch isn't on this screen
-                it is ServerCheck.UntrustedCertificate -> stringResource(
-                    Res.string.setting_description_sign_in_status_untrusted_certificate,
-                    stringResource(Res.string.source_jellyfin),
-                )
-
-                else -> it.jellyfinSummary()
-            }
-        },
+        failure = failure?.signInMessage(),
         onSignIn = { address, user, password -> viewModel.signIn(address, user, password, onBack) },
         onSignOut = {
             viewModel.signOut()
@@ -125,12 +112,27 @@ fun JellyfinSignInScreen(
     )
 }
 
+/** What a failed sign in says: wrong credentials, an untrusted certificate or the server's state. */
+@Composable
+internal fun ServerCheck.signInMessage(): String? = when {
+    this is ServerCheck.Rejected && code == 401 ->
+        stringResource(Res.string.setting_description_sign_in_status_wrong_credentials)
+
+    // The server's row says "below", the switch isn't on this screen
+    this is ServerCheck.UntrustedCertificate -> stringResource(
+        Res.string.setting_description_sign_in_status_untrusted_certificate,
+        stringResource(Res.string.source_jellyfin),
+    )
+
+    else -> jellyfinSummary()
+}
+
 /**
  * @param failure why the last try didn't work
  * @param onSignIn the address (trimmed, no trailing `/`), username (trimmed) and password
  */
 @Composable
-private fun JellyfinSignInContent(
+internal fun JellyfinSignInContent(
     url: String,
     username: String,
     signingIn: Boolean,

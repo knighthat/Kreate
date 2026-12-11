@@ -118,6 +118,7 @@ class KreateActivity : ComponentActivity() {
             "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_URL"
         const val SETUP_WIZARD_OPEN_SUBSONIC_AUTH =
             "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_AUTH"
+        const val SETUP_WIZARD_JELLYFIN_URL = "me.knighthat.kreate3.SETUP_WIZARD_JELLYFIN_URL"
 
         // Stream quality, the YouTube pair belongs to the signed in settings when signed in
         const val SETUP_WIZARD_YOUTUBE_QUALITY_WIFI =
@@ -228,6 +229,12 @@ class KreateActivity : ComponentActivity() {
                         it.name == intent.getStringExtra(SETUP_WIZARD_OPEN_SUBSONIC_AUTH)
                     }?.let { Preferences.OPEN_SUBSONIC_AUTH.update(it) }
                     Preferences.OPEN_SUBSONIC_ENABLED.update(true)
+                }
+
+                val jellyfinUrl = intent.getStringExtra(SETUP_WIZARD_JELLYFIN_URL)
+                if (!jellyfinUrl.isNullOrBlank()) {
+                    Preferences.JELLYFIN_URL.update(jellyfinUrl)
+                    Preferences.JELLYFIN_ENABLED.update(true)
                 }
 
                 fun quality(key: String) = StreamQuality.entries.firstOrNull {

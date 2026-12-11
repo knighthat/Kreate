@@ -42,3 +42,35 @@ fun jellyfinProvider(
 
     return JellyfinProvider(client, ProfileJellyfinSettings, clients::currentOkHttp)
 }
+
+/**
+ * The settings of a server that is being signed in to before it is saved (the setup wizard): on,
+ * at [url], nobody signed in. The rest, the proxy and the certificate, is the profile's.
+ */
+private class StagedJellyfinSettings(override val url: String) :
+    JellyfinSettings by ProfileJellyfinSettings {
+
+    override val enabled get() = true
+
+    override suspend fun session(): JellyfinSession? = null
+}
+
+/**
+ * The provider of the server at [url] while its sign in is not saved yet, see
+ * [StagedJellyfinSettings]. Only asked to sign in.
+ */
+fun stagedJellyfinProvider(
+    base: OkHttpClient,
+    json: Json,
+    url: String,
+    deviceName: String,
+    version: String,
+): JellyfinProvider {
+    val settings = StagedJellyfinSettings(url)
+    val clients = OpenSubsonicClients(base, settings, source = "jellyfin")
+    val client = JellyfinClient(clients::current, json, settings) {
+        JellyfinDevice(deviceName, ProfileJellyfinSettings.deviceId(), version)
+    }
+
+    return JellyfinProvider(client, settings, clients::currentOkHttp)
+}
