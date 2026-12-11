@@ -58,6 +58,19 @@ open items are at the end.
 - OpenSubsonic and Jellyfin "Direct play" (`OPEN_SUBSONIC_DIRECT_PLAY`, `JELLYFIN_DIRECT_PLAY`, on
   by default) bypass the caches entirely.
 
+- Jellyfin quality (`JELLYFIN_QUALITY_WIFI/_MOBILE`): ORIGINAL is the file (`static=true`, as
+  above). Any other quality is HLS: the server converts to AAC at 64/128/320 kbps and sends 3 s
+  MPEG-TS segments (`/Audio/<id>/main.m3u8`, probed on 12.4.0: VOD playlist with ENDLIST, so the
+  length is exact and seeks ask one segment; progressive transcodes have `Accept-Ranges: none`
+  and no length). `SongSources` makes an `HlsMediaSource` for such a song, its item address
+  `kreate://JELLYFIN/<id>/<QUALITY>/index.m3u8` (`HlsAddress`); `DataSourceResolver.hlsPlaylist`
+  fetches the server's playlist and rewrites each segment to `…/<QUALITY>/<n>.ts`, so the tokened
+  addresses never reach Media3's loggers or the caches; a segment's real address is swapped in
+  by the resolver at read time (`JellyfinHls.segment`, re-reading the playlist when the player's
+  copy came from the cache). The cache key is the kreate address (no token or session id), so
+  segments cache and replay offline like a file; direct play skips them like any song. A
+  downloaded whole file is played as it is, the quality setting is ignored for it.
+
 ## Caches (`SongCaches.kt`)
 
 - Two `SimpleCache`s sharing `exoplayer_internal.db` (excluded from backups):
@@ -163,3 +176,8 @@ guess).
 - The transcode decision path has no unit test.
 - Offered, not taken up: an emulator check against Navidrome (play at Low, check `song_format`
   rows, seek in a cold transcode); lowering High's Opus cap to 256.
+
+A Jellyfin song read in segments through the song cache counts as cached once every segment its
+cached playlist lists is there (`SongCaches.copies`, `cachedSongs`); `SongDataSource` tells
+`SongCaches.changed` when a segment read ends. The TV Network page has a Jellyfin quality row
+(`JELLYFIN_QUALITY_WIFI`).

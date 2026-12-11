@@ -47,6 +47,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+import kotlin.random.Random
 
 private const val CLIENT_NAME = "Kreate"
 private const val SONG_FIELDS = "MediaSources"
@@ -328,6 +329,34 @@ class JellyfinClient(
             url,
             listOf("Audio", songId, "stream"),
             listOf("static" to "true", "ApiKey" to session.token),
+        )
+    }
+
+    /**
+     * The playlist of the song the server converts to AAC at [bitrate] bps and sends in segments
+     * (HLS). The playlist and the segments it lists carry the token, so none of them may be
+     * stored or logged.
+     *
+     * @return `null` while the server is off or signed out
+     */
+    suspend fun hlsUrl(songId: String, bitrate: Int): String? {
+        val url = serverUrl ?: return null
+        val session = settings.session() ?: return null
+
+        return urlOf(
+            url,
+            listOf("Audio", songId, "main.m3u8"),
+            listOf(
+                "DeviceId" to device().deviceId,
+                // The server keeps a conversion for as long as a session asks for its segments
+                "PlaySessionId" to Random.nextLong().toULong().toString(16),
+                "AudioCodec" to "aac",
+                "AudioBitRate" to bitrate.toString(),
+                "SegmentContainer" to "ts",
+                "MaxAudioChannels" to "2",
+                "TranscodingMaxAudioChannels" to "2",
+                "ApiKey" to session.token,
+            ),
         )
     }
 

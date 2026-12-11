@@ -20,9 +20,11 @@
 
 package me.knighthat.kreate3.playback
 
+import android.content.Context
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSourceException
@@ -35,13 +37,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
+import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
+import me.knighthat.kreate3.ui.component.origin
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -103,6 +108,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
         val openSubsonic = get<OpenSubsonicProvider>()
         val youTube = get<YouTubeProvider>()
         val jellyfin = get<JellyfinProvider>()
+        val caches = get<SongCaches>()
         val gains = LoudnessGains()
         KreatePlayer(
             onQueueReplaced = get<QueueContinuationState>()::replaced,
@@ -146,9 +152,15 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
                             youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
                             jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
                             resolver = get(),
-                            caches = get(),
+                            caches = caches,
                             copies = get(),
-                        )
+                        ),
+                        converted = { item ->
+                            if (item.origin == Origin.JELLYFIN)
+                                convertedJellyfin(androidContext(), item.mediaId, youTube, caches)
+                            else
+                                null
+                        },
                     )
                 )
                 .build()
@@ -164,8 +176,29 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
 private const val LOADING_CHECK_INTERVAL_BYTES = 128 * 1024
 
 /** Every song is a single file or stream, none is DASH, HLS or another manifest. */
-private fun songMediaSourceFactory(songs: DataSource.Factory): MediaSource.Factory =
-    ClippingSourceFactory(SongSources(songs, LOADING_CHECK_INTERVAL_BYTES, SongLoadErrorPolicy))
+private fun songMediaSourceFactory(
+    songs: DataSource.Factory,
+    converted: (MediaItem) -> HlsAddress?,
+): MediaSource.Factory = ClippingSourceFactory(
+    SongSources(songs, LOADING_CHECK_INTERVAL_BYTES, SongLoadErrorPolicy, converted)
+)
+
+/**
+ * The playlist a song of the Jellyfin server is read from when the server converts it, `null`
+ * when it is read as the file it is: the quality it is set to is the original, or the file is
+ * downloaded.
+ */
+private fun convertedJellyfin(
+    context: Context,
+    id: String,
+    youTube: YouTubeProvider,
+    caches: SongCaches,
+): HlsAddress? {
+    val song = QueuedSong(Origin.JELLYFIN, id)
+    val quality = runBlocking { context.streamQuality(Origin.JELLYFIN, youTube) }
+    if (quality == StreamQuality.ORIGINAL || caches.downloaded(song) != null) return null
+    return HlsAddress.playlist(song, quality)
+}
 
 /**
  * Media3's retries, except for a song its source says is unavailable

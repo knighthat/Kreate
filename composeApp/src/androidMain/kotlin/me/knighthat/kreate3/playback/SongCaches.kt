@@ -31,6 +31,7 @@ import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.toKmpUri
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -148,6 +149,10 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
      */
     fun copies(song: QueuedSong): Map<StreamQuality, Boolean> =
         StreamQuality.entries.mapNotNull { quality ->
+            if (HlsAddress.converts(song.origin, quality)) {
+                // Kept as segments, whole once every one of its playlist is
+                return@mapNotNull cache.segmentsWhole(song, quality)?.let { quality to it }
+            }
             val key = song.copy(quality = quality).cacheKey
             if (cache.getCachedSpans(key).isEmpty()) return@mapNotNull null
             val length = ContentMetadata.getContentLength(cache.getContentMetadata(key))
@@ -164,6 +169,14 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
      */
     fun cachedSongs(): Map<QueuedSong, StreamQuality> = buildMap {
         cache.keys.forEach { key ->
+            val playlist = key.toKmpUri().let(HlsAddress::of)?.takeIf { it.isPlaylist }
+            if (playlist != null) {
+                val song = playlist.song
+                if (cache.segmentsWhole(song, playlist.quality) == true
+                    && (get(song) ?: playlist.quality) <= playlist.quality
+                ) put(song, playlist.quality)
+                return@forEach
+            }
             val copy = QueuedSong.ofCacheKey(key) ?: return@forEach
             val quality = copy.quality ?: return@forEach
             if (!cache.isWhole(key)) return@forEach
@@ -212,6 +225,23 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
     /** Tells [changed] that the copies of [song] in [cache] may have changed. */
     fun changed(song: QueuedSong) {
         _changed.tryEmit(song.song)
+    }
+
+    /**
+     * Whether every segment of the playlist [this] keeps for [song] in [quality] is kept too,
+     * `null` when it has no playlist.
+     */
+    private fun Cache.segmentsWhole(song: QueuedSong, quality: StreamQuality): Boolean? {
+        val playlist = getCachedSpans(HlsAddress.playlist(song, quality).uri.toString())
+            .firstOrNull { it.isCached && it.position == 0L }?.file ?: return null
+        val count = try {
+            playlist.readLines().count { it.isNotBlank() && !it.startsWith("#") }
+        } catch (e: java.io.IOException) {
+            return null
+        }
+        return count > 0 && (0 until count).all {
+            isWhole(HlsAddress.segment(song, quality, it).uri.toString())
+        }
     }
 
     private fun Cache.isWhole(key: String): Boolean {

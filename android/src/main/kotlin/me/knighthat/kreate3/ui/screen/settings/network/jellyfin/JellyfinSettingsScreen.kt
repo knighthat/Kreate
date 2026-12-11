@@ -54,6 +54,7 @@ import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.status_checking_server
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_online
+import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
@@ -67,6 +68,7 @@ import me.knighthat.kreate3.ui.component.PreviewTheme
 import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
+import me.knighthat.kreate3.ui.component.openSubsonicLabelRes
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.MainSwitch
 import me.knighthat.kreate3.ui.screen.settings.PreviewProxySettings
@@ -74,6 +76,7 @@ import me.knighthat.kreate3.ui.screen.settings.ProxySettings
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
+import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
 import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CertificateChangedDialog
@@ -186,6 +189,13 @@ fun JellyfinSettingsScreen(
         onSignIn = onSignIn,
         onBack = onBack,
         modifier = modifier,
+        quality = {
+            StreamQualitySettings(
+                wifi = Preferences.JELLYFIN_QUALITY_WIFI,
+                mobile = Preferences.JELLYFIN_QUALITY_MOBILE,
+                label = labelsOf(StreamQuality.entries) { it.openSubsonicLabelRes },
+            )
+        },
         proxy = {
             ProxySettings(
                 source = stringResource(Res.string.source_jellyfin),
@@ -226,6 +236,7 @@ private fun JellyfinSettingsContent(
     onSignIn: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    quality: @Composable () -> Unit,
     proxy: @Composable () -> Unit,
 ) {
     // Fingerprint of the change the user put off, it isn't asked again until they tap the row
@@ -356,6 +367,7 @@ private fun JellyfinSettingsContent(
             onCheckedChange = { Preferences.JELLYFIN_DIRECT_PLAY.update(it) },
             enabled = !songCacheOff,
         )
+        quality()
         SwitchSetting(
             title = stringResource(Res.string.setting_title_report_plays),
             summary = stringResource(
@@ -432,6 +444,15 @@ private fun JellyfinSettingsPreview() = PreviewTheme {
         onForgetCertificate = {},
         onSignIn = {},
         onBack = {},
+        quality = {
+            StreamQualitySettings(
+                wifi = StreamQuality.ORIGINAL,
+                mobile = StreamQuality.HIGH,
+                label = labelsOf(StreamQuality.entries) { it.openSubsonicLabelRes },
+                onWifiChange = {},
+                onMobileChange = {},
+            )
+        },
         proxy = { PreviewProxySettings(source = "Jellyfin") },
     )
 }

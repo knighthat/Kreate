@@ -27,15 +27,22 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.TimestampAdjuster
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
+import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
+import androidx.media3.exoplayer.hls.HlsExtractorFactory
+import androidx.media3.exoplayer.hls.HlsMediaChunkExtractor
+import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.MediaSource
@@ -43,6 +50,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.ForwardingExtractor
@@ -132,14 +140,36 @@ private class SongAudioRenderer(
 /**
  * Songs as `ProgressiveMediaSource`s, whose audio formats carry the id of their song, see
  * [LoudnessRenderersFactory]. A source is made for each song, with the song's id in its extractors.
+ * A song [converted] by the server is an `HlsMediaSource` of the same kind, the playlist is the
+ * item's address.
+ *
+ * @param converted the address of the playlist the item is read from, `null` for an item that is
+ * read as one file
  */
 internal class SongSources(
     private val data: DataSource.Factory,
     private val checkIntervalBytes: Int,
     private val errorPolicy: LoadErrorHandlingPolicy,
+    private val converted: (MediaItem) -> HlsAddress? = { null },
 ) : MediaSource.Factory {
 
-    override fun createMediaSource(mediaItem: MediaItem): MediaSource =
+    override fun createMediaSource(mediaItem: MediaItem): MediaSource {
+        converted(mediaItem)?.let { return convertedSource(mediaItem, it) }
+        return fileSource(mediaItem)
+    }
+
+    private fun convertedSource(mediaItem: MediaItem, playlist: HlsAddress): MediaSource =
+        HlsMediaSource.Factory(data)
+            .setExtractorFactory(SongTaggingHlsExtractors(mediaItem.mediaId))
+            .setLoadErrorHandlingPolicy(errorPolicy)
+            .createMediaSource(
+                mediaItem.buildUpon()
+                    .setUri(playlist.uri.toString())
+                    .setMimeType(MimeTypes.APPLICATION_M3U8)
+                    .build()
+            )
+
+    private fun fileSource(mediaItem: MediaItem): MediaSource =
         ProgressiveMediaSource.Factory(
             data,
             SongTaggingExtractors(DefaultExtractorsFactory(), mediaItem.mediaId)
@@ -155,7 +185,48 @@ internal class SongSources(
     override fun setLoadErrorHandlingPolicy(policy: LoadErrorHandlingPolicy): MediaSource.Factory =
         this
 
-    override fun getSupportedTypes(): IntArray = intArrayOf(C.CONTENT_TYPE_OTHER)
+    override fun getSupportedTypes(): IntArray =
+        intArrayOf(C.CONTENT_TYPE_OTHER, C.CONTENT_TYPE_HLS)
+}
+
+/** The extractors of segments, whose audio formats carry the id of their song. */
+private class SongTaggingHlsExtractors(
+    private val songId: String,
+    private val extractors: HlsExtractorFactory = DefaultHlsExtractorFactory(),
+) : HlsExtractorFactory by extractors {
+
+    override fun createExtractor(
+        uri: Uri,
+        format: Format,
+        muxedCaptionFormats: List<Format>?,
+        timestampAdjuster: TimestampAdjuster,
+        responseHeaders: Map<String, List<String>>,
+        sniffingExtractorInput: ExtractorInput,
+        playerId: PlayerId,
+    ): HlsMediaChunkExtractor = SongTaggingChunkExtractor(
+        extractors.createExtractor(
+            uri, format, muxedCaptionFormats, timestampAdjuster, responseHeaders,
+            sniffingExtractorInput, playerId
+        ),
+        songId,
+    )
+}
+
+private class SongTaggingChunkExtractor(
+    private val extractor: HlsMediaChunkExtractor,
+    private val songId: String,
+) : HlsMediaChunkExtractor by extractor {
+
+    override fun init(output: ExtractorOutput) =
+        extractor.init(object : ForwardingExtractorOutput(output) {
+            override fun track(id: Int, type: Int): TrackOutput {
+                val track = super.track(id, type)
+                return if (type == C.TRACK_TYPE_AUDIO) SongTaggingTrack(track, songId) else track
+            }
+        })
+
+    override fun recreate(): HlsMediaChunkExtractor =
+        SongTaggingChunkExtractor(extractor.recreate(), songId)
 }
 
 private class SongTaggingExtractors(

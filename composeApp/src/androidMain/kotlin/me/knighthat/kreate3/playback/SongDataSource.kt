@@ -24,6 +24,7 @@ import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
@@ -113,6 +114,7 @@ fun songDataSourceFactory(
             downloaded = caches::downloaded,
             caching = caches.caching,
             directPlay = directPlay,
+            segmentRead = caches::changed,
         )
     }
 }
@@ -236,9 +238,13 @@ private class SongDataSource(
     private val downloaded: (QueuedSong) -> StreamQuality?,
     private val caching: Boolean,
     private val directPlay: (Origin) -> Boolean,
+    private val segmentRead: (QueuedSong) -> Unit = {},
 ) : DataSource {
 
     private var current: DataSource? = null
+
+    /** The song of the segment read through the cache now, its copy may be whole after it. */
+    private var segmentOf: QueuedSong? = null
 
     /** The copy read through the cache now. */
     private var copy: QueuedSong? = null
@@ -250,6 +256,13 @@ private class SongDataSource(
     }
 
     override fun open(dataSpec: DataSpec): Long {
+        // A converted song comes in parts of its own, each is kept under its address
+        HlsAddress.of(dataSpec.uri)?.let { address ->
+            val source = if (!caching || directPlay(address.song.origin)) uncached else cached
+            if (source === cached) segmentOf = address.song
+            current = source
+            return source.open(dataSpec)
+        }
         val song = QueuedSong.of(dataSpec.uri)
         val origin = song?.origin
         if (song != null && origin != Origin.LOCAL) downloaded(song)?.let { quality ->
@@ -286,6 +299,8 @@ private class SongDataSource(
             current?.close()
         } finally {
             current = null
+            segmentOf?.let(segmentRead)
+            segmentOf = null
             copy?.let(copies::readEnded)
             copy = null
         }
@@ -349,6 +364,8 @@ private class StreamDataSource(
     }
 
     override fun open(dataSpec: DataSpec): Long {
+        HlsAddress.of(dataSpec.uri)?.takeIf { it.isPlaylist }
+            ?.let { return openPlaylist(it, dataSpec) }
         val song = dataSpec.customData as? QueuedSong
         val source = when {
             dataSpec.uri.scheme == SabrDataSource.SCHEME -> sabr
@@ -368,6 +385,17 @@ private class StreamDataSource(
         lastReadAt = now()
         val isHidden = !tellsGuess && isLengthGuessed && dataSpec.length == C.LENGTH_UNSET.toLong()
         return if (isHidden) C.LENGTH_UNSET.toLong() else length
+    }
+
+    /** The playlist of a converted song is made, not streamed, and is whole as it is read. */
+    private fun openPlaylist(address: HlsAddress, dataSpec: DataSpec): Long {
+        val playlist = ByteArrayDataSource(resolver.hlsPlaylist(address))
+        current = playlist
+        reopenable = null
+        bytesRead = 0
+        isLengthGuessed = false
+        lastReadAt = now()
+        return playlist.open(dataSpec)
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {

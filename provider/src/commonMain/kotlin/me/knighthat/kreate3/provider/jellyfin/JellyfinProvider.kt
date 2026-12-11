@@ -19,6 +19,7 @@
 package me.knighthat.kreate3.provider.jellyfin
 
 import com.eygraber.uri.Uri
+import me.knighthat.kreate3.constant.StreamQuality
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.model.Song
@@ -330,6 +331,15 @@ class JellyfinProvider(
     override suspend fun playbackUri(songId: String): Uri? =
         client.streamUrl(songId)?.let { Uri.parse(it) }
 
+    /**
+     * The playlist of the song converted to [quality], which isn't [StreamQuality.ORIGINAL], read
+     * as segments. The address carries the token, it must not be stored or logged.
+     *
+     * @return `null` while the server is off or signed out
+     */
+    suspend fun hlsUrl(songId: String, quality: StreamQuality): String? =
+        client.hlsUrl(songId, quality.hlsBitrate ?: return null)
+
     override fun artworkUri(artworkId: String, size: Int?): Uri? =
         client.imageUrl(artworkId, size = size)?.let { Uri.parse(it) }
 
@@ -424,3 +434,12 @@ class JellyfinProvider(
         else
             JellyfinList(page.items.map(map), page.items.size, page.total)
 }
+
+/** In bps, `null` for the file as it is: only the lower ones are converted. */
+private val StreamQuality.hlsBitrate: Int?
+    get() = when (this) {
+        StreamQuality.LOW -> 64_000
+        StreamQuality.MEDIUM -> 128_000
+        StreamQuality.HIGH -> 320_000
+        StreamQuality.ORIGINAL -> null
+    }

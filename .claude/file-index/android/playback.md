@@ -105,6 +105,11 @@ playback/
   its read position before the next read); router sets the `CacheCopies` copy as DataSpec key +
   customData,
   OpenSubsonic direct play skips the cache.
+- `JellyfinHls.kt` — `HlsAddress` (`kreate://JELLYFIN/<id>/<QUALITY>/index.m3u8` and `…/<n>.ts`, a
+  converted song's parts, each its own cache key) and `JellyfinHls` (the server's HLS playlist
+  rewritten to those addresses, tokens left out, and where each segment really is; the resolver
+  swaps a segment's address for the real one at read time, the playlist is built by
+  `DataSourceResolver.hlsPlaylist`).
 - `SongCaches.kt` — the two SimpleCaches (streamed cache in cacheDir, downloads in noBackupFilesDir,
   no eviction); `caching` (size 0 = off: the router streams without the cache, what it kept is
   cleared at start), `clear()`; `copies(song)` (quality → whole?), `cached`, `cachedSongs`,

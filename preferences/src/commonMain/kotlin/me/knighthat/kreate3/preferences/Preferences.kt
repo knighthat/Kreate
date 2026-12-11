@@ -403,6 +403,21 @@ object Preferences : KoinComponent {
      */
     val OPEN_SUBSONIC_DIRECT_PLAY by lazy { boolean("open_subsonic_direct_play", true) }
 
+    /**
+     * How good the songs of the Jellyfin server streamed on Wi-Fi and other networks that aren't
+     * metered are. [StreamQuality.ORIGINAL] by default, the file as it is. Other qualities are an
+     * AAC stream at a bitrate: the server converts the song and sends it in segments (HLS).
+     *
+     * A song goes on in the quality it started in, the new one applies from the next song.
+     */
+    val JELLYFIN_QUALITY_WIFI by lazy { enum("jellyfin_quality_wifi", StreamQuality.ORIGINAL) }
+
+    /**
+     * Like [JELLYFIN_QUALITY_WIFI], on mobile data and other metered networks.
+     * [StreamQuality.HIGH] by default.
+     */
+    val JELLYFIN_QUALITY_MOBILE by lazy { enum("jellyfin_quality_mobile", StreamQuality.HIGH) }
+
     /** Like [OPEN_SUBSONIC_DIRECT_PLAY], for the Jellyfin server. */
     val JELLYFIN_DIRECT_PLAY by lazy { boolean("jellyfin_direct_play", true) }
 

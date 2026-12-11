@@ -43,6 +43,8 @@ import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeStream
 import me.knighthat.kreate3.ui.component.origin
+import okhttp3.Call
+import okhttp3.Request
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -147,6 +149,9 @@ fun MediaItem.withSongUri(): MediaItem? {
  * @param answered runs once the server answered a stream of a song whose format it didn't say
  * before, with the media type it answered, like [SongFormatRecorder.recordAnswered]
  * @param isOff whether the source of an origin is switched off now, see [requireOn]
+ * @param hlsUrl the address of the playlist of a Jellyfin song the server converts, see
+ * [JellyfinProvider.hlsUrl]
+ * @param hlsFetch the text at an address, read with the client of the Jellyfin server
  */
 @OptIn(UnstableApi::class)
 class DataSourceResolver internal constructor(
@@ -168,6 +173,8 @@ class DataSourceResolver internal constructor(
         },
     private val answered: suspend (QueuedSong, ServerStream, String?) -> Unit = { _, _, _ -> },
     private val isOff: (Origin) -> Boolean = { false },
+    hlsUrl: suspend (songId: String, quality: StreamQuality) -> String? = { _, _ -> null },
+    hlsFetch: (address: String) -> String = { error("Nothing to read $it with") },
 ) : ResolvingDataSource.Resolver {
 
     constructor(
@@ -195,6 +202,14 @@ class DataSourceResolver internal constructor(
                 Origin.YOUTUBE, Origin.LOCAL -> false
             }
         },
+        jellyfin::hlsUrl,
+        { address -> runBlocking { jellyfin.streamClient() }.text(address) },
+    )
+
+    /** The playlists of the songs the server converts, and where their segments are. */
+    private val hls = JellyfinHls(
+        url = { id, quality -> ask(Origin.JELLYFIN) { hlsUrl(id, quality) } },
+        fetch = hlsFetch,
     )
 
     /** What is known of YouTube songs, the least recently read first. */
@@ -233,6 +248,7 @@ class DataSourceResolver internal constructor(
     )
 
     override fun resolveDataSpec(dataSpec: DataSpec): DataSpec {
+        HlsAddress.of(dataSpec.uri)?.let { return resolveHls(it, dataSpec) }
         val queued = QueuedSong.of(dataSpec.uri) ?: return dataSpec
         // The copy of the cache it is read for
         val song = queued.copy(quality = (dataSpec.customData as? QueuedSong)?.quality)
@@ -263,6 +279,31 @@ class DataSourceResolver internal constructor(
             ?: throw unavailable(song.origin)
         runBlocking { beforeRead(song, null) }
         return dataSpec.buildUpon().setUri(uri.toString()).setCustomData(song).build()
+    }
+
+    /**
+     * A segment of a converted song is read from where the server keeps it. The playlist is made
+     * by [hlsPlaylist] instead, it isn't a read of the server's.
+     */
+    private fun resolveHls(address: HlsAddress, dataSpec: DataSpec): DataSpec {
+        requireOn(address.song.origin)
+        if (address.isPlaylist) return dataSpec.buildUpon().setCustomData(address.song).build()
+
+        val uri = hls.segment(address) ?: throw unavailable(address.song.origin)
+        return dataSpec.buildUpon().setUri(uri).setCustomData(address.song).build()
+    }
+
+    /**
+     * The playlist of a converted song, with the segments as addresses of the app's, see
+     * [JellyfinHls.playlist].
+     *
+     * @throws DataSourceException when the server is off
+     */
+    internal fun hlsPlaylist(address: HlsAddress): ByteArray {
+        requireOn(address.song.origin)
+        val playlist = hls.playlist(address) ?: throw unavailable(address.song.origin)
+        runBlocking { beforeRead(address.song, null) }
+        return playlist
     }
 
     /**
@@ -477,3 +518,10 @@ class DataSourceResolver internal constructor(
         val SERVER_ADDRESS_LIFE = 1.hours
     }
 }
+
+/** The text at [address], read with this client. */
+private fun Call.Factory.text(address: String): String =
+    newCall(Request.Builder().url(address).build()).execute().use { response ->
+        if (!response.isSuccessful) throw IOException("The server answered ${response.code}")
+        response.body.string()
+    }

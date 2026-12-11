@@ -17,7 +17,7 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `ServedArtworkTest`, backup/
   `BackupTest`, download/`SongDownloadsTest` (song kept in a request), musicbrainz/
   `MusicBrainzTest` (MockEngine: best match, query fallback, recording parsing), playback/
-  `DataSourceResolverTest`,
+  `DataSourceResolverTest`, `JellyfinHlsTest` (HLS addresses, playlist rewrite),
   `CacheCopiesTest` (Robolectric), `SongDataSourceTest` (read order, read-only downloads, the
   downloader's cache move), `LoudnessNormalizerTest`, `LoudnessGainProcessorTest`,
   `PlaybackErrorsTest`, `ShuffledOrderTest`, `KreateShuffleOrderTest`, `PositionSmootherTest`,

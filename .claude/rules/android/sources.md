@@ -35,7 +35,9 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
   server's normalization gain (`SongFormatRecorder`, kept as a loudness against -18 LUFS). ListenBrainz
   (`LISTENBRAINZ_JELLYFIN`, off) and Discord (`DISCORD_JELLYFIN`, on) take Jellyfin songs like
   OpenSubsonic ones; the setup wizard signs in with `stagedJellyfinProvider`, TV has the sign in,
-  library, search and album, artist and playlist pages. Not offered yet: transcoding, Android Auto,
+  library, search and album, artist and playlist pages. Quality below Original is HLS from the
+  server, played, cached and downloaded in segments (`playback-pipeline.md`); TV streams it, no
+  downloads. Not offered yet: exporting a segment download, Android Auto,
   voice search.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**

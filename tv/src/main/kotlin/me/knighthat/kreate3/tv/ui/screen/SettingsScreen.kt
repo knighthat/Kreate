@@ -624,6 +624,8 @@ private fun NetworkPage(firstRow: Modifier) {
         Preferences.YOUTUBE_QUALITY_WIFI
     val youTubeQuality by youTube.collectAsStateWithLifecycle()
     val serverQuality by Preferences.OPEN_SUBSONIC_QUALITY_WIFI.collectAsStateWithLifecycle()
+    val jellyfinEnabled by Preferences.JELLYFIN_ENABLED.collectAsStateWithLifecycle()
+    val jellyfinQuality by Preferences.JELLYFIN_QUALITY_WIFI.collectAsStateWithLifecycle()
 
     SectionHeader(
         androidx.compose.ui.res.stringResource(R.string.setting_header_streaming_quality)
@@ -647,6 +649,14 @@ private fun NetworkPage(firstRow: Modifier) {
         options = StreamQuality.entries,
         label = { stringResource(it.labelRes) },
         onSelect = Preferences.OPEN_SUBSONIC_QUALITY_WIFI::update
+    )
+    // The server converts the song to the quality, Original sends the file
+    if (jellyfinEnabled) SettingsChoice(
+        title = stringResource(Res.string.source_jellyfin),
+        selected = jellyfinQuality,
+        options = StreamQuality.entries,
+        label = { stringResource(it.labelRes) },
+        onSelect = Preferences.JELLYFIN_QUALITY_WIFI::update
     )
 }
 

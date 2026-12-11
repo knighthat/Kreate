@@ -104,6 +104,7 @@ kotlin {
             implementation(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
             api(libs.androidx.media3.exoplayer)
+            api(libs.androidx.media3.exoplayer.hls)
             api(libs.androidx.media3.session)
             implementation(libs.androidx.media3.datasource.okhttp)
             api(libs.androidx.navigation3.runtime)
