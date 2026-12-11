@@ -60,8 +60,8 @@ import okhttp3.OkHttpClient
  *
  * @param openSubsonic the client of the server, see [OpenSubsonicProvider.streamClient]
  * @param youTube the client of YouTube, see [YouTubeProvider.streamClient]
- * @param directPlay whether songs of the server skip the cache now, read at each read, see
- * [Preferences.OPEN_SUBSONIC_DIRECT_PLAY]
+ * @param directPlay whether songs of an origin skip the cache now, read at each read, see
+ * [Preferences.OPEN_SUBSONIC_DIRECT_PLAY] and [Preferences.JELLYFIN_DIRECT_PLAY]
  */
 @OptIn(UnstableApi::class)
 fun songDataSourceFactory(
@@ -72,7 +72,13 @@ fun songDataSourceFactory(
     resolver: DataSourceResolver,
     caches: SongCaches,
     copies: CacheCopies,
-    directPlay: () -> Boolean = { Preferences.OPEN_SUBSONIC_DIRECT_PLAY.value },
+    directPlay: (Origin) -> Boolean = {
+        when (it) {
+            Origin.OPEN_SUBSONIC -> Preferences.OPEN_SUBSONIC_DIRECT_PLAY.value
+            Origin.JELLYFIN -> Preferences.JELLYFIN_DIRECT_PLAY.value
+            else -> false
+        }
+    },
     jellyfin: Call.Factory = client,
     now: () -> Long = SystemClock::elapsedRealtime,
 ): DataSource.Factory {
@@ -215,7 +221,7 @@ private fun streamDataSourceFactory(
 /**
  * Reads a song of the device, or an address that isn't a queued song, with [direct], a
  * downloaded song with [uncached] from its download, a song of the server with [uncached] while
- * [directPlay] is on or without [caching], and any other song with [cached], from the copy
+ * [directPlay] is on for its origin or without [caching], and any other song with [cached], from the copy
  * [copies] picked. The read
  * carries that copy as its key and its `customData`, [copies] hears when it ends.
  *
@@ -229,7 +235,7 @@ private class SongDataSource(
     private val copies: CacheCopies,
     private val downloaded: (QueuedSong) -> StreamQuality?,
     private val caching: Boolean,
-    private val directPlay: () -> Boolean,
+    private val directPlay: (Origin) -> Boolean,
 ) : DataSource {
 
     private var current: DataSource? = null
@@ -256,7 +262,7 @@ private class SongDataSource(
         val source = when {
             origin == null || origin == Origin.LOCAL -> direct
             !caching -> uncached
-            origin == Origin.OPEN_SUBSONIC && directPlay() -> uncached
+            directPlay(origin) -> uncached
             else -> cached
         }
         current = source

@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.composeapp.R
 import me.knighthat.kreate3.composeapp.resources.Res
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_certificate_changed
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_certificate_untrusted
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_no_server
@@ -37,22 +39,23 @@ import me.knighthat.kreate3.composeapp.resources.setting_description_server_stat
 import me.knighthat.kreate3.composeapp.resources.setting_description_server_status_unreachable
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_signed_in_as
 import me.knighthat.kreate3.composeapp.resources.setting_description_use_opensubsonic
-import me.knighthat.kreate3.composeapp.resources.setting_title_allow_self_signed_certificate
+import me.knighthat.kreate3.composeapp.resources.setting_header_playback
 import me.knighthat.kreate3.composeapp.resources.setting_header_server_library
-import me.knighthat.kreate3.composeapp.resources.setting_title_server
-import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_off
-import me.knighthat.kreate3.composeapp.resources.setting_description_report_plays_on
+import me.knighthat.kreate3.composeapp.resources.setting_title_allow_self_signed_certificate
+import me.knighthat.kreate3.composeapp.resources.setting_title_direct_play
 import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
+import me.knighthat.kreate3.composeapp.resources.setting_title_server
+import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_albums
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_artists
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_playlists
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_songs
-import me.knighthat.kreate3.constant.SyncMode
-import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.status_checking_server
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_online
+import me.knighthat.kreate3.constant.SyncMode
+import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
@@ -61,9 +64,9 @@ import me.knighthat.kreate3.provider.opensubsonic.SelfSignedCertificate
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerInfo
 import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.labelsOf
-import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.MainSwitch
 import me.knighthat.kreate3.ui.screen.settings.PreviewProxySettings
@@ -73,15 +76,15 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
-import me.knighthat.kreate3.ui.screen.settings.syncAlbumsDescription
-import me.knighthat.kreate3.ui.screen.settings.syncArtistsDescription
-import me.knighthat.kreate3.ui.screen.settings.syncPlaylistsDescription
-import me.knighthat.kreate3.ui.screen.settings.syncSongsDescription
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CertificateChangedDialog
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CheckRow
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.ForgetCertificateDialog
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.SelfSignedCertificateDialog
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.shortFingerprint
+import me.knighthat.kreate3.ui.screen.settings.syncAlbumsDescription
+import me.knighthat.kreate3.ui.screen.settings.syncArtistsDescription
+import me.knighthat.kreate3.ui.screen.settings.syncPlaylistsDescription
+import me.knighthat.kreate3.ui.screen.settings.syncSongsDescription
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlowAsState
@@ -155,6 +158,8 @@ fun JellyfinSettingsScreen(
     val syncArtists by Preferences.JELLYFIN_SYNC_ARTISTS.collectAsStateWithLifecycle()
     val syncPlaylists by Preferences.JELLYFIN_SYNC_PLAYLISTS.collectAsStateWithLifecycle()
     val reportPlays by Preferences.JELLYFIN_REPORT_PLAYS.collectAsStateWithLifecycle()
+    val directPlay by Preferences.JELLYFIN_DIRECT_PLAY.collectAsStateWithLifecycle()
+    val songCacheSize by GlobalPreferences.MEDIA3_CACHE_SIZE.collectAsStateWithLifecycle()
 
     JellyfinSettingsContent(
         enabled = enabled,
@@ -169,6 +174,8 @@ fun JellyfinSettingsScreen(
         syncArtists = syncArtists,
         syncPlaylists = syncPlaylists,
         reportPlays = reportPlays,
+        directPlay = directPlay,
+        songCacheOff = songCacheSize <= 0,
         onEnabledChange = { Preferences.JELLYFIN_ENABLED.update(it) },
         onSongSyncChange = viewModel::setSongSync,
         onRetry = viewModel::retry,
@@ -207,6 +214,8 @@ private fun JellyfinSettingsContent(
     syncArtists: SyncMode,
     syncPlaylists: Boolean,
     reportPlays: Boolean,
+    directPlay: Boolean,
+    songCacheOff: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     onSongSyncChange: (Boolean) -> Unit,
     onRetry: () -> Unit,
@@ -332,6 +341,21 @@ private fun JellyfinSettingsContent(
             },
         )
 
+        SettingsSection(stringResource(Res.string.setting_header_playback))
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_direct_play),
+            // Without the cache every song streams directly, the setting waits for it
+            summary = androidx.compose.ui.res.stringResource(
+                if (songCacheOff)
+                    R.string.setting_description_direct_play_status_cache_off
+                else
+                    R.string.setting_description_direct_play,
+                server
+            ),
+            checked = directPlay,
+            onCheckedChange = { Preferences.JELLYFIN_DIRECT_PLAY.update(it) },
+            enabled = !songCacheOff,
+        )
         SwitchSetting(
             title = stringResource(Res.string.setting_title_report_plays),
             summary = stringResource(
@@ -397,6 +421,8 @@ private fun JellyfinSettingsPreview() = PreviewTheme {
         syncArtists = SyncMode.LIKED,
         syncPlaylists = true,
         reportPlays = true,
+        directPlay = true,
+        songCacheOff = false,
         onEnabledChange = {},
         onSongSyncChange = {},
         onRetry = {},

@@ -403,6 +403,9 @@ object Preferences : KoinComponent {
      */
     val OPEN_SUBSONIC_DIRECT_PLAY by lazy { boolean("open_subsonic_direct_play", true) }
 
+    /** Like [OPEN_SUBSONIC_DIRECT_PLAY], for the Jellyfin server. */
+    val JELLYFIN_DIRECT_PLAY by lazy { boolean("jellyfin_direct_play", true) }
+
     /**
      * Loudness, in LUFS, the server's files were tagged against, which their ReplayGain brings
      * them to: -18 (ReplayGain 2) by default. `LoudnessNormalizer` follows it while playing.

@@ -55,7 +55,8 @@ open items are at the end.
 - Remote → `CacheDataSource(downloads, read-only)` → `CacheDataSource(cache)` →
   `ResolvingDataSource` → `StreamDataSource`. The resolver only runs for cache holes, so formats
   are recorded only on network reads.
-- OpenSubsonic "Direct play" bypasses the caches entirely.
+- OpenSubsonic and Jellyfin "Direct play" (`OPEN_SUBSONIC_DIRECT_PLAY`, `JELLYFIN_DIRECT_PLAY`, on
+  by default) bypass the caches entirely.
 
 ## Caches (`SongCaches.kt`)
 
