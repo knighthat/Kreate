@@ -59,7 +59,7 @@ import org.koin.dsl.module
  */
 fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = module {
 
-    single { SongFormatRecorder(get<SongRepository>(), get<OpenSubsonicProvider>()) }
+    single { SongFormatRecorder(get<SongRepository>(), get<OpenSubsonicProvider>(), get<JellyfinProvider>()) }
     single {
         val context = androidContext()
         val youTube = get<YouTubeProvider>()

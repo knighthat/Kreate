@@ -22,6 +22,7 @@ import com.eygraber.uri.Uri
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.model.Song
+import me.knighthat.kreate3.database.model.SongFormat
 import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
@@ -283,6 +284,16 @@ class JellyfinProvider(
             artists = findArtists(query, offset, most).items,
         )
     }
+
+    /**
+     * The format of the song's file on the server, with its normalization gain.
+     *
+     * @return `null` while the server is off or signed out, or without such a song
+     * @throws JellyfinException
+     */
+    suspend fun format(songId: String): SongFormat? =
+        client.items(JellyfinType.SONG, ids = listOf(songId))?.items?.firstOrNull()
+            ?.toSongFormat()
 
     /** The song with its album and artists, to store it. */
     suspend fun songDetails(songId: String): RemoteSong? =
