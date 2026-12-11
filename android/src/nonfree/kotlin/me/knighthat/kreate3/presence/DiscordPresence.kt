@@ -83,7 +83,7 @@ private val YOUTUBE_PICTURE_HOSTS = listOf("ytimg.com", "googleusercontent.com",
 /**
  * Shows on the user's Discord profile what they do in the app ([PresenceState]): the song in the
  * player (playing or paused) above all, else the album, artist or playlist page of YouTube open,
- * or the search; a page of the device or the OpenSubsonic server shows nothing. A song of a source whose setting (like
+ * or the search; a page of the device, the OpenSubsonic server or Jellyfin shows nothing. A song of a source whose setting (like
  * [Preferences.DISCORD_YOUTUBE]) is off shows nothing at all, a page of one shows nothing either.
  *
  * Connected to Discord while [Preferences.DISCORD_ENABLED] is on, someone is signed in, and
@@ -111,12 +111,20 @@ class DiscordPresence internal constructor(
             Secrets.DISCORD_ACCESS_TOKEN.state.map { it.isNotEmpty() },
             Preferences.DISCORD_YOUTUBE.state,
             Preferences.DISCORD_OPEN_SUBSONIC.state,
+            Preferences.DISCORD_JELLYFIN.state,
             Preferences.DISCORD_LOCAL.state,
-        ) { enabled, signedIn, youTube, openSubsonic, local ->
+        ) { values ->
+            val enabled = values[0]
+            val signedIn = values[1]
+            val youTube = values[2]
+            val openSubsonic = values[3]
+            val jellyfin = values[4]
+            val local = values[5]
             if (!enabled || !signedIn) return@combine emptySet()
             buildSet {
                 if (youTube) add(Origin.YOUTUBE)
                 if (openSubsonic) add(Origin.OPEN_SUBSONIC)
+                if (jellyfin) add(Origin.JELLYFIN)
                 if (local) add(Origin.LOCAL)
             }
         }

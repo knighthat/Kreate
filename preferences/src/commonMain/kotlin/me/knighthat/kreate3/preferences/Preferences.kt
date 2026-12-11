@@ -810,6 +810,9 @@ object Preferences : KoinComponent {
      */
     val DISCORD_OPEN_SUBSONIC by lazy { boolean("discord_open_subsonic", true) }
 
+    /** Like [DISCORD_OPEN_SUBSONIC], for the Jellyfin server. */
+    val DISCORD_JELLYFIN by lazy { boolean("discord_jellyfin", true) }
+
     /**
      * Like [DISCORD_YOUTUBE], for the music on the device: its songs and searches only, its
      * albums, artists and playlists never show (each would be a cover upload).
