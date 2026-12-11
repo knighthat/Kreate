@@ -108,8 +108,7 @@ internal val Origin.icon: Int
         Origin.LOCAL -> R.drawable.mobile
         Origin.YOUTUBE -> R.drawable.youtube_music
         Origin.OPEN_SUBSONIC -> R.drawable.open_subsonic
-        // A generic icon, not the project's logo
-        Origin.JELLYFIN -> R.drawable.dns
+        Origin.JELLYFIN -> R.drawable.jellyfin
     }
 
 /**
