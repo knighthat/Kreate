@@ -34,6 +34,7 @@ import me.knighthat.kreate3.ui.screen.detail.EditPlaylistViewModel
 import me.knighthat.kreate3.ui.screen.detail.EditSongViewModel
 import me.knighthat.kreate3.ui.screen.detail.JellyfinAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.JellyfinArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinPlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
@@ -115,6 +116,7 @@ val viewModelModule = module {
     viewModelOf(::JellyfinSettingsViewModel)
     viewModelOf(::JellyfinAlbumDetailViewModel)
     viewModelOf(::JellyfinArtistDetailViewModel)
+    viewModelOf(::JellyfinPlaylistDetailViewModel)
     viewModelOf(::ListenBrainzSettingsViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::LegacyDownloadsViewModel)

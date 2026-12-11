@@ -87,6 +87,7 @@ import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.QueuePart
 import me.knighthat.kreate3.playlist.CreatedPlaylists
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.Shareable
 import me.knighthat.kreate3.provider.youtube.YouTubeLinks
@@ -203,6 +204,7 @@ internal class CollectionSongs(
     private val library: UserSongRepository,
     private val youTube: YouTubeProvider,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
 ) {
 
     /**
@@ -217,6 +219,7 @@ internal class CollectionSongs(
             val songs = when (item.origin) {
                 Origin.YOUTUBE -> fromYouTube(kind, item)
                 Origin.OPEN_SUBSONIC -> fromServer(kind, item)
+                Origin.JELLYFIN -> fromJellyfin(kind, item)
                 else -> fromDevice(kind, item)
             }
             songs?.withoutDisliked(library.listDislikedIds())
@@ -309,6 +312,16 @@ internal class CollectionSongs(
         return songs?.map { it.toLiveMediaItem() }?.distinctBy { it.mediaId }
     }
 
+    private suspend fun fromJellyfin(kind: CollectionKind, item: MediaItem): List<MediaItem>? {
+        val songs = when (kind) {
+            CollectionKind.ALBUM -> jellyfin.findSongs(albumId = item.mediaId).items
+            CollectionKind.ARTIST -> jellyfin.findSongs(artistId = item.mediaId).items
+            CollectionKind.PLAYLIST ->
+                jellyfin.playlistWithSongs(item.remoteId ?: item.mediaId)?.second
+        }
+        return songs?.map { it.toLiveMediaItem() }?.distinctBy { it.mediaId }
+    }
+
     private suspend fun fromYouTube(kind: CollectionKind, item: MediaItem): List<MediaItem>? {
         fun RemoteSong.item() = toLiveMediaItem(
             youTube.artwork(song.thumbnail ?: album?.thumbnail, SONG_ARTWORK)
@@ -389,8 +402,9 @@ internal fun CollectionMenuContent(
     val library = koinInject<UserSongRepository>()
     val youTube = koinInject<YouTubeProvider>()
     val openSubsonic = koinInject<OpenSubsonicProvider>()
-    val songSource = remember(library, youTube, openSubsonic) {
-        CollectionSongs(library, youTube, openSubsonic)
+    val jellyfin = koinInject<JellyfinProvider>()
+    val songSource = remember(library, youTube, openSubsonic, jellyfin) {
+        CollectionSongs(library, youTube, openSubsonic, jellyfin)
     }
     val scope = rememberCoroutineScope()
     val openRoute = rememberRouteOpener()

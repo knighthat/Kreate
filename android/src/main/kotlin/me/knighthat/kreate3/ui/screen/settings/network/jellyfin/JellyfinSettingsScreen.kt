@@ -42,6 +42,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_header_server_library
 import me.knighthat.kreate3.composeapp.resources.setting_title_server
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_albums
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_artists
+import me.knighthat.kreate3.composeapp.resources.setting_title_sync_playlists
 import me.knighthat.kreate3.composeapp.resources.setting_title_sync_songs
 import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
@@ -71,6 +72,7 @@ import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
 import me.knighthat.kreate3.ui.screen.settings.SwitchSetting
 import me.knighthat.kreate3.ui.screen.settings.syncAlbumsDescription
 import me.knighthat.kreate3.ui.screen.settings.syncArtistsDescription
+import me.knighthat.kreate3.ui.screen.settings.syncPlaylistsDescription
 import me.knighthat.kreate3.ui.screen.settings.syncSongsDescription
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CertificateChangedDialog
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.CheckRow
@@ -148,6 +150,7 @@ fun JellyfinSettingsScreen(
     val syncSongs by Preferences.JELLYFIN_SYNC_SONGS.collectAsStateWithLifecycle()
     val syncAlbums by Preferences.JELLYFIN_SYNC_ALBUMS.collectAsStateWithLifecycle()
     val syncArtists by Preferences.JELLYFIN_SYNC_ARTISTS.collectAsStateWithLifecycle()
+    val syncPlaylists by Preferences.JELLYFIN_SYNC_PLAYLISTS.collectAsStateWithLifecycle()
 
     JellyfinSettingsContent(
         enabled = enabled,
@@ -160,6 +163,7 @@ fun JellyfinSettingsScreen(
         syncSongs = syncSongs,
         syncAlbums = syncAlbums,
         syncArtists = syncArtists,
+        syncPlaylists = syncPlaylists,
         onEnabledChange = { Preferences.JELLYFIN_ENABLED.update(it) },
         onSongSyncChange = viewModel::setSongSync,
         onRetry = viewModel::retry,
@@ -196,6 +200,7 @@ private fun JellyfinSettingsContent(
     syncSongs: Boolean,
     syncAlbums: SyncMode,
     syncArtists: SyncMode,
+    syncPlaylists: Boolean,
     onEnabledChange: (Boolean) -> Unit,
     onSongSyncChange: (Boolean) -> Unit,
     onRetry: () -> Unit,
@@ -328,6 +333,12 @@ private fun JellyfinSettingsContent(
             checked = syncSongs,
             onCheckedChange = onSongSyncChange,
         )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_sync_playlists),
+            summary = syncPlaylistsDescription(syncPlaylists, server),
+            checked = syncPlaylists,
+            onCheckedChange = { Preferences.JELLYFIN_SYNC_PLAYLISTS.update(it) },
+        )
         ChoiceSetting(
             title = stringResource(Res.string.setting_title_sync_albums),
             value = syncAlbums,
@@ -365,6 +376,7 @@ private fun JellyfinSettingsPreview() = PreviewTheme {
         syncSongs = true,
         syncAlbums = SyncMode.ALL,
         syncArtists = SyncMode.LIKED,
+        syncPlaylists = true,
         onEnabledChange = {},
         onSongSyncChange = {},
         onRetry = {},

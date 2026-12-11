@@ -103,10 +103,20 @@ suspend fun liveArtists(
 )
 
 /** The playlists of the user on each source. */
-suspend fun livePlaylists(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProvider) = fetchEach(
+suspend fun livePlaylists(
+    openSubsonic: OpenSubsonicProvider,
+    youTube: YouTubeProvider,
+    jellyfin: JellyfinProvider? = null,
+) = fetchEach(
     {
         if (Preferences.OPEN_SUBSONIC_SYNC_PLAYLISTS.value)
             openSubsonic.libraryPlaylists()?.map { it.toLiveMediaItem() }
+        else
+            null
+    },
+    {
+        if (Preferences.JELLYFIN_SYNC_PLAYLISTS.value)
+            jellyfin?.libraryPlaylists()?.map { it.toLiveMediaItem() }
         else
             null
     },

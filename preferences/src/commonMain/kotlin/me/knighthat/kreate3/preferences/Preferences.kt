@@ -413,6 +413,9 @@ object Preferences : KoinComponent {
      */
     val JELLYFIN_SYNC_ALBUMS by lazy { enum("jellyfin_sync_albums", SyncMode.ALL) }
 
+    /** Whether the playlists of the Jellyfin server show in the library, like [OPEN_SUBSONIC_SYNC_PLAYLISTS]. */
+    val JELLYFIN_SYNC_PLAYLISTS by lazy { boolean("jellyfin_sync_playlists", true) }
+
     /** Like [JELLYFIN_SYNC_ALBUMS], for the artists and their follow. */
     val JELLYFIN_SYNC_ARTISTS by lazy { enum("jellyfin_sync_artists", SyncMode.ALL) }
 

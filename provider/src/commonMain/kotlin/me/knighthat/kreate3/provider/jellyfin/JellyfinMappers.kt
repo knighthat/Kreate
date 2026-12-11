@@ -22,6 +22,7 @@ import com.eygraber.uri.Uri
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.model.Song
+import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
 
@@ -77,4 +78,12 @@ internal fun JellyfinItem.toArtist(picture: PictureOf): Artist =
         origin = Origin.JELLYFIN,
         name = name,
         thumbnail = picture.of(id, primaryImageTag),
+    )
+
+internal fun JellyfinItem.toPlaylist(picture: PictureOf): UserPlaylist =
+    UserPlaylist(
+        origin = Origin.JELLYFIN,
+        name = name.orEmpty(),
+        thumbnail = picture.of(id, primaryImageTag),
+        remoteId = id,
     )

@@ -22,6 +22,7 @@ import com.eygraber.uri.Uri
 import me.knighthat.kreate3.database.model.Album
 import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.database.model.Song
+import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.provider.Provider
@@ -164,6 +165,62 @@ class JellyfinProvider(
         }
         if (!sent) throw ServerException(ServerCheck.Disabled)
     }
+
+    /**
+     * The playlists of the user.
+     *
+     * @return `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun libraryPlaylists(): List<UserPlaylist>? =
+        client.items(JellyfinType.PLAYLIST)?.items?.map { it.toPlaylist(client::imageUrl) }
+
+    /**
+     * The playlist with its songs, in its order.
+     *
+     * @return `null` while the server is off or signed out, or when it has no such playlist
+     * @throws JellyfinException
+     */
+    suspend fun playlistWithSongs(playlistId: String): Pair<UserPlaylist, List<RemoteSong>>? {
+        val playlist = client.items(JellyfinType.PLAYLIST, ids = listOf(playlistId))
+            ?.items?.firstOrNull() ?: return null
+        val songs = client.playlistSongs(playlistId) ?: return null
+
+        return playlist.toPlaylist(client::imageUrl) to
+                songs.items.map { it.toRemoteSong(client::imageUrl) }
+    }
+
+    /**
+     * Adds the song [songId] to the end of the playlist [playlistId], unless it is in already.
+     *
+     * @return `true` when it was added, `false` when the playlist had it, `null` while the server
+     * is off or signed out
+     * @throws ServerException when the server can't be used or refuses, like for a playlist of
+     * another user
+     */
+    suspend fun addToPlaylist(playlistId: String, songId: String): Boolean? = serverCall {
+        val songs = client.playlistSongs(playlistId) ?: return@serverCall null
+        if (songs.items.any { it.id == songId }) return@serverCall false
+        if (!client.addToPlaylist(playlistId, songId)) return@serverCall null
+        true
+    }
+
+    /**
+     * Makes a playlist.
+     *
+     * @return the id of the new playlist, `null` while the server is off or signed out
+     * @throws ServerException when the server can't be used or refuses
+     */
+    suspend fun createPlaylist(name: String, songIds: List<String>): String? = serverCall {
+        client.createPlaylist(name, songIds)
+    }
+
+    private suspend fun <T> serverCall(block: suspend () -> T): T =
+        try {
+            block()
+        } catch (e: JellyfinException) {
+            throw ServerException(checkOf(e))
+        }
 
     suspend fun findAlbums(
         search: String? = null,

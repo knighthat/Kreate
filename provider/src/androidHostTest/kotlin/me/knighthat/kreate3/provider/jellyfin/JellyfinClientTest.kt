@@ -24,6 +24,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
@@ -131,6 +132,24 @@ class JellyfinClientTest {
         val url = requests.single().url
         assertEquals("al", url.parameters["ParentId"])
         assertEquals("ParentIndexNumber,IndexNumber,SortName", url.parameters["SortBy"])
+    }
+
+    @Test
+    fun aSongIsAddedToAPlaylistWithNothingBack() = runBlocking {
+        assertTrue(client(answer = { "" }).addToPlaylist("pl", "s1"))
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/jellyfin/Playlists/pl/Items", request.url.encodedPath)
+        assertEquals("s1", request.url.parameters["ids"])
+    }
+
+    @Test
+    fun aPlaylistIsMadeWithItsSongs() = runBlocking {
+        val id = client(answer = { """{"Id":"new"}""" }).createPlaylist("Mix", listOf("s1"))
+
+        assertEquals("new", id)
+        assertEquals("/jellyfin/Playlists", requests.single().url.encodedPath)
     }
 
     @Test

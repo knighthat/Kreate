@@ -42,6 +42,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -55,6 +56,7 @@ enum class JellyfinType(internal val apiName: String) {
     SONG("Audio"),
     ALBUM("MusicAlbum"),
     ARTIST("MusicArtist"),
+    PLAYLIST("Playlist"),
 }
 
 /**
@@ -161,6 +163,60 @@ class JellyfinClient(
         }
 
         return pageOf(answerOf(url, listOf("Items"), session.token, parameters))
+    }
+
+    /**
+     * The songs of the playlist [playlistId], in its order.
+     *
+     * @return `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun playlistSongs(playlistId: String): JellyfinPage? {
+        val url = serverUrl ?: return null
+        val session = settings.session() ?: return null
+        val parameters = listOf("userId" to session.userId, "Fields" to SONG_FIELDS)
+
+        return pageOf(
+            answerOf(url, listOf("Playlists", playlistId, "Items"), session.token, parameters)
+        )
+    }
+
+    /**
+     * Adds the song [songId] to the end of the playlist [playlistId].
+     *
+     * @return `false` while the server is off or signed out, nothing is sent then
+     * @throws JellyfinException
+     */
+    suspend fun addToPlaylist(playlistId: String, songId: String): Boolean {
+        val url = serverUrl ?: return false
+        val session = settings.session() ?: return false
+        val parameters = listOf("ids" to songId, "userId" to session.userId)
+        answerOf(
+            url, listOf("Playlists", playlistId, "Items"), session.token, parameters,
+            method = HttpMethod.Post, allowEmpty = true,
+        )
+        return true
+    }
+
+    /**
+     * Makes a playlist of music.
+     *
+     * @return the id of the new playlist, `null` while the server is off or signed out
+     * @throws JellyfinException
+     */
+    suspend fun createPlaylist(name: String, songIds: List<String>): String? {
+        val url = serverUrl ?: return null
+        val session = settings.session() ?: return null
+        val body = buildJsonObject {
+            put("Name", name)
+            put("UserId", session.userId)
+            put("MediaType", "Audio")
+            put("Ids", buildJsonArray { songIds.forEach { add(JsonPrimitive(it)) } })
+        }.toString()
+        val answer = answerOf(url, listOf("Playlists"), session.token, body = body)
+
+        return (answer["Id"] as? JsonPrimitive)?.contentOrNull
+            ?: throw JellyfinException.NotJellyfin()
     }
 
     /**
@@ -332,6 +388,7 @@ class JellyfinClient(
         query: List<Pair<String, String>> = emptyList(),
         body: String? = null,
         method: HttpMethod? = null,
+        allowEmpty: Boolean = false,
     ): JsonObject = withContext(Dispatchers.Default) {
         val self = device()
         val (status, text) = try {
@@ -358,6 +415,8 @@ class JellyfinClient(
 
         if (status.value == 401) throw JellyfinException.Unauthorized()
         if (!status.isSuccess()) throw JellyfinException.Refused(status.value)
+        // Some changes answer with nothing, "No Content"
+        if (allowEmpty && text.isBlank()) return@withContext JsonObject(emptyMap())
 
         try {
             json.parseToJsonElement(text) as? JsonObject ?: throw JellyfinException.NotJellyfin()

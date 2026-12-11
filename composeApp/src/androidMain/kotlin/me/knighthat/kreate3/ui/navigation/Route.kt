@@ -456,6 +456,25 @@ data class JellyfinAlbum(
 }
 
 /**
+ * A playlist of the Jellyfin server, fetched when it opens and never stored.
+ */
+@Serializable
+data class JellyfinPlaylist(
+    val id: String,
+    val name: String? = null,
+    val picture: String? = null,
+) : Route {
+
+    override val arguments: Bundle get() = openedArguments(ID, id, name, picture)
+
+    override val screen: Any get() = copy(name = null, picture = null)
+
+    companion object {
+        const val ID = "jellyfinPlaylistId"
+    }
+}
+
+/**
  * An artist of the Jellyfin server, fetched when they open and never stored.
  */
 @Serializable
@@ -666,6 +685,7 @@ fun playlistRoute(item: MediaItem): Route {
     val picture = item.mediaMetadata.artworkUri?.toString()
     return when (item.origin) {
         Origin.OPEN_SUBSONIC -> OpenSubsonicPlaylist(item.remoteId ?: item.mediaId, name, picture)
+        Origin.JELLYFIN -> JellyfinPlaylist(item.remoteId ?: item.mediaId, name, picture)
         Origin.YOUTUBE -> YouTubePlaylist(item.remoteId ?: item.mediaId, name, picture)
         else -> LocalPlaylist(item.mediaId.toLong())
     }

@@ -39,6 +39,7 @@ import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.undoMessage
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.SongStore
@@ -106,6 +107,7 @@ internal fun rememberAddToPlaylist(item: MediaItem): AddToPlaylist {
     val songs = koinInject<SongStore>()
     val youTube = koinInject<YouTubeProvider>()
     val openSubsonic = koinInject<OpenSubsonicProvider>()
+    val jellyfin = koinInject<JellyfinProvider>()
     val scope = koinInject<CoroutineScope>()
     val notifier = LocalNotifier.current
     val resources = LocalResources.current
@@ -116,7 +118,7 @@ internal fun rememberAddToPlaylist(item: MediaItem): AddToPlaylist {
 
     val origin = item.origin
     val remote by produceState<RemotePlaylists>(
-        if (origin == Origin.YOUTUBE || origin == Origin.OPEN_SUBSONIC)
+        if (origin == Origin.YOUTUBE || origin == Origin.OPEN_SUBSONIC || origin == Origin.JELLYFIN)
             RemotePlaylists.Loading
         else
             RemotePlaylists.None,
@@ -125,6 +127,7 @@ internal fun rememberAddToPlaylist(item: MediaItem): AddToPlaylist {
         value = when (origin) {
             Origin.YOUTUBE -> fetchRemote { youTube.addablePlaylists(item.mediaId) }
             Origin.OPEN_SUBSONIC -> fetchRemote { openSubsonic.addablePlaylists() }
+            Origin.JELLYFIN -> fetchRemote { jellyfin.libraryPlaylists() }
             else -> RemotePlaylists.None
         }
     }
@@ -184,6 +187,8 @@ internal fun rememberAddToPlaylist(item: MediaItem): AddToPlaylist {
                             id,
                             item.mediaId
                         )
+
+                        origin == Origin.JELLYFIN -> jellyfin.addToPlaylist(id, item.mediaId)
 
                         else -> null
                     }

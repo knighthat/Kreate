@@ -140,6 +140,7 @@ import me.knighthat.kreate3.ui.navigation.OpenSourceLicenses
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicAlbum
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicArtist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicArtistSongs
+import me.knighthat.kreate3.ui.navigation.JellyfinPlaylist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicSettings
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicSignIn
@@ -197,6 +198,7 @@ import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicAlbumDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicArtistDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicArtistSongsScreen
+import me.knighthat.kreate3.ui.screen.detail.JellyfinPlaylistDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicPlaylistDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.YouTubeAlbumDetailScreen
 import me.knighthat.kreate3.ui.screen.detail.YouTubeArtistDetailScreen
@@ -1061,6 +1063,14 @@ fun KreateApp(
                                                         )
                                                     )
                                                 },
+                                                modifier = edgeModifier,
+                                                contentPadding = contentPadding,
+                                                viewModel = routeViewModel(it),
+                                            )
+                                        }
+                                        entry<JellyfinPlaylist>(metadata = pictureFirst()) {
+                                            JellyfinPlaylistDetailScreen(
+                                                onBack = topLevel::pop,
                                                 modifier = edgeModifier,
                                                 contentPadding = contentPadding,
                                                 viewModel = routeViewModel(it),

@@ -55,6 +55,7 @@ import me.knighthat.kreate3.playlist.PlaylistToImport
 import me.knighthat.kreate3.playlist.importFailedMessage
 import me.knighthat.kreate3.playlist.importMessage
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.CollectionSongs
@@ -72,6 +73,7 @@ class HomePlaylistsViewModel(
     private val playlistRepository: PlaylistRepository,
     private val library: CollectionSongs,
     openSubsonic: OpenSubsonicProvider,
+    jellyfin: JellyfinProvider,
     youTube: YouTubeProvider,
     private val context: Context,
     private val importer: PlaylistImporter,
@@ -80,7 +82,7 @@ class HomePlaylistsViewModel(
     createdPlaylists: CreatedPlaylists,
 ) : ViewModel() {
 
-    private val remote = LiveItems(viewModelScope) { livePlaylists(openSubsonic, youTube) }
+    private val remote = LiveItems(viewModelScope) { livePlaylists(openSubsonic, youTube, jellyfin) }
 
     val filter = OriginFilter(
         viewModelScope,

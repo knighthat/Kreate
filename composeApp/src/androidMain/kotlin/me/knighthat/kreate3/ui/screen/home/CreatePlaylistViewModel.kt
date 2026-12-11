@@ -30,6 +30,7 @@ import me.knighthat.kreate3.database.model.UserPlaylist
 import me.knighthat.kreate3.database.repository.PlaylistRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.playlist.CreatedPlaylists
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.PlaylistPrivacy
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -53,6 +54,9 @@ sealed interface NewPlaylist {
         val description: String,
         val public: Boolean,
     ) : NewPlaylist
+
+    /** Made on the Jellyfin server, which keeps only a name. */
+    data class Jellyfin(override val name: String) : NewPlaylist
 
     /** Made on YouTube Music. */
     data class YouTube(
@@ -78,6 +82,7 @@ class CreatePlaylistViewModel(
     private val playlists: PlaylistRepository,
     private val songs: SongStore,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
     private val youTube: YouTubeProvider,
     private val created: CreatedPlaylists,
 ) : ViewModel() {
@@ -90,6 +95,7 @@ class CreatePlaylistViewModel(
         emit(buildSet {
             add(Origin.LOCAL)
             if (openSubsonic.serverUrl != null) add(Origin.OPEN_SUBSONIC)
+            if (jellyfin.serverUrl != null) add(Origin.JELLYFIN)
             if (youTube.isSignedIn()) add(Origin.YOUTUBE)
         })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, setOf(Origin.LOCAL))
@@ -129,6 +135,14 @@ class CreatePlaylistViewModel(
                         made.optionsSaved -> CreateOutcome.CREATED
                         else -> CreateOutcome.OPTIONS_NOT_SAVED
                     }
+                }
+
+                is NewPlaylist.Jellyfin -> {
+                    val ids = listOfNotNull(songId?.takeIf { songOrigin == Origin.JELLYFIN })
+                    if (jellyfin.createPlaylist(name, ids) == null)
+                        CreateOutcome.FAILED
+                    else
+                        CreateOutcome.CREATED
                 }
 
                 is NewPlaylist.YouTube -> {
