@@ -64,6 +64,7 @@ jobs:
       - id: pick
         env:
           INPUT_TAG: ${{ github.event.inputs.tag }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             TAG="$GITHUB_REF_NAME"
@@ -81,6 +82,12 @@ jobs:
           fi
           if [ -z "$TAG" ] || ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
             echo "::error::No tag to build (got '$TAG')"
+            exit 1
+          fi
+          # A tag is released once: a rerun would overwrite the APKs and notes of the release. To release
+          # it again, delete the release on GitHub first (the tag stays)
+          if [ -z "$ACT" ] && GH_TOKEN="$GITHUB_TOKEN" gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::$TAG already has a release. Delete the release on GitHub (keep the tag), then run this again"
             exit 1
           fi
           echo "Building $TAG ($(git rev-parse --short "$TAG^{commit}"))"
@@ -275,6 +282,8 @@ jobs:
           jq -r '[["Added", .adds], ["Removed", .removes], ["Changed", .changes], ["Fixed", .fixes]]
             | map(select(.[1] | length > 0) | "### \(.[0])\n" + (.[1] | map("- " + .) | join("\n")))
             | join("\n\n")' "$FILE" > notes.md
+          # Small footnote with url points to docs explanation the existence of multiple APKs
+          printf '\n---\n\nNot sure which APK to download? See [why there are multiple APKs](https://kreate.knighthat.me/docs/faq/multiple-apks).\n' >> notes.md
 
       # nektos/act sets ACT=true: a local run builds and prepares everything but publishes nothing
       - name: Publish (skipped under act)
@@ -287,10 +296,8 @@ jobs:
       - name: Publish
         if: ${{ !env.ACT }}
         run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            # A rerun replaces the APKs and the notes of the existing release
-            gh release edit "$TAG" --title "$TAG" --notes-file notes.md
-            gh release upload "$TAG" dist/*.apk --clobber
-          else
-            gh release create "$TAG" dist/*.apk --verify-tag --title "$TAG" --notes-file notes.md
-          fi
+          # The notes of the app (and the APK FAQ footnote) come first, GitHub's generated notes
+          # (what's changed and the Full Changelog link, from the previous release: GitHub finds it,
+          # betas aren't on GitHub) follow, as the "Generate release notes" button of the release page.
+          # The tag job refused a tag that already has a release, and gh release create refuses it too
+          gh release create "$TAG" dist/*.apk --verify-tag --title "$TAG" --notes-file notes.md --generate-notes
