@@ -42,6 +42,7 @@ import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.model.ArtistListSort
 import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.artistsSynced
@@ -60,10 +61,12 @@ class HomeArtistsViewModel(
     private val artistRepository: UserArtistRepository,
     openSubsonic: OpenSubsonicProvider,
     youTube: YouTubeProvider,
+    jellyfin: JellyfinProvider,
 ) : ViewModel() {
 
-    private val remote =
-        LiveItems(viewModelScope, ::artistsSynced) { liveArtists(openSubsonic, youTube) }
+    private val remote = LiveItems(viewModelScope, ::artistsSynced) {
+        liveArtists(openSubsonic, youTube, jellyfin)
+    }
 
     val filter = OriginFilter(
         viewModelScope,

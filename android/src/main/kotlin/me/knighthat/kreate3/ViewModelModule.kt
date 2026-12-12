@@ -32,6 +32,9 @@ import me.knighthat.kreate3.ui.screen.detail.EditArtistViewModel
 import me.knighthat.kreate3.ui.screen.detail.EditOnlinePlaylistViewModel
 import me.knighthat.kreate3.ui.screen.detail.EditPlaylistViewModel
 import me.knighthat.kreate3.ui.screen.detail.EditSongViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinPlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
@@ -58,6 +61,7 @@ import me.knighthat.kreate3.ui.screen.settings.SettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.about.OpenSourceLicensesViewModel
 import me.knighthat.kreate3.ui.screen.settings.backup.BackupViewModel
 import me.knighthat.kreate3.ui.screen.settings.data.DataSettingsViewModel
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.JellyfinSettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.network.listenbrainz.ListenBrainzSettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSettingsViewModel
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeAccountViewModel
@@ -109,6 +113,10 @@ val viewModelModule = module {
     viewModelOf(::YouTubePlaylistDetailViewModel)
 
     viewModelOf(::OpenSubsonicSettingsViewModel)
+    viewModelOf(::JellyfinSettingsViewModel)
+    viewModelOf(::JellyfinAlbumDetailViewModel)
+    viewModelOf(::JellyfinArtistDetailViewModel)
+    viewModelOf(::JellyfinPlaylistDetailViewModel)
     viewModelOf(::ListenBrainzSettingsViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::LegacyDownloadsViewModel)

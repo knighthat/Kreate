@@ -47,6 +47,7 @@ import me.knighthat.kreate3.notification.MessageDuration
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.songTitle
+import me.knighthat.kreate3.provider.jellyfin.JellyfinLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.youtube.YouTubeException
@@ -54,6 +55,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.ui.component.LocalNotifier
 import me.knighthat.kreate3.ui.component.UiText
+import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.screen.detail.itemName
@@ -102,6 +104,7 @@ internal fun rememberSongReaction(item: MediaItem): SongReaction {
     val library = koinInject<UserSongRepository>()
     val songs = koinInject<SongStore>()
     val openSubsonic = koinInject<OpenSubsonicLibrary>()
+    val jellyfin = koinInject<JellyfinLibrary>()
     val youTube = koinInject<YouTubeLibrary>()
     val playback = koinInject<PlaybackController>()
     val scope = koinInject<CoroutineScope>()
@@ -134,6 +137,7 @@ internal fun rememberSongReaction(item: MediaItem): SongReaction {
         if (song == null) songs.store(songId, origin)
         when (origin) {
             Origin.OPEN_SUBSONIC -> openSubsonic.react(songId, change)
+            Origin.JELLYFIN -> jellyfin.react(songId, change)
             Origin.YOUTUBE -> youTube.react(songId, change)
             else -> library.update(songId) { it.copy(likedAt = change(it.likedAt)) }
         }
@@ -142,7 +146,8 @@ internal fun rememberSongReaction(item: MediaItem): SongReaction {
         throw e
     } catch (e: ServerException) {
         // The reaction is already taken back
-        notifier.post(Message(e.serverFailure(itemName()).get(), MessageDuration.LONG))
+        val server = sourceName(origin ?: Origin.OPEN_SUBSONIC)
+        notifier.post(Message(e.serverFailure(itemName(), server).get(), MessageDuration.LONG))
         false
     } catch (e: YouTubeException) {
         notifier.post(Message(e.youTubeFailure(itemName()).get(), MessageDuration.LONG))

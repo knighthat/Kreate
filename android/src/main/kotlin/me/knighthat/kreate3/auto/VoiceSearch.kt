@@ -165,6 +165,9 @@ internal class VoiceSearch(
                         searchYouTube(term, YouTubeSearchFilter.FEATURED_PLAYLISTS)
             }
 
+            // Left out of voiceSearchOrigins
+            Origin.JELLYFIN -> emptyList()
+
             // Nothing while the server is off or not set up, see OPEN_SUBSONIC_ENABLED
             Origin.OPEN_SUBSONIC -> if (tab == Tab.PLAYLISTS) {
                 openSubsonic.libraryPlaylists().orEmpty()
@@ -322,5 +325,8 @@ internal fun voiceSearchOrigins(
 ): List<Pair<Origin, Boolean>> {
     val listed = order.mapNotNull { name -> Origin.entries.firstOrNull { it.name == name } }
         .distinct()
-    return (listed + Origin.entries.filterNot { it in listed }).map { it to (it.name !in skipped) }
+    // Jellyfin isn't searched by voice yet
+    return (listed + Origin.entries.filterNot { it in listed })
+        .filter { it != Origin.JELLYFIN }
+        .map { it to (it.name !in skipped) }
 }

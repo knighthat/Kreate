@@ -248,13 +248,13 @@ private fun CheckState.signInSummary(
 }
 
 /** The first pairs of a fingerprint, enough to tell two apart at a glance. */
-private fun String.shortFingerprint(): String = split(':').take(6).joinToString(":") + "…"
+internal fun String.shortFingerprint(): String = split(':').take(6).joinToString(":") + "…"
 
 /**
  * Asks whether to trust the certificate the server presents now in place of the trusted one.
  */
 @Composable
-private fun CertificateChangedDialog(
+internal fun CertificateChangedDialog(
     change: ServerCheck.CertificateChanged,
     onTrust: () -> Unit,
     onDismiss: () -> Unit,
@@ -347,7 +347,7 @@ private fun Fingerprint(label: String, fingerprint: String) =
  * @param server what the server is called, see [openSubsonicName]
  */
 @Composable
-private fun ForgetCertificateDialog(server: String, onForget: () -> Unit, onDismiss: () -> Unit) =
+internal fun ForgetCertificateDialog(server: String, onForget: () -> Unit, onDismiss: () -> Unit) =
     KreateDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.dialog_title_forget_certificate)) },
@@ -361,7 +361,7 @@ private fun ForgetCertificateDialog(server: String, onForget: () -> Unit, onDism
  * does what [onRetry] says while [clickable].
  */
 @Composable
-private fun CheckRow(
+internal fun CheckRow(
     title: String,
     state: CheckState,
     summary: String?,

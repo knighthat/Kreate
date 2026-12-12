@@ -277,4 +277,5 @@ flavor's own `android/src/<flavor>/res/raw/changelog.json`, written by `bump.sh`
 `raw/aboutlibraries` through resource shrinking; overrides for POMs lacking details in
 `android/aboutlibraries/licenses/`), (Inter is in `:composeApp`'s `composeResources/font/`); source
 SVGs for launcher/splash in
-repo-root `assets/`.
+repo-root `assets/`. `android/src/debug/res/xml/network_security_config.xml`: debug builds' copy of
+`:composeApp`'s, also allowing plain HTTP to `10.0.2.2` (local test servers).

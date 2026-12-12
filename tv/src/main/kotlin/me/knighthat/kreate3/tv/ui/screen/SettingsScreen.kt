@@ -111,6 +111,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_search
 import me.knighthat.kreate3.composeapp.resources.setting_title_radio_from_songs
 import me.knighthat.kreate3.composeapp.resources.setting_title_report_plays
 import me.knighthat.kreate3.composeapp.resources.setting_title_when_a_song_fails
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
 import me.knighthat.kreate3.composeapp.resources.status_signed_in
@@ -137,6 +138,7 @@ import me.knighthat.kreate3.tv.ui.component.UNSELECTED_ALPHA
 import me.knighthat.kreate3.tv.ui.component.YouTubeAccountModal
 import me.knighthat.kreate3.tv.ui.component.verticalFadingEdges
 import me.knighthat.kreate3.tv.ui.component.verticalPageSlide
+import me.knighthat.kreate3.tv.ui.navigation.JellyfinSignIn
 import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
 import me.knighthat.kreate3.tv.ui.navigation.Route
 import me.knighthat.kreate3.tv.ui.navigation.YouTubeSignIn
@@ -180,6 +182,7 @@ private val SettingsPage.title: String
 private enum class SignInRow(val route: Route) {
     YOUTUBE(YouTubeSignIn),
     OPEN_SUBSONIC(OpenSubsonicSignIn),
+    JELLYFIN(JellyfinSignIn),
 }
 
 /**
@@ -406,6 +409,9 @@ private fun AccountsPage(
     val password by Secrets.OPEN_SUBSONIC_PASSWORD.collectAsStateWithLifecycle()
     val apiKey by Secrets.OPEN_SUBSONIC_API_KEY.collectAsStateWithLifecycle()
     val reportPlays by Preferences.OPEN_SUBSONIC_REPORT_PLAYS.collectAsStateWithLifecycle()
+    val jellyfinEnabled by Preferences.JELLYFIN_ENABLED.collectAsStateWithLifecycle()
+    val jellyfinToken by Secrets.JELLYFIN_TOKEN.collectAsStateWithLifecycle()
+    val jellyfinReports by Preferences.JELLYFIN_REPORT_PLAYS.collectAsStateWithLifecycle()
     val account by viewModel.account.collectFlowAsState()
     val channels by viewModel.channels.collectFlowAsState()
     val pageId by viewModel.pageId.collectFlowAsState()
@@ -457,6 +463,24 @@ private fun AccountsPage(
         ),
         checked = reportPlays,
         onCheckedChange = Preferences.OPEN_SUBSONIC_REPORT_PLAYS::update
+    )
+    SettingsEntry(
+        title = stringResource(Res.string.source_jellyfin),
+        summary = signInStatus(jellyfinEnabled && jellyfinToken.isNotEmpty()),
+        onClick = { onOpen(SignInRow.JELLYFIN) },
+        modifier = rowModifier(SignInRow.JELLYFIN)
+    )
+    if (jellyfinEnabled) SettingsSwitch(
+        title = stringResource(Res.string.setting_title_report_plays),
+        summary = stringResource(
+            if (jellyfinReports)
+                Res.string.setting_description_report_plays_on
+            else
+                Res.string.setting_description_report_plays_off,
+            stringResource(Res.string.source_jellyfin)
+        ),
+        checked = jellyfinReports,
+        onCheckedChange = Preferences.JELLYFIN_REPORT_PLAYS::update
     )
 }
 

@@ -33,6 +33,7 @@ import me.knighthat.kreate3.export.TagLibTagger
 import me.knighthat.kreate3.notification.DownloadNotifications
 import me.knighthat.kreate3.playback.SongCaches
 import me.knighthat.kreate3.playback.downloadDataSourceFactory
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import org.koin.android.ext.koin.androidContext
@@ -46,6 +47,7 @@ val downloadModule = module {
         val caches = get<SongCaches>()
         val openSubsonic = get<OpenSubsonicProvider>()
         val youTube = get<YouTubeProvider>()
+        val jellyfin = get<JellyfinProvider>()
         DownloadManager(
             androidContext(),
             caches.database,
@@ -56,6 +58,7 @@ val downloadModule = module {
                 // Asked for each request like the player's, on the downloader's thread
                 openSubsonic = { runBlocking { openSubsonic.streamClient() }.newCall(it) },
                 youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
+                jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
                 resolver = get(),
                 caches = caches,
             ),

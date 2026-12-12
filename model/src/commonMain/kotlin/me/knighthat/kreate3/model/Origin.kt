@@ -30,4 +30,7 @@ enum class Origin {
 
     /** Streamed from an OpenSubsonic server, like Navidrome. */
     OPEN_SUBSONIC,
+
+    /** Streamed from a Jellyfin server. */
+    JELLYFIN,
 }

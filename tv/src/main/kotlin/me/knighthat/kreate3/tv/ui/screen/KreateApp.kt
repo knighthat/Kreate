@@ -61,6 +61,7 @@ import me.knighthat.kreate3.tv.ui.component.horizontalPageSlide
 import me.knighthat.kreate3.tv.ui.navigation.Account
 import me.knighthat.kreate3.tv.ui.navigation.Detail
 import me.knighthat.kreate3.tv.ui.navigation.Home
+import me.knighthat.kreate3.tv.ui.navigation.JellyfinSignIn
 import me.knighthat.kreate3.tv.ui.navigation.OpenSubsonicSignIn
 import me.knighthat.kreate3.tv.ui.navigation.Player
 import me.knighthat.kreate3.tv.ui.navigation.Route
@@ -209,6 +210,12 @@ fun KreateApp() {
                                 PlayerScreen(
                                     safePadding = safePadding,
                                     onEmpty = { backStack.remove(Player) }
+                                )
+                            }
+                            entry<JellyfinSignIn> {
+                                JellyfinSignInScreen(
+                                    onDone = { backStack.remove(JellyfinSignIn) },
+                                    modifier = Modifier.padding(safePadding)
                                 )
                             }
                             entry<OpenSubsonicSignIn> {

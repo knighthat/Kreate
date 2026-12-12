@@ -97,6 +97,23 @@ class SongFormatRecorderTest {
     }
 
     @Test
+    fun aJellyfinSongGainBecomesALoudnessOnce() = runTest {
+        val asked = mutableListOf<String>()
+        val jellyfin = SongFormatRecorder(songs, { id ->
+            asked += id
+            SongFormat(id, "jellyfin", "audio/flac", gain = -4f)
+        }) { null }
+        val queued = QueuedSong(Origin.JELLYFIN, "j1")
+
+        jellyfin.record(queued, null)
+        jellyfin.record(queued, null)
+
+        // -18 LUFS against the -14 reference is 4 dB under it, and -4 dB of gain brings 4 dB more
+        assertEquals(0f, jellyfin.pendingFormatsOf("j1").single().gain)
+        assertEquals(listOf("j1"), asked)
+    }
+
+    @Test
     fun otherSongsDontChangeWhatIsFollowed() = runTest {
         val seen = mutableListOf<List<SongFormat>>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

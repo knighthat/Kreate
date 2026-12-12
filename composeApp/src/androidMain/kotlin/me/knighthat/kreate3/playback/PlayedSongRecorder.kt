@@ -28,6 +28,7 @@ import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.songDetails
@@ -67,6 +68,7 @@ class PlayedSongRecorder(
         formats: SongFormatRecorder,
         youTube: YouTubeProvider,
         openSubsonic: OpenSubsonicProvider,
+        jellyfin: JellyfinProvider,
         scope: CoroutineScope,
         playerScope: CoroutineScope,
         onStored: () -> Unit,
@@ -75,7 +77,7 @@ class PlayedSongRecorder(
         library,
         catalog,
         formats,
-        { origin, songId -> songDetails(origin, songId, youTube, openSubsonic) },
+        { origin, songId -> songDetails(origin, songId, youTube, openSubsonic, jellyfin) },
         scope,
         playerScope,
         onStored,

@@ -87,7 +87,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 
 /** The places a playlist can be made, in the order the pills show them. */
-private val PLACES = listOf(Origin.YOUTUBE, Origin.LOCAL, Origin.OPEN_SUBSONIC)
+private val PLACES = listOf(Origin.YOUTUBE, Origin.LOCAL, Origin.OPEN_SUBSONIC, Origin.JELLYFIN)
 
 /**
  * Makes a playlist: a bar item per place it can be made, a page each with the name and what that
@@ -205,6 +205,7 @@ private fun CreatePlaylistContent(
             when (shown) {
                 Origin.YOUTUBE -> NewPlaylist.YouTube(name, description, privacy)
                 Origin.OPEN_SUBSONIC -> NewPlaylist.OpenSubsonic(name, description, public)
+                Origin.JELLYFIN -> NewPlaylist.Jellyfin(name)
                 Origin.LOCAL -> NewPlaylist.Local(name, pinned)
             }
         )
@@ -282,7 +283,7 @@ private fun CreatePlaylistContent(
                         .padding(horizontal = 16.dp)
                 )
 
-                if (page != Origin.LOCAL)
+                if (page != Origin.LOCAL && page != Origin.JELLYFIN)
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
@@ -309,6 +310,8 @@ private fun CreatePlaylistContent(
                         enabled = !creating,
                         onChange = { public = it },
                     )
+
+                    Origin.JELLYFIN -> Unit
 
                     Origin.LOCAL -> SwitchRow(
                         title = stringResource(Res.string.setting_title_pin_playlist),

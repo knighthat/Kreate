@@ -20,6 +20,7 @@ package me.knighthat.kreate3.source
 
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 
@@ -34,8 +35,10 @@ suspend fun songDetails(
     songId: String,
     youTube: YouTubeProvider,
     openSubsonic: OpenSubsonicProvider,
+    jellyfin: JellyfinProvider,
 ): RemoteSong? = when (origin) {
     Origin.YOUTUBE -> youTube.songDetails(songId)
     Origin.OPEN_SUBSONIC -> openSubsonic.songDetails(songId)
+    Origin.JELLYFIN -> jellyfin.songDetails(songId)
     Origin.LOCAL -> null
 }

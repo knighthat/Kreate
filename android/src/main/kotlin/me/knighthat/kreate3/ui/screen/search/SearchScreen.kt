@@ -96,6 +96,7 @@ import me.knighthat.kreate3.composeapp.resources.screen_title_search
 import me.knighthat.kreate3.composeapp.resources.section_header_recent_searches
 import me.knighthat.kreate3.composeapp.resources.section_header_searches
 import me.knighthat.kreate3.composeapp.resources.section_header_suggested_searches
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.database.model.Requirement
 import me.knighthat.kreate3.database.model.SearchHistory
@@ -340,8 +341,12 @@ fun SearchScreen(
     val playlists = viewModel.playlists.collectAsLazyPagingItems()
     // The saved origin, unless it is the server and the server is off now. It stays saved, so
     // the search goes back to the server once it is on again.
+    val jellyfinEnabled by Preferences.JELLYFIN_ENABLED.collectAsStateWithLifecycle()
+    val offered = Origin.entries.filter {
+        (it != Origin.OPEN_SUBSONIC || serverEnabled) && (it != Origin.JELLYFIN || jellyfinEnabled)
+    }
     val origin = Origin.entries.firstOrNull { it.name == savedOrigin }
-        ?.takeIf { it != Origin.OPEN_SUBSONIC || serverEnabled }
+        ?.takeIf { it in offered }
         ?: Origin.LOCAL
     LaunchedEffect(origin) { viewModel.setOrigin(origin) }
     // A suggested song plays alone, or starts a radio
@@ -382,7 +387,7 @@ fun SearchScreen(
         query = query,
         origin = origin,
         // The server is only offered while it is in use
-        origins = Origin.entries.filter { it != Origin.OPEN_SUBSONIC || serverEnabled },
+        origins = offered,
         server = openSubsonicName(),
         recent = recent,
         live = live,
@@ -471,6 +476,11 @@ private fun SearchContent(
                     Origin.YOUTUBE -> stringResource(
                         R.string.screen_search_hint_source,
                         stringResource(Res.string.source_ytm)
+                    )
+
+                    Origin.JELLYFIN -> stringResource(
+                        R.string.screen_search_hint_source,
+                        stringResource(Res.string.source_jellyfin)
                     )
 
                     Origin.OPEN_SUBSONIC ->

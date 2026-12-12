@@ -45,7 +45,7 @@ config sheets: `sheets.md`; sorting, filtering and search:
 - Export and import icons (maintainer, 2026-12-02): an export that extracts data to a file is
   `R.drawable.download`; taking a user's file into the app's data is `R.drawable.upload`.
 - Origin badges and the source chips both use `Origin.icon`; keep them in step. The YouTube
-  Music and OpenSubsonic logos are the maintainer's choice and the trademark risk was discussed:
+  Music, OpenSubsonic and Jellyfin logos are the maintainer's choice and the trademark risk was discussed:
   don't raise it again or swap in a generic icon unless asked.
 - The mini player is an overlay: on a screen that shows it, the content runs down to the bottom of
   the mini player (under it, and under the bar below it) and ends with room for it as bottom

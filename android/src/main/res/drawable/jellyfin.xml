@@ -1,0 +1,34 @@
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!--
+  ~ The Jellyfin logo, a monochrome copy (fill only, no gradient) of the maintainer's SVG. The
+  ~ viewport is the 72 x 72 box of the original.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:fillColor="#000"
+        android:pathData="m 24.2116,49.1581 c -1.5517,-3.1157 8.6262,-21.5702 11.7883,-21.5702 3.1667,0.0016 13.3229,18.4885 11.7883,21.5702 -1.5346,3.0817 -22.025,3.1157 -23.5766,0 z" />
+    <path
+        android:fillColor="#000"
+        android:fillType="evenOdd"
+        android:pathData="M 0.481861,64.9951 C -4.19479,55.6047 26.4765,0 36,0 c 9.5328,0 40.153,55.713 35.5274,64.9951 -4.6256,9.2822 -66.36888,9.3905 -71.045539,0 z M 12.7358,56.847 c 3.0647,6.1525 43.5178,6.0844 46.5485,0 3.0306,-6.086 -17.0328,-42.5865 -23.275,-42.5865 -6.2423,0 -26.33812,36.4339 -23.2735,42.5865 z" />
+</vector>

@@ -378,6 +378,7 @@ internal fun SourcesPie(origins: List<OriginTime>) {
     fun colorOf(origin: Origin) = when (origin) {
         Origin.YOUTUBE -> colors.orange
         Origin.OPEN_SUBSONIC -> colors.blue
+        Origin.JELLYFIN -> colors.pink
         Origin.LOCAL -> colors.aqua
     }
 

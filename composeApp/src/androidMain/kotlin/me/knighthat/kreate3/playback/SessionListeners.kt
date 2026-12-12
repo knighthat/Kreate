@@ -128,6 +128,7 @@ class SessionListeners(
             formats = get(),
             youTube = get(),
             openSubsonic = get(),
+            jellyfin = get(),
             scope = writeScope,
             playerScope = scope,
             onStored = { persistentQueue.refresh() },

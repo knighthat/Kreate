@@ -10,7 +10,7 @@ paths:
   - "composeApp/src/*/kotlin/**/ui/screen/detail/**"
 ---
 
-# External sources (YouTube, OpenSubsonic)
+# External sources (YouTube, OpenSubsonic, Jellyfin)
 
 Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
 
@@ -22,6 +22,19 @@ Per source: `youtube.md`, `opensubsonic.md`; sync: `sync.md`.
   One exception (maintainer, 2026-11-24): the TV sign-in screen, which has no on/off switch (Sign in
   turns the server on), pings the typed `https://` address without credentials
   (`stagedOpenSubsonicProvider`) to find a self-signed certificate before anything is saved.
+- Jellyfin is gated the same way by `Preferences.JELLYFIN_ENABLED`. Only a token is kept, never the
+  password, and a new server address forgets it before anything is sent there. Stream addresses
+  carry the token (`ApiKey`): never store or log them, and read none (kept, paused or seeked) once
+  the source is off (`DataSourceResolver.requireOn`, OpenSubsonic too). Radio is the instant mix. Liked songs sync with the server's favorites
+  (`JellyfinLibrary`, `JELLYFIN_SYNC_SONGS`); albums and artists show live on the home tabs and
+  their favorites are bookmark and follow (`JELLYFIN_SYNC_ALBUMS`/`_ARTISTS`, `SyncMode`). The server's playlists show live (`JELLYFIN_SYNC_PLAYLISTS`), songs can be added to them and
+  they can be made in the app; they are not edited, renamed or deleted there. Plays are reported to the server
+  (`JELLYFIN_REPORT_PLAYS`, `JellyfinScrobbleService`: now playing and a counted play). Volume levelling uses the
+  server's normalization gain (`SongFormatRecorder`, kept as a loudness against -18 LUFS). ListenBrainz
+  (`LISTENBRAINZ_JELLYFIN`, off) and Discord (`DISCORD_JELLYFIN`, on) take Jellyfin songs like
+  OpenSubsonic ones; the setup wizard signs in with `stagedJellyfinProvider`, TV has the sign in,
+  library, search and album, artist and playlist pages. Not offered yet: transcoding, Android Auto,
+  voice search.
 - A Coil 3 `Fetcher` that returns `null` hands the data to the next fetcher (the Ktor network one),
   which would request the URL unsigned while the server is off. Fetchers guarding a gate **throw**
   (`IOException`), never return `null` (see `OpenSubsonicCoverFetcher`).

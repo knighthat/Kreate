@@ -50,6 +50,7 @@ import me.knighthat.kreate3.database.paging.SearchSort
 import me.knighthat.kreate3.database.paging.SortOrder
 import me.knighthat.kreate3.database.repository.HistoryRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.jellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import okhttp3.OkHttpClient
@@ -164,13 +165,15 @@ class SearchViewModelTest {
     // Never asked here: it reads the profile's settings, which tests don't have
     private val openSubsonic = OpenSubsonicProvider(OkHttpClient(), Json)
 
+    private val jellyfin = jellyfinProvider(OkHttpClient(), Json, "test", "1")
+
     private lateinit var viewModel: SearchViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
         viewModel = SearchViewModel(
-            catalog(), catalog(), catalog(), catalog(), history, youtube, openSubsonic
+            catalog(), catalog(), catalog(), catalog(), history, youtube, openSubsonic, jellyfin
         )
     }
 

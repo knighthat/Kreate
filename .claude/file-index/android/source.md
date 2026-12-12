@@ -42,6 +42,8 @@ source/ (app-side glue for sources)
   `.claude/docs/android/cover-cache.md`).
 - local/`LocalCover.kt` — album-art content URI (`albumArtUri`), Coil `LocalCoverFetcher`/`Keyer`,
   disk-cached in two sizes keyed by DATE_MODIFIED (see `.claude/docs/android/cover-cache.md`).
+- jellyfin/`JellyfinCoverFetcher.kt` (Coil fetcher for the server's pictures, throws while off),
+  jellyfin/`JellyfinSearch.kt` (`searchJellyfin` paging, suggestions).
 - opensubsonic/`OpenSubsonicCoverFetcher.kt` — Coil fetcher signing `getCoverArt` requests via the
   provider, disk-cached in two sizes; throws (never returns null) while the server is off.
 - opensubsonic/`OpenSubsonicSearch.kt` — `searchOpenSubsonic` paging (search3 by offset, one kind

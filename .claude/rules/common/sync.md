@@ -41,6 +41,9 @@ paths:
   device. The pull ("Liked Music") overrides neutral and liked; YouTube can't list dislikes, so they
   stay, but a local dislike of a song YouTube still lists as liked (made while signed out) becomes
   liked again: the sync wins, by the maintainer's choice (2026-10-22).
+- Jellyfin (`JellyfinLibrary.react`, while its liked-songs sync is on): becoming liked marks the song
+  as a favorite (`POST /Users/{id}/FavoriteItems/{song}`), stopping takes the mark away (`DELETE`).
+  Like OpenSubsonic, a dislike stays on the device and only takes a favorite's mark away.
 - Both share `ReactionSender`: save → send → on failure take the local state back to what it was
   (unless a newer reaction replaced it meanwhile) and show an error saying why, never retried. A
   pull that overlapped a reaction being saved or sent is dropped, not stored. Applies to every

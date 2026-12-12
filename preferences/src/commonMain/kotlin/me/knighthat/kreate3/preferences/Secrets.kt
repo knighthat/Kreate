@@ -99,6 +99,33 @@ object Secrets : KoinComponent {
     /** Password of [OPEN_SUBSONIC_PROXY_USERNAME]. */
     val OPEN_SUBSONIC_PROXY_PASSWORD by lazy { store.secret("open_subsonic_proxy_password") }
 
+    /** Username on the Jellyfin server, to show who is signed in. The password is not kept. */
+    val JELLYFIN_USERNAME by lazy { store.secret("jellyfin_username") }
+
+    /** Id of the signed in user on the Jellyfin server. */
+    val JELLYFIN_USER_ID by lazy { store.secret("jellyfin_user_id") }
+
+    /** Token of the sign in to the Jellyfin server, empty while nobody is signed in. */
+    val JELLYFIN_TOKEN by lazy { store.secret("jellyfin_token") }
+
+    /** The id this profile presents itself to the Jellyfin server with, made at its first use. */
+    val JELLYFIN_DEVICE_ID by lazy { store.secret("jellyfin_device_id") }
+
+    /** Like [YOUTUBE_PROXY_TYPE], for [Preferences.JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_TYPE by lazy { store.secret("jellyfin_proxy_type") }
+
+    /** Like [YOUTUBE_PROXY_HOST], for [Preferences.JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_HOST by lazy { store.secret("jellyfin_proxy_host") }
+
+    /** Like [YOUTUBE_PROXY_PORT], for [Preferences.JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_PORT by lazy { store.secret("jellyfin_proxy_port") }
+
+    /** Like [YOUTUBE_PROXY_USERNAME], for [Preferences.JELLYFIN_PROXY_ENABLED]. */
+    val JELLYFIN_PROXY_USERNAME by lazy { store.secret("jellyfin_proxy_username") }
+
+    /** Password of [JELLYFIN_PROXY_USERNAME]. */
+    val JELLYFIN_PROXY_PASSWORD by lazy { store.secret("jellyfin_proxy_password") }
+
     /** Like [YOUTUBE_PROXY_USERNAME], for [Preferences.NETWORK_PROXY_ENABLED]. */
     val NETWORK_PROXY_USERNAME by lazy { store.secret("network_proxy_username") }
 

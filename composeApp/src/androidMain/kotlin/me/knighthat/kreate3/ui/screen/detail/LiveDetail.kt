@@ -53,6 +53,7 @@ import me.knighthat.kreate3.composeapp.resources.error_unreachable
 import me.knighthat.kreate3.composeapp.resources.screen_title_network
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinException
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.ServerException
 import me.knighthat.kreate3.provider.youtube.YouTubeBrowse
@@ -173,6 +174,8 @@ abstract class LiveDetailViewModel<T : Any>(
             LiveState.Failed(e.reason())
         } catch (e: ServerException) {
             LiveState.Failed(e.reason())
+        } catch (e: JellyfinException) {
+            LiveState.Failed(e.reason())
         }
 }
 
@@ -211,6 +214,38 @@ suspend fun YouTubeException.reason(): String {
         getString(Res.string.error_unreachable, youTube)
     } else {
         getString(Res.string.error_source_refused, youTube, message.orEmpty())
+    }
+}
+
+/** What a screen of the Jellyfin server says when the provider gives nothing. */
+suspend fun jellyfinOff(): String = getString(
+    Res.string.error_server_off,
+    sourceName(Origin.JELLYFIN).get(),
+    getString(Res.string.screen_title_network),
+)
+
+/** What to tell the user when the Jellyfin server couldn't give an item. */
+suspend fun JellyfinException.reason(): String {
+    val server = sourceName(Origin.JELLYFIN).get()
+    return when (this) {
+        is JellyfinException.Unauthorized -> getString(
+            Res.string.error_server_not_configured,
+            server,
+            getString(Res.string.screen_title_network),
+        )
+
+        is JellyfinException.Refused -> getString(
+            Res.string.error_source_refused,
+            server,
+            getString(Res.string.error_server_code, status),
+        )
+
+        is JellyfinException.NotJellyfin -> getString(Res.string.error_server_unexpected, server)
+        is JellyfinException.Unreachable -> getString(
+            Res.string.error_server_unreachable,
+            server,
+            cause?.message.orEmpty(),
+        )
     }
 }
 

@@ -47,6 +47,9 @@ import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import me.knighthat.kreate3.ui.navigation.LocalPlaylist
+import me.knighthat.kreate3.ui.navigation.JellyfinAlbum
+import me.knighthat.kreate3.ui.navigation.JellyfinArtist
+import me.knighthat.kreate3.ui.navigation.JellyfinPlaylist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicAlbum
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicArtist
 import me.knighthat.kreate3.ui.navigation.OpenSubsonicPlaylist
@@ -64,6 +67,9 @@ import me.knighthat.kreate3.ui.screen.detail.LiveState
 import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.JellyfinPlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicPlaylistDetailViewModel
@@ -90,7 +96,8 @@ fun detailRoute(tab: LibraryTab, item: MediaItem): AppRoute? = when (tab) {
 val AppRoute.hasTvPage: Boolean
     get() = this is LocalAlbum || this is LocalArtist || this is LocalPlaylist ||
             this is OpenSubsonicAlbum || this is OpenSubsonicArtist ||
-            this is OpenSubsonicPlaylist || this is YouTubeAlbum || this is YouTubeArtist ||
+            this is OpenSubsonicPlaylist || this is JellyfinAlbum || this is JellyfinArtist ||
+            this is JellyfinPlaylist || this is YouTubeAlbum || this is YouTubeArtist ||
             this is YouTubePlaylist
 
 /**
@@ -131,6 +138,9 @@ fun DetailScreen(
             modifier
         )
 
+        is JellyfinAlbum -> JellyfinAlbumDetail(routeViewModel(route), safePadding, modifier)
+        is JellyfinArtist -> JellyfinArtistDetail(routeViewModel(route), open, safePadding, modifier)
+        is JellyfinPlaylist -> JellyfinPlaylistDetail(routeViewModel(route), safePadding, modifier)
         is YouTubeAlbum -> YouTubeAlbumDetail(routeViewModel(route), open, safePadding, modifier)
         is YouTubeArtist -> YouTubeArtistDetail(routeViewModel(route), open, safePadding, modifier)
         is YouTubePlaylist -> YouTubePlaylistDetail(routeViewModel(route), safePadding, modifier)
@@ -340,6 +350,91 @@ private fun OpenSubsonicArtistDetail(
 @Composable
 private fun OpenSubsonicPlaylistDetail(
     viewModel: OpenSubsonicPlaylistDetailViewModel,
+    safePadding: PaddingValues,
+    modifier: Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val playlist = (state as? LiveState.Ready)?.value
+
+    DetailPage(
+        name = (playlist?.name ?: viewModel.opened.name).orEmpty(),
+        style = HeaderStyle.PLAYLIST,
+        details = songsLine(playlist?.songs.orEmpty()),
+        lines = emptyList(),
+        cover = cover(playlist?.thumbnail, viewModel.opened.picture),
+        placeholder = AppR.drawable.queue_music,
+        description = null,
+        status = state.status,
+        safePadding = safePadding,
+        songs = { playlist?.songs.orEmpty() },
+        modifier = modifier
+    ) {
+        songs("songs", playlist?.songs.orEmpty())
+    }
+}
+//</editor-fold>
+
+//<editor-fold desc="Jellyfin">
+@Composable
+private fun JellyfinAlbumDetail(
+    viewModel: JellyfinAlbumDetailViewModel,
+    safePadding: PaddingValues,
+    modifier: Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val album = (state as? LiveState.Ready)?.value
+
+    DetailPage(
+        name = (album?.name ?: viewModel.opened.name).orEmpty(),
+        style = HeaderStyle.ALBUM,
+        details = albumDetails(album?.songs.orEmpty()),
+        lines = listOfNotNull(albumLine(album?.artists, album?.year)),
+        cover = cover(album?.thumbnail, viewModel.opened.picture),
+        placeholder = AppR.drawable.album,
+        description = null,
+        status = state.status,
+        safePadding = safePadding,
+        songs = { album?.songs.orEmpty() },
+        modifier = modifier
+    ) {
+        songs("songs", album?.songs.orEmpty())
+    }
+}
+
+@Composable
+private fun JellyfinArtistDetail(
+    viewModel: JellyfinArtistDetailViewModel,
+    onOpen: (Tab, MediaItem) -> Unit,
+    safePadding: PaddingValues,
+    modifier: Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val artist = (state as? LiveState.Ready)?.value
+    val songs = artist?.songs.orEmpty()
+    val albumsTitle = stringResource(Res.string.tab_albums)
+    val albumCards = remember(artist) { artist?.albums.orEmpty().asAlbums() }
+
+    DetailPage(
+        style = HeaderStyle.ARTIST,
+        name = (artist?.name ?: viewModel.opened.name).orEmpty(),
+        details = null,
+        lines = emptyList(),
+        cover = cover(artist?.thumbnail, viewModel.opened.picture),
+        placeholder = AppR.drawable.mic,
+        description = null,
+        status = state.status,
+        safePadding = safePadding,
+        songs = { songs },
+        modifier = modifier
+    ) {
+        songs("songs", songs)
+        shelf("albums", albumsTitle, albumCards, onOpen)
+    }
+}
+
+@Composable
+private fun JellyfinPlaylistDetail(
+    viewModel: JellyfinPlaylistDetailViewModel,
     safePadding: PaddingValues,
     modifier: Modifier,
 ) {

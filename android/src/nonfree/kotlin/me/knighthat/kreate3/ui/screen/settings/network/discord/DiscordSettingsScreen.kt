@@ -56,6 +56,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_on_mobile_data
 import me.knighthat.kreate3.composeapp.resources.setting_title_on_wifi
 import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
 import me.knighthat.kreate3.composeapp.resources.source_local
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_not_signed_in
@@ -126,6 +127,7 @@ fun DiscordSettingsScreen(
     val youTube by Preferences.DISCORD_YOUTUBE.collectAsStateWithLifecycle()
     val privatePlaylists by Preferences.DISCORD_PRIVATE_PLAYLISTS.collectAsStateWithLifecycle()
     val openSubsonic by Preferences.DISCORD_OPEN_SUBSONIC.collectAsStateWithLifecycle()
+    val jellyfin by Preferences.DISCORD_JELLYFIN.collectAsStateWithLifecycle()
     val local by Preferences.DISCORD_LOCAL.collectAsStateWithLifecycle()
     val coverSize by Preferences.DISCORD_COVER_SIZE.collectAsStateWithLifecycle()
     val wifiBytes by Preferences.DISCORD_COVER_BYTES_WIFI.collectAsStateWithLifecycle()
@@ -149,6 +151,7 @@ fun DiscordSettingsScreen(
         youTube = youTube,
         privatePlaylists = privatePlaylists,
         openSubsonic = openSubsonic,
+        jellyfin = jellyfin,
         local = local,
         coverSize = coverSize,
         wifiBytes = wifiBytes,
@@ -174,6 +177,7 @@ private fun DiscordSettingsContent(
     youTube: Boolean,
     privatePlaylists: Boolean,
     openSubsonic: Boolean,
+    jellyfin: Boolean,
     local: Boolean,
     coverSize: Int,
     wifiBytes: Int,
@@ -252,6 +256,12 @@ private fun DiscordSettingsContent(
             summary = stringResource(Res.string.setting_description_discord_source_uploaded),
         )
         SwitchSetting(
+            title = stringResource(Res.string.source_jellyfin),
+            checked = jellyfin,
+            onCheckedChange = { Preferences.DISCORD_JELLYFIN.update(it) },
+            summary = stringResource(Res.string.setting_description_discord_source_uploaded),
+        )
+        SwitchSetting(
             title = stringResource(Res.string.source_local),
             checked = local,
             onCheckedChange = { Preferences.DISCORD_LOCAL.update(it) },
@@ -324,6 +334,7 @@ private fun DiscordSettingsPreview() = PreviewTheme {
         youTube = true,
         privatePlaylists = false,
         openSubsonic = true,
+        jellyfin = true,
         local = false,
         coverSize = 1024,
         wifiBytes = 524_288,

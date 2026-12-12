@@ -92,6 +92,12 @@ class SongDataSourceTest {
 
     private val caches = SongCaches(context, 1024 * 1024)
 
+    /** Whether the server is switched off. */
+    private var serverOff = false
+
+    /** What the data sources take for the time since the device started. */
+    private var uptime = 0L
+
     private val factory = songDataSourceFactory(
         context = context,
         client = OkHttpClient(),
@@ -100,10 +106,12 @@ class SongDataSourceTest {
         resolver = DataSourceResolver(
             Providers(listOf(local, server, FakeProvider(Origin.YOUTUBE) { null })),
             { _, _, _ -> null },
+            isOff = { serverOff && it == Origin.OPEN_SUBSONIC },
         ),
         caches = caches,
         copies = CacheCopies(caches::copies, caches::drop, { StreamQuality.HIGH }, { true }),
         directPlay = { directPlay },
+        now = { uptime },
     )
 
     @After
@@ -451,6 +459,30 @@ class SongDataSourceTest {
 
             address = null
             assertArrayEquals(audio, read(song))
+        }
+    }
+
+    @Test
+    fun aPausedStreamIsNotOpenedAgainOnceTheServerIsOff() {
+        directPlay = true
+        ConvertingServer(audio, audio.size, audio.size, takesNoRanges = false).use {
+            address = it.address
+            val source = factory.createDataSource()
+            try {
+                val song = QueuedSong(Origin.OPEN_SUBSONIC, "s1")
+                source.open(DataSpec.Builder().setUri(song.uri.toString()).build())
+                val buffer = ByteArray(8 * 1024)
+                source.read(buffer, 0, buffer.size)
+
+                // Paused long enough to be opened again, and switched off meanwhile
+                uptime += 60_000
+                serverOff = true
+
+                assertThrows(IOException::class.java) { source.read(buffer, 0, buffer.size) }
+                assertEquals(1, it.ranges.size)
+            } finally {
+                source.close()
+            }
         }
     }
 

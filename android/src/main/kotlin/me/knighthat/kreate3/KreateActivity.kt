@@ -110,6 +110,7 @@ class KreateActivity : ComponentActivity() {
             "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_URL"
         const val SETUP_WIZARD_OPEN_SUBSONIC_AUTH =
             "me.knighthat.kreate3.SETUP_WIZARD_OPEN_SUBSONIC_AUTH"
+        const val SETUP_WIZARD_JELLYFIN_URL = "me.knighthat.kreate3.SETUP_WIZARD_JELLYFIN_URL"
 
         // The self-signed certificate accepted for the OpenSubsonic server
         const val SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST =
@@ -222,6 +223,12 @@ class KreateActivity : ComponentActivity() {
                         Preferences.OPEN_SUBSONIC_ALLOW_SELF_SIGNED.update(true)
                     }
                     Preferences.OPEN_SUBSONIC_ENABLED.update(true)
+                }
+
+                val jellyfinUrl = intent.getStringExtra(SETUP_WIZARD_JELLYFIN_URL)
+                if (!jellyfinUrl.isNullOrBlank()) {
+                    Preferences.JELLYFIN_URL.update(jellyfinUrl)
+                    Preferences.JELLYFIN_ENABLED.update(true)
                 }
 
                 fun quality(key: String) = StreamQuality.entries.firstOrNull {

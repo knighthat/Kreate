@@ -23,6 +23,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -88,6 +89,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -107,6 +109,7 @@ import me.knighthat.kreate3.BuildConfig
 import me.knighthat.kreate3.KreateActivity
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_AUTO_UPDATE
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_DONE_ACTION
+import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_JELLYFIN_URL
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_AUTH
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_HOST
 import me.knighthat.kreate3.KreateActivity.Companion.SETUP_WIZARD_OPEN_SUBSONIC_CERTIFICATE_SHA256
@@ -173,7 +176,11 @@ import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.HttpClientFactory
 import me.knighthat.kreate3.provider.opensubsonic.CheckState
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
+import me.knighthat.kreate3.provider.jellyfin.JellyfinException
+import me.knighthat.kreate3.provider.jellyfin.stagedJellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.stagedOpenSubsonicProvider
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.JellyfinSignInContent
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.signInMessage
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -249,7 +256,7 @@ private class ImportResult(
 )
 
 /** The sources the wizard signs in to, each on a page of its own over the wizard. */
-private enum class WizardSource { YOUTUBE_MUSIC, OPEN_SUBSONIC }
+private enum class WizardSource { YOUTUBE_MUSIC, OPEN_SUBSONIC, JELLYFIN }
 
 /**
  * Keeps the backup at [uri], it is restored when the app starts after setup.
@@ -553,6 +560,71 @@ private fun SourceSignIn(
         onClick = onSignIn,
     )
     quality()
+}
+
+/**
+ * The sign in page of the Jellyfin settings. The server is asked here, with the address as it is
+ * typed (the preferences are written after setup); the token it gives is kept at once and the
+ * address goes to [onSaved]. The certificate can't be allowed in the wizard, the settings do it.
+ */
+@Composable
+private fun JellyfinSignInStep(
+    url: String,
+    onSaved: (String) -> Unit,
+    onSignedOut: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val username by Secrets.JELLYFIN_USERNAME.collectAsStateWithLifecycle()
+    val base = koinInject<OkHttpClient>()
+    val json = koinInject<Json>()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var signingIn by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<ServerCheck?>(null) }
+
+    JellyfinSignInContent(
+        url = url,
+        username = username,
+        signingIn = signingIn,
+        failure = when (val check = failure) {
+            null -> null
+            is ServerCheck.UntrustedCertificate -> stringResource(
+                R.string.status_certificate_untrusted,
+                stringResource(Res.string.source_jellyfin)
+            )
+
+            else -> check.signInMessage()
+        },
+        onSignIn = { address, user, password ->
+            signingIn = true
+            failure = null
+            scope.launch {
+                val version = context.packageManager
+                    .getPackageInfo(context.packageName, 0).versionName.orEmpty()
+                val provider = stagedJellyfinProvider(base, json, address, Build.MODEL, version)
+                try {
+                    val session = provider.signIn(user, password)
+                    if (session != null) {
+                        Secrets.JELLYFIN_USERNAME.update(user)
+                        Secrets.JELLYFIN_USER_ID.update(session.userId)
+                        Secrets.JELLYFIN_TOKEN.update(session.token)
+                        onSaved(address)
+                    }
+                } catch (e: JellyfinException) {
+                    failure = provider.checkOf(e)
+                } finally {
+                    signingIn = false
+                }
+            }
+        },
+        onSignOut = {
+            Secrets.JELLYFIN_USERNAME.clear()
+            Secrets.JELLYFIN_USER_ID.clear()
+            Secrets.JELLYFIN_TOKEN.clear()
+            onSignedOut()
+        },
+        onBack = onBack,
+    )
 }
 
 /**
@@ -976,6 +1048,10 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
     var openSubsonicUrl by rememberSaveable { mutableStateOf("") }
     var openSubsonicAuth by rememberSaveable { mutableStateOf(OpenSubsonicAuth.PASSWORD) }
     var openSubsonicCheck by remember { mutableStateOf<CheckState>(CheckState.Idle) }
+    var jellyfinOn by rememberSaveable { mutableStateOf(false) }
+    var jellyfinKept by rememberSaveable { mutableStateOf(false) }
+    val jellyfinSignedIn = jellyfinOn && jellyfinKept
+    var jellyfinUrl by rememberSaveable { mutableStateOf("") }
     val base = koinInject<OkHttpClient>()
     val json = koinInject<Json>()
     // The server is asked once the sign in is kept, its row says whether it took it
@@ -1067,6 +1143,23 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                 return@KreateTheme
             }
 
+            WizardSource.JELLYFIN -> {
+                JellyfinSignInStep(
+                    url = jellyfinUrl,
+                    onSaved = { address ->
+                        jellyfinUrl = address
+                        jellyfinKept = true
+                        signingIn = null
+                    },
+                    onSignedOut = {
+                        jellyfinKept = false
+                        signingIn = null
+                    },
+                    onBack = { signingIn = null },
+                )
+                return@KreateTheme
+            }
+
             null -> {}
         }
 
@@ -1120,6 +1213,8 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                                         )
                                     }
                                 }
+                                if (jellyfinSignedIn)
+                                    putExtra(SETUP_WIZARD_JELLYFIN_URL, jellyfinUrl)
                                 if (context.mayInstallUpdates())
                                     putExtra(SETUP_WIZARD_AUTO_UPDATE, true)
                                 // A restored backup brings its own settings
@@ -1254,6 +1349,13 @@ fun SetupWizardScreen(modifier: Modifier = Modifier) {
                                         enabled = openSubsonicSignedIn && openSubsonicAccepted,
                                     )
                             }
+                            SourceSignIn(
+                                source = stringResource(Res.string.source_jellyfin),
+                                on = jellyfinOn,
+                                status = if (jellyfinKept) stringResource(Res.string.status_signed_in) else null,
+                                onToggle = { jellyfinOn = it },
+                                onSignIn = { signingIn = WizardSource.JELLYFIN },
+                            ) {}
                         },
                     )
 
@@ -1343,6 +1445,13 @@ private fun WizardSignInPreview() = WizardPreview(PAGE_SIGN_IN) {
                     enabled = false,
                 )
             }
+            SourceSignIn(
+                source = stringResource(Res.string.source_jellyfin),
+                on = true,
+                status = stringResource(Res.string.status_signed_in),
+                onToggle = {},
+                onSignIn = {},
+            ) {}
         },
     )
 }

@@ -47,7 +47,7 @@ settings, playback and the player screen are built.
   state and view model store decorators. Holds the discover state so it survives a detail page.
 - `ui/navigation/Route.kt` — `Route`: `Home`, `Search`, `SearchResults(query, origin)` (part of
   the search tab, the top bar shows over it), `Account`, `Settings`,
-  `YouTubeSignIn` and `OpenSubsonicSignIn` opened from it, `Player`, and `Detail(page)` wrapping the
+  `YouTubeSignIn`, `OpenSubsonicSignIn` and `JellyfinSignIn` opened from it, `Player`, and `Detail(page)` wrapping the
   phone's route
   of an
   album, artist or playlist. Not `NavKey`/serializable: the
@@ -127,7 +127,7 @@ settings, playback and the player screen are built.
   Also `Modifier.fadeUnderBars(top, start)`: a home page's rows fade out under the top bar (72 dp)
   and the rail; Discover and the library tabs use it.
 - `ui/screen/DetailScreen.kt` — `DetailScreen(route)`: one page per phone route (Local,
-  OpenSubsonic and YouTube album, artist, playlist) on the phone's view models via
+  OpenSubsonic, Jellyfin and YouTube album, artist, playlist) on the phone's view models via
   `routeViewModel`; `detailRoute(LibraryTab, item)`, `Route.hasTvPage`. Lines: albums artists ·
   year and `12 songs · 47 minutes`, playlists the count line (YouTube: its subtitle and summary),
   YouTube artists the audience. Descriptions: OpenSubsonic and YouTube albums and artists. Album:
@@ -229,6 +229,10 @@ settings, playback and the player screen are built.
   `:composeApp`, YouTube's proxy through `useInWebViews`); signed in → `keepYouTubeSession`,
   `YOUTUBE_ACCOUNT_ENABLED` on, closes. No channel choice (account's own). Back = page back, then
   leave. No WebView / proxy unusable → the reason instead.
+- `ui/screen/JellyfinSignInScreen.kt` — address, username, password on `OnScreenKeyboard` like the
+  OpenSubsonic one (its boxes and trust switch are shared): Show text for the password, Sign out
+  once signed in, the trust switch pings a typed `https://` address with `stagedJellyfinProvider`.
+  Sign in keeps the token and turns Jellyfin on.
 - `ui/screen/OpenSubsonicSignInScreen.kt` — address and credentials typed on `OnScreenKeyboard`:
   display-only boxes (selecting one makes it the typed-into box and focuses the keyboard), auth
   chips, the address layout while the address box is typed into, Backspace / Clear / Next (while a
@@ -241,6 +245,8 @@ settings, playback and the player screen are built.
   `OPEN_SUBSONIC_ENABLED` on. No sign out.
 - `ui/screen/SplashScreen.kt` — logo (`ic_splash`), "KreateTV" and a progress bar fading in on
   `window_background`; takes its colors from resources, the theme isn't there yet.
+- `src/debug/res/xml/network_security_config.xml` — debug builds' copy of `:composeApp`'s, also
+  allowing plain HTTP to `10.0.2.2` (local test servers).
 - `res/` — `home`, `explore`, `account_circle`, player icons (`pause`, `skip_previous`,
   `skip_next`, `fast_rewind`, `fast_forward`, `lyrics`) and `semantic_rewind`,
   `semantic_fast_forward`, `semantic_now_playing` (`semantics.strings.xml`), `tab_*` and

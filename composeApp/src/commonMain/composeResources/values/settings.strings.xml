@@ -262,6 +262,8 @@
     <string name="setting_description_server_status_certificate_changed">%1$s's certificate changed. Tap to review it</string>
     <!-- %1$s is the name of a protocol, OpenSubsonic (proper noun). "This address" = the address the user entered, which isn't a server that speaks it -->
     <string name="setting_description_server_status_not_opensubsonic">This address is not an %1$s server</string>
+    <string name="setting_description_sign_in_status_untrusted_certificate">%1$s presents an untrusted certificate. Allow self-signed ones on the previous screen</string>
+    <string name="setting_description_server_status_not_jellyfin">This address is not a %1$s server</string>
     <string name="setting_description_sign_in_status_wrong_credentials">Wrong username or password</string>
     <string name="setting_description_sign_in_status_invalid_api_key">Invalid API key</string>
     <string name="setting_description_sign_in_status_start_syncing">Sign in to start syncing</string>

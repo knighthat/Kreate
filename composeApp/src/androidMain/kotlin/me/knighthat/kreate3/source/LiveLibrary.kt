@@ -29,6 +29,7 @@ import me.knighthat.kreate3.constant.SyncMode
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.LibrarySection
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.youTubeSyncSetting
@@ -40,7 +41,7 @@ import me.knighthat.kreate3.ui.component.toLiveMediaItem
 /*
  * The albums, artists and playlists of the user's library on each external source, fetched each
  * time they show and never stored. A source that is off, signed out or fails adds nothing, the
- * others still show. The OpenSubsonic server comes first, then YouTube.
+ * others still show. The OpenSubsonic server comes first, then Jellyfin, then YouTube.
  */
 
 private const val TAG = "LiveLibrary"
@@ -48,23 +49,39 @@ private const val TAG = "LiveLibrary"
 /** Whether a source's albums, artists or playlists are fetched at all: some setting is on. */
 fun albumsSynced(): Boolean =
     Preferences.OPEN_SUBSONIC_SYNC_ALBUMS.value != SyncMode.OFF ||
+            Preferences.JELLYFIN_SYNC_ALBUMS.value != SyncMode.OFF ||
             LibrarySection.ALBUMS.youTubeSyncSetting.value
 
 /** See [albumsSynced]. */
 fun artistsSynced(): Boolean =
     Preferences.OPEN_SUBSONIC_SYNC_ARTISTS.value != SyncMode.OFF ||
+            Preferences.JELLYFIN_SYNC_ARTISTS.value != SyncMode.OFF ||
             LibrarySection.ARTISTS.youTubeSyncSetting.value
 
 /** See [albumsSynced]. */
 fun playlistsSynced(): Boolean =
     Preferences.OPEN_SUBSONIC_SYNC_PLAYLISTS.value ||
+            Preferences.JELLYFIN_SYNC_PLAYLISTS.value ||
             LibrarySection.PLAYLISTS.youTubeSyncSetting.value
 
-/** The albums saved on each source. */
-suspend fun liveAlbums(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProvider) = fetchEach(
-    openSubsonicSection(Preferences.OPEN_SUBSONIC_SYNC_ALBUMS) { starredOnly ->
+/**
+ * The albums saved on each source.
+ *
+ * @param jellyfin the Jellyfin server, `null` where its albums can't be used (Android Auto)
+ */
+suspend fun liveAlbums(
+    openSubsonic: OpenSubsonicProvider,
+    youTube: YouTubeProvider,
+    jellyfin: JellyfinProvider? = null,
+) = fetchEach(
+    modeSection(Preferences.OPEN_SUBSONIC_SYNC_ALBUMS) { starredOnly ->
         openSubsonic.libraryAlbums(starredOnly)?.map {
             it.item.toLiveMediaItem(isBookmarked = it.starredAt != null)
+        }
+    },
+    modeSection(Preferences.JELLYFIN_SYNC_ALBUMS) { favoritesOnly ->
+        jellyfin?.libraryAlbums(favoritesOnly)?.map {
+            it.item.toLiveMediaItem(isBookmarked = it.isFavorite)
         }
     },
     // Saved to the library is YouTube's bookmark
@@ -75,11 +92,24 @@ suspend fun liveAlbums(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProvi
     },
 )
 
-/** The artists followed on each source. */
-suspend fun liveArtists(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProvider) = fetchEach(
-    openSubsonicSection(Preferences.OPEN_SUBSONIC_SYNC_ARTISTS) { starredOnly ->
+/**
+ * The artists followed on each source.
+ *
+ * @param jellyfin the Jellyfin server, `null` where its artists can't be used (Android Auto)
+ */
+suspend fun liveArtists(
+    openSubsonic: OpenSubsonicProvider,
+    youTube: YouTubeProvider,
+    jellyfin: JellyfinProvider? = null,
+) = fetchEach(
+    modeSection(Preferences.OPEN_SUBSONIC_SYNC_ARTISTS) { starredOnly ->
         openSubsonic.libraryArtists(starredOnly)?.map {
             it.item.toLiveMediaItem(isFollowed = it.starredAt != null)
+        }
+    },
+    modeSection(Preferences.JELLYFIN_SYNC_ARTISTS) { favoritesOnly ->
+        jellyfin?.libraryArtists(favoritesOnly)?.map {
+            it.item.toLiveMediaItem(isFollowed = it.isFavorite)
         }
     },
     // A subscription is YouTube's follow
@@ -91,10 +121,20 @@ suspend fun liveArtists(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProv
 )
 
 /** The playlists of the user on each source. */
-suspend fun livePlaylists(openSubsonic: OpenSubsonicProvider, youTube: YouTubeProvider) = fetchEach(
+suspend fun livePlaylists(
+    openSubsonic: OpenSubsonicProvider,
+    youTube: YouTubeProvider,
+    jellyfin: JellyfinProvider? = null,
+) = fetchEach(
     {
         if (Preferences.OPEN_SUBSONIC_SYNC_PLAYLISTS.value)
             openSubsonic.libraryPlaylists()?.map { it.toLiveMediaItem() }
+        else
+            null
+    },
+    {
+        if (Preferences.JELLYFIN_SYNC_PLAYLISTS.value)
+            jellyfin?.libraryPlaylists()?.map { it.toLiveMediaItem() }
         else
             null
     },
@@ -108,9 +148,9 @@ suspend fun livePlaylists(openSubsonic: OpenSubsonicProvider, youTube: YouTubePr
 /**
  * [fetch], unless [setting] turns this part of the server's library off.
  *
- * @param fetch gets whether only the starred items show, [SyncMode.LIKED]
+ * @param fetch gets whether only the starred or favorite items show, [SyncMode.LIKED]
  */
-private fun openSubsonicSection(
+private fun modeSection(
     setting: Preference<SyncMode>,
     fetch: suspend (starredOnly: Boolean) -> List<MediaItem>?,
 ): suspend () -> List<MediaItem>? = {

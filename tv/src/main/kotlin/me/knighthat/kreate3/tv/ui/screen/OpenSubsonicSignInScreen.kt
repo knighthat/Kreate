@@ -478,7 +478,7 @@ private fun OpenSubsonicSignInContent(
  * @param error why the value can't be kept, shown under the box
  */
 @Composable
-private fun TypedBox(
+internal fun TypedBox(
     label: String,
     value: String,
     isActive: Boolean,
@@ -575,7 +575,7 @@ private fun RevealButton(isRevealed: Boolean, onClick: () -> Unit) {
 }
 
 /** The first pairs of a fingerprint, enough to tell two apart at a glance, as on the phone. */
-private fun String.shortFingerprint(): String = split(':').take(6).joinToString(":") + "…"
+internal fun String.shortFingerprint(): String = split(':').take(6).joinToString(":") + "…"
 
 /**
  * Trust self-signed certificate: the whole row takes the cursor (outline, no fill) and flips the
@@ -585,7 +585,7 @@ private fun String.shortFingerprint(): String = split(':').take(6).joinToString(
  * @param summary under the title, `null` for none
  */
 @Composable
-private fun TrustSwitch(
+internal fun TrustSwitch(
     checked: Boolean,
     summary: String?,
     enabled: Boolean,
@@ -653,7 +653,7 @@ private fun TrustSwitch(
  * `https://` and name a host. An empty one is accepted, Sign in needs one anyway.
  */
 @Composable
-private fun serverUrlError(url: String): String? {
+internal fun serverUrlError(url: String): String? {
     val scheme = stringResourceOf(Res.string.setting_description_server_url_scheme)
     val host = stringResourceOf(Res.string.setting_description_server_url_host)
     return when {

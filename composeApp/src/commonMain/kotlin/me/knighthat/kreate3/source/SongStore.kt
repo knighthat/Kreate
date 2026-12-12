@@ -23,6 +23,7 @@ import me.knighthat.kreate3.database.repository.RemoteCatalogRepository
 import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 
@@ -37,6 +38,7 @@ class SongStore(
     private val catalog: RemoteCatalogRepository,
     private val youTube: YouTubeProvider,
     private val openSubsonic: OpenSubsonicProvider,
+    private val jellyfin: JellyfinProvider,
 ) {
 
     /**
@@ -48,7 +50,7 @@ class SongStore(
     suspend fun storeInCatalog(songId: String, origin: Origin) {
         if (songs.find(songId).first() != null) return
 
-        val song = songDetails(origin, songId, youTube, openSubsonic)
+        val song = songDetails(origin, songId, youTube, openSubsonic, jellyfin)
             ?: error("$origin doesn't know $songId")
         catalog.saveQueuedSong(song)
     }
@@ -78,7 +80,7 @@ class SongStore(
         // A song only queued so far is in the catalog already, it only joins the library
         if (catalog.addToLibrary(songId)) return
 
-        val song = songDetails(remote, songId, youTube, openSubsonic)
+        val song = songDetails(remote, songId, youTube, openSubsonic, jellyfin)
             ?: error("$remote doesn't know $songId")
         catalog.savePlayedSong(song)
     }

@@ -64,13 +64,14 @@ interface ScrobblerSettings {
  * [ScrobblerSettings] kept in [Preferences] and in the secrets [user] and [token].
  *
  * @param enabled whether anything is sent
- * @param youTube like [openSubsonic] and [local], whether that source's songs are sent
+ * @param youTube like [openSubsonic], [jellyfin] and [local], whether that source's songs are sent
  */
 class PreferencesScrobblerSettings(
     private val profiles: ProfileManager,
     private val enabled: Preference<Boolean>,
     private val youTube: Preference<Boolean>,
     private val openSubsonic: Preference<Boolean>,
+    private val jellyfin: Preference<Boolean>,
     private val local: Preference<Boolean>,
     private val user: Secret,
     private val token: Secret,
@@ -91,6 +92,7 @@ class PreferencesScrobblerSettings(
             Origin.YOUTUBE -> youTube
             Origin.OPEN_SUBSONIC -> openSubsonic
             Origin.LOCAL -> local
+            Origin.JELLYFIN -> jellyfin
         }.value
 
     override suspend fun profileId(): String = profiles.activeId.filterNotNull().first()

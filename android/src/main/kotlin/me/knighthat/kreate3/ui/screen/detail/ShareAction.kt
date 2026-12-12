@@ -230,7 +230,7 @@ fun rememberSongShare(
 
     val enabled = !sharing && when (origin) {
         Origin.OPEN_SUBSONIC -> serverShares
-        null -> false
+        Origin.JELLYFIN, null -> false
         else -> true
     }
     return SongShare(enabled, sharing) { then ->
@@ -244,6 +244,8 @@ fun rememberSongShare(
                 context.shareLink(title, YouTubeLinks.song(item.mediaId))
                 then()
             }
+
+            Origin.JELLYFIN -> Unit
 
             Origin.OPEN_SUBSONIC -> {
                 sharing = true

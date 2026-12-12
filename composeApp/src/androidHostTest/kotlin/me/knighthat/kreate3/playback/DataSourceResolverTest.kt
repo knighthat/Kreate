@@ -108,6 +108,9 @@ class DataSourceResolverTest {
     /** Answers a request for a stream, by the clients refused so far. */
     private var answer: (Set<String>) -> YouTubeStream? = { stream("VISIONOS") }
 
+    /** The sources that are switched off. */
+    private val off = mutableSetOf<Origin>()
+
     private val resolver = DataSourceResolver(
         Providers(
             listOf(
@@ -124,6 +127,7 @@ class DataSourceResolverTest {
         { quality },
         { _, asking -> serverAsked += asking; serverAnswer(asking) },
         { song, stream, type -> answered += Triple(song, stream, type) },
+        { it in off },
     )
 
     private fun stream(
@@ -226,6 +230,14 @@ class DataSourceResolverTest {
         resolve(Origin.OPEN_SUBSONIC, "s1", position = 0)
 
         assertEquals(listOf(StreamQuality.HIGH, StreamQuality.HIGH, StreamQuality.LOW), serverAsked)
+    }
+
+    @Test
+    fun aSeekAfterTheServerIsOffDoesNotReadTheAddressItGave() {
+        resolve(Origin.OPEN_SUBSONIC, "s1", position = 0)
+        off += Origin.OPEN_SUBSONIC
+
+        assertThrows(DataSourceException::class.java) { resolve(Origin.OPEN_SUBSONIC, "s1") }
     }
 
     @Test

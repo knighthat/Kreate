@@ -39,6 +39,7 @@ import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.provider.Providers
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import org.koin.android.ext.koin.androidContext
@@ -58,7 +59,7 @@ import org.koin.dsl.module
  */
 fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = module {
 
-    single { SongFormatRecorder(get<SongRepository>(), get<OpenSubsonicProvider>()) }
+    single { SongFormatRecorder(get<SongRepository>(), get<OpenSubsonicProvider>(), get<JellyfinProvider>()) }
     single {
         val context = androidContext()
         val youTube = get<YouTubeProvider>()
@@ -66,6 +67,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
             get<Providers>(),
             youTube,
             get<OpenSubsonicProvider>(),
+            get<JellyfinProvider>(),
             get<SongFormatRecorder>(),
             get<SongCaches>(),
             { origin -> context.streamQuality(origin, youTube) },
@@ -75,7 +77,14 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
     single { SongClips(get<UserSongRepository>(), get<CoroutineScope>()) }
 
     single { QueueContinuationState() }
-    single { Radio(get<UserSongRepository>(), get<OpenSubsonicProvider>(), get<YouTubeProvider>()) }
+    single {
+        Radio(
+            get<UserSongRepository>(),
+            get<OpenSubsonicProvider>(),
+            get<JellyfinProvider>(),
+            get<YouTubeProvider>(),
+        )
+    }
 
     single {
         PlaybackControllerImpl(
@@ -93,6 +102,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
     factory { (build: PlayerBuild) ->
         val openSubsonic = get<OpenSubsonicProvider>()
         val youTube = get<YouTubeProvider>()
+        val jellyfin = get<JellyfinProvider>()
         val gains = LoudnessGains()
         KreatePlayer(
             onQueueReplaced = get<QueueContinuationState>()::replaced,
@@ -134,6 +144,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
                             // stream anyway: the proxy's sign in may still be read from disk
                             openSubsonic = { runBlocking { openSubsonic.streamClient() }.newCall(it) },
                             youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
+                            jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
                             resolver = get(),
                             caches = get(),
                             copies = get(),

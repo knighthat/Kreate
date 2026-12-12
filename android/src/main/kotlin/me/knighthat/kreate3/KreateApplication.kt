@@ -67,6 +67,7 @@ import me.knighthat.kreate3.preferences.AppDirectories
 import me.knighthat.kreate3.preferences.GlobalPreferences
 import me.knighthat.kreate3.preferences.preferencesModule
 import me.knighthat.kreate3.presence.PresenceState
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.providerModule
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -74,6 +75,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeSabr
 import me.knighthat.kreate3.scrobble.LISTENBRAINZ
 import me.knighthat.kreate3.scrobble.ListenFailureReporter
 import me.knighthat.kreate3.scrobble.listenBrainzModule
+import me.knighthat.kreate3.scrobble.jellyfinScrobbleModule
 import me.knighthat.kreate3.scrobble.openSubsonicScrobbleModule
 import me.knighthat.kreate3.scrobble.scrobbleModule
 import me.knighthat.kreate3.source.ArtistPictures
@@ -84,6 +86,7 @@ import me.knighthat.kreate3.source.KmpUriMapper
 import me.knighthat.kreate3.source.PickedCovers
 import me.knighthat.kreate3.source.SongStore
 import me.knighthat.kreate3.source.SourceNetworkClient
+import me.knighthat.kreate3.source.jellyfin.JellyfinCoverFetcher
 import me.knighthat.kreate3.source.local.LocalCoverFetcher
 import me.knighthat.kreate3.source.local.LocalCoverKeyer
 import me.knighthat.kreate3.source.local.LocalScanNotifier
@@ -144,6 +147,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
             .components {
                 // Before the network fetcher, server covers look like any address but need the sign in
                 add(OpenSubsonicCoverFetcher.Factory(get<OpenSubsonicProvider>()))
+                add(JellyfinCoverFetcher.Factory(get<JellyfinProvider>()))
                 add(
                     NetworkFetcher.Factory(
                         networkClient = {
@@ -270,7 +274,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                     single { LegacyBackup(get(), get(), get()) }
 
                     // Stores songs fetched live once the user keeps something about them
-                    single { SongStore(get(), get(), get(), get()) }
+                    single { SongStore(get(), get(), get(), get(), get()) }
                     // Local playlists made out of playlist files
                     single { BatchSearches(get()) }
                     single { PlaylistImportNotifications(androidContext()) } bind PlaylistImportNotifier::class
@@ -315,6 +319,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                 scrobbleModule,
                 listenBrainzModule(BuildConfig.VERSION_NAME),
                 openSubsonicScrobbleModule,
+                jellyfinScrobbleModule,
                 viewModelModule
             )
             // Discord's presence and Shazam's song recognition, none in the foss build

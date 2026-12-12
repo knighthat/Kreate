@@ -73,9 +73,11 @@ fun songDataSourceFactory(
     caches: SongCaches,
     copies: CacheCopies,
     directPlay: () -> Boolean = { Preferences.OPEN_SUBSONIC_DIRECT_PLAY.value },
+    jellyfin: Call.Factory = client,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ): DataSource.Factory {
     val network = streamDataSourceFactory(
-        context, client, openSubsonic, youTube, resolver, caches::lengthen
+        context, client, openSubsonic, youTube, jellyfin, resolver, caches::lengthen, now = now
     )
 
     // Read only, downloads are written by the downloader: any write would throw
@@ -129,6 +131,7 @@ fun downloadDataSourceFactory(
     youTube: Call.Factory,
     resolver: DataSourceResolver,
     caches: SongCaches,
+    jellyfin: Call.Factory = client,
 ): DataSource.Factory {
     val cached = CacheDataSource.Factory()
         .setCache(WholeSizesCache(caches.cache))
@@ -137,7 +140,7 @@ fun downloadDataSourceFactory(
         .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         .setUpstreamDataSourceFactory(
             streamDataSourceFactory(
-                context, client, openSubsonic, youTube, resolver, tellsGuess = false
+                context, client, openSubsonic, youTube, jellyfin, resolver, tellsGuess = false
             )
         )
     // The resolver streams the quality of the copy it is given
@@ -181,13 +184,16 @@ private fun streamDataSourceFactory(
     client: OkHttpClient,
     openSubsonic: Call.Factory,
     youTube: Call.Factory,
+    jellyfin: Call.Factory,
     resolver: DataSourceResolver,
     sized: (key: String, length: Long) -> Unit = { _, _ -> },
     tellsGuess: Boolean = true,
+    now: () -> Long = SystemClock::elapsedRealtime,
 ): DataSource.Factory {
     val app = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(client))
     val server = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(openSubsonic))
     val youTubeStreams = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(youTube))
+    val jellyfinStreams = DefaultDataSource.Factory(context, OkHttpDataSource.Factory(jellyfin))
     return ResolvingDataSource.Factory(
         {
             StreamDataSource(
@@ -195,9 +201,11 @@ private fun streamDataSourceFactory(
                 server = server.createDataSource(),
                 youTube = youTubeStreams.createDataSource(),
                 sabr = SabrDataSource(resolver::sabrOf, resolver::refused),
+                jellyfin = jellyfinStreams.createDataSource(),
                 resolver = resolver,
                 sized = sized,
                 tellsGuess = tellsGuess,
+                now = now,
             )
         },
         resolver,
@@ -306,6 +314,7 @@ private class StreamDataSource(
     private val server: DataSource,
     private val youTube: DataSource,
     private val sabr: DataSource,
+    private val jellyfin: DataSource,
     private val resolver: DataSourceResolver,
     private val sized: (key: String, length: Long) -> Unit,
     private val tellsGuess: Boolean,
@@ -330,6 +339,7 @@ private class StreamDataSource(
         server.addTransferListener(transferListener)
         youTube.addTransferListener(transferListener)
         sabr.addTransferListener(transferListener)
+        jellyfin.addTransferListener(transferListener)
     }
 
     override fun open(dataSpec: DataSpec): Long {
@@ -339,6 +349,7 @@ private class StreamDataSource(
             else -> when (song?.origin) {
                 Origin.OPEN_SUBSONIC -> server
                 Origin.YOUTUBE -> youTube
+                Origin.JELLYFIN -> jellyfin
                 else -> app
             }
         }
@@ -394,6 +405,8 @@ private class StreamDataSource(
      * [source] opened with.
      */
     private fun openAgain(source: DataSource, spec: DataSpec): Long {
+        // The address was found before, its source may be switched off by now
+        (spec.customData as? QueuedSong)?.let { resolver.requireOn(it.origin) }
         source.close()
         return open(source, spec.subrange(bytesRead), spec.customData as? QueuedSong)
     }

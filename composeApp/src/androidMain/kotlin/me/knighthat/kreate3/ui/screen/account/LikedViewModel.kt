@@ -51,6 +51,7 @@ import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.notification.Message
 import me.knighthat.kreate3.notification.MessageDuration
+import me.knighthat.kreate3.provider.jellyfin.JellyfinLibrary
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.ui.component.UiText
@@ -82,6 +83,7 @@ class LikedRow(val item: MediaItem, val time: String, val query: Int)
 class LikedViewModel(
     private val songRepository: UserSongRepository,
     private val openSubsonicLibrary: OpenSubsonicLibrary,
+    private val jellyfinLibrary: JellyfinLibrary,
     private val youTubeLibrary: YouTubeLibrary,
     private val scope: CoroutineScope,
 ) : ViewModel() {
@@ -199,7 +201,7 @@ class LikedViewModel(
         asked: StringResource,
         change: (Instant?) -> Instant?,
     ): UiText? = reactToSong(
-        songRepository, openSubsonicLibrary, youTubeLibrary,
+        songRepository, openSubsonicLibrary, jellyfinLibrary, youTubeLibrary,
         song.songId, song.origin, song.name, asked, change,
     )
 

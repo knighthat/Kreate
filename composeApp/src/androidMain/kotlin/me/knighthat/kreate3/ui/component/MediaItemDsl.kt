@@ -427,6 +427,7 @@ fun UserPlaylist.toLiveMediaItem(thumbnail: com.eygraber.uri.Uri? = this.thumbna
 private fun Context.sourceNameOf(origin: Origin): String = when (origin) {
     Origin.LOCAL -> getString(R.string.source_local)
     Origin.YOUTUBE -> getString(R.string.source_ytm)
+    Origin.JELLYFIN -> getString(R.string.source_jellyfin)
     Origin.OPEN_SUBSONIC ->
         OpenSubsonicServer.name ?: getString(R.string.source_opensubsonic)
 }

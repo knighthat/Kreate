@@ -58,6 +58,7 @@ import me.knighthat.kreate3.ui.screen.settings.CredentialField
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSettingsContent
 import me.knighthat.kreate3.ui.screen.settings.network.ScrobblerSignOutDialog
+import me.knighthat.kreate3.ui.screen.settings.network.reportingJellyfin
 import me.knighthat.kreate3.ui.screen.settings.network.reportingServer
 import me.knighthat.kreate3.ui.screen.settings.network.scrobblerSummary
 import org.jetbrains.compose.resources.stringResource
@@ -92,6 +93,7 @@ fun ListenBrainzSettingsScreen(
     val enabled by Preferences.LISTENBRAINZ_ENABLED.collectAsStateWithLifecycle()
     val youTube by Preferences.LISTENBRAINZ_YOUTUBE.collectAsStateWithLifecycle()
     val openSubsonic by Preferences.LISTENBRAINZ_OPEN_SUBSONIC.collectAsStateWithLifecycle()
+    val jellyfin by Preferences.LISTENBRAINZ_JELLYFIN.collectAsStateWithLifecycle()
     val local by Preferences.LISTENBRAINZ_LOCAL.collectAsStateWithLifecycle()
     val token by Secrets.LISTENBRAINZ_TOKEN.collectAsStateWithLifecycle()
     val user by viewModel.user.collectFlowAsState()
@@ -109,6 +111,8 @@ fun ListenBrainzSettingsScreen(
         youTube = youTube,
         openSubsonic = openSubsonic,
         reportingServer = reportingServer(),
+        jellyfin = jellyfin,
+        reportingJellyfin = reportingJellyfin(),
         local = local,
         signIn = signIn,
         onSignIn = viewModel::signIn,
@@ -135,6 +139,8 @@ private fun ListenBrainzSettingsContent(
     youTube: Boolean,
     openSubsonic: Boolean,
     reportingServer: String?,
+    jellyfin: Boolean,
+    reportingJellyfin: Boolean,
     local: Boolean,
     signIn: SignInState,
     onSignIn: (String) -> Unit,
@@ -160,6 +166,9 @@ private fun ListenBrainzSettingsContent(
         openSubsonic = openSubsonic,
         onOpenSubsonicChange = { Preferences.LISTENBRAINZ_OPEN_SUBSONIC.update(it) },
         reportingServer = reportingServer,
+        jellyfin = jellyfin,
+        onJellyfinChange = { Preferences.LISTENBRAINZ_JELLYFIN.update(it) },
+        reportingJellyfin = reportingJellyfin,
         local = local,
         onLocalChange = { Preferences.LISTENBRAINZ_LOCAL.update(it) },
         onBack = onBack,
@@ -290,6 +299,8 @@ private fun ListenBrainzSettingsPreview() = PreviewTheme {
         youTube = true,
         openSubsonic = false,
         reportingServer = "Navidrome",
+        jellyfin = false,
+        reportingJellyfin = false,
         local = true,
         signIn = SignInState.Idle,
         onSignIn = {},

@@ -355,7 +355,10 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
         assertEquals(listOf("device", "video", "disliked"), shown(disliked = Requirement.NEUTRAL))
         assertEquals(listOf("disliked"), shown(disliked = Requirement.MUST_HAVE))
         // A source with disliked songs alone is offered too, one outside the playlist isn't
-        assertEquals(Origin.entries.toSet(), songs.playlistOrigins(playlistId).first())
+        assertEquals(
+            setOf(Origin.LOCAL, Origin.YOUTUBE, Origin.OPEN_SUBSONIC),
+            songs.playlistOrigins(playlistId).first()
+        )
     }
 
     @Test
@@ -487,7 +490,10 @@ internal class UserLibraryRepositoryTest : DatabaseTest() {
             songs.all(origins = remote).asList().map { it.songId })
         assertEquals(listOf("server", "tube"), songs.list(origins = remote).map { it.songId })
         assertEquals(listOf("local", "server", "tube"), songs.list().map { it.songId })
-        assertEquals(Origin.entries.toSet(), songs.origins().first())
+        assertEquals(
+            setOf(Origin.LOCAL, Origin.YOUTUBE, Origin.OPEN_SUBSONIC),
+            songs.origins().first()
+        )
     }
 
     @Test

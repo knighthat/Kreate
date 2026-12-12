@@ -29,6 +29,9 @@ import kotlinx.coroutines.flow.update
 import me.knighthat.kreate3.database.model.SongFormat
 import me.knighthat.kreate3.database.repository.SongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.jellyfin.JELLYFIN_FORMAT
+import me.knighthat.kreate3.provider.jellyfin.JELLYFIN_NORMALIZED_LUFS
+import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.RAW_FORMAT
 import me.knighthat.kreate3.provider.opensubsonic.ServerStream
@@ -42,6 +45,8 @@ import me.knighthat.kreate3.provider.opensubsonic.ServerStream
  *   while the song has none. And the format the server converts it to, every time a new stream
  *   is found, or once the server answered it ([recordAnswered]) when the server didn't say
  *   before.
+ * - Jellyfin: the file on the server ([JELLYFIN_FORMAT]) with its normalization gain, asked once,
+ *   while the song has none. The gain is kept as a loudness, as YouTube's is.
  * - Device: nothing, `LoudnessWorker` measures the files.
  *
  * A song not in the database yet, like one shown live that starts playing, can't have its formats
@@ -50,11 +55,15 @@ import me.knighthat.kreate3.provider.opensubsonic.ServerStream
  */
 class SongFormatRecorder(
     private val songs: SongRepository,
+    private val jellyfin: suspend (songId: String) -> SongFormat? = { null },
     private val openSubsonic: suspend (songId: String) -> SongFormat?,
 ) {
 
-    constructor(songs: SongRepository, openSubsonic: OpenSubsonicProvider) :
-            this(songs, openSubsonic::format)
+    constructor(
+        songs: SongRepository,
+        openSubsonic: OpenSubsonicProvider,
+        jellyfin: JellyfinProvider,
+    ) : this(songs, jellyfin::format, openSubsonic::format)
 
     /** Formats of songs not stored yet, by song id, the least recently found first. */
     private val pending = object : LinkedHashMap<String, List<SongFormat>>() {
@@ -89,6 +98,8 @@ class SongFormatRecorder(
             val isStored = songs.find(song.id).first() != null
             if (song.origin == Origin.OPEN_SUBSONIC && !hasFormat(song.id, RAW_FORMAT, isStored))
                 openSubsonic(song.id)?.let { save(song.id, it, isStored) }
+            if (song.origin == Origin.JELLYFIN && !hasFormat(song.id, JELLYFIN_FORMAT, isStored))
+                jellyfin(song.id)?.let { save(song.id, it.asLoudness(), isStored) }
             format?.let { save(song.id, it, isStored) }
         } catch (e: CancellationException) {
             throw e
@@ -148,6 +159,10 @@ class SongFormatRecorder(
 
     private suspend fun hasFormat(songId: String, tag: String, isStored: Boolean): Boolean =
         formatsOf(songId, isStored).any { it.tag == tag }
+
+    /** The gain as the loudness it makes, so it reads the same whatever the settings. */
+    private fun SongFormat.asLoudness() =
+        copy(gain = gain?.let { replayGainLoudness(it, JELLYFIN_NORMALIZED_LUFS) })
 
     private companion object {
         const val TAG = "SongFormatRecorder"

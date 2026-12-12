@@ -465,6 +465,50 @@ object Preferences : KoinComponent {
     val OPEN_SUBSONIC_PROXY_ENABLED by lazy { boolean("open_subsonic_proxy_enabled", false) }
 
     /**
+     * Whether the Jellyfin server is in use. Off by default. While it is off nothing may contact
+     * the server, check it before every request.
+     */
+    val JELLYFIN_ENABLED by lazy { boolean("jellyfin_enabled", false) }
+
+    /** Address of the Jellyfin server, with the base path it is served under. */
+    val JELLYFIN_URL by lazy { string("jellyfin_url", "") }
+
+    /** Like [OPEN_SUBSONIC_ALLOW_SELF_SIGNED], for the Jellyfin server. */
+    val JELLYFIN_ALLOW_SELF_SIGNED by lazy { boolean("jellyfin_allow_self_signed", false) }
+
+    /**
+     * Whether the songs marked as favorites on the Jellyfin server are kept liked in the library,
+     * and the likes given in the app are sent there as favorites. Turning it off only stops the
+     * syncing, the likes stay. On by default.
+     */
+    val JELLYFIN_SYNC_SONGS by lazy { boolean("jellyfin_sync_songs", true) }
+
+    /**
+     * Which albums of the Jellyfin server show in the library, like
+     * [OPEN_SUBSONIC_SYNC_ALBUMS]: none, the favorites or all. While it isn't off, the stored
+     * albums take their bookmark from the server's favorites.
+     */
+    val JELLYFIN_SYNC_ALBUMS by lazy { enum("jellyfin_sync_albums", SyncMode.ALL) }
+
+    /** Whether plays are reported to the Jellyfin server, like [OPEN_SUBSONIC_REPORT_PLAYS]. */
+    val JELLYFIN_REPORT_PLAYS by lazy { boolean("jellyfin_report_plays", true) }
+
+    /** Whether the playlists of the Jellyfin server show in the library, like [OPEN_SUBSONIC_SYNC_PLAYLISTS]. */
+    val JELLYFIN_SYNC_PLAYLISTS by lazy { boolean("jellyfin_sync_playlists", true) }
+
+    /** Like [JELLYFIN_SYNC_ALBUMS], for the artists and their follow. */
+    val JELLYFIN_SYNC_ARTISTS by lazy { enum("jellyfin_sync_artists", SyncMode.ALL) }
+
+    /** Like [OPEN_SUBSONIC_CERTIFICATE_HOST], for [JELLYFIN_ALLOW_SELF_SIGNED]. */
+    val JELLYFIN_CERTIFICATE_HOST by lazy { string("jellyfin_certificate_host", "") }
+
+    /** Like [OPEN_SUBSONIC_CERTIFICATE_SHA256], for [JELLYFIN_ALLOW_SELF_SIGNED]. */
+    val JELLYFIN_CERTIFICATE_SHA256 by lazy { string("jellyfin_certificate_sha256", "") }
+
+    /** Like [OPEN_SUBSONIC_PROXY_ENABLED], for the Jellyfin server. */
+    val JELLYFIN_PROXY_ENABLED by lazy { boolean("jellyfin_proxy_enabled", false) }
+
+    /**
      * Whether the YouTube account is in use. Off by default.
      *
      * While it is off every request to YouTube is sent signed out, whatever session is saved:
@@ -863,6 +907,9 @@ object Preferences : KoinComponent {
      */
     val DISCORD_OPEN_SUBSONIC by lazy { boolean("discord_open_subsonic", true) }
 
+    /** Like [DISCORD_OPEN_SUBSONIC], for the Jellyfin server. */
+    val DISCORD_JELLYFIN by lazy { boolean("discord_jellyfin", true) }
+
     /**
      * Like [DISCORD_YOUTUBE], for the music on the device: its songs and searches only, its
      * albums, artists and playlists never show (each would be a cover upload).
@@ -903,6 +950,12 @@ object Preferences : KoinComponent {
      * that sends them itself would have each listed twice.
      */
     val LISTENBRAINZ_OPEN_SUBSONIC by lazy { boolean("listenbrainz_open_subsonic", false) }
+
+    /**
+     * Whether songs of the Jellyfin server are sent to ListenBrainz. Off by default, like
+     * [LISTENBRAINZ_OPEN_SUBSONIC]: a server that sends them itself would have each listed twice.
+     */
+    val LISTENBRAINZ_JELLYFIN by lazy { boolean("listenbrainz_jellyfin", false) }
 
     /** Whether the music on the device is sent to ListenBrainz. On by default. */
     val LISTENBRAINZ_LOCAL by lazy { boolean("listenbrainz_local", true) }
