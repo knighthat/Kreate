@@ -107,7 +107,8 @@ export/ (a downloaded song written to a file; bound in `:android`'s `DownloadMod
   `cacheDir/song_export/`, copy to the picked document, deleted when that fails.
 - `OggRemux.kt` (`androidMain`) — `remuxToOgg` (`MediaExtractor` + `MediaMuxer`, no re-encoding).
 
-scrobble/ (what is listened to, told to ListenBrainz and the OpenSubsonic server)
+scrobble/ (what is listened to, told to ListenBrainz, the OpenSubsonic server and, in patreon,
+Last.fm)
 
 - `ScrobbleRecorder.kt` (`androidMain`) — `Player.Listener` telling the scrobblers; made by
   `SessionListeners` when there is any.

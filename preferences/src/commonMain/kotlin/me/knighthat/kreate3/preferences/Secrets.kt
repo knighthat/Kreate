@@ -154,6 +154,15 @@ object Secrets : KoinComponent {
     /** Name of the ListenBrainz account [LISTENBRAINZ_TOKEN] belongs to; personal, never logged. */
     val LISTENBRAINZ_USER by lazy { store.secret("listenbrainz_user") }
 
+    /**
+     * Signs the user's requests to Last.fm, from its sign in page; it doesn't run out. Empty while
+     * nobody is signed in. Only the patreon build signs in.
+     */
+    val LASTFM_SESSION_KEY by lazy { store.secret("lastfm_session_key") }
+
+    /** Name of the Last.fm account [LASTFM_SESSION_KEY] belongs to; personal, never logged. */
+    val LASTFM_USER by lazy { store.secret("lastfm_user") }
+
     //<editor-fold defaultstate="collapsed" desc="Device">
     // Belong to the device, not a profile: the same for every profile, kept through resets
 

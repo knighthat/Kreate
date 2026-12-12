@@ -307,6 +307,6 @@ internal fun ScrobblerSignOutDialog(service: String, onSignOut: () -> Unit, onDi
 @ComponentPreviews
 @Composable
 private fun SentTwiceDialogPreview() = PreviewTheme {
-    Surface { SentTwiceDialog("Navidrome", "ListenBrainz", {}, {}, {}) }
+    Surface { SentTwiceDialog("Navidrome", "Last.fm", {}, {}, {}) }
 }
 //</editor-fold>

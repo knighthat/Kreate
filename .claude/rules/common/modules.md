@@ -32,6 +32,8 @@ the microphone and hands it raw PCM.
 `:listenbrainz` (submitting listens) depends on no module; `:composeApp` queues the listens, keeps
 the
 sign in and hands it a client. It is a free service, so every flavor has it.
+`:lastfm` (Last.fm scrobbling) depends on no module either and is `patreonImplementation` only,
+its app code in `android/src/patreon/`.
 `:api` (the project's own API: Patreon sign in, token refresh, backups, app updates) depends on no
 module either; only
 `patreon` has it (`patreonImplementation`, app code in `android/src/patreon/`; each platform
@@ -44,8 +46,12 @@ so `main` never names them; UI checks `BuildConfig.FLAVOR == "patreon"`);
 (environment, else `local.properties`) at build time; a build without one has no such API. Neither
 address is ever written anywhere in the repo, comments and docs included: name the variable instead
 (links to the website's pages are fine).
-How ListenBrainz and an OpenSubsonic server's `scrobble` behave (errors, limits):
-`.claude/docs/common/scrobbling.md`.
+Last.fm is `patreon`'s alone: `LASTFM_API_KEY` and `LASTFM_SECRET` (environment, else
+`local.properties`) become its `BuildConfig` fields at build time, never literals in code or a file
+of
+the repo; a build without them has no Last.fm.
+How ListenBrainz, Last.fm and an OpenSubsonic server's `scrobble` behave (errors, sign in,
+terms): `.claude/docs/common/scrobbling.md`.
 
 - Every library module (all but the apps `:android`, `:tv`, `:desktop` and the two baseline profile
   modules) is Kotlin Multiplatform (`kotlin.multiplatform` + the AGP plugin

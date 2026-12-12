@@ -195,9 +195,15 @@
     <!-- Lowercase fragments, the %1$s of snackbar_send_listens_failed -->
     <!-- %1$s is the service, e.g. ListenBrainz -->
     <string name="error_reason_token_rejected">%1$s rejected the token</string>
+    <!-- %1$s is the service, e.g. Last.fm: it no longer accepts the sign in -->
+    <string name="error_reason_session_rejected">%1$s signed you out</string>
     <string name="error_reason_email_not_verified">email not verified</string>
     <string name="error_reason_no_network">no network</string>
     <string name="error_reason_too_many_requests">too many requests, try later</string>
     <!-- A "listen" is one entry of a listening history. %1$s is the reason, a lowercase fragment from the error_reason_* strings -->
     <string name="snackbar_send_listens_failed">Couldn\'t send listens: %1$s</string>
+    <!-- %1$s is the service, e.g. Last.fm -->
+    <string name="error_sign_in_failed">Couldn\'t sign in to %1$s</string>
+    <!-- The browser answered a sign in the app no longer waits for. %1$s is the service -->
+    <string name="error_sign_in_again">Start the sign in to %1$s again</string>
 </resources>

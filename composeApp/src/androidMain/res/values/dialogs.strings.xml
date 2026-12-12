@@ -68,6 +68,6 @@
     <!-- Under a big microphone button that listens while held -->
     <string name="dialog_body_recognize_song_hold">Hold the button while the song plays for at least %1$s</string>
     <string name="dialog_body_recognize_song_listening">Listening…</string>
-    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "ListenBrainz"; %3$s is this app's name -->
+    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "Last.fm"; %3$s is this app's name -->
     <string name="dialog_body_songs_sent_twice">%3$s reports your plays to %1$s, which can pass them on to %2$s. If %3$s sends them there too, each song may show up twice.</string>
 </resources>

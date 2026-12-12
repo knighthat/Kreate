@@ -503,7 +503,9 @@ ui/screen/
       `ScrobblerSignOutDialog`), `network/listenbrainz/`
       (`ListenBrainzSettingsScreen.kt`: `listenBrainzSummary()`, account row → token dialog / sign
       out dialog, "Token rejected" row; `ListenBrainzSettingsViewModel.kt`: sign in, sign out, send
-      now),
+      now), `network/lastfm/LastFmSettingsScreen.kt` (under `android/src/patreon/`: account row →
+      browser sign in / sign out dialog / sign in again once rejected; the Network row "Configure
+      Last.fm" is in `NetworkSettingsScreen`, dimmed without `BuildConfig.HAS_LASTFM`),
       `network/youtube/` (`YouTubeSettingsScreen.kt`
       account
       page + always-shown Region choice and Playback quality sliders, `YouTubeAccountViewModel.kt`,

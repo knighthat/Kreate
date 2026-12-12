@@ -319,9 +319,13 @@
     <string name="setting_title_update_channel">Update channel</string>
     <string name="setting_title_check_for_update">Check for update</string>
     <string name="setting_description_check_for_update_status_checking">Checking…</string>
-    <!-- A "listen" is one entry of a listening history: a song the user played. %1$s is the service, ListenBrainz -->
+    <!-- A "listen" is one entry of a listening history: a song the user played. %1$s is the service, ListenBrainz or Last.fm -->
     <string name="setting_title_scrobbler_enabled">Send listens to %1$s</string>
     <string name="setting_description_token_rejected">Tap to enter a new one</string>
+    <!-- %1$s is Last.fm, whose sign in page opens in the browser -->
+    <string name="setting_description_sign_in_lastfm">Approve the app on %1$s in your browser</string>
+    <!-- Under the name of the signed in account, once the service stopped accepting the sign in -->
+    <string name="setting_description_sign_in_status_sign_in_again">Signed out, tap to sign in again</string>
     <string name="setting_title_unsent_listens">Unsent listens</string>
     <string name="setting_description_contrast_presets">Presets have no contrast levels</string>
     <string name="setting_description_contrast_wallpaper">Wallpaper themes have no contrast levels</string>

@@ -46,6 +46,8 @@
 #                                      builds; without it the build has no sign in)
 #   KREATE_FILES_URL                   the address of the cloud backups and the app's updates (the
 #                                      same)
+#   LASTFM_API_KEY                     the API key of the Last.fm API account (last.fm/api)
+#   LASTFM_SECRET                      its shared secret; without both the build has no Last.fm
 #   GITHUB_DEPLOY_KEY                  type File, the private half of a deploy key with write access
 #                                      (the public half goes in the GitHub repository's
 #                                      Settings > Deploy keys)
@@ -92,7 +94,7 @@
     - yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
   script:
     - |
-      for v in PRODUCTION_KEYSTORE PRODUCTION_STORE_PASSWORD PRODUCTION_PATREON_KEY_PASSWORD KREATE_API_URL KREATE_FILES_URL; do
+      for v in PRODUCTION_KEYSTORE PRODUCTION_STORE_PASSWORD PRODUCTION_PATREON_KEY_PASSWORD KREATE_API_URL KREATE_FILES_URL LASTFM_API_KEY LASTFM_SECRET; do
         if [ -z "$(printenv "$v")" ]; then echo "$v is not set (is the tag or branch protected?)"; exit 1; fi
       done
     - mkdir -p .ignore.d/keystores

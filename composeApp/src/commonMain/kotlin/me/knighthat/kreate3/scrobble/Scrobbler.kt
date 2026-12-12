@@ -30,6 +30,8 @@ import kotlin.time.Instant
  * @property album `null` when not known
  * @property duration `null` when not known
  * @property songId id of the song at its [origin]
+ * @property firstArtist the first artist the song's item names, `null` when it names none; its
+ * order is only the credited one for a song not stored yet
  */
 data class ScrobbleTrack(
     val title: String,
@@ -38,6 +40,7 @@ data class ScrobbleTrack(
     val duration: Duration?,
     val origin: Origin,
     val songId: String = "",
+    val firstArtist: String? = null,
 )
 
 /**

@@ -50,6 +50,9 @@ interface ScrobbleService {
     /** Most listens one [submit] takes. */
     val batchSize: Int
 
+    /** The artist [track] is sent with. */
+    suspend fun artistOf(track: ScrobbleTrack): String = track.artist
+
     /** Whether the service counts a listen of [track] that began at [startedAt]. */
     fun accepts(track: ScrobbleTrack, startedAt: Instant): Boolean = true
 

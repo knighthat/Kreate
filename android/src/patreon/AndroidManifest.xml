@@ -16,7 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
-<!-- Only in the patreon build, the one with the Patreon sign in. It updates itself -->
+<!-- Only in the patreon build, the one with the Patreon sign in and Last.fm. It updates itself -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Installs the downloaded update, see ApkUpdater -->
@@ -49,6 +49,28 @@
                 <data
                     android:host="patreon"
                     android:path="/done"
+                    android:scheme="kreate3" />
+            </intent-filter>
+        </activity>
+
+        <!-- Where Last.fm's sign in page sends its answer, LASTFM_REDIRECT -->
+        <activity
+            android:name=".patreon.lastfm.LastFmCallbackActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="lastfm"
+                    android:path="/callback"
                     android:scheme="kreate3" />
             </intent-filter>
         </activity>

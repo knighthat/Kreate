@@ -126,6 +126,7 @@ import me.knighthat.kreate3.ui.navigation.JellyfinArtist
 import me.knighthat.kreate3.ui.navigation.JellyfinSettings
 import me.knighthat.kreate3.ui.navigation.JellyfinSignIn
 import me.knighthat.kreate3.ui.navigation.LanguageSettings
+import me.knighthat.kreate3.ui.navigation.LastFmSettings
 import me.knighthat.kreate3.ui.navigation.LegacyDownloadsSelect
 import me.knighthat.kreate3.ui.navigation.Liked
 import me.knighthat.kreate3.ui.navigation.ListenBrainzSettings
@@ -272,7 +273,7 @@ private val Route.hasMiniPlayer: Boolean
         Settings, GeneralSettings, DataSettings, PlayerSettings, VoiceSearchSettings, UiSettings, ThemeSettings, ThemePresets,
         LanguageSettings, NetworkSettings, YouTubeSettings,
         OpenSubsonicSettings, OpenSubsonicSignIn, JellyfinSettings, JellyfinSignIn, DiscordSettings, ListenBrainzSettings,
-        PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
+        LastFmSettings, PatreonSettings, BackupSettings, About, OpenSourceLicenses, YouTubeSignIn,
         Search -> false
 
         is SearchResults, is ProxyEditor, is FontPreview, is CreatePlaylist -> false
