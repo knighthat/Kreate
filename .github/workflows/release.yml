@@ -56,6 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
+      prev: ${{ steps.pick.outputs.prev }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,6 +93,14 @@ jobs:
           fi
           echo "Building $TAG ($(git rev-parse --short "$TAG^{commit}"))"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # The release notes start at the previous stable release: the latest stable tag below this
+          # one that it contains. Betas never reach GitHub, so they can't be the start; the first
+          # stable release has none and leaves GitHub to choose
+          PREV=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "$TAG" | while read -r t; do
+            if git merge-base --is-ancestor "$t" "$TAG"; then echo "$t"; break; fi
+          done)
+          echo "Notes start at '${PREV:-the start}'"
+          echo "prev=$PREV" >> "$GITHUB_OUTPUT"
 
   # Fails fast, before any APK is built: every flavor this workflow releases (github and foss)
   # must hold the notes of this release
@@ -246,6 +255,7 @@ jobs:
       contents: write
     env:
       TAG: ${{ needs.tag.outputs.tag }}
+      PREV_TAG: ${{ needs.tag.outputs.prev }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -297,7 +307,7 @@ jobs:
         if: ${{ !env.ACT }}
         run: |
           # The notes of the app (and the APK FAQ footnote) come first, GitHub's generated notes
-          # (what's changed and the Full Changelog link, from the previous release: GitHub finds it,
-          # betas aren't on GitHub) follow, as the "Generate release notes" button of the release page.
+          # (what's changed and the Full Changelog link, from the previous stable release the tag job found,
+          # none for the first one) follow, as the "Generate release notes" button of the release page.
           # The tag job refused a tag that already has a release, and gh release create refuses it too
-          gh release create "$TAG" dist/*.apk --verify-tag --title "$TAG" --notes-file notes.md --generate-notes
+          gh release create "$TAG" dist/*.apk --verify-tag --title "$TAG" --notes-file notes.md --generate-notes --notes-start-tag "$PREV_TAG"
