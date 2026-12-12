@@ -244,6 +244,9 @@ ui/navigation/
   open (`Route.screen`: detail routes without the name/picture they were opened with).
 - `PlatformEntries.kt` — screens only one platform has (patreon's Patreon page), declared in that
   platform's `platformModule`; `KreateApp` adds every one Koin has to its entries.
+- `AppGate.kt` — a screen a platform puts in front of the whole app (patreon's sign in), declared in
+  that platform's `platformModule`; `KreateActivity` wraps its content in it when Koin has one, the
+  other builds have none.
 - `RouteResults.kt` — pages opened for an answer like an activity result: `rememberRouteResult`
   (key saved, `RouteLauncher.launch(input)`, answer delivered once the opener is back),
   `RouteResults` Koin single holding inputs and answers in memory (`ProxyEditor` uses it).

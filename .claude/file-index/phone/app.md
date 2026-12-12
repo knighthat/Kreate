@@ -45,7 +45,8 @@ Root
   `PatreonSession` (at start), `PatreonAccount` (at start), `PatreonFiles`, `RemoteBackups`,
   `CloudBackups` (at start), `PatreonUpdates`, `PatreonUpdater` as `AppUpdater`,
   `RemoteBackupsViewModel`, the
-  `RemoteBackupPage`, the Patreon page as `PlatformEntries`; github: `GitHubUpdater` as
+  `RemoteBackupPage`, the Patreon page as `PlatformEntries`, `PatreonGate` as `AppGate`; github:
+  `GitHubUpdater` as
   `AppUpdater`; foss: `AutoUpdateOff` (at start));
   `KreateApplication` adds it.
 - update/ — `AppUpdater.kt` (in `main`: the interface a self-updating build registers in Koin,
@@ -69,7 +70,8 @@ Root
   `AutoUpdateOff.kt` (in `main`, registered by foss: keeps `AUTO_UPDATE_MODE` at OFF once loaded).
 - patreon/ (under `android/src/patreon/`, patreon build only; `:api` does the requests) —
   `PatreonSession.kt` (`member`: `PatreonMember(claims, profile)` decoded from the device
-  secrets once per change, `null` signed out; `has(feature)` from the token's `features`),
+  secrets once per change, `null` signed out; `has(feature)` from the token's `features`;
+  `PatreonMember.canUseApp` = the token has `PatreonFeature.APP`),
   `CloudBackups.kt` (at start: `start` enqueues `CloudBackupWorker.kt` now, network + battery not
   low; `run` skips while signed out, `CLOUD_BACKUP` off or no `backups` feature; backs up when
   `noBackupFilesDir/cloud_backup_last` (epoch ms) is a week old or more: cleaned `Backup.export` to

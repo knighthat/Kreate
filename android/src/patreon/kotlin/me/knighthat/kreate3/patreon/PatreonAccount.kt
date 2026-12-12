@@ -19,8 +19,8 @@
 package me.knighthat.kreate3.patreon
 
 import android.content.Context
-import com.eygraber.uri.Uri
 import co.touchlab.kermit.Logger
+import com.eygraber.uri.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -150,6 +150,21 @@ class PatreonAccount internal constructor(
             } finally {
                 _checking.value = false
             }
+        }
+    }
+
+    /**
+     * Refreshes the sign in when its token is expired or about to be, so a pledge that ended shows
+     * in the tier. Failures are only logged: offline, the stored token stays what counts.
+     */
+    suspend fun renewIfDue() {
+        try {
+            withToken { }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            // A sign in the API ended is already signed out by the refresh
+            Logger.w(e, TAG) { "Couldn't renew the Patreon sign in" }
         }
     }
 

@@ -29,9 +29,11 @@ import me.knighthat.kreate3.patreon.PatreonUpdater
 import me.knighthat.kreate3.patreon.RemoteBackups
 import me.knighthat.kreate3.patreon.lastfm.lastFmModule
 import me.knighthat.kreate3.scrobble.LastFmOff
+import me.knighthat.kreate3.ui.navigation.AppGate
 import me.knighthat.kreate3.ui.navigation.LastFmSettings
 import me.knighthat.kreate3.ui.navigation.PatreonSettings
 import me.knighthat.kreate3.ui.navigation.PlatformEntries
+import me.knighthat.kreate3.ui.screen.patreon.PatreonGate
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupPage
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsPage
 import me.knighthat.kreate3.ui.screen.settings.backup.RemoteBackupsViewModel
@@ -68,6 +70,8 @@ val platformModule = module {
         includes(lastFmModule)
     else
         single(createdAtStart = true) { LastFmOff(get(), get()) }
+    // Nothing opens without a pledge of 200 cents or more, see PatreonGate
+    single<AppGate> { PatreonGate(get(), get(), get()) }
     single<PlatformEntries> {
         PlatformEntries { onBack ->
             entry<PatreonSettings> { PatreonSettingsScreen(onBack) }

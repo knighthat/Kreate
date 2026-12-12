@@ -36,6 +36,12 @@ import me.knighthat.kreate3.preferences.Secrets
  */
 data class PatreonMember(val claims: PatreonClaims, val profile: PatreonProfile?) {
 
+    /**
+     * Whether the token has [PatreonFeature.APP], which the server gives the Voter tier and above
+     * and whitelisted accounts; the API still decides what the token allows.
+     */
+    val canUseApp: Boolean get() = claims.has(PatreonFeature.APP)
+
     override fun toString(): String = "PatreonMember($claims)"
 }
 

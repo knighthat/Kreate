@@ -72,4 +72,10 @@ object PatreonFeature {
 
     /** Backups kept online, see the cloud backup switch. */
     const val BACKUPS = "backups"
+
+    /**
+     * Using the patreon build at all: the server grants it to the Voter tier and above, and to
+     * accounts it whitelists. The sign in screen blocks the app without it.
+     */
+    const val APP = "app"
 }

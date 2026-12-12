@@ -30,7 +30,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -63,6 +65,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.source.local.LocalMusicScheduler
 import me.knighthat.kreate3.ui.component.hasMiniPlayer
 import me.knighthat.kreate3.ui.component.toLiveMediaItem
+import me.knighthat.kreate3.ui.navigation.AppGate
 import me.knighthat.kreate3.ui.navigation.Route
 import me.knighthat.kreate3.ui.navigation.YouTubeAlbum
 import me.knighthat.kreate3.ui.navigation.YouTubeArtist
@@ -76,6 +79,7 @@ import me.knighthat.kreate3.utils.IS_ANDROID_12_AND_UP
 import me.knighthat.kreate3.utils.hasAudioPermission
 import okio.FileSystem
 import org.koin.android.ext.android.get
+import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 
 class KreateActivity : ComponentActivity() {
@@ -301,18 +305,26 @@ class KreateActivity : ComponentActivity() {
         }
 
         setContent {
-            if (isSetup) {
-                val playerRequested by openPlayer.collectAsStateWithLifecycle()
-                val routeRequested by openRoute.collectAsStateWithLifecycle()
-                KreateApp(
-                    openPlayer = playerRequested,
-                    onPlayerOpened = { openPlayer.value = false },
-                    openRoute = routeRequested,
-                    onRouteOpened = { openRoute.value = null },
-                )
-            } else {
-                SetupWizardScreen()
+            // The patreon build's sign in, see AppGate; other builds have none
+            val gate = remember { getKoin().getOrNull<AppGate>() }
+            val content: @Composable () -> Unit = {
+                if (isSetup) {
+                    val playerRequested by openPlayer.collectAsStateWithLifecycle()
+                    val routeRequested by openRoute.collectAsStateWithLifecycle()
+                    KreateApp(
+                        openPlayer = playerRequested,
+                        onPlayerOpened = { openPlayer.value = false },
+                        openRoute = routeRequested,
+                        onRouteOpened = { openRoute.value = null },
+                    )
+                } else {
+                    SetupWizardScreen()
+                }
             }
+            if (gate == null)
+                content()
+            else
+                gate.Gate(content)
         }
     }
 

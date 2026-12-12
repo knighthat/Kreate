@@ -481,6 +481,11 @@ ui/screen/
       else
       username), dimmed with "Not available in …
       build" outside patreon and for profiles other than the default one (naming it)),
+      `screen/patreon/PatreonGate.kt` (under `android/src/patreon/`: the sign in screen that
+      replaces
+      the whole app unless the token has `PatreonFeature.APP`: signed out Sign in + Download other
+      versions, signed in without it Check again + Upgrade + Sign out; renews an old token at
+      start),
       `network/patreon/PatreonSettingsScreen.kt` (under `android/src/patreon/`; its
       `platformModule` adds the `PatreonSettings` entry as `PlatformEntries`) (Account: sign in
       opens the API's login in the browser / tap to sign out with a dialog, then Tier (`tierTitle`,
