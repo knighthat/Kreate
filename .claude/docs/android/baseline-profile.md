@@ -32,7 +32,7 @@ command per call:
    `build.sh :android:baselineProfile:assembleNonMinifiedRelease`.
 2.
 
-`adb -s <serial> install -r android/build/outputs/apk/github/nonMinifiedRelease/kreate-universal.apk`
+`adb -s <serial> install -r android/build/outputs/apk/github/nonMinifiedRelease/kreate-github-universal.apk`
 (debug-signed like the debug build, data is kept) and
 `adb -s <serial> install -r android/baselineProfile/build/outputs/apk/nonMinifiedRelease/baselineProfile-nonMinifiedRelease.apk`.
 

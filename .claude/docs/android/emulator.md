@@ -113,7 +113,7 @@ paths with hardware bitmaps off.
 
 ## Release builds
 
-- The release APK (`android/build/outputs/apk/github/release/kreate-universal.apk`) is
+- The release APK (`android/build/outputs/apk/github/release/kreate-github-universal.apk`) is
   unsigned without the production key env vars. Sign it with the debug key to install over a debug
   build: `zipalign -f 4`, then
   `apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android`,

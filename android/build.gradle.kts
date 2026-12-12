@@ -284,7 +284,7 @@ androidComponents {
             tasks.matching { it.name == "pre${variant.name.replaceFirstChar { c -> c.uppercase() }}Build" }
                 .configureEach { dependsOn(verify) }
         }
-        val foss = variant.productFlavors.toMap()["platform"] == "foss"
+        val platform = variant.productFlavors.toMap()["platform"]
         variant.outputs.forEach { output ->
             val filter = output.filters
                 .firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }
@@ -293,8 +293,13 @@ androidComponents {
             val abi = if (index < 0) "universal" else abis[index].first
             if (index >= 0)
                 output.versionCode.set(baseVersionCode + index + 1)
-            // foss's carry its name, so they never pass for another platform's
-            val apkName = if (foss) "kreate-foss-$abi.apk" else "kreate-$abi.apk"
+            // github's and foss's carry their name, so a release page lists them by platform and they
+            // never pass for another's. Patreon's stay plain: Kreate's API serves them by that name
+            val apkName = when (platform) {
+                "github" -> "kreate-github-$abi.apk"
+                "foss" -> "kreate-foss-$abi.apk"
+                else -> "kreate-$abi.apk"
+            }
             // The public API has no way to rename an APK yet
             (output as VariantOutputImpl).outputFileName.set(apkName)
         }

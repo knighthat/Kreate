@@ -178,5 +178,6 @@ and the other builds don't show it at all (maintainer). Every
 platform ships the merged translations of `composeApp` (`composeResources/values-*` and
 `androidMain/res/values-*`),
 patreon's own texts' translations sit in `android/src/patreon/res/values-*`. APKs are
-`android/build/outputs/apk/<platform>/<type>/kreate-<abi>.apk`, foss's `kreate-foss-<abi>.apk`
+`android/build/outputs/apk/<platform>/<type>/kreate-<abi>.apk` (patreon), github's
+`kreate-github-<abi>.apk`, foss's `kreate-foss-<abi>.apk`
 (`<abi>` is `universal` or an architecture; every one is released).

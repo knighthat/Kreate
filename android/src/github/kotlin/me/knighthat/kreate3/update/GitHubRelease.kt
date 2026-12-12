@@ -50,7 +50,7 @@ internal fun GitHubRelease.updateFor(installed: String, abi: String): AppRelease
     val current = AppVersion.parse(installed) ?: return null
     if (latest <= current) return null
 
-    val apk = assets.firstOrNull { it.name == apkName(abi) } ?: return null
+    val apk = assets.firstOrNull { it.name == "kreate-github-$abi.apk" } ?: return null
     val version = tagName.trim().removePrefix("v")
     return AppRelease(
         version = version,

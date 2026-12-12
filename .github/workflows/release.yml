@@ -137,7 +137,9 @@ jobs:
       matrix:
         include:
           - platform: Github
-            apks: kreate-universal.apk kreate-armv7.apk kreate-arm64.apk kreate-x86.apk kreate-x86_64.apk
+            apks: >-
+              kreate-github-universal.apk kreate-github-armv7.apk kreate-github-arm64.apk
+              kreate-github-x86.apk kreate-github-x86_64.apk
           - platform: Foss
             apks: >-
               kreate-foss-universal.apk kreate-foss-armv7.apk kreate-foss-arm64.apk
@@ -196,7 +198,7 @@ jobs:
       - name: Collect APKs
         if: ${{ !env.ACT }}
         run: |
-          # Gradle names them kreate-<abi>.apk, foss's kreate-foss-<abi>.apk (<abi> universal or an ABI)
+          # Gradle names them kreate-github-<abi>.apk, foss's kreate-foss-<abi>.apk (<abi> universal or an ABI)
           out="android/build/outputs/apk/${{ matrix.platform }}/release"
           out="${out,,}"
           mkdir dist

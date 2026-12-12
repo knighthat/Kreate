@@ -41,15 +41,15 @@ class AppUpdateTest {
           "prerelease": false,
           "assets": [
             {
-              "name": "kreate-arm64.apk",
+              "name": "kreate-github-arm64.apk",
               "size": 7864002,
-              "browser_download_url": "https://github.com/knighthat/kreate3/releases/download/v3.1.0/kreate-arm64.apk",
+              "browser_download_url": "https://github.com/knighthat/kreate3/releases/download/v3.1.0/kreate-github-arm64.apk",
               "digest": "sha256:F63C89503106C13B222C2E8B165A71EF4938C176109192E93A13201F729A6595"
             },
             {
-              "name": "kreate-universal.apk",
+              "name": "kreate-github-universal.apk",
               "size": 11574060,
-              "browser_download_url": "https://github.com/knighthat/kreate3/releases/download/v3.1.0/kreate-universal.apk"
+              "browser_download_url": "https://github.com/knighthat/kreate3/releases/download/v3.1.0/kreate-github-universal.apk"
             }
           ],
           "body": "Added:\n- Profiles\n- Downloads\n\nChanged:\n- Rebuilt from the ground up\n"
