@@ -2,6 +2,7 @@
 # (vX.Y.Z-alpha.N, vX.Y.Z-beta.N, any suffix) start nothing and a manual run refuses them:
 #   tag      picks the tag: the pushed one, or on a manual run the given one or else the latest
 #            stable tag
+#   prerequisite  every flavor's changelog.json holds the notes of the tag, before anything is built
 #   build    one job per platform, in parallel: github and foss, each its universal APK and the
 #            four ABI APKs (ABI splits of one variant)
 #   release  the release named after the tag, every APK attached, the body from the github
@@ -85,8 +86,47 @@ jobs:
           echo "Building $TAG ($(git rev-parse --short "$TAG^{commit}"))"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-  build:
+  # Fails fast, before any APK is built: every flavor this workflow releases (github and foss)
+  # must hold the notes of this release
+  prerequisite:
     needs: tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        if: ${{ !env.ACT }}
+        with:
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
+      # See the release job for why act takes the local copy
+      - uses: actions/checkout@v7
+        if: ${{ env.ACT }}
+      - name: Check out the tag (act)
+        if: ${{ env.ACT }}
+        run: git checkout --force --detach "refs/tags/${{ needs.tag.outputs.tag }}"
+
+      - name: Check changelog.json of every flavor
+        env:
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          failed=0
+          for flavor in github foss; do
+            FILE="android/src/$flavor/res/raw/changelog.json"
+            if [ ! -f "$FILE" ]; then
+              echo "::error::$FILE is missing"
+              failed=1
+            elif ! jq -e . "$FILE" > /dev/null 2>&1; then
+              echo "::error::$FILE is not valid JSON"
+              failed=1
+            elif [ "$(jq -r .version "$FILE")" != "${TAG#v}" ]; then
+              echo "::error::$FILE has no notes for ${TAG#v} (version is '$(jq -r .version "$FILE")')"
+              failed=1
+            else
+              echo "$FILE: ok"
+            fi
+          done
+          exit $failed
+
+  build:
+    needs: [ tag, prerequisite ]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

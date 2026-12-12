@@ -1,4 +1,5 @@
 # Releases a version tag (v*, other tags start none of these jobs), one job after the other:
+#   prerequisite the patreon flavor's changelog.json holds the notes of a stable tag (a beta needs none)
 #   build        the Patreon APKs (universal + the four ABIs, signed) and R8's mapping
 #   release      the GitLab release with them attached
 #   github-sync  the tagged commit pushed to its branch on GitHub, plus the tag itself for a
@@ -109,8 +110,36 @@
   after_script:
     - rm -f .ignore.d/keystores/production.jks
 
+# Fails fast, before the build: a stable tag needs the patreon flavor's notes in its changelog.json.
+# A beta has none (bump.sh writes them for stable releases only), so it passes untouched
+prerequisite:
+  image: alpine:3
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
+  script:
+    - apk add --no-cache jq
+    - VERSION="${CI_COMMIT_TAG#v}"
+    - |
+      case "$VERSION" in
+        *-*) echo "$CI_COMMIT_TAG is a pre-release, no changelog needed"; exit 0 ;;
+      esac
+    - FILE=android/src/patreon/res/raw/changelog.json
+    - |
+      if [ ! -f "$FILE" ]; then
+        echo "$FILE is missing (bump.sh writes it)"
+        exit 1
+      elif ! jq -e . "$FILE" > /dev/null 2>&1; then
+        echo "$FILE is not valid JSON"
+        exit 1
+      elif [ "$(jq -r .version "$FILE")" != "$VERSION" ]; then
+        echo "$FILE has no notes for $VERSION (version is '$(jq -r .version "$FILE")')"
+        exit 1
+      fi
+    - echo "$FILE ok"
+
 build:
   extends: .patreon-build
+  needs: [ prerequisite ]
   rules:
     - if: $CI_COMMIT_TAG =~ /^v/
   artifacts:
