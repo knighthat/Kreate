@@ -60,8 +60,12 @@ terms): `.claude/docs/common/scrobbling.md`.
   OkHttp imports, and nothing checks it: with only JVM targets the compiler accepts them, so grep
   `src/commonMain` for those imports after a change. A platform need is an `expect` declaration
   (small leaf things) or an interface the app binds (`AppDirectories`, `DatabasePlatform`).
+  An `expect` sits in a `commonMain` file named for what it declares (`<Name>.kt`); its actuals sit
+  beside it in the same package as `<Name>.android.kt` (`androidMain`) and `<Name>.jvm.kt`
+  (`jvmMain`), never a plain `<Name>.kt` in a platform source set. Don't park an `expect` in an
+  unrelated file: give it its own, so the actuals can carry the same name.
   `:provider` keeps the OkHttp network (proxies, trust of self-signed servers) and the actuals of
-  `Platform.kt` twice, in `androidMain` and `jvmMain`: the files are identical, change both.
+  `Platform.android.kt` and `Platform.jvm.kt`: the files are identical, change both.
   `androidMain` also has the WebView and `Context`. Tests are JVM tests in
   `src/androidHostTest/` (see `testing.md`). `:api` has no `BuildConfig`: its build file writes
   `BuildConfig.kt` with the two addresses.

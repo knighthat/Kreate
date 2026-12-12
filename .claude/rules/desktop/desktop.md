@@ -11,7 +11,8 @@ paths:
 - `networkModule(debug)`'s desktop `actual` (`:composeApp` `jvmMain`) uses the CIO engine: request
   log, the app proxy read at start, plain HTTP proxies only (SOCKS and proxies with a sign in block
   requests).
-- `:provider`'s OkHttp files and `Platform.kt` actuals are the same in `jvmMain` and
+- `:provider`'s OkHttp files and `Platform.android.kt`/`Platform.jvm.kt` actuals are the same in
+  `jvmMain` and
   `androidMain`: change both.
 - No module has `jvmTest` sources, so the desktop target is only checked by compiling it
   (`testing.md`).

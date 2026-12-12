@@ -8,8 +8,9 @@ tree on
 Kotlin Multiplatform (`androidMain`, `jvmMain`, commonMain): `DatabasePlatform.kt` (the file and how
 Room builds it; `DatabasePlatform(context)` in `androidMain/`'s
 `AndroidDatabasePlatform.kt`, `DatabasePlatform(file)` in `jvmMain/`'s
-`DesktopDatabasePlatform.kt`), `Normalizing.kt` (`normalizeComposed`, expect/actual),
-`Compression.kt`
+`DesktopDatabasePlatform.kt`), `Normalizing.kt` (`normalizeComposed`, expect; actuals
+`Normalizing.android.kt`/`.jvm.kt`),
+`Compression.kt` (actuals `Compression.android.kt`/`.jvm.kt`)
 (`deflate`/`inflate`, zlib stream, expect/actual), `AppDatabase.kt` has the
 `AppDatabaseConstructor` Room fills in per target.
 

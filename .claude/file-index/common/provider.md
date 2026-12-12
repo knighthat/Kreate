@@ -11,21 +11,23 @@ same in both, change both; `androidMain` adds the WebView and Context. Files, re
 package:
 
 - `commonMain`: `Platform.kt` (expect: `StreamClient`, `CertificateException`, `isTlsFailure`,
-  `normalizeCompatibility`, `DeviceLocale`, `deviceLocale`, `systemCountry`), `SourceProxy.kt`
+  `normalizeCompatibility`, `DeviceLocale`, `deviceLocale`), `SystemCountry.kt` (expect
+  `systemCountry`), `SourceProxy.kt`
   (`SourceProxy`, `sourceProxy`, `networkProxy`), `Concurrent.kt` (`ConcurrentMap`, `Counter`),
   opensubsonic/`SelfSignedCertificate.kt` (`CertificatePin`, `SelfSignedCertificate` and their
   exceptions), youtube/`YouTubeClients.kt` (interface, `youTubeProxy`, `isYouTubeHost`), youtube/
   `PoTokenProviderFactory.kt`, youtube/`YouTubeRegion.kt`.
-- `androidMain` and `jvmMain` (the same): `Platform.kt` (the actuals), `HttpClientFactory.kt`,
+- `androidMain` and `jvmMain` (the same): `Platform.android.kt`/`Platform.jvm.kt` (the actuals),
+  `HttpClientFactory.kt`,
   `OkHttpProxies.kt` (`OkHttpClient.Builder.proxy`, SOCKS credentials), opensubsonic/
   `OpenSubsonicClients.kt`, opensubsonic/`OpenSubsonicProviders.kt`
   (`OpenSubsonicProvider(base, json)`, `stagedOpenSubsonicProvider`), opensubsonic/
   `SelfSignedTrustManager.kt`, youtube/`OkHttpYouTubeClients.kt`, youtube/`YouTubeProviders.kt`
   (`YouTubeProvider(base, factory, json, poTokens)`).
 - `androidMain` only: `ProviderModule.kt` (Koin, gives the YouTube provider its WebView PO tokens),
-  `SystemCountry.kt`, youtube/`PoTokenWebView.kt`, youtube/`WebPoTokenProvider.kt`;
+  `SystemCountry.android.kt`, youtube/`PoTokenWebView.kt`, youtube/`WebPoTokenProvider.kt`;
   `resources/po_token.html` is the page the WebView loads (read through the class loader).
-- `jvmMain` only: nothing besides its `SystemCountry.kt` (androidMain has its own).
+- `jvmMain` only: nothing besides its `SystemCountry.jvm.kt` (androidMain has its own).
 
 - `Provider.kt` — interface every source implements (search, details, library sections); answers
   with DB models, never writes. `Providers.kt` — Origin → Provider lookup. `ProviderModule.kt` —

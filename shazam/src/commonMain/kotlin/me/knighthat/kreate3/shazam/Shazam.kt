@@ -46,9 +46,9 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import okio.IOException
 import kotlin.time.Clock
-import kotlin.uuid.Uuid
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
+import kotlin.uuid.Uuid
 
 private const val TAG = "Shazam"
 
@@ -79,9 +79,6 @@ data class ShazamTrack(
 
 /** Shazam's server couldn't be asked, or answered with an error. */
 class ShazamException(message: String, cause: Throwable? = null) : IOException(message, cause)
-
-/** The device's own user agent, like Shazam's app sends; a fixed one where there's none. */
-internal expect fun deviceUserAgent(): String
 
 /**
  * What Shazam answers for: the [language] and [country] of the person (empty where unknown, English

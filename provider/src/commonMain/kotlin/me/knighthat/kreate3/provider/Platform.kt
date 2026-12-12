@@ -41,9 +41,3 @@ data class DeviceLocale(val language: String, val country: String)
 
 /** The language the app runs in now, with the country of the device's own settings. */
 internal expect fun deviceLocale(): DeviceLocale
-
-/**
- * The country of the device's own language settings, whatever language the app is in, empty when
- * it has none.
- */
-internal expect fun systemCountry(): String
