@@ -80,11 +80,13 @@ fun OutlinedText(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
     outlineDrawStyle: Stroke = Stroke(),
+    textModifier: Modifier = Modifier,
+    fillModifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         Text(
             text = text,
-            modifier = Modifier.semantics { hideFromAccessibility() },
+            modifier = textModifier.semantics { hideFromAccessibility() },
             color = outlineColor,
             fontSize = fontSize,
             fontStyle = fontStyle,
@@ -106,6 +108,7 @@ fun OutlinedText(
 
         Text(
             text = text,
+            modifier = textModifier.then(fillModifier),
             color = fillColor,
             fontSize = fontSize,
             fontStyle = fontStyle,

@@ -376,6 +376,7 @@ fun ExplicitBadge(size: Dp = BADGE_SIZE) = ItemBadge(
  * @param showDisliked whether a disliked song's badge shows, see [ItemBadges]
  * @param ripple whether a tap ripples; off for albums, artists and playlists
  * @param thumbnailModifier for the box of the cover and [thumbnailOverlay], like a shared picture
+ * @param outlineWidth the width in dp of the outline around the texts, none at `0`
  */
 @Composable
 fun ItemRow(
@@ -393,6 +394,7 @@ fun ItemRow(
     showDisliked: Boolean = true,
     ripple: Boolean = true,
     thumbnailModifier: Modifier = Modifier,
+    outlineWidth: Int = 0,
 ) {
     val metadata = item.mediaMetadata
     val subtitle = metadata.subtitle ?: metadata.artist
@@ -447,8 +449,9 @@ fun ItemRow(
                     if (showBadges)
                         ItemBadges(item, reserveHeight = true, showDisliked = showDisliked)
                     if (overlineEnd != null)
-                        Text(
+                        PlayerText(
                             text = overlineEnd,
+                            outlineWidth = outlineWidth,
                             style = MaterialTheme.typography.labelSmall,
                             color = overlineColor.takeOrElse {
                                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -458,6 +461,7 @@ fun ItemRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
+                            textModifier = Modifier.fillMaxWidth(),
                         )
                 }
             Row(
@@ -465,15 +469,17 @@ fun ItemRow(
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    PlayerText(
                         text = metadata.title?.toString().orEmpty(),
+                        outlineWidth = outlineWidth,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (subtitle != null)
-                        Text(
+                        PlayerText(
                             text = subtitle.toString(),
+                            outlineWidth = outlineWidth,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

@@ -855,6 +855,18 @@ object Preferences : KoinComponent {
     val PLAYER_TEXT_OUTLINE_WIDTH by lazy { int("player_text_outline_width", 0) }
 
     /**
+     * Whether the lyrics' texts get the outline of [PLAYER_TEXT_OUTLINE_WIDTH] too, on by
+     * default. Read by `LyricsPage`.
+     */
+    val PLAYER_TEXT_OUTLINE_LYRICS by lazy { boolean("player_text_outline_lyrics", true) }
+
+    /**
+     * Whether the queue's texts get the outline of [PLAYER_TEXT_OUTLINE_WIDTH] too, on by
+     * default. Read by `QueuePage`.
+     */
+    val PLAYER_TEXT_OUTLINE_QUEUE by lazy { boolean("player_text_outline_queue", true) }
+
+    /**
      * How blurred the cover behind the full player is, in percent of its normal blur, `100` by
      * default, `0` (no blur) to `200`. Set from the dialog opened by holding the cover, read by
      * the full player.

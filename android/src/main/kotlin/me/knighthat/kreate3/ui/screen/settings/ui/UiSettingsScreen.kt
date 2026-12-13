@@ -54,6 +54,8 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_language
 import me.knighthat.kreate3.composeapp.resources.setting_title_playlist_initial
 import me.knighthat.kreate3.composeapp.resources.setting_title_request_language
 import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline
+import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline_lyrics
+import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline_queue
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme_presets
 import me.knighthat.kreate3.composeapp.resources.setting_title_translate_language
@@ -103,6 +105,8 @@ fun UiSettingsScreen(
     val playlistInitial by Preferences.PLAYLIST_INITIAL.collectAsStateWithLifecycle()
     val binarySizes by Preferences.BINARY_SIZES.collectAsStateWithLifecycle()
     val textOutline by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
+    val outlineLyrics by Preferences.PLAYER_TEXT_OUTLINE_LYRICS.collectAsStateWithLifecycle()
+    val outlineQueue by Preferences.PLAYER_TEXT_OUTLINE_QUEUE.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var appIcon by remember { mutableStateOf(AppIcon.current(context)) }
     val language by Preferences.LANGUAGE.collectAsStateWithLifecycle()
@@ -116,6 +120,8 @@ fun UiSettingsScreen(
         playlistInitial = playlistInitial,
         binarySizes = binarySizes,
         textOutline = textOutline,
+        outlineLyrics = outlineLyrics,
+        outlineQueue = outlineQueue,
         appIcon = appIcon,
         onAppIconChange = {
             it.apply(context)
@@ -141,6 +147,8 @@ private fun UiSettingsContent(
     playlistInitial: Boolean,
     binarySizes: Boolean,
     textOutline: Int,
+    outlineLyrics: Boolean,
+    outlineQueue: Boolean,
     appIcon: AppIcon,
     onAppIconChange: (AppIcon) -> Unit,
     language: Locale?,
@@ -252,6 +260,18 @@ private fun UiSettingsContent(
             onSelect = { Preferences.PLAYER_TEXT_OUTLINE_WIDTH.update(it) },
             summary = stringResource(Res.string.setting_description_text_outline),
         )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_text_outline_lyrics),
+            checked = outlineLyrics,
+            onCheckedChange = { Preferences.PLAYER_TEXT_OUTLINE_LYRICS.update(it) },
+            enabled = textOutline > 0,
+        )
+        SwitchSetting(
+            title = stringResource(Res.string.setting_title_text_outline_queue),
+            checked = outlineQueue,
+            onCheckedChange = { Preferences.PLAYER_TEXT_OUTLINE_QUEUE.update(it) },
+            enabled = textOutline > 0,
+        )
 
         SettingsSection(stringResource(Res.string.setting_header_launcher))
         ChoiceSetting(
@@ -275,6 +295,8 @@ private fun UiSettingsPreview() = PreviewTheme {
         playlistInitial = true,
         binarySizes = true,
         textOutline = 3,
+        outlineLyrics = true,
+        outlineQueue = false,
         appIcon = AppIcon.BLACK,
         onAppIconChange = {},
         language = Locale.forLanguageTag("vi"),

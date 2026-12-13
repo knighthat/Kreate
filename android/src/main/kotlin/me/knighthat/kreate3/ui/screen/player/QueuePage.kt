@@ -80,6 +80,8 @@ import me.knighthat.kreate3.composeapp.resources.snackbar_removed_from_queue
 import me.knighthat.kreate3.composeapp.resources.snackbar_turn_shuffle_off
 import me.knighthat.kreate3.notification.undoMessage
 import me.knighthat.kreate3.playback.PlaybackController
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.ui.component.ConfigSheet
 import me.knighthat.kreate3.ui.component.CoverEditMode
 import me.knighthat.kreate3.ui.component.CoverEditOverlay
@@ -142,6 +144,8 @@ internal fun QueuePage(
     modifier: Modifier = Modifier,
 ) {
     val queue by controller.queue.collectAsStateWithLifecycle()
+    val outlined by Preferences.PLAYER_TEXT_OUTLINE_QUEUE.collectAsStateWithLifecycle()
+    val outlineWidth by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
     val continuation by controller.continuation.collectAsStateWithLifecycle()
     val loadingMore by controller.isLoadingMore.collectAsStateWithLifecycle()
     val notifier = LocalNotifier.current
@@ -209,6 +213,7 @@ internal fun QueuePage(
                     onClick = { controller.jumpTo(positionOf(entry)) },
                     modifier = background,
                     hasMenu = false,
+                    outlineWidth = if (outlined) outlineWidth else 0,
                     thumbnailOverlay = {
                         CoverEditOverlay(
                             mode = mode,

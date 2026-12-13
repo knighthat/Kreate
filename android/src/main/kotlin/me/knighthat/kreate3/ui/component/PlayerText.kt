@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -36,7 +37,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A text of the full player, outlined in the surface's color while [outlineWidth] (in dp) is above
- * `0`.
+ * `0`. [modifier] is for what holds the text, [textModifier] for the text itself.
  */
 @Composable
 fun PlayerText(
@@ -48,10 +49,14 @@ fun PlayerText(
     textAlign: TextAlign? = null,
     overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE,
+    modifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier,
 ) {
     if (outlineWidth > 0)
         OutlinedText(
             text = text,
+            modifier = modifier,
+            textModifier = textModifier,
             fillColor = color,
             outlineColor = MaterialTheme.colorScheme.surface,
             style = style,
@@ -67,6 +72,7 @@ fun PlayerText(
     else
         Text(
             text = text,
+            modifier = modifier.then(textModifier),
             color = color,
             style = style,
             fontWeight = fontWeight,

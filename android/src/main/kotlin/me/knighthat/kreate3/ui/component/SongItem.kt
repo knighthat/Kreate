@@ -60,6 +60,8 @@ internal class RowAnchor {
  * @param overline shown above the title in place of the album, in [overlineColor]
  * @param showBadges whether the icons above the title show
  * @param showDisliked whether a disliked song is marked among them, `false` where every song is
+ * @param outlineWidth the width in dp of the outline around the texts, none at `0`; not kept in
+ * the lifted row of the menu, so only for lists without one
  */
 @Composable
 fun SongItem(
@@ -76,6 +78,7 @@ fun SongItem(
     overlineColor: Color = Color.Unspecified,
     showBadges: Boolean = true,
     showDisliked: Boolean = true,
+    outlineWidth: Int = 0,
 ) {
     val host = LocalSongMenuHost.current
     val anchor = remember { RowAnchor() }
@@ -95,6 +98,7 @@ fun SongItem(
         overlineColor = overlineColor,
         showBadges = showBadges,
         showDisliked = showDisliked,
+        outlineWidth = outlineWidth,
         onLongClick = if (hasMenu && host != null) {
             {
                 anchor.coordinates?.takeIf { it.isAttached }?.let {
@@ -134,6 +138,7 @@ internal fun SongRow(
     overlineColor: Color = Color.Unspecified,
     showBadges: Boolean = true,
     showDisliked: Boolean = true,
+    outlineWidth: Int = 0,
 ) {
     val duration = formatDuration(item.mediaMetadata.durationMs)
 
@@ -145,12 +150,13 @@ internal fun SongRow(
         overlineEnd = overline ?: item.mediaMetadata.albumTitle?.toString()?.takeIf { showAlbum },
         thumbnailOverlay = thumbnailOverlay,
         trailing = trailing ?: duration?.let {
-            { Text(it, style = MaterialTheme.typography.labelSmall) }
+            { PlayerText(it, outlineWidth, style = MaterialTheme.typography.labelSmall) }
         },
         onLongClick = onLongClick,
         showBadges = showBadges,
         overlineColor = overlineColor,
         showDisliked = showDisliked,
+        outlineWidth = outlineWidth,
     )
 }
 

@@ -18,6 +18,7 @@
 
 package me.knighthat.kreate3.ui.screen.player
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,9 +53,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -95,6 +102,9 @@ import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.songTitle
 import me.knighthat.kreate3.preferences.Preferences
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
+import me.knighthat.kreate3.ui.component.PlayerText
+import me.knighthat.kreate3.ui.component.PreviewTheme
+import me.knighthat.kreate3.ui.component.ScreenPreviews
 import me.knighthat.kreate3.ui.component.asString
 import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.sourceName
@@ -247,6 +257,8 @@ internal fun LyricsPage(
     val textSize by Preferences.LYRICS_TEXT_SIZE.collectAsStateWithLifecycle()
     val centerEnds by Preferences.LYRICS_CENTER_ENDS.collectAsStateWithLifecycle()
     val centered by Preferences.LYRICS_CENTERED.collectAsStateWithLifecycle()
+    val outlined by Preferences.PLAYER_TEXT_OUTLINE_LYRICS.collectAsStateWithLifecycle()
+    val outlineWidth by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
     val density = LocalDensity.current
     val scaled = remember(density, textSize) {
         Density(density.density, density.fontScale * textSize / 100f)
@@ -262,6 +274,7 @@ internal fun LyricsPage(
             contentPadding = contentPadding,
             centerEnds = centerEnds,
             centered = centered,
+            outlineWidth = if (outlined) outlineWidth else 0,
             onFetchAgain = {
                 fetchAgain = true
                 attempt++
@@ -286,6 +299,7 @@ private fun LyricsPageContent(
     contentPadding: PaddingValues,
     centerEnds: Boolean,
     centered: Boolean,
+    outlineWidth: Int,
     onFetchAgain: () -> Unit,
     onImport: () -> Unit,
     modifier: Modifier = Modifier,
@@ -307,7 +321,7 @@ private fun LyricsPageContent(
             if (drawn is SyncedLyrics) {
                 SyncedLyricsList(
                     drawn, footer, isPlaying, controller, contentPadding, modifier, centerEnds,
-                    centered,
+                    centered, outlineWidth,
                 )
             } else BoxWithConstraints(modifier.fillMaxSize()) {
                 // Half of what shows between the page's padding
@@ -322,20 +336,22 @@ private fun LyricsPageContent(
                 ) {
                     // Half the page, the first line can be scrolled down to its middle
                     if (centerEnds) Spacer(Modifier.height(half))
-                    Text(
+                    PlayerText(
                         text = drawn.text,
+                        outlineWidth = outlineWidth,
                         style = MaterialTheme.typography.titleLarge.forLyrics(),
                         fontWeight = FontWeight.SemiBold,
                         textAlign = if (centered) TextAlign.Center else null,
-                        modifier = if (centered) Modifier.fillMaxWidth() else Modifier,
+                        textModifier = if (centered) Modifier.fillMaxWidth() else Modifier,
                     )
                     Spacer(Modifier.height(24.dp))
-                    Text(
+                    PlayerText(
                         text = footer,
+                        outlineWidth = outlineWidth,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = if (centered) TextAlign.Center else null,
-                        modifier = if (centered) Modifier.fillMaxWidth() else Modifier,
+                        textModifier = if (centered) Modifier.fillMaxWidth() else Modifier,
                     )
                     if (centerEnds) Spacer(Modifier.height(half))
                 }
@@ -356,7 +372,10 @@ private fun LyricsPageContent(
                 when (shown) {
                     LyricsState.Loading -> CircularProgressIndicator()
                     LyricsState.Missing -> {
-                        Message(stringResource(Res.string.screen_lyrics_status_missing, song))
+                        Message(
+                            stringResource(Res.string.screen_lyrics_status_missing, song),
+                            outlineWidth
+                        )
                         ImportButton(onImport)
                     }
                     is LyricsState.Unavailable -> {
@@ -365,7 +384,8 @@ private fun LyricsPageContent(
                                 R.string.screen_lyrics_status_unavailable,
                                 shown.source,
                                 song
-                            )
+                            ),
+                            outlineWidth,
                         )
                         val hint = stringResource(
                             R.string.screen_lyrics_hint_change_source,
@@ -383,13 +403,14 @@ private fun LyricsPageContent(
                                     append(hint.substring(start + CHANGE_SOURCE_MARK.length))
                                 }
                             },
+                            outlineWidth,
                         )
                         Button(onClick = onFetchAgain) { Text(stringResource(Res.string.action_reload)) }
                         ImportButton(onImport)
                     }
 
                     else -> {
-                        Message(stringResource(Res.string.error_lyrics_load))
+                        Message(stringResource(Res.string.error_lyrics_load), outlineWidth)
                         TextButton(onClick = onFetchAgain) { Text(stringResource(R.string.action_retry)) }
                     }
                 }
@@ -405,24 +426,73 @@ private fun ImportButton(onImport: () -> Unit) = TextButton(onClick = onImport) 
 }
 
 @Composable
-private fun Message(text: String) = Message(AnnotatedString(text))
+private fun Message(text: String, outlineWidth: Int) =
+    Message(AnnotatedString(text), outlineWidth)
 
-/** [text] of a message of the page, with the icon of a button in it at [CHANGE_SOURCE_ICON]. */
+/**
+ * [text] of a message of the page, with the icon of a button in it at [CHANGE_SOURCE_ICON],
+ * outlined while [outlineWidth] (in dp) is above `0`.
+ */
 @Composable
-private fun Message(text: AnnotatedString) = Text(
-    text = text,
-    style = MaterialTheme.typography.bodyLarge,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    textAlign = TextAlign.Center,
-    inlineContent = mapOf(
-        CHANGE_SOURCE_ICON to InlineTextContent(
-            Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)
-        ) {
-            // Described by the text around it
-            Icon(painterResource(R.drawable.swap_horiz), contentDescription = null)
-        },
-    ),
-)
+private fun Message(text: AnnotatedString, outlineWidth: Int) {
+    val style = MaterialTheme.typography.bodyLarge
+    val icon = InlineTextContent(Placeholder(1.2.em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
+        // Described by the text around it
+        Icon(painterResource(R.drawable.swap_horiz), contentDescription = null)
+    }
+    Box {
+        if (outlineWidth > 0)
+            Text(
+                text = text,
+                modifier = Modifier.semantics { hideFromAccessibility() },
+                color = MaterialTheme.colorScheme.surface,
+                textAlign = TextAlign.Center,
+                // Only the text is outlined, the icon is drawn once by the text above it
+                inlineContent = mapOf(
+                    CHANGE_SOURCE_ICON to InlineTextContent(icon.placeholder) {}
+                ),
+                style = style.copy(
+                    drawStyle = Stroke(
+                        width = with(LocalDensity.current) { outlineWidth.dp.toPx() },
+                        join = StrokeJoin.Round,
+                    ),
+                ),
+            )
+        Text(
+            text = text,
+            style = style,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            inlineContent = mapOf(CHANGE_SOURCE_ICON to icon),
+        )
+    }
+}
 
 /** Where a message shows the icon of the Change source button, see [LyricsButtons]. */
 private const val CHANGE_SOURCE_ICON = "changeSource"
+
+//<editor-fold defaultstate="collapsed" desc="Previews">
+@ScreenPreviews
+@Composable
+private fun LyricsMessagesPreview() = PreviewTheme {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            // A bright cover behind, where the outline matters
+            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFE91E63), Color.Black)))
+            .padding(24.dp),
+    ) {
+        Message("LRCLIB has no lyrics for \"Song\".", outlineWidth = 4)
+        Message(
+            buildAnnotatedString {
+                append("Press ")
+                appendInlineContent(CHANGE_SOURCE_ICON, CHANGE_SOURCE_MARK)
+                append(" Change source below to pick another source.")
+            },
+            outlineWidth = 4,
+        )
+    }
+}
+//</editor-fold>

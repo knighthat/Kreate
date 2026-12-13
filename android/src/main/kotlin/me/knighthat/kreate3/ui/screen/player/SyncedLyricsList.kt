@@ -44,8 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import me.knighthat.kreate3.lyrics.LyricsLine
 import me.knighthat.kreate3.lyrics.SyncedLyrics
 import me.knighthat.kreate3.playback.PlaybackController
+import me.knighthat.kreate3.ui.component.OutlinedText
+import me.knighthat.kreate3.ui.component.PlayerText
 import me.knighthat.kreate3.ui.theme.forLyrics
 
 /** Opacity of the lines, and the words of a line, that aren't being sung. */
@@ -70,6 +77,7 @@ private const val FOCUS_FRACTION = 1f / 3
  * @param centerEnds pads half the page before the first line and after the footer, and keeps the
  * line being sung in the middle of the page, so the first and the last lines can get there
  * @param centered aligns every line, and the footer, to the center horizontally
+ * @param outlineWidth the width in dp of the outline around the texts, none at `0`
  */
 @Composable
 internal fun SyncedLyricsList(
@@ -81,6 +89,7 @@ internal fun SyncedLyricsList(
     modifier: Modifier = Modifier,
     centerEnds: Boolean = false,
     centered: Boolean = false,
+    outlineWidth: Int = 0,
 ) = BoxWithConstraints(modifier.fillMaxSize()) {
     val lines = lyrics.lines
     // Where a line stops being sung, a line without an end lasts until the next main line
@@ -158,6 +167,7 @@ internal fun SyncedLyricsList(
                 isSung = i in sung,
                 lineEnd = ends[i],
                 centered = centered,
+                outlineWidth = outlineWidth,
                 position = { position },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -170,14 +180,16 @@ internal fun SyncedLyricsList(
             )
         }
         item {
-            Text(
+            PlayerText(
                 text = footer,
+                outlineWidth = outlineWidth,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = if (centered) TextAlign.Center else null,
                 modifier = Modifier
                     .then(if (centered) Modifier.fillMaxWidth() else Modifier)
                     .padding(horizontal = 24.dp, vertical = 24.dp),
+                textModifier = if (centered) Modifier.fillMaxWidth() else Modifier,
             )
         }
     }
@@ -195,6 +207,7 @@ private fun LyricsLineText(
     position: () -> Long,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    outlineWidth: Int = 0,
 ) {
     val lit = MaterialTheme.colorScheme.onSurface
     val filling = isSung && line.words.isNotEmpty()
@@ -206,8 +219,9 @@ private fun LyricsLineText(
     val text =
         if (line.words.isEmpty()) line.text.ifEmpty { "♪" } else line.words.joinToString("") { it.text }
 
-    Text(
+    OutlinedLineText(
         text = text,
+        outlineWidth = outlineWidth,
         style = (if (line.background)
             MaterialTheme.typography.titleMedium
         else
@@ -216,7 +230,8 @@ private fun LyricsLineText(
         color = color,
         textAlign = if (centered) TextAlign.Center else null,
         onTextLayout = { layout = it },
-        modifier = modifier.drawWithContent {
+        modifier = modifier,
+        fillModifier = Modifier.drawWithContent {
             drawContent()
             val shown = layout
             if (!filling || shown == null) return@drawWithContent
@@ -231,6 +246,51 @@ private fun LyricsLineText(
             }
         },
     )
+}
+
+/**
+ * A line's text, outlined while [outlineWidth] (in dp) is above `0`. [fillModifier] is for the
+ * text that is filled, the one [onTextLayout] reports, so what is drawn over it lines up.
+ */
+@Composable
+private fun OutlinedLineText(
+    text: String,
+    outlineWidth: Int,
+    style: TextStyle,
+    fontWeight: FontWeight,
+    color: Color,
+    textAlign: TextAlign?,
+    onTextLayout: (TextLayoutResult) -> Unit,
+    modifier: Modifier,
+    fillModifier: Modifier,
+) {
+    if (outlineWidth > 0)
+        OutlinedText(
+            text = text,
+            modifier = modifier,
+            textModifier = Modifier.fillMaxWidth(),
+            fillModifier = fillModifier,
+            fillColor = color,
+            outlineColor = MaterialTheme.colorScheme.surface,
+            style = style,
+            fontWeight = fontWeight,
+            textAlign = textAlign,
+            onTextLayout = onTextLayout,
+            outlineDrawStyle = Stroke(
+                width = with(LocalDensity.current) { outlineWidth.dp.toPx() },
+                join = StrokeJoin.Round,
+            ),
+        )
+    else
+        Text(
+            text = text,
+            style = style,
+            fontWeight = fontWeight,
+            color = color,
+            textAlign = textAlign,
+            onTextLayout = onTextLayout,
+            modifier = modifier.then(fillModifier),
+        )
 }
 
 /**
