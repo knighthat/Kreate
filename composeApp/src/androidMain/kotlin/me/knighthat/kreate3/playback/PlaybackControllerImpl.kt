@@ -38,6 +38,7 @@ import co.touchlab.kermit.Logger
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlin.time.Duration
 
@@ -81,6 +83,9 @@ class PlaybackControllerImpl(
 
     private val _sound = MutableStateFlow(PlayerSound())
     override val sound: StateFlow<PlayerSound> = _sound.asStateFlow()
+
+    private val _audio = MutableStateFlow<PlayingAudio?>(null)
+    override val audio: StateFlow<PlayingAudio?> = _audio.asStateFlow()
 
     private val _sleepTimer = MutableStateFlow<SleepTimer?>(null)
     override val sleepTimer: StateFlow<SleepTimer?> = _sleepTimer.asStateFlow()
@@ -121,6 +126,11 @@ class PlaybackControllerImpl(
 
     override fun clipStart(): Long =
         controller?.currentMediaItem?.clippingConfiguration?.startPositionMs ?: 0
+
+    override suspend fun buffered(): Long = withContext(Dispatchers.Main.immediate) {
+        val answer = controller?.sendCustomCommand(BufferedCommand.COMMAND, Bundle.EMPTY)?.await()
+        answer?.let { BufferedCommand.bufferedOf(it.extras) } ?: 0
+    }
 
     override fun setSpeed(speed: Float) = run("set the speed to $speed") {
         it.setPlaybackSpeed(speed.coerceIn(MIN_SPEED_PITCH, MAX_SPEED_PITCH))
@@ -361,6 +371,7 @@ class PlaybackControllerImpl(
         _queue.value = emptyList()
         _shuffledOrder.value = null
         _sleepTimer.value = null
+        _audio.value = null
         _sound.value = PlayerSound()
     }
 
@@ -381,6 +392,7 @@ class PlaybackControllerImpl(
                     _queue.value = emptyList()
                     _shuffledOrder.value = null
                     _sleepTimer.value = null
+                    _audio.value = null
                     _sound.value = PlayerSound()
                 }
 
@@ -410,11 +422,13 @@ class PlaybackControllerImpl(
                             jumped = events.contains(Player.EVENT_POSITION_DISCONTINUITY),
                         )
                         publishSound(connected)
+                        publishAudio(connected)
                     }
                 })
                 publishQueue(connected)
                 publish(connected)
                 publishSound(connected)
+                publishAudio(connected)
                 _sleepTimer.value = connected.sessionExtras.sleepTimer()
             } catch (e: CancellationException) {
                 throw e
@@ -443,6 +457,24 @@ class PlaybackControllerImpl(
             pitch = controller.playbackParameters.pitch,
             volume = controller.volume,
         )
+    }
+
+    private fun publishAudio(controller: MediaController) {
+        val format = controller.currentTracks.groups
+            .firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
+            ?.let { group ->
+                (0 until group.length).firstOrNull(group::isTrackSelected)
+                    ?.let(group::getTrackFormat)
+            }
+        _audio.value = format?.let {
+            PlayingAudio(
+                mimeType = it.sampleMimeType,
+                codecs = it.codecs,
+                bitrate = it.bitrate.takeIf { value -> value > 0 },
+                sampleRate = it.sampleRate.takeIf { value -> value > 0 },
+                channels = it.channelCount.takeIf { value -> value > 0 },
+            )
+        }
     }
 
     private fun publishQueue(controller: MediaController) {

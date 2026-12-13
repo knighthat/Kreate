@@ -86,6 +86,8 @@
     <string name="menu_add_to_playlist">Add to playlist</string>
     <string name="menu_start_radio">Start radio</string>
     <string name="menu_details">Details</string>
+    <!-- A switch in the player's menu: shows technical details of the song in place of its cover -->
+    <string name="menu_stats_for_nerds">Stats for nerds</string>
     <string name="menu_shortcut_follow">Follow</string>
     <string name="menu_shortcut_bookmark">Bookmark</string>
     <!-- Label under a button, one short word: adds a playlist to the user's library, or takes it out again -->

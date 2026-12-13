@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -84,27 +85,30 @@ fun OutlinedText(
     fillModifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
-        Text(
-            text = text,
-            modifier = textModifier.semantics { hideFromAccessibility() },
-            color = outlineColor,
-            fontSize = fontSize,
-            fontStyle = fontStyle,
-            fontWeight = fontWeight,
-            fontFamily = fontFamily,
-            letterSpacing = letterSpacing,
-            textDecoration = null,
-            textAlign = textAlign,
-            lineHeight = lineHeight,
-            overflow = overflow,
-            softWrap = softWrap,
-            maxLines = maxLines,
-            minLines = minLines,
-            style = style.copy(
-                shadow = null,
-                drawStyle = outlineDrawStyle,
-            ),
-        )
+        // Left out of a selection, which would copy the text twice
+        DisableSelection {
+            Text(
+                text = text,
+                modifier = textModifier.semantics { hideFromAccessibility() },
+                color = outlineColor,
+                fontSize = fontSize,
+                fontStyle = fontStyle,
+                fontWeight = fontWeight,
+                fontFamily = fontFamily,
+                letterSpacing = letterSpacing,
+                textDecoration = null,
+                textAlign = textAlign,
+                lineHeight = lineHeight,
+                overflow = overflow,
+                softWrap = softWrap,
+                maxLines = maxLines,
+                minLines = minLines,
+                style = style.copy(
+                    shadow = null,
+                    drawStyle = outlineDrawStyle,
+                ),
+            )
+        }
 
         Text(
             text = text,

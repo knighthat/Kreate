@@ -144,6 +144,31 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
     }
 
     /**
+     * What [kept] ([cache] or [downloads]) holds of [song] in every quality, segments included:
+     * the bytes on the device, and the qualities they are in. It goes through every key, keep it
+     * off the main thread.
+     */
+    fun held(kept: Cache, song: QueuedSong): Pair<Long, Set<StreamQuality>> {
+        var bytes = 0L
+        val qualities = mutableSetOf<StreamQuality>()
+        kept.keys.forEach { key ->
+            val segment = key.toKmpUri().let(HlsAddress::of)
+            val copy = QueuedSong.ofCacheKey(key)
+            val (owner, quality) =
+                if (segment != null)
+                    segment.song to segment.quality
+                else
+                    (copy?.song ?: return@forEach) to copy.quality
+            if (owner.song != song.song) return@forEach
+            val size = kept.getCachedSpans(key).sumOf { it.length }
+            if (size <= 0) return@forEach
+            bytes += size
+            quality?.let(qualities::add)
+        }
+        return bytes to qualities
+    }
+
+    /**
      * The copies [cache] keeps of [song], one for each quality it was read in through the cache
      * ([QueuedSong.cacheKey]), with whether the whole song is in it.
      */

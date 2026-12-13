@@ -83,6 +83,22 @@ data class PlayerSound(
  * How screens control playback, without knowing about the service or the player behind it.
  * Every function can be called from any thread and returns at once.
  */
+/**
+ * The audio of the song playing, as the player reads it. A value the format doesn't say is `null`.
+ *
+ * @property mimeType media type of the audio, like `audio/opus`
+ * @property codecs the codecs as the container names them, like `mp4a.40.2`
+ * @property bitrate bits per second
+ * @property sampleRate frames per second
+ */
+data class PlayingAudio(
+    val mimeType: String? = null,
+    val codecs: String? = null,
+    val bitrate: Int? = null,
+    val sampleRate: Int? = null,
+    val channels: Int? = null,
+)
+
 interface PlaybackController {
 
     val state: StateFlow<PlaybackState>
@@ -128,6 +144,9 @@ interface PlaybackController {
     fun setVolume(volume: Float)
 
     /** When playback pauses by itself, `null` while the sleep timer is off. */
+    /** The audio of the song playing, `null` while the player hasn't read it yet. */
+    val audio: StateFlow<PlayingAudio?>
+
     val sleepTimer: StateFlow<SleepTimer?>
 
     /**
@@ -212,6 +231,9 @@ interface PlaybackController {
      * of the song, like one timed lyrics tell.
      */
     fun clipStart(): Long
+
+    /** How much of the song is loaded past where it plays, in milliseconds. */
+    suspend fun buffered(): Long
 
     /** Jumps to the next item of the queue, if any. */
     fun next()

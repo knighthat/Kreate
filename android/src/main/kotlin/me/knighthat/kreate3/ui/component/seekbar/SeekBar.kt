@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import me.knighthat.kreate3.playback.PlaybackController
 import me.knighthat.kreate3.playback.PlaybackState
 import me.knighthat.kreate3.playback.PlayerSound
+import me.knighthat.kreate3.playback.PlayingAudio
 import me.knighthat.kreate3.playback.QueueContinuation
 import me.knighthat.kreate3.playback.SleepTimer
 import me.knighthat.kreate3.playback.SleepTimerAction
@@ -170,6 +171,7 @@ private class PreviewController(
     override val shuffledOrder: StateFlow<List<Int>?> = MutableStateFlow(null)
     override val continuation: StateFlow<QueueContinuation?> = MutableStateFlow(null)
     override val isLoadingMore: StateFlow<Boolean> = MutableStateFlow(false)
+    override val audio = MutableStateFlow<PlayingAudio?>(null)
     override val sleepTimer: StateFlow<SleepTimer?> = MutableStateFlow(null)
     override val sound: StateFlow<PlayerSound> = MutableStateFlow(PlayerSound())
 
@@ -195,6 +197,8 @@ private class PreviewController(
     override fun togglePlay() = Unit
     override fun position(): Long = positionMs
     override fun duration(): Long? = durationMs
+    override suspend fun buffered(): Long = 0
+
     override fun clipStart(): Long = 0
     override fun next() = Unit
     override fun remove(items: List<MediaItem>) = Unit

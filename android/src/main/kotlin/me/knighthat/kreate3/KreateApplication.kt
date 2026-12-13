@@ -74,8 +74,8 @@ import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.YouTubeSabr
 import me.knighthat.kreate3.scrobble.LISTENBRAINZ
 import me.knighthat.kreate3.scrobble.ListenFailureReporter
-import me.knighthat.kreate3.scrobble.listenBrainzModule
 import me.knighthat.kreate3.scrobble.jellyfinScrobbleModule
+import me.knighthat.kreate3.scrobble.listenBrainzModule
 import me.knighthat.kreate3.scrobble.openSubsonicScrobbleModule
 import me.knighthat.kreate3.scrobble.scrobbleModule
 import me.knighthat.kreate3.source.ArtistPictures
@@ -96,6 +96,7 @@ import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
 import me.knighthat.kreate3.ui.navigation.RouteResults
 import me.knighthat.kreate3.ui.screen.player.PictureInPicture
+import me.knighthat.kreate3.ui.screen.player.StatsForNerdsSwitch
 import me.knighthat.kreate3.ui.screen.setupCompletedFile
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
@@ -230,6 +231,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                     single { RouteResults() }
                     // What the picture-in-picture window shows
                     single { PictureInPicture() }
+                    single { StatsForNerdsSwitch() }
                     single { LocalScanNotifications(androidContext()) } bind LocalScanNotifier::class
                     // Why listens couldn't be sent to ListenBrainz
                     single<ListenFailureReporter>(LISTENBRAINZ) {

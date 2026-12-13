@@ -110,6 +110,9 @@ playback/
   rewritten to those addresses, tokens left out, and where each segment really is; the resolver
   swaps a segment's address for the real one at read time, the playlist is built by
   `DataSourceResolver.hlsPlaylist`).
+- `StreamMeter.kt` — bytes the player receives from the network, for the player's streaming bitrate.
+- `BufferedCommand.kt` — session command asking the player how much is loaded ahead (the
+  controller's figure stands still while paused).
 - `SongCaches.kt` — the two SimpleCaches (streamed cache in cacheDir, downloads in noBackupFilesDir,
   no eviction); `caching` (size 0 = off: the router streams without the cache, what it kept is
   cleared at start), `clear()`; `copies(song)` (quality → whole?), `cached`, `cachedSongs`,

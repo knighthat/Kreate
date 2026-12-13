@@ -941,34 +941,47 @@ private fun NowPlayingPage(
 ) = Box(modifier = Modifier.fillMaxSize()) {
     var editsBackground by remember { mutableStateOf(false) }
     if (editsBackground) PlayerBackgroundDialog(onDismiss = { editsBackground = false })
+    val showStats = koinInject<StatsForNerdsSwitch>().isOn
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(coverHeight)
-            .onHold { editsBackground = true }
-            // Its bottom turns see-through, so it dissolves into the blurred cover
-            .mask { Brush.verticalGradient(*easedStops(1f - COVER_FADE, rising = false)) },
-    ) {
-        // Fills the height, the sides are cut
-        Thumbnail(
-            models = covers,
-            shape = RectangleShape,
-            modifier = Modifier.matchParentSize(),
-            // A list's small cover in memory only stands in while the sharp one loads
-            minCachedSize = coverHeight,
-        )
-        // The same cover blurred over it, more and more of it as the cover fades out
-        val strength by Preferences.PLAYER_BLUR_STRENGTH.collectAsStateWithLifecycle()
-        BlurredCover(
-            models = covers,
-            blur = COVER_BLUR.scaled(strength),
+    if (showStats) {
+        StatsForNerds(
+            item = item,
+            controller = controller,
             modifier = Modifier
-                .matchParentSize()
-                .mask {
-                    Brush.verticalGradient(*easedStops(1f - COVER_FADE, rising = true))
-                },
+                .fillMaxWidth()
+                .height(coverHeight)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 24.dp, vertical = 16.dp),
         )
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(coverHeight)
+                .onHold { editsBackground = true }
+                // Its bottom turns see-through, so it dissolves into the blurred cover
+                .mask { Brush.verticalGradient(*easedStops(1f - COVER_FADE, rising = false)) },
+        ) {
+            // Fills the height, the sides are cut
+            Thumbnail(
+                models = covers,
+                shape = RectangleShape,
+                modifier = Modifier.matchParentSize(),
+                // A list's small cover in memory only stands in while the sharp one loads
+                minCachedSize = coverHeight,
+            )
+            // The same cover blurred over it, more and more of it as the cover fades out
+            val strength by Preferences.PLAYER_BLUR_STRENGTH.collectAsStateWithLifecycle()
+            BlurredCover(
+                models = covers,
+                blur = COVER_BLUR.scaled(strength),
+                modifier = Modifier
+                    .matchParentSize()
+                    .mask {
+                        Brush.verticalGradient(*easedStops(1f - COVER_FADE, rising = true))
+                    },
+            )
+        }
     }
 
     Column(
@@ -1006,40 +1019,64 @@ private fun NowPlayingPane(
     var editsBackground by remember { mutableStateOf(false) }
     if (editsBackground) PlayerBackgroundDialog(onDismiss = { editsBackground = false })
 
-    BoxWithConstraints(
-        Modifier
-            .weight(1f)
-            .fillMaxWidth()
-    ) {
-        val cover = min(
-            maxWidth - PANE_PADDING * 2,
-            maxHeight - PANE_PADDING * 2 - PANE_CONTROLS_HEIGHT,
-        )
-
+    val showStats = koinInject<StatsForNerdsSwitch>().isOn
+    if (showStats) {
+        // Takes what the song's name and buttons leave, however little, and scrolls in it
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(PANE_PADDING),
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = PANE_PADDING),
         ) {
-            if (cover >= PANE_MIN_COVER) {
-                val shape = MaterialTheme.shapes.large
-                Thumbnail(
-                    models = covers,
-                    shape = shape,
-                    modifier = Modifier
-                        .size(cover)
-                        .shadow(24.dp, shape)
-                        .onHold { editsBackground = true },
-                    // A list's small cover in memory only stands in while the sharp one loads
-                    minCachedSize = cover,
-                )
-                Spacer(Modifier.height(24.dp))
-            }
+            StatsForNerds(
+                item = item,
+                controller = controller,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+            )
             NowPlayingInfo(item, isPlaying, controller)
             Spacer(Modifier.height(8.dp))
             PlaybackControls(isPlaying, repeatMode, isShuffled, controller)
+        }
+    } else {
+        BoxWithConstraints(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            val cover = min(
+                maxWidth - PANE_PADDING * 2,
+                maxHeight - PANE_PADDING * 2 - PANE_CONTROLS_HEIGHT,
+            )
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(PANE_PADDING),
+            ) {
+                if (cover >= PANE_MIN_COVER) {
+                    val shape = MaterialTheme.shapes.large
+                    Thumbnail(
+                        models = covers,
+                        shape = shape,
+                        modifier = Modifier
+                            .size(cover)
+                            .shadow(24.dp, shape)
+                            .onHold { editsBackground = true },
+                        // A list's small cover in memory only stands in while the sharp one loads
+                        minCachedSize = cover,
+                    )
+                    Spacer(Modifier.height(24.dp))
+                }
+                NowPlayingInfo(item, isPlaying, controller)
+                Spacer(Modifier.height(8.dp))
+                PlaybackControls(isPlaying, repeatMode, isShuffled, controller)
+            }
         }
     }
     // Where the pages beside it have theirs, under their tabs

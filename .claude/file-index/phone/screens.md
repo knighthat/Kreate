@@ -331,7 +331,9 @@ ui/screen/
   `PlaybackController.follow`).
 - player/ — `PictureInPicture.kt` (Koin singleton `PictureInPicture`: window open, lyrics page open,
   timed lyrics, published by `FullPlayer`; `PictureInPictureView`, drawn over the app by `KreateApp`
-  while open: `SyncedLyricsList` or the cover), `PlayerSheet.kt` (full player sheet:
+  while open: `SyncedLyricsList` or the cover), `StatsForNerds.kt` (technical details of the
+  song playing in place of the cover while `StatsForNerdsSwitch` (Koin, not stored) is on,
+  switched at the end of the player's ⋮ song menu), `PlayerSheet.kt` (full player sheet:
   anchoredDraggable over the window, nested scroll
   lets lists drag it down; pager of Player/Lyrics/Queue tabs at the bottom over the blurred cover,
   indicator on top with a full-width track; no collapse button; its own `MessageHost` above the

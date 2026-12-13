@@ -64,6 +64,7 @@ import org.koin.dsl.module
  */
 fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = module {
 
+    single { StreamMeter() }
     single { SongFormatRecorder(get<SongRepository>(), get<OpenSubsonicProvider>(), get<JellyfinProvider>()) }
     single {
         val context = androidContext()
@@ -142,18 +143,24 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
                 // Items carry no address, it is found when a song is read
                 .setMediaSourceFactory(
                     songMediaSourceFactory(
-                        songDataSourceFactory(
-                            context = androidContext(),
-                            client = get(),
-                            // Asked for each request, they change with what the user trusts and
-                            // the proxies. Called on the loader's thread, which waits for the
-                            // stream anyway: the proxy's sign in may still be read from disk
-                            openSubsonic = { runBlocking { openSubsonic.streamClient() }.newCall(it) },
-                            youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
-                            jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
-                            resolver = get(),
-                            caches = caches,
-                            copies = get(),
+                        get<StreamMeter>().metered(
+                            songDataSourceFactory(
+                                context = androidContext(),
+                                client = get(),
+                                // Asked for each request, they change with what the user trusts and
+                                // the proxies. Called on the loader's thread, which waits for the
+                                // stream anyway: the proxy's sign in may still be read from disk
+                                openSubsonic = {
+                                    runBlocking { openSubsonic.streamClient() }.newCall(
+                                        it
+                                    )
+                                },
+                                youTube = { runBlocking { youTube.streamClient() }.newCall(it) },
+                                jellyfin = { runBlocking { jellyfin.streamClient() }.newCall(it) },
+                                resolver = get(),
+                                caches = caches,
+                                copies = get(),
+                            )
                         ),
                         converted = { item ->
                             if (item.origin == Origin.JELLYFIN)

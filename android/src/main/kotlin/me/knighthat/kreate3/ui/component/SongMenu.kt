@@ -111,6 +111,7 @@ import me.knighthat.kreate3.composeapp.resources.menu_shortcut_dislike
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_like
 import me.knighthat.kreate3.composeapp.resources.menu_shortcut_share
 import me.knighthat.kreate3.composeapp.resources.menu_start_radio
+import me.knighthat.kreate3.composeapp.resources.menu_stats_for_nerds
 import me.knighthat.kreate3.composeapp.resources.menu_title_add_to_playlist
 import me.knighthat.kreate3.composeapp.resources.menu_title_artists
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_song
@@ -139,6 +140,7 @@ import me.knighthat.kreate3.ui.screen.detail.itemName
 import me.knighthat.kreate3.ui.screen.detail.rememberSongShare
 import me.knighthat.kreate3.ui.screen.player.LocalPlayerSheet
 import me.knighthat.kreate3.ui.screen.player.Reaction
+import me.knighthat.kreate3.ui.screen.player.StatsForNerdsSwitch
 import me.knighthat.kreate3.ui.screen.player.rememberSongReaction
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -187,6 +189,8 @@ internal class SongMenuRequest(
     val showDisliked: Boolean = true,
     /** Whether Play next and Add to queue are in the menu, not for the song playing. */
     val showQueueActions: Boolean = true,
+    /** Whether the menu ends with the full player's "Stats for nerds" switch. */
+    val showStatsToggle: Boolean = false,
     /** Set when the row is an album, artist or playlist: its menu is not a song's, see [CollectionMenu]. */
     val collection: CollectionMenu? = null,
 )
@@ -202,7 +206,7 @@ class SongMenuHost {
 
 /**
  * Opens the menu of the song playing, for the full player's button: no row is lifted, and Play
- * next and Add to queue are left out.
+ * next and Add to queue are left out. It ends with the player's "Stats for nerds" switch.
  */
 fun SongMenuHost.openPlaying(item: MediaItem) {
     request = SongMenuRequest(
@@ -214,6 +218,7 @@ fun SongMenuHost.openPlaying(item: MediaItem) {
         actions = emptyList(),
         trailing = null,
         showQueueActions = false,
+        showStatsToggle = true,
     )
 }
 
@@ -410,6 +415,7 @@ private fun SongMenuContent(request: SongMenuRequest, close: (then: () -> Unit) 
             lookup = lookup,
             actions = request.actions,
             showQueueActions = request.showQueueActions,
+            showStatsToggle = request.showStatsToggle,
             close = close,
             onPickArtist = { page = SongMenuPage.ARTISTS },
             onPickPlaylist = { page = SongMenuPage.PLAYLISTS },
@@ -681,6 +687,7 @@ private fun SongMenuActions(
     lookup: SongLookup,
     actions: List<SongMenuAction>,
     showQueueActions: Boolean,
+    showStatsToggle: Boolean,
     close: (then: () -> Unit) -> Unit,
     onPickArtist: () -> Unit,
     onPickPlaylist: () -> Unit,
@@ -830,6 +837,15 @@ private fun SongMenuActions(
         }
     // Stays open until the file's place is picked, the picker's answer comes back to the row
     SongExportRow(item) { close {} }
+    if (showStatsToggle) {
+        val stats = koinInject<StatsForNerdsSwitch>()
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        ConfigToggle(
+            R.drawable.memory,
+            stringResource(Res.string.menu_stats_for_nerds),
+            checked = stats.isOn,
+        ) { stats.isOn = !stats.isOn }
+    }
 }
 
 /** The details page of the song of [item], searched by what the item says of it. */

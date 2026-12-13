@@ -68,6 +68,9 @@
     <string name="shazam" translatable="false">Shazam</string>
     <string name="litterbox" translatable="false">litterbox</string>
     <string name="pixel_symbol" translatable="false">px</string>
+    <string name="kbps" translatable="false">%1$s kbps</string>
+    <string name="khz" translatable="false">%1$s kHz</string>
+    <string name="db" translatable="false">%1$s dB</string>
     <!-- Unit under a slider that picks how thick the outline around text is -->
     <string name="stroke_width">Stroke width</string>
 </resources>

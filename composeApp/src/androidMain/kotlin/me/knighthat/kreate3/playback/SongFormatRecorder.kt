@@ -74,6 +74,19 @@ class SongFormatRecorder(
     /** Changes each time [pending] does, for [pendingFormats]. */
     private val pendingChanges = MutableStateFlow(0L)
 
+    /** The tag of the stream found last for each song, by song id, the oldest first. */
+    private val found = object : LinkedHashMap<String, String>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>) =
+            size > MAX_PENDING
+    }
+
+    /**
+     * The tag of the format of the stream found last for [songId] while the app runs, `null` when
+     * none was, like a song read from the cache or a download. It tells which of the stored
+     * formats is being read.
+     */
+    fun foundTagOf(songId: String): String? = synchronized(found) { found[songId] }
+
     /**
      * The formats kept for [songId] while it isn't stored, empty when there are none. A lookup in
      * memory, quick enough for the main thread.
@@ -94,6 +107,7 @@ class SongFormatRecorder(
      */
     suspend fun record(song: QueuedSong, format: SongFormat?) {
         if (song.origin == Origin.LOCAL) return
+        format?.let { synchronized(found) { found[song.id] = it.tag } }
         try {
             val isStored = songs.find(song.id).first() != null
             if (song.origin == Origin.OPEN_SUBSONIC && !hasFormat(song.id, RAW_FORMAT, isStored))

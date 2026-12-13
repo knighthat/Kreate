@@ -146,4 +146,23 @@
     <string name="section_header_not_supported">Not supported</string>
     <!-- Instruction at the top of the sort sheet of a home tab (Songs, Albums, Artists, Playlists), opened by a long press on its order button -->
     <string name="screen_home_hint_sort">Drag an icon to change what sorts first. Tap a name to turn it on or off. Items that still tie go by name.</string>
+    <!-- Labels of the player's "Stats for nerds", technical details of the song playing -->
+    <string name="details_song_id">Song ID</string>
+    <string name="details_codec">Codec</string>
+    <string name="details_bitrate">Bitrate</string>
+    <!-- How fast the song's data is arriving from the internet or a server right now -->
+    <string name="details_streaming_bitrate">Streaming bitrate</string>
+    <string name="details_sample_rate">Sample rate</string>
+    <string name="details_channels">Channels</string>
+    <string name="details_itag" translatable="false">itag</string>
+    <string name="details_loudness">Loudness</string>
+    <string name="details_replay_gain" translatable="false">ReplayGain</string>
+    <string name="details_file_size">File size</string>
+    <string name="details_file_path">File path</string>
+    <!-- How much louder or quieter the app plays the song to level it, in dB -->
+    <string name="details_adjustment">Volume adjustment</string>
+    <!-- How much of the song is kept on the device after streaming it -->
+    <string name="details_cached">Cached</string>
+    <!-- How much of the song is loaded ahead of where it plays -->
+    <string name="details_buffered">Buffered ahead</string>
 </resources>

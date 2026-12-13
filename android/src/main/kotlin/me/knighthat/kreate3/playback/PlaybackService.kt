@@ -367,6 +367,7 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
                 .apply {
                     SleepTimerCommands.all.forEach(::add)
                     add(PlayNextCommand.COMMAND)
+                    add(BufferedCommand.COMMAND)
                     add(ResetModesCommand.COMMAND)
                     add(SetContinuationCommand.COMMAND)
                 }
@@ -383,6 +384,10 @@ class PlaybackService : MediaLibraryService(), PlaybackHost, KoinComponent {
             args: Bundle,
         ): ListenableFuture<SessionResult> = scope.future {
             if (customCommand == PlayNextCommand.COMMAND) return@future playNext(args)
+            if (customCommand == BufferedCommand.COMMAND) return@future SessionResult(
+                SessionResult.RESULT_SUCCESS,
+                BufferedCommand.result(player.totalBufferedDuration),
+            )
             if (customCommand == ResetModesCommand.COMMAND) {
                 player.resetModes()
                 return@future SessionResult(SessionResult.RESULT_SUCCESS)

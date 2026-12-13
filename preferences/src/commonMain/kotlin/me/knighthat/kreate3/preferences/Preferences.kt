@@ -902,8 +902,8 @@ object Preferences : KoinComponent {
     val PLAYLIST_DETAILS_ROUNDNESS by lazy { int("playlist_details_roundness", 33) }
 
     /**
-     * Width in dp of the outline around the full player's title, artists and seek bar times, `0`
-     * (no outline) by default. Read by `NowPlayingInfo`.
+     * Width in dp of the outline around the full player's title, artists, seek bar times and
+     * stats for nerds, `0` (no outline) by default. Read by `NowPlayingInfo` and `StatsForNerds`.
      */
     val PLAYER_TEXT_OUTLINE_WIDTH by lazy { int("player_text_outline_width", 0) }
 
