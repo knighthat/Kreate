@@ -203,7 +203,11 @@ private fun PatreonGateContent(
                 text = if (signedIn)
                     stringResource(R.string.status_patreon_tier_too_low, patreon)
                 else
-                    stringResource(R.string.status_patreon_sign_in_required, patreon),
+                    stringResource(
+                        R.string.status_patreon_sign_in_required,
+                        patreon,
+                        stringResource(Res.string.app_name),
+                    ),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
