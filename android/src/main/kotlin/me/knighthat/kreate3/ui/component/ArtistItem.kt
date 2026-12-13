@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
@@ -40,9 +41,12 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import com.eygraber.uri.toKmpUri
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 
 /**
- * An artist for a grid: a round picture, the name and the number of songs under it, both centered.
+ * An artist for a grid: a picture, the name and the number of songs under it, both centered or at
+ * the start.
  * It takes the width it is given.
  *
  * A long press lifts the card above the artist's menu, see [CollectionMenu]. The card stays empty
@@ -54,10 +58,12 @@ fun ArtistItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Round here, square at the top of the artist's page; it doesn't come back from there
+    // As round as picked here, square at the top of the artist's page; it doesn't come back from
+    // there
+    val roundness = rememberThumbnailRoundness(MediaMetadata.MEDIA_TYPE_ARTIST)
     val picture = rememberSharedPicture(
         artistPictureKey(item.mediaId),
-        corners = 50,
+        corners = thumbnailCorners(roundness),
         otherCorners = 0,
         onlyAway = true,
     )
@@ -89,9 +95,11 @@ private fun ArtistCard(
     pictureModifier: Modifier = Modifier,
 ) {
     val metadata = item.mediaMetadata
+    val centered by Preferences.ARTIST_CENTERED_TEXTS.collectAsStateWithLifecycle()
+    val textAlign = if (centered) TextAlign.Center else TextAlign.Start
 
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
         modifier = modifier,
     ) {
         Thumbnail(
@@ -106,7 +114,10 @@ private fun ArtistCard(
         ItemBadges(
             item,
             reserveHeight = true,
-            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(
+                4.dp,
+                if (centered) Alignment.CenterHorizontally else Alignment.Start,
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 6.dp),
@@ -114,7 +125,7 @@ private fun ArtistCard(
         Text(
             text = metadata.title?.toString().orEmpty(),
             style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
+            textAlign = textAlign,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
@@ -124,7 +135,7 @@ private fun ArtistCard(
                 text = it.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+                textAlign = textAlign,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),

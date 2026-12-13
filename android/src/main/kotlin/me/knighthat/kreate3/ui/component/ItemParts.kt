@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -85,6 +86,8 @@ import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.Providers
 import me.knighthat.kreate3.source.youtube.SONG_ARTWORK
 import org.jetbrains.compose.resources.stringResource
@@ -93,6 +96,56 @@ import kotlin.math.max
 
 internal val BADGE_SIZE = 12.dp
 internal val ROW_THUMBNAIL_SIZE = 48.dp
+
+/**
+ * The corners of a thumbnail that is [roundness] percent round, from a square (`0`) to a circle
+ * (`100`).
+ */
+internal fun thumbnailShape(roundness: Int): RoundedCornerShape =
+    RoundedCornerShape(percent = roundness.coerceIn(0, 100) / 2)
+
+/** The corners of a thumbnail in percents of its shorter side, for [rememberSharedPicture]. */
+internal fun thumbnailCorners(roundness: Int): Int = roundness.coerceIn(0, 100) / 2
+
+/** The roundness the user picked for the thumbnails of [mediaType]'s items, songs for any other. */
+@Composable
+internal fun rememberThumbnailRoundness(mediaType: Int?): Int {
+    val preference = when (mediaType) {
+        MediaMetadata.MEDIA_TYPE_ALBUM -> Preferences.ALBUM_THUMBNAIL_ROUNDNESS
+        MediaMetadata.MEDIA_TYPE_ARTIST -> Preferences.ARTIST_THUMBNAIL_ROUNDNESS
+        MediaMetadata.MEDIA_TYPE_PLAYLIST -> Preferences.PLAYLIST_THUMBNAIL_ROUNDNESS
+        else -> Preferences.SONG_THUMBNAIL_ROUNDNESS
+    }
+    val roundness by preference.collectAsStateWithLifecycle()
+    return roundness
+}
+
+/**
+ * The shape of the cover on the details page of an album or a playlist, by [mediaType]: the one
+ * of their thumbnails unless the user picked another for the page.
+ */
+@Composable
+internal fun rememberDetailsShape(mediaType: Int): Shape {
+    val album = mediaType == MediaMetadata.MEDIA_TYPE_ALBUM
+    val apply by (if (album)
+        Preferences.ALBUM_DETAILS_APPLY_ROUNDNESS
+    else
+        Preferences.PLAYLIST_DETAILS_APPLY_ROUNDNESS).collectAsStateWithLifecycle()
+    val own by (if (album)
+        Preferences.ALBUM_DETAILS_ROUNDNESS
+    else
+        Preferences.PLAYLIST_DETAILS_ROUNDNESS).collectAsStateWithLifecycle()
+    val thumbnails = rememberThumbnailRoundness(mediaType)
+    val roundness = if (apply) thumbnails else own
+    return remember(roundness) { thumbnailShape(roundness) }
+}
+
+/** The shape the user picked for the thumbnail of [item], by its kind. */
+@Composable
+internal fun rememberThumbnailShape(item: MediaItem): Shape {
+    val roundness = rememberThumbnailRoundness(item.mediaMetadata.mediaType)
+    return remember(roundness) { thumbnailShape(roundness) }
+}
 
 /**
  * The origins of the playlists a song from this origin can go in: the app's own, and its source's.
@@ -398,6 +451,7 @@ fun ItemRow(
 ) {
     val metadata = item.mediaMetadata
     val subtitle = metadata.subtitle ?: metadata.artist
+    val thumbnailShape = rememberThumbnailShape(item)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -423,7 +477,7 @@ fun ItemRow(
                                 item.localSongId
                             )
                         ),
-                    shape = MaterialTheme.shapes.small,
+                    shape = thumbnailShape,
                     modifier = Modifier.matchParentSize(),
                 )
                 thumbnailOverlay?.invoke(this)

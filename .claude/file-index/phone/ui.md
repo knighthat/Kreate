@@ -132,7 +132,8 @@ ui/component/ (shared composables; each file that draws something ends with its 
 - `ItemParts.kt` — `ItemRow`, `Thumbnail` (fallback drawable, `.claude/rules/android/covers.md`; a
   model in
   memory goes first unless under `minCachedSize`, then it is only the placeholder, no shimmer, the
-  loaded one cross-fades over it), `LoadingShimmer`,
+  loaded one cross-fades over it), `LoadingShimmer`, `thumbnailShape`/`rememberThumbnailShape`
+  (corners from the per-kind roundness settings),
   `thumbnailModel`, `ItemBadge(s)` (origin/explicit badges; `OriginBadge`, `ExplicitBadge` alone),
   `MediaItem.localSongId`. `formatDuration` is in `:composeApp`
   (`ui/component/Durations.kt`).

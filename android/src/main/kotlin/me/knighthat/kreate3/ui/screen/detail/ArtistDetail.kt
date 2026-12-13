@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.media3.common.MediaMetadata
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -118,6 +119,8 @@ import me.knighthat.kreate3.ui.component.artistPictureKey
 import me.knighthat.kreate3.ui.component.isWaiting
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
+import me.knighthat.kreate3.ui.component.rememberThumbnailRoundness
+import me.knighthat.kreate3.ui.component.thumbnailCorners
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import org.jetbrains.compose.resources.stringResource
 
@@ -213,8 +216,10 @@ fun ArtistDetailScaffold(
     val picture = rememberSharedPicture(
         artistPictureKey(artistId),
         corners = 0,
-        // Round on their card
-        otherCorners = 50,
+        // As round as picked on their card
+        otherCorners = thumbnailCorners(
+            rememberThumbnailRoundness(MediaMetadata.MEDIA_TYPE_ARTIST)
+        ),
     )
     // Everything but the picture, shown once it landed, see pictureFirst
     val contents = rememberContentsAfterPicture()

@@ -36,19 +36,30 @@ import me.knighthat.kreate3.composeapp.resources.gib
 import me.knighthat.kreate3.composeapp.resources.mb
 import me.knighthat.kreate3.composeapp.resources.mib
 import me.knighthat.kreate3.composeapp.resources.screen_title_ui
+import me.knighthat.kreate3.composeapp.resources.setting_description_apply_to_details_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_apply_to_details_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_binary_sizes
+import me.knighthat.kreate3.composeapp.resources.setting_description_centered_texts_off
+import me.knighthat.kreate3.composeapp.resources.setting_description_centered_texts_on
 import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_presets
 import me.knighthat.kreate3.composeapp.resources.setting_description_contrast_wallpaper
 import me.knighthat.kreate3.composeapp.resources.setting_description_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_description_request_language
 import me.knighthat.kreate3.composeapp.resources.setting_description_text_outline
 import me.knighthat.kreate3.composeapp.resources.setting_description_translate_language
+import me.knighthat.kreate3.composeapp.resources.setting_header_album
+import me.knighthat.kreate3.composeapp.resources.setting_header_artist
 import me.knighthat.kreate3.composeapp.resources.setting_header_launcher
 import me.knighthat.kreate3.composeapp.resources.setting_header_layout
 import me.knighthat.kreate3.composeapp.resources.setting_header_player
+import me.knighthat.kreate3.composeapp.resources.setting_header_playlist
+import me.knighthat.kreate3.composeapp.resources.setting_header_song
 import me.knighthat.kreate3.composeapp.resources.setting_title_app_icon
+import me.knighthat.kreate3.composeapp.resources.setting_title_apply_to_details
 import me.knighthat.kreate3.composeapp.resources.setting_title_binary_sizes
+import me.knighthat.kreate3.composeapp.resources.setting_title_centered_texts
 import me.knighthat.kreate3.composeapp.resources.setting_title_contrast
+import me.knighthat.kreate3.composeapp.resources.setting_title_details_roundness
 import me.knighthat.kreate3.composeapp.resources.setting_title_icon_only
 import me.knighthat.kreate3.composeapp.resources.setting_title_language
 import me.knighthat.kreate3.composeapp.resources.setting_title_playlist_initial
@@ -58,6 +69,7 @@ import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline_lyri
 import me.knighthat.kreate3.composeapp.resources.setting_title_text_outline_queue
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme
 import me.knighthat.kreate3.composeapp.resources.setting_title_theme_presets
+import me.knighthat.kreate3.composeapp.resources.setting_title_thumbnail_roundness
 import me.knighthat.kreate3.composeapp.resources.setting_title_translate_language
 import me.knighthat.kreate3.composeapp.resources.status_system
 import me.knighthat.kreate3.composeapp.resources.stroke_width
@@ -76,6 +88,7 @@ import me.knighthat.kreate3.ui.component.labelsOfResources
 import me.knighthat.kreate3.ui.component.rememberOpenLink
 import me.knighthat.kreate3.ui.screen.settings.ChoiceSetting
 import me.knighthat.kreate3.ui.screen.settings.CountSetting
+import me.knighthat.kreate3.ui.screen.settings.PercentSetting
 import me.knighthat.kreate3.ui.screen.settings.SettingsItem
 import me.knighthat.kreate3.ui.screen.settings.SettingsPage
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
@@ -107,6 +120,16 @@ fun UiSettingsScreen(
     val textOutline by Preferences.PLAYER_TEXT_OUTLINE_WIDTH.collectAsStateWithLifecycle()
     val outlineLyrics by Preferences.PLAYER_TEXT_OUTLINE_LYRICS.collectAsStateWithLifecycle()
     val outlineQueue by Preferences.PLAYER_TEXT_OUTLINE_QUEUE.collectAsStateWithLifecycle()
+    val songRoundness by Preferences.SONG_THUMBNAIL_ROUNDNESS.collectAsStateWithLifecycle()
+    val albumRoundness by Preferences.ALBUM_THUMBNAIL_ROUNDNESS.collectAsStateWithLifecycle()
+    val albumApply by Preferences.ALBUM_DETAILS_APPLY_ROUNDNESS.collectAsStateWithLifecycle()
+    val albumDetails by Preferences.ALBUM_DETAILS_ROUNDNESS.collectAsStateWithLifecycle()
+    val playlistApply by Preferences.PLAYLIST_DETAILS_APPLY_ROUNDNESS.collectAsStateWithLifecycle()
+    val playlistDetails by Preferences.PLAYLIST_DETAILS_ROUNDNESS.collectAsStateWithLifecycle()
+    val albumCentered by Preferences.ALBUM_CENTERED_TEXTS.collectAsStateWithLifecycle()
+    val artistRoundness by Preferences.ARTIST_THUMBNAIL_ROUNDNESS.collectAsStateWithLifecycle()
+    val artistCentered by Preferences.ARTIST_CENTERED_TEXTS.collectAsStateWithLifecycle()
+    val playlistRoundness by Preferences.PLAYLIST_THUMBNAIL_ROUNDNESS.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var appIcon by remember { mutableStateOf(AppIcon.current(context)) }
     val language by Preferences.LANGUAGE.collectAsStateWithLifecycle()
@@ -122,6 +145,16 @@ fun UiSettingsScreen(
         textOutline = textOutline,
         outlineLyrics = outlineLyrics,
         outlineQueue = outlineQueue,
+        songRoundness = songRoundness,
+        albumRoundness = albumRoundness,
+        albumApply = albumApply,
+        albumDetails = albumDetails,
+        albumCentered = albumCentered,
+        playlistApply = playlistApply,
+        playlistDetails = playlistDetails,
+        artistRoundness = artistRoundness,
+        artistCentered = artistCentered,
+        playlistRoundness = playlistRoundness,
         appIcon = appIcon,
         onAppIconChange = {
             it.apply(context)
@@ -149,6 +182,16 @@ private fun UiSettingsContent(
     textOutline: Int,
     outlineLyrics: Boolean,
     outlineQueue: Boolean,
+    songRoundness: Int,
+    albumRoundness: Int,
+    albumApply: Boolean,
+    albumDetails: Int,
+    albumCentered: Boolean,
+    playlistApply: Boolean,
+    playlistDetails: Int,
+    artistRoundness: Int,
+    artistCentered: Boolean,
+    playlistRoundness: Int,
     appIcon: AppIcon,
     onAppIconChange: (AppIcon) -> Unit,
     language: Locale?,
@@ -251,6 +294,40 @@ private fun UiSettingsContent(
 
         fontSettings()
 
+        SettingsSection(stringResource(Res.string.setting_header_song))
+        ThumbnailRoundnessSetting(songRoundness) {
+            Preferences.SONG_THUMBNAIL_ROUNDNESS.update(it)
+        }
+
+        SettingsSection(stringResource(Res.string.setting_header_album))
+        ThumbnailRoundnessSetting(albumRoundness) {
+            Preferences.ALBUM_THUMBNAIL_ROUNDNESS.update(it)
+        }
+        DetailsRoundnessSettings(
+            apply = albumApply,
+            roundness = albumDetails,
+            onApplyChange = { Preferences.ALBUM_DETAILS_APPLY_ROUNDNESS.update(it) },
+            onRoundnessChange = { Preferences.ALBUM_DETAILS_ROUNDNESS.update(it) },
+        )
+        CenteredTextsSetting(albumCentered) { Preferences.ALBUM_CENTERED_TEXTS.update(it) }
+
+        SettingsSection(stringResource(Res.string.setting_header_artist))
+        ThumbnailRoundnessSetting(artistRoundness) {
+            Preferences.ARTIST_THUMBNAIL_ROUNDNESS.update(it)
+        }
+        CenteredTextsSetting(artistCentered) { Preferences.ARTIST_CENTERED_TEXTS.update(it) }
+
+        SettingsSection(stringResource(Res.string.setting_header_playlist))
+        ThumbnailRoundnessSetting(playlistRoundness) {
+            Preferences.PLAYLIST_THUMBNAIL_ROUNDNESS.update(it)
+        }
+        DetailsRoundnessSettings(
+            apply = playlistApply,
+            roundness = playlistDetails,
+            onApplyChange = { Preferences.PLAYLIST_DETAILS_APPLY_ROUNDNESS.update(it) },
+            onRoundnessChange = { Preferences.PLAYLIST_DETAILS_ROUNDNESS.update(it) },
+        )
+
         SettingsSection(stringResource(Res.string.setting_header_player))
         CountSetting(
             title = stringResource(Res.string.setting_title_text_outline),
@@ -284,6 +361,65 @@ private fun UiSettingsContent(
     }
 }
 
+/** How round a kind of item's thumbnail is, from a square to a circle. */
+@Composable
+private fun ThumbnailRoundnessSetting(value: Int, onSelect: (Int) -> Unit) = PercentSetting(
+    title = stringResource(Res.string.setting_title_thumbnail_roundness),
+    value = value,
+    range = 0..100,
+    onSelect = onSelect,
+    leadingIcon = { SliderIcon(R.drawable.shape_square) },
+    trailingIcon = { SliderIcon(R.drawable.shape_circle) },
+)
+
+/**
+ * Whether the page of an album or playlist rounds its cover like the thumbnails; off, a slider of
+ * its own shows.
+ */
+@Composable
+private fun DetailsRoundnessSettings(
+    apply: Boolean,
+    roundness: Int,
+    onApplyChange: (Boolean) -> Unit,
+    onRoundnessChange: (Int) -> Unit,
+) {
+    SwitchSetting(
+        title = stringResource(Res.string.setting_title_apply_to_details),
+        checked = apply,
+        onCheckedChange = onApplyChange,
+        summary = stringResource(
+            if (apply)
+                Res.string.setting_description_apply_to_details_on
+            else
+                Res.string.setting_description_apply_to_details_off
+        ),
+    )
+    if (!apply)
+        PercentSetting(
+            title = stringResource(Res.string.setting_title_details_roundness),
+            value = roundness,
+            range = 0..100,
+            onSelect = onRoundnessChange,
+            leadingIcon = { SliderIcon(R.drawable.shape_square) },
+            trailingIcon = { SliderIcon(R.drawable.shape_circle) },
+        )
+}
+
+/** Whether the texts under a kind of item's thumbnail are centered, else at the start. */
+@Composable
+private fun CenteredTextsSetting(checked: Boolean, onCheckedChange: (Boolean) -> Unit) =
+    SwitchSetting(
+        title = stringResource(Res.string.setting_title_centered_texts),
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        summary = stringResource(
+            if (checked)
+                Res.string.setting_description_centered_texts_on
+            else
+                Res.string.setting_description_centered_texts_off
+        ),
+    )
+
 @ScreenPreviews
 @Composable
 private fun UiSettingsPreview() = PreviewTheme {
@@ -297,6 +433,16 @@ private fun UiSettingsPreview() = PreviewTheme {
         textOutline = 3,
         outlineLyrics = true,
         outlineQueue = false,
+        songRoundness = 33,
+        albumRoundness = 22,
+        albumApply = true,
+        albumDetails = 22,
+        albumCentered = false,
+        playlistApply = false,
+        playlistDetails = 33,
+        artistRoundness = 100,
+        artistCentered = true,
+        playlistRoundness = 33,
         appIcon = AppIcon.BLACK,
         onAppIconChange = {},
         language = Locale.forLanguageTag("vi"),

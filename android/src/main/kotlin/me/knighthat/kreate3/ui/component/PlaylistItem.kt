@@ -98,9 +98,10 @@ fun PlaylistItem(
     modifier: Modifier = Modifier,
 ) {
     // Moves into the header of the playlist's page as it opens, it doesn't come back from there
+    val shape = rememberThumbnailShape(item)
     val picture = rememberSharedPicture(
         remember(item) { playlistPictureKey(playlistRoute(item)) },
-        MaterialTheme.shapes.small,
+        shape,
         onlyAway = true,
         // The row's cover is small, the page's big: they fade into each other as it moves
         crossfade = true,
@@ -132,6 +133,7 @@ private fun PlaylistRow(
     thumbnailModifier: Modifier = Modifier,
 ) {
     val covers = remember(item) { item.playlistCovers }
+    val shape = rememberThumbnailShape(item)
 
     when {
         item.mediaMetadata.artworkUri != null ->
@@ -169,10 +171,11 @@ private fun PlaylistRow(
                 if (covers.isEmpty()) {
                     EmptyCover(
                         item.mediaMetadata.title?.toString().orEmpty(),
-                        Modifier.matchParentSize()
+                        Modifier.matchParentSize(),
+                        shape,
                     )
                 } else {
-                    CoverGrid(covers, Modifier.matchParentSize())
+                    CoverGrid(covers, Modifier.matchParentSize(), shape)
                 }
             },
         )
@@ -232,6 +235,8 @@ fun PendingPlaylistItem(
             .build()
     }
 
+    val shape = rememberThumbnailShape(item)
+
     ItemRow(
         item = item,
         onClick = {},
@@ -241,7 +246,7 @@ fun PendingPlaylistItem(
         thumbnailOverlay = {
             Thumbnail(
                 models = emptyList(),
-                shape = MaterialTheme.shapes.small,
+                shape = shape,
                 modifier = Modifier.matchParentSize(),
                 placeholder = {
                     CircularProgressIndicator(
@@ -296,7 +301,11 @@ internal fun CoverGrid(
  * [name] when [LocalPlaylistInitial] is on and it has one, a playlist icon otherwise.
  */
 @Composable
-private fun EmptyCover(name: String, modifier: Modifier = Modifier) {
+private fun EmptyCover(
+    name: String,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.small,
+) {
     val initial = name.firstOrNull { it.isLetterOrDigit() }
         ?.takeIf { LocalPlaylistInitial.current }
         ?.uppercase()
@@ -304,7 +313,7 @@ private fun EmptyCover(name: String, modifier: Modifier = Modifier) {
 
     Thumbnail(
         models = emptyList(),
-        shape = MaterialTheme.shapes.small,
+        shape = shape,
         modifier = modifier,
         placeholder = {
             if (initial == null) {

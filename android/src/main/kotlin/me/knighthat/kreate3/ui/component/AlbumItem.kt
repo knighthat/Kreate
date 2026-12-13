@@ -30,11 +30,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.toKmpUri
+import me.knighthat.kreate3.preferences.Preferences
+import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 
 /**
  * An album as a card for a grid: a square cover, the title and "artist · year" under it.
@@ -51,11 +56,8 @@ fun AlbumItem(
     modifier: Modifier = Modifier,
 ) {
     // Moves into the header of the album's page as it opens, it doesn't come back from there
-    val picture = rememberSharedPicture(
-        albumPictureKey(item.mediaId),
-        MaterialTheme.shapes.medium,
-        onlyAway = true
-    )
+    val shape = rememberThumbnailShape(item)
+    val picture = rememberSharedPicture(albumPictureKey(item.mediaId), shape, onlyAway = true)
     val menu = rememberCollectionAnchor(item, CollectionKind.ALBUM, slides = true) {
         LiftedItemRow(item)
     }
@@ -83,30 +85,50 @@ private fun AlbumCard(
     pictureModifier: Modifier = Modifier,
 ) {
     val metadata = item.mediaMetadata
+    val shape = rememberThumbnailShape(item)
+    val centered by Preferences.ALBUM_CENTERED_TEXTS.collectAsStateWithLifecycle()
+    val textAlign = if (centered) TextAlign.Center else TextAlign.Start
 
-    Column(modifier = modifier) {
+    Column(
+        horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
+        modifier = modifier,
+    ) {
         Thumbnail(
             uri = metadata.artworkUri?.toKmpUri(),
-            shape = MaterialTheme.shapes.medium,
+            shape = shape,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .then(pictureModifier),
         )
-        ItemBadges(item, reserveHeight = true, modifier = Modifier.padding(top = 6.dp))
+        ItemBadges(
+            item,
+            reserveHeight = true,
+            horizontalArrangement = Arrangement.spacedBy(
+                4.dp,
+                if (centered) Alignment.CenterHorizontally else Alignment.Start,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp),
+        )
         Text(
             text = metadata.title?.toString().orEmpty(),
             style = MaterialTheme.typography.labelMedium,
+            textAlign = textAlign,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
         )
         metadata.subtitle?.let {
             Text(
                 text = it.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = textAlign,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

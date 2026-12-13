@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import com.eygraber.uri.Uri
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -134,6 +135,7 @@ import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.ui.component.previewCover
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
+import me.knighthat.kreate3.ui.component.rememberDetailsShape
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
 import me.knighthat.kreate3.ui.component.thumbnailModel
 import me.knighthat.kreate3.ui.navigation.Route
@@ -232,7 +234,10 @@ fun AlbumDetailScaffold(
         models = covers,
         link = YouTubeLinks.album(albumId).takeIf { origin == Origin.YOUTUBE },
     )
-    val picture = rememberSharedPicture(albumPictureKey(albumId), MaterialTheme.shapes.medium)
+    val picture = rememberSharedPicture(
+        albumPictureKey(albumId),
+        rememberDetailsShape(MediaMetadata.MEDIA_TYPE_ALBUM),
+    )
     // Everything but the cover, shown once it landed, see pictureFirst
     val contents = rememberContentsAfterPicture()
     val shade = rememberCoverShade(tint)
@@ -586,7 +591,7 @@ private fun PaneAlbumHeader(
     contents: Modifier,
 ) {
     val dim = Color.White.copy(alpha = TINTED_SECONDARY_ALPHA)
-    val shape = MaterialTheme.shapes.medium
+    val shape = rememberDetailsShape(MediaMetadata.MEDIA_TYPE_ALBUM)
 
     Thumbnail(models = models, shape = shape, modifier = cover.shadow(12.dp, shape))
     Column(
@@ -651,7 +656,7 @@ private fun TintedHeader(
     modifier: Modifier = Modifier,
 ) {
     val dim = Color.White.copy(alpha = TINTED_SECONDARY_ALPHA)
-    val shape = MaterialTheme.shapes.medium
+    val shape = rememberDetailsShape(MediaMetadata.MEDIA_TYPE_ALBUM)
     var reported by remember { mutableStateOf<HeaderHeights?>(null) }
 
     Layout(

@@ -849,6 +849,59 @@ object Preferences : KoinComponent {
     val LYRICS_TEXT_SIZE by lazy { int("lyrics_text_size", 100) }
 
     /**
+     * How round songs' thumbnails are, in percent from square (`0`) to a circle (`100`); `33` by
+     * default, the corners of a row's cover. Read by `ItemRow`.
+     */
+    val SONG_THUMBNAIL_ROUNDNESS by lazy { int("song_thumbnail_roundness", 33) }
+
+    /**
+     * How round albums' thumbnails are, in percent from square (`0`) to a circle (`100`); `22` by
+     * default, the corners of an album's card. Read by `AlbumItem`.
+     */
+    val ALBUM_THUMBNAIL_ROUNDNESS by lazy { int("album_thumbnail_roundness", 22) }
+
+    /** Whether the texts under an album's card are centered, off (left-aligned) by default. */
+    val ALBUM_CENTERED_TEXTS by lazy { boolean("album_centered_texts", false) }
+
+    /**
+     * How round artists' thumbnails are, in percent from square (`0`) to a circle (`100`), a circle
+     * by default. Read by `ArtistItem`.
+     */
+    val ARTIST_THUMBNAIL_ROUNDNESS by lazy { int("artist_thumbnail_roundness", 100) }
+
+    /**
+     * Whether an album's page gives its cover the roundness of [ALBUM_THUMBNAIL_ROUNDNESS], on by
+     * default; off, it uses [ALBUM_DETAILS_ROUNDNESS]. Read by `AlbumDetail`.
+     */
+    val ALBUM_DETAILS_APPLY_ROUNDNESS by lazy { boolean("album_details_apply_roundness", true) }
+
+    /** How round the cover on an album's page is while [ALBUM_DETAILS_APPLY_ROUNDNESS] is off. */
+    val ALBUM_DETAILS_ROUNDNESS by lazy { int("album_details_roundness", 22) }
+
+    /** Whether the texts under an artist's card are centered, on by default. */
+    val ARTIST_CENTERED_TEXTS by lazy { boolean("artist_centered_texts", true) }
+
+    /**
+     * How round playlists' thumbnails are, in percent from square (`0`) to a circle (`100`); `33`
+     * by default, the corners of a row's cover. Read by `PlaylistItem`.
+     */
+    val PLAYLIST_THUMBNAIL_ROUNDNESS by lazy { int("playlist_thumbnail_roundness", 33) }
+
+    /**
+     * Whether a playlist's page gives its cover the roundness of
+     * [PLAYLIST_THUMBNAIL_ROUNDNESS], on by default; off, it uses [PLAYLIST_DETAILS_ROUNDNESS].
+     * Read by `PlaylistDetail`.
+     */
+    val PLAYLIST_DETAILS_APPLY_ROUNDNESS by lazy {
+        boolean("playlist_details_apply_roundness", true)
+    }
+
+    /**
+     * How round the cover on a playlist's page is while [PLAYLIST_DETAILS_APPLY_ROUNDNESS] is off.
+     */
+    val PLAYLIST_DETAILS_ROUNDNESS by lazy { int("playlist_details_roundness", 33) }
+
+    /**
      * Width in dp of the outline around the full player's title, artists and seek bar times, `0`
      * (no outline) by default. Read by `NowPlayingInfo`.
      */

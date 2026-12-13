@@ -95,6 +95,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.MediaMetadata
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.composeapp.resources.Res
@@ -145,6 +146,7 @@ import me.knighthat.kreate3.ui.component.previewCover
 import me.knighthat.kreate3.ui.component.previewSongs
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPicture
 import me.knighthat.kreate3.ui.component.rememberContentsAfterPictureBelow
+import me.knighthat.kreate3.ui.component.rememberDetailsShape
 import me.knighthat.kreate3.ui.component.rememberPlaylistExport
 import me.knighthat.kreate3.ui.component.rememberSharedPicture
 import me.knighthat.kreate3.ui.screen.account.sheetFilters
@@ -230,7 +232,7 @@ fun PlaylistDetailScaffold(
     content: LazyListScope.() -> Unit,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
-    val coverShape = MaterialTheme.shapes.large
+    val coverShape = rememberDetailsShape(MediaMetadata.MEDIA_TYPE_PLAYLIST)
     val picture = pictureKey?.let { rememberSharedPicture(it, coverShape, crossfade = true) }
     ShowBrowsingOnDiscord(
         kind = BrowsedKind.PLAYLIST,
@@ -696,7 +698,7 @@ private val SHARP_COVER_SIZE = 300.dp
  */
 @Composable
 private fun PlaylistCover(models: List<Any>, songCovers: List<Any>, coverSize: Modifier) {
-    val shape = MaterialTheme.shapes.large
+    val shape = rememberDetailsShape(MediaMetadata.MEDIA_TYPE_PLAYLIST)
     val cover = coverSize.shadow(24.dp, shape)
     val standIns = LocalCoverStandIns.current
     // While the screens change, the cover of the row it moves from shows through the empty cover
