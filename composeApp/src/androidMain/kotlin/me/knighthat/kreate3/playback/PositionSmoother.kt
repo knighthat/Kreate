@@ -19,13 +19,16 @@
 package me.knighthat.kreate3.playback
 
 import android.os.SystemClock
+import kotlin.math.absoluteValue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A media controller guesses where the song is between the player's updates (every 3 seconds) and
  * snaps to the real place when one arrives, which can be a bit off the guess: the seek bars and
  * the countdown then step backward or forward. The place shown runs on the clock instead and
- * closes the gap to the controller's place gradually (over a few [TAU_MS]), so it never stops or
- * steps. A gap of more than [MAX_GAP_MS] (a seek, another song) goes through at once.
+ * closes the gap to the controller's place gradually (over a few [TAU]), so it never stops or
+ * steps. A gap of more than [MAX_GAP] (a seek, another song) goes through at once.
  */
 class PositionSmoother(private val now: () -> Long = SystemClock::elapsedRealtime) {
 
@@ -46,10 +49,10 @@ class PositionSmoother(private val now: () -> Long = SystemClock::elapsedRealtim
             else -> {
                 shown += dt
                 val gap = raw - shown
-                shown = if (gap > MAX_GAP_MS || gap < -MAX_GAP_MS) {
+                shown = if (gap.absoluteValue.milliseconds > MAX_GAP) {
                     raw.toDouble()
                 } else {
-                    shown + gap * (dt.toDouble() / TAU_MS).coerceAtMost(1.0)
+                    shown + gap * (dt.milliseconds / TAU).coerceAtMost(1.0)
                 }
             }
         }
@@ -66,9 +69,9 @@ class PositionSmoother(private val now: () -> Long = SystemClock::elapsedRealtim
     companion object {
 
         /** The steps seen were 150-190 ms, a seek of that size is not worth easing. */
-        const val MAX_GAP_MS = 400L
+        val MAX_GAP = 400.milliseconds
 
         /** How long the gap takes to shrink to a third. */
-        const val TAU_MS = 1000L
+        val TAU = 1.seconds
     }
 }

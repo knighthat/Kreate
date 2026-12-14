@@ -248,7 +248,7 @@ class SleepTimerRunner(
         show(timer)
         if (timer !is SleepTimer.Running) return
         countdown = scope.launch {
-            delay(timer.remaining)
+            delay(timer.remaining.milliseconds)
             player.pause()
             finish(endedSong = null)
         }
@@ -257,7 +257,7 @@ class SleepTimerRunner(
             ?.minutes?.inWholeMilliseconds ?: return
         if (timer.remaining > removable)
             refresh = scope.launch {
-                delay(timer.remaining - removable)
+                delay((timer.remaining - removable).milliseconds)
                 // Not shown again once swiped away, only a change of the user's does that
                 if (notification.isShowing) show(timer)
             }

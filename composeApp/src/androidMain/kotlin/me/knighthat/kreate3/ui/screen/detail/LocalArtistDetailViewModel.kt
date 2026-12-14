@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,6 +42,7 @@ import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The artist whose id is in the saved state, `null` while it loads or when it doesn't exist, and its songs.
@@ -64,11 +66,11 @@ class LocalArtistDetailViewModel(
     val opened: OpenedItem = savedStateHandle.openedItem()
 
     val artist = repository.find(artistId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     val albums = albumRepository.ofArtist(artistId, ALBUM_LIMIT)
         .map { albums -> albums.map { it.toMediaItem() } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyList())
 
     val songs = songRepository.ofArtist(artistId)
         .toMediaItems()
@@ -77,7 +79,7 @@ class LocalArtistDetailViewModel(
     /** Whether the user follows the artist, `null` until that is known. */
     val isFollowed: StateFlow<Boolean?> = userArtists.find(artistId)
         .map { it?.followSince.isPositive }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     /** Every song of [songs] right now, in its order, for the quick actions. */
     suspend fun allSongs(): List<MediaItem> =

@@ -32,6 +32,7 @@ import me.knighthat.kreate3.database.model.Artist
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -244,6 +245,6 @@ internal class RemoteCatalogRepositoryImpl(
 
     private companion object {
 
-        const val ACTIVE_USER_TIMEOUT = 10_000L
+        val ACTIVE_USER_TIMEOUT = 10.seconds
     }
 }

@@ -38,6 +38,8 @@ import java.io.IOException
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * [PreferenceEngine] together with the [Preference]s it serves.
@@ -85,18 +87,18 @@ class PreferenceEngineTest {
     private lateinit var engine: PreferenceEngine
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     private fun volume() = Preference("volume", 5, codec<Int, Int>({ it }, { it }), engine)
 
     private fun nextFailure(): PreferenceFailure =
-        runBlocking { withTimeout(5_000) { engine.failures.first() } }
+        runBlocking { withTimeout(5.seconds) { engine.failures.first() } }
 
     private fun start() {
         profiles = ProfileManager(scope, root, storage)
         engine = PreferenceEngine(profiles, scope)
-        runBlocking { withTimeout(5_000) { engine.awaitLoaded() } }
+        runBlocking { withTimeout(5.seconds) { engine.awaitLoaded() } }
     }
 
     @Before
@@ -307,7 +309,7 @@ class PreferenceEngineTest {
         val volume = volume()
         val kept = Preference("kept", "", codec<String, String>({ it }, { it }), engine)
 
-        assertTrue(runBlocking { withTimeout(5_000) { engine.reset(setOf("kept")) } })
+        assertTrue(runBlocking { withTimeout(5.seconds) { engine.reset(setOf("kept")) } })
 
         assertEquals(5, volume.value)
         assertEquals("yes", kept.value)
@@ -320,7 +322,7 @@ class PreferenceEngineTest {
         val volume = volume()
         volume.update(9)
 
-        runBlocking { withTimeout(5_000) { engine.reset(emptySet()) } }
+        runBlocking { withTimeout(5.seconds) { engine.reset(emptySet()) } }
 
         assertEquals(5, volume.value)
         assertEquals(emptyMap<String, Any>(), storage.profiles[Profile.DEFAULT_ID].orEmpty())
@@ -333,7 +335,7 @@ class PreferenceEngineTest {
         val volume = volume()
         storage.failingWrites.set(10)
 
-        assertFalse(runBlocking { withTimeout(5_000) { engine.reset(emptySet()) } })
+        assertFalse(runBlocking { withTimeout(5.seconds) { engine.reset(emptySet()) } })
 
         assertEquals(7, volume.value)
         assertEquals(PreferenceFailure.Store.SETTINGS, nextFailure().store)

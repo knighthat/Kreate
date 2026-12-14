@@ -27,6 +27,8 @@ import androidx.core.app.NotificationManagerCompat
 import me.knighthat.kreate3.R
 import me.knighthat.kreate3.source.local.LocalScanNotifier
 import me.knighthat.kreate3.source.local.LoudnessFailure
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The two notifications of [AppChannel.LOCAL_SCAN]: one for reading the device's music, one for
@@ -74,7 +76,7 @@ class LocalScanNotifications(private val context: Context) : LocalScanNotifier {
         // The songs that failed last time are tried again, their old notifications go
         if (measuringShownAt == 0L)
             cancelFailures()
-        else if (now - measuringShownAt < PROGRESS_INTERVAL_MS)
+        else if ((now - measuringShownAt).milliseconds < PROGRESS_INTERVAL)
             return
         measuringShownAt = now
 
@@ -196,7 +198,7 @@ class LocalScanNotifications(private val context: Context) : LocalScanNotifier {
 
         const val FAILED_GROUP = "me.knighthat.kreate3.LOUDNESS_FAILED"
 
-        const val PROGRESS_INTERVAL_MS = 1_000L
+        val PROGRESS_INTERVAL = 1.seconds
 
         /** The system keeps at most 50 notifications of an app, room is left for the others. */
         const val MAX_FAILED_SHOWN = 40

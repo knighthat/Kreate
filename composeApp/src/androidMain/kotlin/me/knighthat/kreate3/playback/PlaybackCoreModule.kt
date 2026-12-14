@@ -135,7 +135,7 @@ fun playbackCoreModule(serviceClass: Class<out MediaSessionService>): Module = m
                 .setLoadControl(
                     SongLoadControl(
                         keptPlayedMs = if (build.keepPlayed)
-                            SongLoadControl.KEPT_PLAYED_MS
+                            SongLoadControl.KEPT_PLAYED.inWholeMilliseconds.toInt()
                         else
                             0
                     )

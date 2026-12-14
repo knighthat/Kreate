@@ -26,6 +26,7 @@ import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Records what the app runs while it starts and while the user moves around its home screens:
@@ -39,7 +40,7 @@ class BaselineProfileGenerator {
 
     companion object {
         private const val PACKAGE = "me.knighthat.kreate3"
-        private const val WAIT_MILLIS = 5_000L
+        private val WAIT = 5.seconds
         private val TABS = listOf("Songs", "Albums", "Artists", "Playlists")
     }
 
@@ -59,7 +60,7 @@ class BaselineProfileGenerator {
 
         // Every tab of the home screen, scrolled once
         TABS.forEach { tab ->
-            device.wait(Until.hasObject(By.text(tab)), WAIT_MILLIS)
+            device.wait(Until.hasObject(By.text(tab)), WAIT.inWholeMilliseconds)
             device.findObject(By.text(tab))?.click()
             device.waitForIdle()
             device.findObject(By.scrollable(true))?.apply {

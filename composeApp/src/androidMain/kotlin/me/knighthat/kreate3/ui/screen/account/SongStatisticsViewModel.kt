@@ -26,6 +26,7 @@ import androidx.media3.common.MediaItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -37,6 +38,7 @@ import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.navigation.SongStatistics
 import java.util.TimeZone
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * How the active user listens to a song, all of its plays.
@@ -73,7 +75,7 @@ class SongStatisticsViewModel(
             build(song, plays, System.currentTimeMillis(), TimeZone.getDefault())
         }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     /** @param plays the oldest first */
     private fun build(

@@ -41,6 +41,7 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Catches what no code caught, saves it as a crash log in [LogFiles.crashDirectory] and opens
@@ -161,7 +162,7 @@ internal object CrashHandler {
      */
     fun deleteExpired(context: Context, scope: CoroutineScope) {
         scope.launch(Dispatchers.IO) {
-            withTimeoutOrNull(10_000) { Preferences.awaitLoaded() }
+            withTimeoutOrNull(10.seconds) { Preferences.awaitLoaded() }
             val days = GlobalPreferences.CRASH_LOG_RETENTION_DAYS.value
             val deleted = deleteOlderThan(context, days)
             if (deleted > 0) Logger.i(tag = TAG) { "Deleted $deleted crash logs older than $days days" }

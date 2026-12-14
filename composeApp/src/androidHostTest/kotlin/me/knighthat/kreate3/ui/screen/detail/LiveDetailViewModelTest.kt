@@ -39,6 +39,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -67,7 +68,7 @@ class LiveDetailViewModelTest {
     /** The explanation reads the app's texts, which takes a moment off the test's thread. */
     private fun failureOf(error: Exception): LiveState<String> = runBlocking {
         val detail = Detail { throw error }.apply { load() }
-        withTimeout(5_000) { detail.state.first { it !is LiveState.Loading } }
+        withTimeout(5.seconds) { detail.state.first { it !is LiveState.Loading } }
     }
 
     @Test

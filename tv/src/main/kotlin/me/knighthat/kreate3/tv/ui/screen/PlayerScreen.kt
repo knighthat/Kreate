@@ -166,6 +166,7 @@ import me.knighthat.kreate3.ui.screen.player.shown
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import me.knighthat.kreate3.composeapp.R as AppR
@@ -174,7 +175,7 @@ import org.jetbrains.compose.resources.painterResource as resourcePainter
 private const val TAG = "PlayerScreen"
 
 /** How far the seek buttons move in the song. */
-private const val SEEK_STEP_MS = 10_000L
+private val SEEK_STEP = 10.seconds
 
 /** How long the controls stay after the last key while the music plays. */
 private val CONTROLS_TIMEOUT = 5.seconds
@@ -210,7 +211,7 @@ private const val DISABLED_ALPHA = 0.2f
  * How far into a song previous takes it back to its start instead of to the song before it,
  * Media3's default for `seekToPrevious`.
  */
-private const val MAX_RESTART_POSITION_MS = 3_000L
+private val MAX_RESTART_POSITION = 3.seconds
 
 /** What takes the screen's other half beside the song, see [PlayerScreen]. */
 private enum class PlayerPanel { QUEUE, LYRICS }
@@ -622,12 +623,12 @@ private fun Controls(
             duration = playback.duration()
         }
     }
-    val seekBy: (Long) -> Unit = { step ->
+    val seekBy: (Duration) -> Unit = { step ->
         val end = duration ?: Long.MAX_VALUE
-        playback.seekTo((playback.position() + step).coerceIn(0, end))
+        playback.seekTo((playback.position() + step.inWholeMilliseconds).coerceIn(0, end))
     }
     val dimmed = Color.White.copy(alpha = UNSELECTED_ALPHA + 0.2f)
-    val seekStepSeconds = (SEEK_STEP_MS / 1_000).toInt()
+    val seekStepSeconds = SEEK_STEP.inWholeSeconds.toInt()
     val seekStepLabel = pluralStringResource(Res.plurals.second, seekStepSeconds, seekStepSeconds)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -696,13 +697,13 @@ private fun Controls(
                     R.drawable.skip_previous,
                     stringResource(Res.string.semantic_previous),
                     playback::previous,
-                    enabled = hasPrevious || position > MAX_RESTART_POSITION_MS,
+                    enabled = hasPrevious || position.milliseconds > MAX_RESTART_POSITION,
                     fallback = playFocus
                 )
                 PlayerButton(
                     R.drawable.fast_rewind,
                     androidx.compose.ui.res.stringResource(R.string.semantic_rewind, seekStepLabel),
-                    { seekBy(-SEEK_STEP_MS) }
+                    { seekBy(-SEEK_STEP) }
                 )
                 PlayerButton(
                     icon = if (isPlaying) R.drawable.pause else AppR.drawable.play_arrow,
@@ -719,7 +720,7 @@ private fun Controls(
                         R.string.semantic_fast_forward,
                         seekStepLabel
                     ),
-                    { seekBy(SEEK_STEP_MS) }
+                    { seekBy(SEEK_STEP) }
                 )
                 PlayerButton(
                     R.drawable.skip_next,
@@ -755,13 +756,13 @@ private fun Controls(
 
 /**
  * Where the song is, as a line that takes the cursor (Up from the buttons): it thickens and shows
- * a knob while it has it, Left and Right then move the song by [SEEK_STEP_MS] (held, they repeat).
+ * a knob while it has it, Left and Right then move the song by [SEEK_STEP] (held, they repeat).
  * Down goes back to [downTo].
  */
 @Composable
 private fun SeekBar(
     progress: () -> Float,
-    onSeek: (Long) -> Unit,
+    onSeek: (Duration) -> Unit,
     downTo: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
@@ -777,8 +778,8 @@ private fun SeekBar(
             .onPreviewKeyEvent {
                 if (it.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (it.key) {
-                    Key.DirectionLeft -> onSeek(-SEEK_STEP_MS)
-                    Key.DirectionRight -> onSeek(SEEK_STEP_MS)
+                    Key.DirectionLeft -> onSeek(-SEEK_STEP)
+                    Key.DirectionRight -> onSeek(SEEK_STEP)
                     else -> return@onPreviewKeyEvent false
                 }
                 true

@@ -25,6 +25,11 @@ Android app (Kotlin, Jetpack Compose, Material 3), built with the Gradle wrapper
   (`proguard-dontobfuscate.pro`) in every flavor but `patreon`.
 - Enum values use SCREAMING_SNAKE_CASE (`NORMAL`, `AUTOMATIC_DYNAMIC`), not PascalCase.
 - In a class or object, declare properties before functions.
+- Time spans are `kotlin.time.Duration` (`delay(800.milliseconds)`, never `delay(800)`), in
+  `withTimeout`, `debounce` and constants (a `val`, without `_MS`/`_MILLIS`) too. A `Long` or
+  `Int` time is converted at the call; only APIs that take nothing else (`Handler`, Compose
+  pointer and animation scopes, Java) get a number, and a constant that only feeds an
+  animation may stay one.
 - An `if` with an `else` puts each branch body on its own line, indented under its `if`/`else`
   (`else if` too); only a one-line `if (a) b else c` stays on one line, never `if (a) b` with
   `else c` on the next line (expression `if`s too). When any branch body spans

@@ -31,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -45,6 +46,7 @@ import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -69,7 +71,7 @@ class LocalAlbumDetailViewModel(
     val opened: OpenedItem = savedStateHandle.openedItem()
 
     val album = repository.find(albumId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     val songs = songRepository.ofAlbum(albumId)
         .toMediaItems()
@@ -81,12 +83,12 @@ class LocalAlbumDetailViewModel(
      */
     val tracks: StateFlow<List<MediaItem>> = album
         .map { allSongs() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyList())
 
     /** Whether the user bookmarked the album, `null` until that is known. */
     val isBookmarked: StateFlow<Boolean?> = userAlbums.find(albumId)
         .map { it?.bookmarkedAt.isPositive }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     private val _isReordering = MutableStateFlow(false)
 
@@ -200,7 +202,7 @@ class LocalAlbumDetailViewModel(
     /** Whether the album can be shared, it has a link. */
     val canShare: StateFlow<Boolean> = album
         .map { it?.url != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), false)
 
     /**
      * The album's link that anyone can open.

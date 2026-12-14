@@ -24,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -38,6 +39,7 @@ import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
 import me.knighthat.kreate3.provider.opensubsonic.CheckState
 import me.knighthat.kreate3.provider.opensubsonic.SelfSignedCertificate
 import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The Jellyfin server's settings pages: the check of the server, the sign in and what is trusted.
@@ -78,7 +80,7 @@ class JellyfinSettingsViewModel(
                 emit(CheckState.Done(provider.check()))
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CheckState.Idle)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), CheckState.Idle)
 
     val signingIn: StateFlow<Boolean> = _signingIn.asStateFlow()
 

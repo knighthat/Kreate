@@ -100,7 +100,7 @@ playback/
   Content-Type → `answered`; a converting server's stream (`Accept-Ranges: none`) cut short of its
   guessed length is asked for the rest at once; a `Content-Range` size goes to
   `SongCaches.lengthen`; the downloader's upstream is told no guessed length (`tellsGuess`,
-  `WholeSizesCache`); an http (s) stream unread for `REOPEN_AFTER_MS` 30 s
+  `WholeSizesCache`); an http (s) stream unread for `REOPEN_AFTER` 30 s
   is reopened at
   its read position before the next read); router sets the `CacheCopies` copy as DataSpec key +
   customData,
@@ -200,6 +200,6 @@ playback/
   buffer handed to the parent scaled to `PLAYBACK_BUFFER_AHEAD_SECONDS` (read each call; kept within
   `MIN_AHEAD_SECONDS`..`MAX_AHEAD_SECONDS` = 30..300, the old whole-song `0` loads 300);
   `shouldStartPlayback` own: `PLAYBACK_BUFFER_TO_START_SECONDS` (≤ ahead), ≥ 2 s after running out;
-  `KEPT_PLAYED_MS` 60 s back buffer.
+  `KEPT_PLAYED` 60 s back buffer.
 - `composeApp/.../download/SongDownloaderFactory.kt`: downloaders of `SongDownloads`; a converted
   Jellyfin song is downloaded as HLS segments plus a note that marks it whole

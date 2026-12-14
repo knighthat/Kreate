@@ -36,6 +36,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipInputStream
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 class FileLogWriterTest {
@@ -63,11 +64,11 @@ class FileLogWriterTest {
     fun messagesWaitForTheLevelThenAreFiltered() {
         log(Severity.Debug, "early debug")
         log(Severity.Error, "early error")
-        writer.flush(2_000)
+        writer.flush(2.seconds)
         assertEquals("nothing is written before the level is known", "", current())
 
         writer.configure(Severity.Warn, 1024 * 1024, 5)
-        writer.flush(2_000)
+        writer.flush(2.seconds)
 
         assertFalse("early debug" in current())
         assertTrue("E/Test" in current())
@@ -79,7 +80,7 @@ class FileLogWriterTest {
         writer.configure(Severity.Warn, 1024 * 1024, 5)
         log(Severity.Info, "quiet")
         log(Severity.Warn, "loud")
-        writer.flush(2_000)
+        writer.flush(2.seconds)
 
         assertFalse("quiet" in current())
         assertTrue("loud" in current())
@@ -89,7 +90,7 @@ class FileLogWriterTest {
     fun secretsAndStackTracesAreWritten() {
         writer.configure(Severity.Verbose, 1024 * 1024, 5)
         log(Severity.Warn, "GET https://x.example/a?token=abc", IllegalStateException("boom"))
-        writer.flush(2_000)
+        writer.flush(2.seconds)
 
         assertFalse("abc" in current())
         assertTrue("token=<redacted>" in current())
@@ -102,7 +103,7 @@ class FileLogWriterTest {
         writer.configure(Severity.Verbose, 16 * 1024, 2)
         val line = "x".repeat(1_000)
         repeat(100) { log(Severity.Info, "$it $line") }
-        writer.flush(5_000)
+        writer.flush(5.seconds)
 
         assertTrue(LogFiles.current(directory).exists())
         assertTrue(LogFiles.rolled(directory, 1).exists())
@@ -117,7 +118,7 @@ class FileLogWriterTest {
     fun theLogsGoInOneZip() {
         writer.configure(Severity.Verbose, 1024 * 1024, 5)
         log(Severity.Info, "hello")
-        writer.flush(2_000)
+        writer.flush(2.seconds)
 
         val bytes = ByteArrayOutputStream()
         assertEquals(1, LogFiles.zip(directory, bytes))
@@ -168,7 +169,7 @@ class FileLogWriterTest {
         writer.configure(Severity.Warn, 1024 * 1024, 5)
         log(Severity.Debug, "too detailed")
         log(Severity.Info, "song changed")
-        writer.flush(2_000)
+        writer.flush(2.seconds)
 
         val recent = writer.recent()
         assertTrue("song changed" in recent.text)

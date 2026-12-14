@@ -127,7 +127,7 @@ class SongLoadControl(
         const val AHEAD_STEP_SECONDS = 10
 
         /** What was played that stays loaded while [Preferences.PLAYBACK_KEEP_PLAYED] is on. */
-        const val KEPT_PLAYED_MS = 60_000
+        val KEPT_PLAYED = 60.seconds
 
         private const val CEILING_MS = CEILING_SECONDS * 1000
         private const val CEILING_US = CEILING_MS * 1000L

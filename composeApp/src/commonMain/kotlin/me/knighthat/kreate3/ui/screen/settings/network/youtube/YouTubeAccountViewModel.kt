@@ -24,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -39,6 +40,7 @@ import me.knighthat.kreate3.provider.youtube.YouTubeLibrary
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
 import me.knighthat.kreate3.provider.youtube.isYouTubeSession
 import me.knighthat.kreate3.provider.youtube.youTubeSyncSetting
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Signs the active profile in to YouTube and out of it, and picks which channel of the account it
@@ -75,7 +77,7 @@ class YouTubeAccountViewModel(
             .transformLatest { signedIn ->
                 emit(if (signedIn) channelsOrNone() else emptyList())
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyList())
 
     /** Page id of the channel acted as, empty for the account's own. */
     val pageId: StateFlow<String> = Secrets.YOUTUBE_PAGE_ID.state

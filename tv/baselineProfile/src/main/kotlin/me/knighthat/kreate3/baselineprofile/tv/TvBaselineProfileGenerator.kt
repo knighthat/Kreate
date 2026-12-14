@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Records what KreateTV runs while it starts and while the user moves around it with the remote:
@@ -41,8 +42,8 @@ class TvBaselineProfileGenerator {
         private const val PACKAGE = "me.knighthat.kreate3.tv"
 
         // A page needs a moment to draw and to fill with what the sources answer
-        private const val PAGE_MILLIS = 1_500L
-        private const val STEP_MILLIS = 400L
+        private val PAGE_WAIT = 1500.milliseconds
+        private val STEP_WAIT = 400.milliseconds
     }
 
     @get:Rule
@@ -58,30 +59,30 @@ class TvBaselineProfileGenerator {
     ) {
         pressHome()
         startActivityAndWait()
-        Thread.sleep(PAGE_MILLIS)
+        Thread.sleep(PAGE_WAIT.inWholeMilliseconds)
 
         // The rail from Discover down to Playlists, each page given a moment, and the cursor
         // moved into its first shelf and back
         repeat(4) {
             press(Key.DOWN)
-            Thread.sleep(PAGE_MILLIS)
+            Thread.sleep(PAGE_WAIT.inWholeMilliseconds)
             press(Key.RIGHT, Key.DOWN, Key.DOWN)
-            Thread.sleep(PAGE_MILLIS)
+            Thread.sleep(PAGE_WAIT.inWholeMilliseconds)
             press(Key.LEFT, Key.LEFT)
         }
         press(Key.UP, Key.UP, Key.UP, Key.UP)
 
         // Settings: up to the bar, along it to the gear, and each page of the list named
         press(Key.UP, *Array(6) { Key.RIGHT }, Key.CENTER)
-        Thread.sleep(PAGE_MILLIS)
+        Thread.sleep(PAGE_WAIT.inWholeMilliseconds)
         repeat(4) { press(Key.DOWN, Key.CENTER) }
         press(Key.BACK)
-        Thread.sleep(PAGE_MILLIS)
+        Thread.sleep(PAGE_WAIT.inWholeMilliseconds)
 
         // Search, which stays open: Back from it leaves the app
         startActivityAndWait()
         press(Key.UP, Key.RIGHT, Key.CENTER)
-        Thread.sleep(PAGE_MILLIS)
+        Thread.sleep(PAGE_WAIT.inWholeMilliseconds)
     }
 
     private enum class Key(val code: Int) {
@@ -96,6 +97,6 @@ class TvBaselineProfileGenerator {
     /** Presses the remote's keys one after the other, a moment apart. */
     private fun MacrobenchmarkScope.press(vararg keys: Key) = keys.forEach {
         device.pressKeyCode(it.code)
-        Thread.sleep(STEP_MILLIS)
+        Thread.sleep(STEP_WAIT.inWholeMilliseconds)
     }
 }

@@ -55,7 +55,9 @@ import java.lang.reflect.Proxy
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** A [T] that fails at every call, for the parts a test doesn't use. */
@@ -170,7 +172,7 @@ class OpenSubsonicLibraryTest {
         """{"subsonic-response":{"status":"ok","version":"1.16.1",$content}}"""
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     /** Gives a refresh that should do nothing the time to do it anyway. */

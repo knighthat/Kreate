@@ -44,6 +44,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withTimeoutOrNull
 import me.knighthat.kreate3.notification.MessageDuration
 import me.knighthat.kreate3.notification.Notifier
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The app's [Notifier], for screens to tell the user something. Unless provided, like in
@@ -57,10 +59,10 @@ private val SNACKBAR_MARGIN = 12.dp
 val LocalMessageHost = staticCompositionLocalOf { SnackbarHostState() }
 
 /** How long a [MessageDuration.SHORT] message stays, shorter than Material's 4 s. */
-private const val SHORT_MILLIS = 3_000L
+private val SHORT_TIME = 3.seconds
 
 /** How long a [MessageDuration.LONG] message stays, shorter than Material's 10 s. */
-private const val LONG_MILLIS = 5_000L
+private val LONG_TIME = 5.seconds
 
 /**
  * Shows the messages of [LocalMessageHost]. The app's scaffold has it above its bottom bar; a
@@ -119,23 +121,23 @@ fun ShowMessages(notifier: Notifier, host: SnackbarHostState) {
         // A message cancelled by the next one is taken off the screen
         notifier.messages.collectLatest { message ->
             host.currentSnackbarData?.dismiss()
-            val millis = when (message.duration) {
+            val time = when (message.duration) {
                 // A button needs time to be reached
                 MessageDuration.SHORT ->
-                    if (message.actionLabel != null) LONG_MILLIS else SHORT_MILLIS
+                    if (message.actionLabel != null) LONG_TIME else SHORT_TIME
 
-                MessageDuration.LONG -> LONG_MILLIS
+                MessageDuration.LONG -> LONG_TIME
                 MessageDuration.INDEFINITE -> null
             }
             // Shown as indefinite and taken off when the time runs out, Material's own times
             // being fixed; stretched like Material's by the system's accessibility timeout
-            val timeout = millis?.let {
+            val timeout = time?.let {
                 accessibility?.calculateRecommendedTimeoutMillis(
-                    originalTimeoutMillis = it,
+                    originalTimeoutMillis = it.inWholeMilliseconds,
                     containsIcons = message.dismissable,
                     containsText = true,
                     containsControls = message.actionLabel != null,
-                ) ?: it
+                )?.milliseconds ?: it
             }
             val show = suspend {
                 host.showSnackbar(

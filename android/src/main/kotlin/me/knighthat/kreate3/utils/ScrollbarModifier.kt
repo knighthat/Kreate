@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Draws a thin scrollbar on the right edge. It fades in when first shown, then fades out,
@@ -63,7 +64,7 @@ fun Modifier.verticalScrollbar(
             if (scrolling) {
                 alpha.animateTo(1f, tween(durationMillis = 150))
             } else {
-                delay(800)
+                delay(800.milliseconds)
                 alpha.animateTo(0f, tween(durationMillis = 500))
             }
         }

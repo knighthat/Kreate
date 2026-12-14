@@ -33,6 +33,8 @@ import me.knighthat.kreate3.playlist.SearchCount
 import me.knighthat.kreate3.playlist.text
 import me.knighthat.kreate3.ui.component.labelRes
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The notifications of [AppChannel.PLAYLIST_IMPORT]. While a file is imported, one shows what the
@@ -63,7 +65,9 @@ class PlaylistImportNotifications(private val context: Context) : PlaylistImport
     ) {
         val now = SystemClock.elapsedRealtime()
         val state = step to names
-        if (shownState[importId] == state && now - (shownAt[importId] ?: 0L) < PROGRESS_INTERVAL_MS)
+        if (shownState[importId] == state && (now - (shownAt[importId]
+                ?: 0L)).milliseconds < PROGRESS_INTERVAL
+        )
             return
         shownAt[importId] = now
         shownState[importId] = state
@@ -235,7 +239,7 @@ class PlaylistImportNotifications(private val context: Context) : PlaylistImport
 
         const val GROUP_PREFIX = "me.knighthat.kreate3.PLAYLIST_IMPORT_"
 
-        const val PROGRESS_INTERVAL_MS = 1_000L
+        val PROGRESS_INTERVAL = 1.seconds
 
         /** The system keeps at most 50 notifications of an app, room is left for the others. */
         const val MAX_FAILED_SHOWN = 20

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Everything stored for the active profile. Compared by identity, a new instance
@@ -163,7 +164,7 @@ internal class PreferenceEngine(
             val command = if (dirty.isEmpty())
                 commands.receive()
             else
-                withTimeoutOrNull(DEBOUNCE_MILLIS) { commands.receive() }
+                withTimeoutOrNull(DEBOUNCE) { commands.receive() }
 
             when (command) {
                 null -> write(profileId, dirty)
@@ -250,6 +251,6 @@ internal class PreferenceEngine(
 
     private companion object {
 
-        const val DEBOUNCE_MILLIS = 200L
+        val DEBOUNCE = 200.milliseconds
     }
 }

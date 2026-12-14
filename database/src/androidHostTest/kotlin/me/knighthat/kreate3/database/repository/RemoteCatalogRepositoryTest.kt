@@ -298,7 +298,7 @@ internal class RemoteCatalogRepositoryTest : DatabaseTest() {
 
         stored("s1")
         val sync = async { repository.syncLikedSongs(server, listOf(song("s1"))) }
-        delay(200)
+        delay(200.milliseconds)
         assertFalse(sync.isCompleted)
 
         activeUser.id.value = USER

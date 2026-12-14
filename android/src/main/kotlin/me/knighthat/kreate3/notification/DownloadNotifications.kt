@@ -52,10 +52,11 @@ import me.knighthat.kreate3.download.SongDownloadService
 import me.knighthat.kreate3.download.SongDownloads
 import me.knighthat.kreate3.download.songItem
 import me.knighthat.kreate3.notification.DownloadNotifications.Companion.MAX_SHOWN
-import me.knighthat.kreate3.notification.DownloadNotifications.Companion.RECENT_MS
-import me.knighthat.kreate3.notification.DownloadNotifications.Companion.SUMMARY_DELAY_MS
+import me.knighthat.kreate3.notification.DownloadNotifications.Companion.RECENT
+import me.knighthat.kreate3.notification.DownloadNotifications.Companion.SUMMARY_DELAY
 import me.knighthat.kreate3.playback.PlaybackService
 import me.knighthat.kreate3.utils.IS_ANDROID_8_AND_UP
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -327,7 +328,7 @@ class DownloadNotifications(
 
     /**
      * Shows the summary of [group] with the number of its songs, or takes it away when it has
-     * none, [SUMMARY_DELAY_MS] from now: songs that finish together make one update, Android drops
+     * none, [SUMMARY_DELAY] from now: songs that finish together make one update, Android drops
      * updates that come too fast. The song tagged [leaving] doesn't count.
      */
     private fun updateSummary(
@@ -343,12 +344,12 @@ class DownloadNotifications(
             handler,
             { showSummary(summaryId, songId, group, title, leaving) },
             summaryId,
-            SUMMARY_DELAY_MS,
+            SUMMARY_DELAY.inWholeMilliseconds,
         )
     }
 
     /**
-     * Android lists a notification a moment after it is posted, so the songs posted [RECENT_MS]
+     * Android lists a notification a moment after it is posted, so the songs posted [RECENT]
      * ago or less count too, once.
      */
     private fun showSummary(
@@ -359,7 +360,8 @@ class DownloadNotifications(
         leaving: String?,
     ) {
         val now = SystemClock.elapsedRealtime()
-        val recent = posted[songId].orEmpty().filterValues { now - it <= RECENT_MS }.keys
+        val recent =
+            posted[songId].orEmpty().filterValues { (now - it).milliseconds <= RECENT }.keys
         val listed = activeNotifications().filter { it.id == songId }.mapNotNull { it.tag }
         val songs = (listed + recent - setOfNotNull(leaving)).toSet().size
         if (songs == 0) {
@@ -497,10 +499,10 @@ class DownloadNotifications(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
         /** How long Android may take to list a notification just posted. */
-        private const val RECENT_MS = 3_000L
+        private val RECENT = 3.seconds
 
         /** How long a summary waits for the other songs that finish with it. */
-        private const val SUMMARY_DELAY_MS = 1_000L
+        private val SUMMARY_DELAY = 1.seconds
 
         /** Progress not known, like a song waiting for its turn. */
         private const val UNKNOWN = -1

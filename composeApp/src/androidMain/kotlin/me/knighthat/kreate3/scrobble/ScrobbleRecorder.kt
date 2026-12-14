@@ -29,11 +29,12 @@ import me.knighthat.kreate3.ui.component.origin
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 
 /** A song that counted and is put in the queue again starts a new play when it starts over. */
-private const val RESTART_MS = 1_000L
+private val RESTART = 1.seconds
 
 /**
  * Tells the [scrobblers] when a song starts playing and when it was played long enough to count as
@@ -69,7 +70,7 @@ class ScrobbleRecorder(
         // The app also replaces the current item, to update what it knows about the song
         val isReplaced = mediaItem?.mediaId == mediaId
                 && reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
-        if (!isReplaced || tracker.isCounted && player.currentPosition < RESTART_MS)
+        if (!isReplaced || tracker.isCounted && player.currentPosition.milliseconds < RESTART)
             isNewPlay = true
     }
 

@@ -32,6 +32,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.util.Collections
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class UserScopeTest {
 
@@ -41,7 +43,7 @@ class UserScopeTest {
     })
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     @Test
@@ -65,12 +67,12 @@ class UserScopeTest {
     @Test
     fun awaitingTheIdWaitsForAUser() = runBlocking {
         val awaited = async(Dispatchers.Default) { scope.awaitId() }
-        delay(100)
+        delay(100.milliseconds)
         assertFalse(awaited.isCompleted)
 
         id.value = "a"
 
-        assertEquals("a", withTimeout(5_000) { awaited.await() })
+        assertEquals("a", withTimeout(5.seconds) { awaited.await() })
     }
 
     @Test

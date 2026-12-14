@@ -44,6 +44,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The app's log: [Logger] (Kermit) writing to Logcat and to files, see [LogFiles].
@@ -77,7 +79,7 @@ object AppLog {
     fun follow(scope: CoroutineScope) {
         scope.launch {
             // A file that never loads leaves the defaults
-            withTimeoutOrNull(LOAD_TIMEOUT_MILLIS) { Preferences.awaitLoaded() }
+            withTimeoutOrNull(LOAD_TIMEOUT) { Preferences.awaitLoaded() }
             combine(
                 GlobalPreferences.LOG_LEVEL.state,
                 GlobalPreferences.LOG_ROLLOVER_SIZE.state,
@@ -102,9 +104,9 @@ object AppLog {
     fun sessionStart(): Long =
         System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime())
 
-    /** Waits, for at most [timeoutMillis], until what was logged so far is in the file. */
-    fun flush(timeoutMillis: Long = 1_000) {
-        writer?.flush(timeoutMillis)
+    /** Waits, for at most [timeout], until what was logged so far is in the file. */
+    fun flush(timeout: Duration = 1.seconds) {
+        writer?.flush(timeout)
     }
 
     val LogLevel.severity: Severity
@@ -116,7 +118,7 @@ object AppLog {
             LogLevel.ERROR -> Severity.Error
         }
 
-    private const val LOAD_TIMEOUT_MILLIS = 10_000L
+    private val LOAD_TIMEOUT = 10.seconds
 }
 
 /** How many entries [AppLog.recent] keeps. */
@@ -218,14 +220,14 @@ class FileLogWriter(private val directory: Path) : LogWriter() {
         return RecentLog(entries.first().time, entries.joinToString("") { it.line(format) })
     }
 
-    fun flush(timeoutMillis: Long) {
+    fun flush(timeout: Duration) {
         val done = CountDownLatch(1)
         try {
             executor.execute {
                 output?.flush()
                 done.countDown()
             }
-            done.await(timeoutMillis, TimeUnit.MILLISECONDS)
+            done.await(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)
         } catch (_: Exception) {
         }
     }

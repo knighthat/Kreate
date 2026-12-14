@@ -74,6 +74,7 @@ import okio.FileSystem
 import okio.Path
 import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The room the image disk cache, the song cache and the song downloads take, looked at again
@@ -306,6 +307,6 @@ class DataSettingsViewModel(
         const val TAG = "DataSettings"
 
         /** How often the room of the caches is looked at again, they grow as songs play. */
-        const val INTERVAL = 2000L
+        val INTERVAL = 2.seconds
     }
 }

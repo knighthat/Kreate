@@ -138,10 +138,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.lifecycle.compose.collectAsStateWithLifecycle as collectFlow
 
 /** A permission answer sooner than this after asking came without a prompt: nobody answers that fast. */
-private const val NO_PROMPT_MILLIS = 300L
+private val NO_PROMPT = 300.milliseconds
 
 /** The minutes the scan interval slider goes between, from 10 to 2 hours, in steps of [SCAN_STEP]. */
 private val SCAN_INTERVALS = 10..120
@@ -215,7 +216,7 @@ fun GeneralSettingsScreen(
     var askedAt by remember { mutableLongStateOf(0L) }
     val askAudio = rememberLauncherForActivityResult(RequestPermission()) {
         audioGranted = it
-        val withoutPrompt = SystemClock.elapsedRealtime() - askedAt < NO_PROMPT_MILLIS
+        val withoutPrompt = (SystemClock.elapsedRealtime() - askedAt).milliseconds < NO_PROMPT
         if (!it && withoutPrompt) {
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 .setData(Uri.fromParts("package", context.packageName, null))

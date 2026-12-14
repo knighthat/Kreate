@@ -81,6 +81,7 @@ import me.knighthat.kreate3.ui.component.formatDuration
 import me.knighthat.kreate3.ui.component.openPlaying
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 /** Minutes the sleep timer can be set to. */
@@ -219,7 +220,7 @@ private fun SleepTimerControls(timer: SleepTimer, controller: PlaybackController
         LaunchedEffect(timer) {
             while (timer.remaining > 0) {
                 // On the next second of what is left, the count goes down in step
-                delay(timer.remaining % 1_000 + 1)
+                delay((timer.remaining % 1_000 + 1).milliseconds)
                 remaining = timer.remaining
             }
         }

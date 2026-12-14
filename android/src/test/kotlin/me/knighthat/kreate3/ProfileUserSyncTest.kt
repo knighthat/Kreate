@@ -19,7 +19,6 @@
 package me.knighthat.kreate3
 
 import android.content.ContextWrapper
-import okio.Path.Companion.toOkioPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +34,7 @@ import me.knighthat.kreate3.database.model.User
 import me.knighthat.kreate3.database.repository.UserRepository
 import me.knighthat.kreate3.preferences.Profile
 import me.knighthat.kreate3.preferences.ProfileManager
+import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,6 +47,8 @@ import org.robolectric.RuntimeEnvironment
 import java.io.File
 import java.nio.file.Files
 import java.util.Collections
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
@@ -86,7 +88,7 @@ class ProfileUserSyncTest {
     private lateinit var sync: ProfileUserSync
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     private fun start() {
@@ -151,7 +153,7 @@ class ProfileUserSyncTest {
 
         assertEquals("Work", users.users.value[id]?.name)
         assertTrue(id in profiles.ids.first())
-        delay(200)
+        delay(200.milliseconds)
         assertEquals(Profile.DEFAULT_ID, sync.id.value)
         assertNull(users.users.value[id]?.activeSince)
     }

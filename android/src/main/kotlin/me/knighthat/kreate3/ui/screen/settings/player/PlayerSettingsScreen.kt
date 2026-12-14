@@ -478,7 +478,7 @@ private fun PlayerSettingsContent(
             title = stringResource(Res.string.setting_title_keep_what_was_played),
             checked = keepPlayed,
             onCheckedChange = { Preferences.PLAYBACK_KEEP_PLAYED.update(it) },
-            summary = SongLoadControl.KEPT_PLAYED_MS.div(1000).let {
+            summary = SongLoadControl.KEPT_PLAYED.inWholeSeconds.toInt().let {
                 stringResource(
                     R.string.setting_description_keep_what_was_played,
                     pluralStringResource(Res.plurals.second, it, it)

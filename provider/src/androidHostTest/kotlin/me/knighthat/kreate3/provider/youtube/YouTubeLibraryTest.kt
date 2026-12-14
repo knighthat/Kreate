@@ -38,6 +38,7 @@ import me.knighthat.kreate3.database.repository.RemoteSong
 import me.knighthat.kreate3.database.repository.SongReplacement
 import me.knighthat.kreate3.database.repository.UserSongRepository
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.provider.device
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -45,11 +46,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Proxy
 import java.util.Collections
-import me.knighthat.kreate3.provider.device
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class YouTubeLibraryTest {
@@ -192,8 +194,8 @@ class YouTubeLibraryTest {
         {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"$id"}]}}}],
         "playlistItemData":{"videoId":"$id"}}}"""
 
-    private suspend fun awaitCalls(count: Int) = withTimeout(5_000) {
-        while (repository.calls.size < count) delay(10)
+    private suspend fun awaitCalls(count: Int) = withTimeout(5.seconds) {
+        while (repository.calls.size < count) delay(10.milliseconds)
     }
 
     @After
@@ -214,7 +216,7 @@ class YouTubeLibraryTest {
         cookies = ""
 
         library.refresh()
-        delay(200)
+        delay(200.milliseconds)
 
         assertTrue(repository.calls.isEmpty())
         assertEquals(0, requests.get())
@@ -225,8 +227,8 @@ class YouTubeLibraryTest {
         loggedIn = "0"
 
         library.refresh()
-        withTimeout(5_000) { while (requests.get() < 1) delay(10) }
-        delay(200)
+        withTimeout(5.seconds) { while (requests.get() < 1) delay(10.milliseconds) }
+        delay(200.milliseconds)
 
         assertTrue(repository.calls.isEmpty())
 
@@ -241,7 +243,7 @@ class YouTubeLibraryTest {
         library.refresh()
         awaitCalls(1)
         library.refresh()
-        delay(200)
+        delay(200.milliseconds)
         assertEquals(1, requests.get())
 
         clock.time += 6.minutes
@@ -283,7 +285,7 @@ class YouTubeLibraryTest {
         syncing = false
 
         library.refreshNow()
-        delay(200)
+        delay(200.milliseconds)
 
         assertTrue(repository.calls.isEmpty())
         assertEquals(0, requests.get())
@@ -294,8 +296,8 @@ class YouTubeLibraryTest {
         onRequest = { syncing = false }
 
         library.refresh()
-        withTimeout(5_000) { while (requests.get() < 1) delay(10) }
-        delay(200)
+        withTimeout(5.seconds) { while (requests.get() < 1) delay(10.milliseconds) }
+        delay(200.milliseconds)
 
         assertTrue(repository.calls.isEmpty())
     }
@@ -307,7 +309,7 @@ class YouTubeLibraryTest {
 
         syncing = false
         library.refreshNow()
-        delay(200)
+        delay(200.milliseconds)
 
         // Nothing told the repository to take the likes away
         assertEquals(listOf("YOUTUBE liked [s1, s2]"), repository.calls.toList())
@@ -346,8 +348,8 @@ class YouTubeLibraryTest {
         loggedIn = "0"
 
         library.refresh()
-        withTimeout(5_000) { while (requests.get() < 1) delay(10) }
-        delay(200)
+        withTimeout(5.seconds) { while (requests.get() < 1) delay(10.milliseconds) }
+        delay(200.milliseconds)
 
         assertTrue(repository.calls.isEmpty())
     }

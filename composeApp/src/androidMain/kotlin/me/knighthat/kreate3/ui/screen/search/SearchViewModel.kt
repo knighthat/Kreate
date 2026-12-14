@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -64,6 +65,8 @@ import me.knighthat.kreate3.source.youtube.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItem
 import me.knighthat.kreate3.ui.component.toMediaItems
 import me.knighthat.kreate3.ui.navigation.Tab
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Suggestions from an online catalog: whole searches, and items that match already, each with the
@@ -102,7 +105,7 @@ class SearchViewModel(
     /** [text] without the spaces around it, once the user paused typing. */
     @OptIn(FlowPreview::class)
     val query: StateFlow<String> = _text
-        .debounce(QUERY_DELAY_MS)
+        .debounce(QUERY_DELAY)
         .map { it.trim() }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, "")
@@ -144,14 +147,14 @@ class SearchViewModel(
         }
         // Turned into items off the main thread, while the user types
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveSuggestions.EMPTY)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), LiveSuggestions.EMPTY)
 
     /** Earlier searches that start with the [text], most recent first. */
     val recentSearches: StateFlow<List<SearchHistory>> = _text
         .map { it.trim() }
         .distinctUntilChanged()
         .flatMapLatest { historyRepository.searchesStartingWith(it, RECENT_LIMIT) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyList())
 
     private suspend fun youTubeSuggestions(query: String): LiveSuggestions =
         try {
@@ -211,6 +214,6 @@ class SearchViewModel(
     private companion object {
         const val TAG = "SearchViewModel"
         const val RECENT_LIMIT = 10
-        const val QUERY_DELAY_MS = 250L
+        val QUERY_DELAY = 250.milliseconds
     }
 }

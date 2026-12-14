@@ -34,6 +34,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The global file shared by [ProfileManager] and settings like [GlobalPreferences], on disk.
@@ -51,7 +53,7 @@ class GlobalPreferenceStorageTest {
     private lateinit var profiles: ProfileManager
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     private fun open() {
@@ -159,7 +161,7 @@ class GlobalPreferenceStorageTest {
         reopen()
         profiles.global.awaitLoaded()
         // Like a lazy property of GlobalPreferences read long after startup
-        delay(100)
+        delay(100.milliseconds)
 
         assertEquals(2048L, cacheSize().value)
     }

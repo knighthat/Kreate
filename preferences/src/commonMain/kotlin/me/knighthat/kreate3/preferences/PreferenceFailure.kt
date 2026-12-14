@@ -25,6 +25,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * What couldn't be loaded or saved, see [Preferences.failures].
@@ -86,7 +89,7 @@ internal class FailureReports {
 }
 
 /** Before each attempt of [retrying] */
-private val RETRY_DELAYS_MILLIS = longArrayOf(0, 500, 1_000)
+private val RETRY_DELAYS = arrayOf(Duration.ZERO, 500.milliseconds, 1.seconds)
 
 /**
  * Runs [block] until it succeeds, at most three times: at once, after half a second, then after
@@ -96,7 +99,7 @@ private val RETRY_DELAYS_MILLIS = longArrayOf(0, 500, 1_000)
  */
 internal suspend fun retrying(block: suspend () -> Unit): Exception? {
     lateinit var error: Exception
-    for (wait in RETRY_DELAYS_MILLIS) {
+    for (wait in RETRY_DELAYS) {
         delay(wait)
         try {
             block()

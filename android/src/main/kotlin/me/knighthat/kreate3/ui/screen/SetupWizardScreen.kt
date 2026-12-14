@@ -89,7 +89,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -134,6 +133,7 @@ import me.knighthat.kreate3.composeapp.resources.app_name
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_invalid_api_key
 import me.knighthat.kreate3.composeapp.resources.setting_description_sign_in_status_wrong_credentials
 import me.knighthat.kreate3.composeapp.resources.setting_title_sign_in
+import me.knighthat.kreate3.composeapp.resources.source_jellyfin
 import me.knighthat.kreate3.composeapp.resources.source_opensubsonic
 import me.knighthat.kreate3.composeapp.resources.source_ytm
 import me.knighthat.kreate3.composeapp.resources.status_certificate_changed
@@ -174,13 +174,11 @@ import me.knighthat.kreate3.preferences.Secrets
 import me.knighthat.kreate3.preferences.StagedOpenSubsonic
 import me.knighthat.kreate3.preferences.collectAsStateWithLifecycle
 import me.knighthat.kreate3.provider.HttpClientFactory
-import me.knighthat.kreate3.provider.opensubsonic.CheckState
-import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.jellyfin.JellyfinException
 import me.knighthat.kreate3.provider.jellyfin.stagedJellyfinProvider
+import me.knighthat.kreate3.provider.opensubsonic.CheckState
+import me.knighthat.kreate3.provider.opensubsonic.ServerCheck
 import me.knighthat.kreate3.provider.opensubsonic.stagedOpenSubsonicProvider
-import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.JellyfinSignInContent
-import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.signInMessage
 import me.knighthat.kreate3.provider.youtube.YouTubeChannel
 import me.knighthat.kreate3.provider.youtube.YouTubeException
 import me.knighthat.kreate3.provider.youtube.YouTubeProvider
@@ -190,10 +188,12 @@ import me.knighthat.kreate3.ui.component.TileButton
 import me.knighthat.kreate3.ui.component.labelsOf
 import me.knighthat.kreate3.ui.component.openSubsonicLabelRes
 import me.knighthat.kreate3.ui.component.youTubeLabelRes
-import me.knighthat.kreate3.ui.screen.recognition.NO_PROMPT_MILLIS
+import me.knighthat.kreate3.ui.screen.recognition.NO_PROMPT
 import me.knighthat.kreate3.ui.screen.settings.SettingsSection
 import me.knighthat.kreate3.ui.screen.settings.StreamQualitySettings
 import me.knighthat.kreate3.ui.screen.settings.SwitchPageSetting
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.JellyfinSignInContent
+import me.knighthat.kreate3.ui.screen.settings.network.jellyfin.signInMessage
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.OpenSubsonicSignInContent
 import me.knighthat.kreate3.ui.screen.settings.network.opensubsonic.SelfSignedCertificateDialog
 import me.knighthat.kreate3.ui.screen.settings.network.youtube.YouTubeChannelPicker
@@ -215,6 +215,7 @@ import org.koin.compose.koinInject
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.MessageDigest
+import kotlin.time.Duration.Companion.milliseconds
 
 
 private const val LICENSE_URL = "https://opensource.org/license/gpl-3.0"
@@ -386,7 +387,7 @@ private fun PermissionItem(
     val requestLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             granted = it
-            if (!it && SystemClock.elapsedRealtime() - askedAt < NO_PROMPT_MILLIS)
+            if (!it && (SystemClock.elapsedRealtime() - askedAt).milliseconds < NO_PROMPT)
                 onDeniedForGood()
         }
 

@@ -38,6 +38,7 @@ import me.knighthat.kreate3.database.inTransaction
 import me.knighthat.kreate3.database.model.LocalSong
 import me.knighthat.kreate3.model.Origin
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Room backed implementation of [LocalCatalogRepository].
@@ -216,6 +217,6 @@ internal class LocalCatalogRepositoryImpl(
 
     private companion object {
 
-        const val ACTIVE_USER_TIMEOUT = 10_000L
+        val ACTIVE_USER_TIMEOUT = 10.seconds
     }
 }

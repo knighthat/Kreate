@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import me.knighthat.kreate3.AppRestart.LOAD_WAIT_MILLIS
+import me.knighthat.kreate3.AppRestart.LOAD_WAIT
 import me.knighthat.kreate3.preferences.Preference
 import me.knighthat.kreate3.preferences.Preferences
 import kotlin.time.Duration.Companion.milliseconds
@@ -46,10 +46,10 @@ object AppRestart {
     private val read = MutableStateFlow<Map<Preference<*>, Any?>>(emptyMap())
 
     // The files are small and opened when the app starts, a longer wait means they won't come
-    private const val LOAD_WAIT_MILLIS = 300L
+    private val LOAD_WAIT = 300.milliseconds
 
     // Every read shares one wait, from the first read on: a load that never ends delays only once
-    private val waitEnd by lazy { TimeSource.Monotonic.markNow() + LOAD_WAIT_MILLIS.milliseconds }
+    private val waitEnd by lazy { TimeSource.Monotonic.markNow() + LOAD_WAIT }
 
     /**
      * Whether a setting read with [readOnce] is set to something else now, a restart applies it.
@@ -71,7 +71,7 @@ object AppRestart {
      * The value of [preference] now, kept as the one in use until the app restarts.
      *
      * Read before the settings are loaded (like the player made when a media button starts the
-     * app), it blocks until they are, then takes the default; up to [LOAD_WAIT_MILLIS] from the
+     * app), it blocks until they are, then takes the default; up to [LOAD_WAIT] from the
      * first read, for all reads together.
      */
     fun <T> readOnce(preference: Preference<T>): T {

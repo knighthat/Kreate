@@ -21,15 +21,17 @@ package me.knighthat.kreate3.ui.screen.detail
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import me.knighthat.kreate3.provider.opensubsonic.OpenSubsonicProvider
 import me.knighthat.kreate3.provider.opensubsonic.Shareable
+import kotlin.time.Duration.Companion.seconds
 
 /** Whether the user may make shares on the server, `false` until that is known. */
 fun OpenSubsonicProvider.canShare(scope: CoroutineScope): StateFlow<Boolean> =
     flow { emit(shareRole() != false) }
-        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), false)
+        .stateIn(scope, SharingStarted.WhileSubscribed(5.seconds), false)
 
 /**
  * A link to [item] that anyone can open, asked of the server at every tap. It gives a share it

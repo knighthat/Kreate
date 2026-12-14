@@ -121,7 +121,7 @@ private val ZONES = listOf(
 private const val UNREACHED_ALPHA = 0.3f
 
 /** A denial answered this fast came without a prompt, the system remembers an earlier one. */
-internal const val NO_PROMPT_MILLIS = 300L
+internal val NO_PROMPT = 300.milliseconds
 
 /** Who names the songs, a name never translated. */
 private const val RECOGNIZER_NAME = "Shazam"
@@ -168,7 +168,7 @@ fun rememberListen(viewModel: SongRecognitionViewModel): () -> Unit {
     var askedAt by remember { mutableLongStateOf(0L) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) return@rememberLauncherForActivityResult
-        val withoutPrompt = SystemClock.elapsedRealtime() - askedAt < NO_PROMPT_MILLIS
+        val withoutPrompt = (SystemClock.elapsedRealtime() - askedAt).milliseconds < NO_PROMPT
         if (withoutPrompt) {
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 .setData(Uri.fromParts("package", context.packageName, null))

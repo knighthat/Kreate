@@ -35,6 +35,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class LocalCatalogRepositoryTest : DatabaseTest() {
 
@@ -217,7 +218,7 @@ internal class LocalCatalogRepositoryTest : DatabaseTest() {
         activeUser.id.value = null
 
         val sync = async { repository.sync(listOf(song("s1"))) }
-        delay(200)
+        delay(200.milliseconds)
         assertFalse(sync.isCompleted)
 
         activeUser.id.value = USER

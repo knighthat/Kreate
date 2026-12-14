@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -41,6 +42,7 @@ import me.knighthat.kreate3.ui.navigation.AlbumStatistics
 import me.knighthat.kreate3.ui.navigation.ArtistStatistics
 import java.util.TimeZone
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** What a [GroupStatisticsViewModel] is about. */
 enum class StatisticsGroup { ALBUM, ARTIST }
@@ -114,7 +116,7 @@ class GroupStatisticsViewModel(
             build(header, plays, songs, System.currentTimeMillis(), TimeZone.getDefault())
         }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
     }
 
     /** @param plays the oldest first */

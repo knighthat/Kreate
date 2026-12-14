@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -62,6 +63,7 @@ import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.util.TimeZone
+import kotlin.time.Duration.Companion.seconds
 
 private const val TAG = "HistoryViewModel"
 
@@ -148,7 +150,7 @@ class HistoryViewModel(
                 )
             }
             .map { list -> list.associateBy(PeriodSummary::period) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyMap())
 
     fun pickRange(range: HistoryRange?) {
         _range.value = range

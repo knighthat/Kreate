@@ -79,6 +79,7 @@ import me.knighthat.kreate3.ui.component.origin
 import me.knighthat.kreate3.utils.IS_ANDROID_9_AND_UP
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 
 /** Where a song of a server or YouTube is kept on the device, see [SongDownloads.songs]. */
 enum class SongStorage {
@@ -740,7 +741,7 @@ class SongDownloads(
         }
 
         /** How often [overview] looks again while a download runs or waits. */
-        private const val OVERVIEW_INTERVAL = 1000L
+        private val OVERVIEW_INTERVAL = 1.seconds
 
         /** The stop reason of a download the user paused. */
         const val STOP_REASON_PAUSED = 1

@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -66,6 +67,7 @@ import me.knighthat.kreate3.ui.screen.SongFilters
 import me.knighthat.kreate3.ui.screen.account.WHILE_SHOWN
 import me.knighthat.kreate3.ui.screen.home.OriginChoice
 import me.knighthat.kreate3.ui.screen.keptBy
+import kotlin.time.Duration.Companion.seconds
 
 private const val TAG = "LocalPlaylistDetail"
 
@@ -115,7 +117,7 @@ class LocalPlaylistDetailViewModel(
     }
 
     val playlist = repository.find(playlistId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     private val _editMode = MutableStateFlow(CoverEditMode.NONE)
 

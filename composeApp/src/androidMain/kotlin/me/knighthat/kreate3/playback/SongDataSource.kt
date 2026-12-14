@@ -44,6 +44,8 @@ import me.knighthat.kreate3.model.Origin
 import me.knighthat.kreate3.preferences.Preferences
 import okhttp3.Call
 import okhttp3.OkHttpClient
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Reads the songs of the queue. A song on the device is read where it is, no cache is involved.
@@ -317,7 +319,7 @@ private class SongDataSource(
  * server, [youTube] for YouTube, [app] for anything else, and tells [resolver] when YouTube
  * refuses an address and what the server answered.
  *
- * A stream left unread for [REOPEN_AFTER_MS] or more is opened again where it was before the next
+ * A stream left unread for [REOPEN_AFTER] or more is opened again where it was before the next
  * read: the player keeps a stream open while it doesn't need more (a pause), and the server may
  * have cut it meanwhile (nginx does after a minute or so), or a proxy or router dropped the
  * connection without a word, so the read would hang until the read timeout or the stall limit.
@@ -406,7 +408,7 @@ private class StreamDataSource(
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
         val source = checkNotNull(current) { "Read before open" }
         val spec = reopenable
-        if (spec != null && now() - lastReadAt >= REOPEN_AFTER_MS) {
+        if (spec != null && (now() - lastReadAt).milliseconds >= REOPEN_AFTER) {
             Logger.i(tag = TAG) {
                 "Opening ${(spec.customData as? QueuedSong)?.id} again at $bytesRead, " +
                         "unread for ${(now() - lastReadAt) / 1000} s"
@@ -493,7 +495,7 @@ private class StreamDataSource(
          * Milliseconds a stream may stay unread before it is opened again: shorter than nginx's
          * 60 s `send_timeout` and the idle limits of common proxies (3proxy's 180 s).
          */
-        const val REOPEN_AFTER_MS = 30_000L
+        val REOPEN_AFTER = 30.seconds
 
         private const val HTTP_FORBIDDEN = 403
         private const val CONTENT_TYPE = "Content-Type"

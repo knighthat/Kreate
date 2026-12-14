@@ -34,6 +34,8 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class ProfileManagerTest {
 
@@ -52,7 +54,7 @@ class ProfileManagerTest {
     private lateinit var profiles: ProfileManager
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     @Before
@@ -97,7 +99,7 @@ class ProfileManagerTest {
         eventually { profiles.activeId.value == "other" }
 
         profiles.switchTo("ghost")
-        delay(100)
+        delay(100.milliseconds)
 
         assertEquals("other", profiles.activeId.value)
     }
@@ -137,7 +139,7 @@ class ProfileManagerTest {
         try {
             val damaged = ProfileManager(scope, damagedRoot, storage)
 
-            val failure = withTimeout(5_000) { damaged.reports.failures.first() }
+            val failure = withTimeout(5.seconds) { damaged.reports.failures.first() }
             assertEquals(PreferenceFailure.Store.GLOBAL, failure.store)
             assertFalse(failure.saving)
             assertEquals(PreferenceFailure.Reason.DAMAGED, failure.reason)

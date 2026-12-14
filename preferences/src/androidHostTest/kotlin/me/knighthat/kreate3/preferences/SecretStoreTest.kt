@@ -33,6 +33,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class SecretStoreTest {
 
@@ -70,7 +72,7 @@ class SecretStoreTest {
         (Profile.directory(root, profileId) / "secrets.preferences_pb")
 
     private fun eventually(check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
+        withTimeout(5.seconds) { while (!check()) delay(10.milliseconds) }
     }
 
     /** Starts the store over on the same files, like a new launch of the app. */
@@ -270,7 +272,7 @@ class SecretStoreTest {
         val password = store.secret("password")
 
         assertEquals("", runBlocking { password.current() })
-        val failure = runBlocking { withTimeout(5_000) { profiles.reports.failures.first() } }
+        val failure = runBlocking { withTimeout(5.seconds) { profiles.reports.failures.first() } }
         assertEquals(PreferenceFailure.Store.SECRETS, failure.store)
         assertFalse(failure.saving)
         assertEquals(PreferenceFailure.Reason.DAMAGED, failure.reason)
@@ -287,12 +289,12 @@ class SecretStoreTest {
         second.update("b")
         eventually { first.value == "a" && second.value == "b" }
 
-        assertTrue(runBlocking { withTimeout(5_000) { store.clearAll() } })
+        assertTrue(runBlocking { withTimeout(5.seconds) { store.clearAll() } })
         assertEquals("", first.value)
         assertEquals("", second.value)
 
         restart()
-        assertEquals("", runBlocking { withTimeout(5_000) { store.current("first") } })
-        assertEquals("", runBlocking { withTimeout(5_000) { store.current("second") } })
+        assertEquals("", runBlocking { withTimeout(5.seconds) { store.current("first") } })
+        assertEquals("", runBlocking { withTimeout(5.seconds) { store.current("second") } })
     }
 }

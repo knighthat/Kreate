@@ -25,6 +25,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -50,9 +51,10 @@ import me.knighthat.kreate3.ui.component.get
 import me.knighthat.kreate3.ui.component.labelRes
 import me.knighthat.kreate3.ui.component.origin
 import org.jetbrains.compose.resources.getString
+import kotlin.time.Duration.Companion.seconds
 
 /** How long the downloads are still followed once the screen stops, through a rotation. */
-val WHILE_SHOWN = SharingStarted.WhileSubscribed(5_000)
+val WHILE_SHOWN = SharingStarted.WhileSubscribed(5.seconds)
 
 /**
  * A download that isn't whole yet, with [status] saying where it stands: how much is there while
