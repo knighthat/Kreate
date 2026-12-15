@@ -1,0 +1,5 @@
+New:
+- Migration option for v3
+
+Fix:
+- Playback issue (for WiFi only)
