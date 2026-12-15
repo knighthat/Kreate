@@ -40,7 +40,7 @@ class LyricsImportTest {
 
     @Test
     fun plainTextIsNotTimed() {
-        val (text, sync) = read("\n\nFirst line\nSecond line\n\n")
+        val [text, sync] = read("\n\nFirst line\nSecond line\n\n")
 
         assertEquals("First line\nSecond line", text)
         assertEquals(LyricsSync.NONE, sync)

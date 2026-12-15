@@ -71,7 +71,7 @@ class ShazamSongRecognizer(
     override suspend fun finish(heard: Duration): RecognizedSong? {
         val recording = recording ?: throw IllegalStateException("Not listening")
         this.recording = null
-        val (pcm, rate) = withContext(Dispatchers.IO) { recording.stop() }
+        val [pcm, rate] = withContext(Dispatchers.IO) { recording.stop() }
         Logger.d(tag = TAG) { "Recorded ${pcm.size} samples at $rate Hz, held for $heard" }
 
         val locale = context.resources.configuration.locales[0].let {

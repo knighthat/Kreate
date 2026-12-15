@@ -227,7 +227,7 @@ class DiscordPresence internal constructor(
             val ready = withTimeoutOrNull(PICTURE_WAIT) { pictures.await() }
             if (ready == null)
                 client.show(activity.copy(largeImage = APP_LOGO))
-            val (large, small) = ready ?: pictures.await()
+            val [large, small] = ready ?: pictures.await()
             client.show(activity.copy(largeImage = large ?: APP_LOGO, smallImage = small))
         }
     }

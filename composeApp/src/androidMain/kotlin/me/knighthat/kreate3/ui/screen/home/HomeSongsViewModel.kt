@@ -120,7 +120,7 @@ class HomeSongsViewModel(
     val songs: Flow<PagingData<MediaItem>> =
         combine(picks, order, ::Pair)
             .flatMapLatest { (pick, order) ->
-                val (picked, disliked, query) = pick
+                val [picked, disliked, query] = pick
                 songRepository.all(
                     sortedBy = order.first,
                     reversed = order.second,
@@ -210,7 +210,7 @@ class HomeSongsViewModel(
     private fun pickByStorage(): Flow<List<MediaItem>> {
         val library = combine(picks, order, ::Pair)
             .flatMapLatest { (pick, order) ->
-                val (picked, disliked, query) = pick
+                val [picked, disliked, query] = pick
                 songRepository.observeList(
                     sortedBy = order.first,
                     reversed = order.second,

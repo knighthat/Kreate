@@ -168,7 +168,7 @@ private fun parseCovers(json: String?): List<PlaylistCover> =
     json?.let {
         runCatching {
             Json.parseToJsonElement(it).jsonArray.map { cover ->
-                val (songId, origin, thumbnail) = cover.jsonArray.map { value ->
+                val [songId, origin, thumbnail] = cover.jsonArray.map { value ->
                     value.jsonPrimitive.content
                 }
                 PlaylistCover(songId, Origin.valueOf(origin), Uri.parse(thumbnail))

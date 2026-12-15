@@ -617,7 +617,7 @@ class SongDownloads(
 
     private suspend fun overviewNow(): DownloadsOverview {
         // The manager is the main thread's, the running downloads' progress is only there
-        val (current, notMet) = withContext(Dispatchers.Main) {
+        val [current, notMet] = withContext(Dispatchers.Main) {
             manager.currentDownloads to manager.notMetRequirements
         }
         return withContext(Dispatchers.IO) {

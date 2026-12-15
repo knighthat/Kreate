@@ -113,7 +113,7 @@ class HomeArtistsViewModel(
         ::Triple,
     )
         .flatMapLatest { (pick, sorted, reversed) ->
-            val (picked, only, query) = pick
+            val [picked, only, query] = pick
             artistRepository.all(
                 sortedBy = sorted,
                 reversed = reversed,
@@ -144,7 +144,7 @@ class HomeArtistsViewModel(
         ::Triple,
     )
         .flatMapLatest { (pick, sorted, reversed) ->
-            val (picked, only) = pick
+            val [picked, only] = pick
             // A sort that reads the play history takes a while: the tab says so
             _loading.value = sorted.any { it.readsHistory }
             combine(

@@ -78,7 +78,7 @@ class PlaylistQueueTest {
 
     @Test
     fun shuffleWithoutShufflePlayTakesOnlyTheSongsAtHand() {
-        val (played, part) = queue(QueueAction.SHUFFLE)
+        val [played, part] = queue(QueueAction.SHUFFLE)
 
         assertEquals(QueueAction.SHUFFLE, played)
         assertEquals(songs, part.items)
@@ -90,7 +90,7 @@ class PlaylistQueueTest {
     fun shuffleThatYouTubeCantGiveTakesTheSongsAtHand() {
         val start = YouTubeQueueStart(playlistId = "PL1", params = "shuffled")
 
-        val (played, part) = queue(QueueAction.SHUFFLE, start)
+        val [played, part] = queue(QueueAction.SHUFFLE, start)
 
         assertEquals(QueueAction.SHUFFLE, played)
         assertEquals(songs, part.items)
@@ -100,7 +100,7 @@ class PlaylistQueueTest {
 
     @Test
     fun otherActionsGoOnWithTheRestOfThePlaylist() {
-        val (played, part) = queue(QueueAction.PLAY, YouTubeQueueStart("PL1", "shuffled"))
+        val [played, part] = queue(QueueAction.PLAY, YouTubeQueueStart("PL1", "shuffled"))
 
         assertEquals(QueueAction.PLAY, played)
         assertEquals(songs, part.items)

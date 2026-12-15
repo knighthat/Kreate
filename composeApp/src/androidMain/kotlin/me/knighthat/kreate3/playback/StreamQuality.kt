@@ -36,7 +36,7 @@ suspend fun Context.streamQuality(
     origin: Origin,
     youTube: YouTubeProvider,
 ): StreamQuality {
-    val (wifi, mobile) = when (origin) {
+    val [wifi, mobile] = when (origin) {
         Origin.LOCAL -> return StreamQuality.ORIGINAL
         Origin.YOUTUBE ->
             // The session Original is asked in, so its settings follow it

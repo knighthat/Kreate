@@ -354,7 +354,7 @@ fun rememberYouTubePlaylistActions(
     return remember(playlistId, playback, youTube, library, notifier, scope, resources) {
         { action ->
             scope.launch {
-                val (played, part) = youTube.playlistQueue(
+                val [played, part] = youTube.playlistQueue(
                     playlistId = playlistId,
                     action = action,
                     shuffle = currentShuffle(),

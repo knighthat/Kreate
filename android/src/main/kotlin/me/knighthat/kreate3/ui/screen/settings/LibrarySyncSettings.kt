@@ -99,7 +99,7 @@ internal fun LibrarySyncSettings(
     val source = stringResource(Res.string.source_ytm)
     val checked = syncs.getValue(section)
     val mode = if (checked) SyncMode.LIKED else SyncMode.OFF
-    val (title, summary) = when (section) {
+    val [title, summary] = when (section) {
         LibrarySection.SONGS ->
             stringResource(Res.string.setting_title_sync_songs) to syncSongsDescription(
                 checked,

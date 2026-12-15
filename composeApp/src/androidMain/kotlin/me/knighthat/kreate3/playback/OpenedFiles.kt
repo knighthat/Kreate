@@ -130,7 +130,7 @@ class OpenedFiles(
         }
         if (fromAddress != null) return fromAddress
 
-        val (name, size) = nameAndSize(uri) ?: return null
+        val [name, size] = nameAndSize(uri) ?: return null
         return idWhere(
             "${MediaStore.Audio.Media.DISPLAY_NAME} = ? AND ${MediaStore.Audio.Media.SIZE} = ?",
             name,

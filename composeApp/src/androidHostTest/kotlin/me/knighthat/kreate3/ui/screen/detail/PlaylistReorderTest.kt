@@ -67,7 +67,7 @@ class PlaylistReorderTest {
     @Test
     fun theSongsLeftOutOfAnEditKeepTheirPlaces() {
         val all = listOf("a", "hidden", "b", "c").map { MediaItem.Builder().setMediaId(it).build() }
-        val (a, _, _, c) = all
+        val [a, _, _, c] = all
 
         // "b" taken out, "c" moved before "a"
         val after = all.rearranged(listOf(c, a), hidden = setOf("hidden"))

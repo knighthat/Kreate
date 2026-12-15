@@ -291,7 +291,7 @@ class YouTubeProvider internal constructor(
         if (query.isBlank() || limit <= 0) return SearchResults.EMPTY
         val wanted = offset.toLong() + limit
 
-        val (songs, albums, artists) = coroutineScope {
+        val [songs, albums, artists] = coroutineScope {
             listOf(
                 YouTubeSearchFilter.SONGS,
                 YouTubeSearchFilter.ALBUMS,

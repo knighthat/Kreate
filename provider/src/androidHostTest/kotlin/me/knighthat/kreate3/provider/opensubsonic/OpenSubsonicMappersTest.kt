@@ -45,7 +45,7 @@ class OpenSubsonicMappersTest {
     //<editor-fold desc="Albums">
     @Test
     fun anAlbumListsEveryArtist() {
-        val (album, starredAt) = json(
+        val [album, starredAt] = json(
             """{"id":"a1","name":"Album","artist":"One & Two","year":2001,"coverArt":"al-1",
                 "artists":[{"id":"x","name":"One"},{"id":"y","name":"Two"}],
                 "starred":"2024-05-01T10:00:00Z","explicitStatus":"clean"}"""
@@ -159,7 +159,7 @@ class OpenSubsonicMappersTest {
 
     @Test
     fun anArtistKeepsItsStar() {
-        val (artist, starredAt) = json("""{"id":"r1","name":"Abba","coverArt":"ar-1","starred":"2023-01-02T03:04:05Z"}""")
+        val [artist, starredAt] = json("""{"id":"r1","name":"Abba","coverArt":"ar-1","starred":"2023-01-02T03:04:05Z"}""")
             .toArtist(cover)!!
 
         assertEquals(Artist("r1", Origin.OPEN_SUBSONIC, "Abba"), artist)

@@ -324,7 +324,7 @@ private fun EmptyCover(
                     modifier = Modifier.size(24.dp),
                 )
             } else {
-                val (background, content) = remember(name, dark) { initialColors(name, dark) }
+                val [background, content] = remember(name, dark) { initialColors(name, dark) }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -368,7 +368,7 @@ private fun withCovers(item: MediaItem, count: Int): MediaItem = item.buildUpon(
 @ComponentPreviews
 @Composable
 private fun PlaylistItemPreview() = PreviewTheme {
-    val (roadTrip, monthly, focus, gym) = previewPlaylists()
+    val [roadTrip, monthly, focus, gym] = previewPlaylists()
 
     Surface {
         Column(modifier = Modifier.width(360.dp)) {

@@ -246,7 +246,7 @@ fun PlaylistDetailScaffold(
     val linkShare = rememberLinkShare(name, ShareKind.PLAYLIST) {
         share?.invoke() ?: Result.failure(IllegalStateException("Nothing to share"))
     }
-    val (first, second) = LocalPlaylistButtons.current
+    val [first, second] = LocalPlaylistButtons.current
     val buttons =
         listOf(first, second).filter { canShare || it != PlaylistButton.SHARE }.map { button ->
             PlaylistHeaderButton(

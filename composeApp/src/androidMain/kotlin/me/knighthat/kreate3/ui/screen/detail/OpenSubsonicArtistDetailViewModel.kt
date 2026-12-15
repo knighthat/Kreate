@@ -151,7 +151,7 @@ class OpenSubsonicArtistDetailViewModel(
     }
 
     override suspend fun fetch(): OpenSubsonicArtistDetail? {
-        val (found, albums) = provider.artistWithAlbums(artistId) ?: return null
+        val [found, albums] = provider.artistWithAlbums(artistId) ?: return null
         val artist = found.item
         follow.known(found.starredAt != null)
         fetchLater(artist.name)

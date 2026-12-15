@@ -199,7 +199,7 @@ internal data class AppVersion(
 
         fun parse(text: String): AppVersion? {
             val match = PATTERN.matchEntire(text.trim()) ?: return null
-            val (major, minor, patch, pre) = match.destructured
+            val [major, minor, patch, pre] = match.destructured
             return AppVersion(
                 major.toInt(),
                 minor.toInt(),

@@ -107,7 +107,7 @@ class OpenSubsonicAlbumDetailViewModel(
     override suspend fun fetch(): OpenSubsonicAlbumDetail? = coroutineScope {
         // Asked alongside, the album shows without notes when the server has none to give
         val notes = async { askServerOrNull { provider.albumNotes(albumId) } }
-        val (remote, songs) = provider.albumWithSongs(albumId) ?: return@coroutineScope null
+        val [remote, songs] = provider.albumWithSongs(albumId) ?: return@coroutineScope null
         val album = remote.item
         bookmark.known(remote.starredAt != null)
         OpenSubsonicAlbumDetail(

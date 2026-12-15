@@ -163,7 +163,7 @@ class HomePlaylistsViewModel(
         ::Triple,
     )
         .flatMapLatest { (pick, sorted, reversed) ->
-            val (picked, only, query) = pick
+            val [picked, only, query] = pick
             playlistRepository.all(
                 sortedBy = sorted,
                 reversed = reversed,
@@ -189,7 +189,7 @@ class HomePlaylistsViewModel(
         ::Triple,
     )
         .flatMapLatest { (pick, sorted, reversed) ->
-            val (picked, only) = pick
+            val [picked, only] = pick
             combine(
                 playlistRepository.observeList(
                     sortedBy = sorted,

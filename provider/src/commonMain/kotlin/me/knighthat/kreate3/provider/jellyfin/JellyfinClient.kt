@@ -390,7 +390,7 @@ class JellyfinClient(
     suspend fun image(address: String): ByteArray? = withContext(Dispatchers.Default) {
         if (serverUrl == null || !isImageUrl(address)) return@withContext null
         val self = device()
-        val (status, bytes) = try {
+        val [status, bytes] = try {
             val response = client().get(address) { authorize(self, token = null) }
             response.status to response.readRawBytes()
         } catch (e: CancellationException) {
@@ -450,7 +450,7 @@ class JellyfinClient(
         allowEmpty: Boolean = false,
     ): JsonObject = withContext(Dispatchers.Default) {
         val self = device()
-        val (status, text) = try {
+        val [status, text] = try {
             // Inside: an address the user mistyped, like a port that isn't a number, throws here
             val address = urlOf(base, path, query)
             val response = when {

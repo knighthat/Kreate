@@ -75,7 +75,7 @@ private val PatreonProfile?.displayName: String?
 private val PatreonProfile?.renewalDate: Date?
     get() {
         // The day as Patreon wrote it, not moved to the device's time zone
-        val (year, month, day) = this?.nextChargeDate
+        val [year, month, day] = this?.nextChargeDate
             ?.let { Regex("""^(\d{4})-(\d{2})-(\d{2})""").find(it) }
             ?.destructured
             ?: return null

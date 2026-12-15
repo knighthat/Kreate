@@ -111,7 +111,7 @@ class ArtworkProvider : ContentProvider(), KoinComponent {
                 source?.let { context.smallCover(it) }
         } ?: throw FileNotFoundException("Couldn't load $uri")
 
-        val (read, write) = ParcelFileDescriptor.createPipe()
+        val [read, write] = ParcelFileDescriptor.createPipe()
         // A pipe holds little, the cover is written while Auto reads the other end
         get<CoroutineScope>().launch(Dispatchers.IO) {
             try {

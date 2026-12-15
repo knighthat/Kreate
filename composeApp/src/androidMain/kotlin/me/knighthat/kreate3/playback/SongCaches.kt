@@ -154,7 +154,7 @@ class SongCaches internal constructor(context: Context, cacheSize: Long) {
         kept.keys.forEach { key ->
             val segment = key.toKmpUri().let(HlsAddress::of)
             val copy = QueuedSong.ofCacheKey(key)
-            val (owner, quality) =
+            val [owner, quality] =
                 if (segment != null)
                     segment.song to segment.quality
                 else

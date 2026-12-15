@@ -235,7 +235,7 @@ private fun LyricsLineText(
             drawContent()
             val shown = layout
             if (!filling || shown == null) return@drawWithContent
-            val (sungLine, sungX) = sungUpTo(line, lineEnd, position(), shown)
+            val [sungLine, sungX] = sungUpTo(line, lineEnd, position(), shown)
                 ?: return@drawWithContent
 
             for (visual in 0..sungLine) {

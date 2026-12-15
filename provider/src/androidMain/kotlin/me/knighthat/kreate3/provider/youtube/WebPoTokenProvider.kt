@@ -108,7 +108,7 @@ internal class WebPoTokenProvider(
         visitorData: String,
         retry: Boolean
     ): PoTokenResult {
-        val (current, isNew) = lock.withLock {
+        val [current, isNew] = lock.withLock {
             val current = minter?.takeIf {
                 it.visitorData == visitorData && !it.webView.isExpired && !it.webView.isDead
             }

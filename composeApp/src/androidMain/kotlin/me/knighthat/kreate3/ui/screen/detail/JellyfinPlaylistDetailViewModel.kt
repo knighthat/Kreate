@@ -57,7 +57,7 @@ class JellyfinPlaylistDetailViewModel(
     override suspend fun notFound(): String = jellyfinOff()
 
     override suspend fun fetch(): JellyfinPlaylistDetail? {
-        val (playlist, songs) = provider.playlistWithSongs(playlistId) ?: return null
+        val [playlist, songs] = provider.playlistWithSongs(playlistId) ?: return null
 
         return JellyfinPlaylistDetail(
             name = playlist.name,

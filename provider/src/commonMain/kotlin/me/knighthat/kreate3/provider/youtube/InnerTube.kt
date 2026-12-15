@@ -112,7 +112,7 @@ internal class YouTubeSession private constructor(
          */
         fun of(cookies: String, pageId: String? = null): YouTubeSession? {
             val values = cookies.split(';').mapNotNull { pair ->
-                val (name, value) = pair.split('=', limit = 2).takeIf { it.size == 2 }
+                val [name, value] = pair.split('=', limit = 2).takeIf { it.size == 2 }
                     ?: return@mapNotNull null
                 name.trim().takeIf { it.isNotEmpty() }?.let { it to value.trim() }
             }.toMap()

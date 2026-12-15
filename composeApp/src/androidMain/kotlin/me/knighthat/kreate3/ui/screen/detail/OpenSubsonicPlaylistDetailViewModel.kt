@@ -260,7 +260,7 @@ class OpenSubsonicPlaylistDetailViewModel(
     }
 
     override suspend fun fetch(): OpenSubsonicPlaylistDetail? {
-        val (playlist, songs, editable) = provider.playlistWithSongs(playlistId) ?: return null
+        val [playlist, songs, editable] = provider.playlistWithSongs(playlistId) ?: return null
         return OpenSubsonicPlaylistDetail(
             name = playlist.name,
             thumbnail = playlist.thumbnail,

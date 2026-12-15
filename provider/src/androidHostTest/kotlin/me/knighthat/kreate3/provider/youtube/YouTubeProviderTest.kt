@@ -30,13 +30,13 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import me.knighthat.kreate3.provider.device
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Collections
-import me.knighthat.kreate3.provider.device
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -591,7 +591,7 @@ class YouTubeProviderTest {
         provider.radio("a7Wask21bew", first.continuation)
 
         assertEquals("a7Wask21bew", first.items.first().song.song.id)
-        val (start, next) = requests.map { it.json() }
+        val [start, next] = requests.map { it.json() }
         assertEquals("RDAMVMa7Wask21bew", start.string("playlistId"))
         assertEquals("a7Wask21bew", start.string("videoId"))
         assertEquals(first.continuation, next.string("continuation"))

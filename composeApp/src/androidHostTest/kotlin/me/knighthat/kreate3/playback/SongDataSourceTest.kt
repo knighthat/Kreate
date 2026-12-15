@@ -382,7 +382,7 @@ class SongDataSourceTest {
                 head("200 OK", "Content-Length: $guess", "Accept-Ranges: $ranging")
                 out.write(file, 0, sent)
             } else {
-                val (from, to) = checkNotNull(range).removePrefix("bytes=").split('-')
+                val [from, to] = checkNotNull(range).removePrefix("bytes=").split('-')
                     .let { it[0].toInt() to (it[1].toIntOrNull() ?: (file.size - 1)) }
                 if (from >= file.size) {
                     head(

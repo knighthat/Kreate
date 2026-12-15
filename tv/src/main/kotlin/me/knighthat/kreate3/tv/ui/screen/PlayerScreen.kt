@@ -399,8 +399,8 @@ fun PlayerScreen(
                 targetState = item to playedAt,
                 contentKey = { (song, _) -> song?.mediaId },
                 transitionSpec = {
-                    val (_, from) = initialState
-                    val (_, to) = targetState
+                    val [_, from] = initialState
+                    val [_, to] = targetState
                     // Repeating the queue, its first song after its last is the next one
                     val wrapped = from == queue.lastIndex && to == 0
                     horizontalPageSlide(forward = to >= from || wrapped)

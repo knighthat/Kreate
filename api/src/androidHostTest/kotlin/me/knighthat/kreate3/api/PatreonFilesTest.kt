@@ -50,7 +50,7 @@ class PatreonFilesTest {
         var asked = 0
         return PatreonFiles(
             http = HttpClient(MockEngine { request ->
-                val (status, body) = answers[asked++]
+                val [status, body] = answers[asked++]
                 requests += request
                 respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
             }),
@@ -128,7 +128,7 @@ class PatreonFilesTest {
         ).upload("jwt", "a.zip", byteArrayOf(1, 2, 3))
 
         assertEquals(4, requests.size)
-        val (ask, put) = requests[2] to requests[3]
+        val [ask, put] = requests[2] to requests[3]
         assertEquals("a.zip", ask.url.parameters["name"])
         assertEquals("3", ask.url.parameters["size"])
         assertEquals("Bearer jwt", ask.headers[HttpHeaders.Authorization])

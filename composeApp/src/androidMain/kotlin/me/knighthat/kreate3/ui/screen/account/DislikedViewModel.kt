@@ -134,7 +134,7 @@ class DislikedViewModel(
         combine(_origins, order.both, search.request, ::Triple)
             .flatMapLatest { (picked, order, request) ->
                 val query = ++queries
-                val (sort, reversed) = order
+                val [sort, reversed] = order
                 if (request.fuzzy)
                     return@flatMapLatest songRepository
                         .observeDisliked(picked.shown, sort, reversed, picked.excluded)

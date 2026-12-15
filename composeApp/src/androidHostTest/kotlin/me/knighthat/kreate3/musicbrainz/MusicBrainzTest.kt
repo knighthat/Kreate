@@ -46,7 +46,7 @@ class MusicBrainzTest {
         MusicBrainz(
             HttpClient(MockEngine { request ->
                 requests += request
-                val (status, body) = answer(request)
+                val [status, body] = answer(request)
                 respond(body, status)
             }),
             json,

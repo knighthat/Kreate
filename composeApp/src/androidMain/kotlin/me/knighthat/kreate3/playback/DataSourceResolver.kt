@@ -269,7 +269,7 @@ class DataSourceResolver internal constructor(
         }
 
         if (song.origin == Origin.OPEN_SUBSONIC) {
-            val (stream, isNew) = serverStreamOf(song, dataSpec.position)
+            val [stream, isNew] = serverStreamOf(song, dataSpec.position)
                 ?: throw unavailable(song.origin)
             runBlocking { beforeRead(song, stream.format?.takeIf { isNew }) }
             return dataSpec.buildUpon().setUri(stream.uri.toString()).setCustomData(song).build()

@@ -123,7 +123,7 @@ internal fun CoverScrim(modifier: Modifier = Modifier, content: @Composable BoxS
 @ComponentPreviews
 @Composable
 private fun CoverEditPreview() = PreviewTheme {
-    val (none, reorder, remove, handle) = previewSongs()
+    val [none, reorder, remove, handle] = previewSongs()
 
     Surface {
         Column(modifier = Modifier.width(360.dp)) {

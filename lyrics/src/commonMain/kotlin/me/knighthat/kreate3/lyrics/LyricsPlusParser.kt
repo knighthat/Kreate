@@ -50,7 +50,7 @@ internal fun parseLyricsPlus(text: String): LyricsContent? {
         val start = entry.millis("time") ?: return@flatMap emptyList()
         val end = entry.millis("duration")?.let { start + it }
         val syllables = (entry["syllabus"] as? JsonArray)?.map { it.jsonObject }.orEmpty()
-        val (backing, sung) = syllables.partition {
+        val [backing, sung] = syllables.partition {
             it["isBackground"]?.jsonPrimitive?.booleanOrNull == true
         }
 

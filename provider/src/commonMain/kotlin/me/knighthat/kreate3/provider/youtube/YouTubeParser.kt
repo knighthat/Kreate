@@ -357,7 +357,7 @@ internal class YouTubeParser(private val uri: (String) -> Uri?) {
     /** The results of a search, or of its continuation. */
     fun searchPage(response: JsonElement?): YouTubePage<YouTubeItem> {
         if (response.path("continuationContents") != null || response.path("onResponseReceivedActions") != null) {
-            val (items, token) = continued(response)
+            val [items, token] = continued(response)
             return YouTubePage(items.mapNotNull(::item), token)
         }
         val shelf = shelves(response).firstNotNullOfOrNull { it.path("musicShelfRenderer") }
@@ -373,7 +373,7 @@ internal class YouTubeParser(private val uri: (String) -> Uri?) {
      */
     fun browsePage(response: JsonElement?): YouTubePage<YouTubeItem> {
         if (response.path("continuationContents") != null || response.path("onResponseReceivedActions") != null) {
-            val (items, token) = continued(response)
+            val [items, token] = continued(response)
             return YouTubePage(items.mapNotNull(::item), token)
         }
         val shelves = shelves(response)
@@ -388,7 +388,7 @@ internal class YouTubeParser(private val uri: (String) -> Uri?) {
     /** The home page's rows, or the rows of its continuation. */
     fun homePage(response: JsonElement?): YouTubePage<YouTubeSection> {
         if (response.path("continuationContents") != null) {
-            val (items, token) = continued(response)
+            val [items, token] = continued(response)
             return YouTubePage(items.mapNotNull(::section), token)
         }
         val list = response.path(
@@ -639,7 +639,7 @@ internal class YouTubeParser(private val uri: (String) -> Uri?) {
 
     /** The next places of a playlist. */
     fun playlistEntries(response: JsonElement?): YouTubePage<YouTubePlaylistEntry> {
-        val (items, token) = continued(response)
+        val [items, token] = continued(response)
         return YouTubePage(
             items.mapNotNull(::item).filterIsInstance<SongItem>()
                 .map { YouTubePlaylistEntry(it.song, it.setVideoId) },

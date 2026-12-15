@@ -117,7 +117,7 @@ class QueuedScrobbler(
             if (account == null) {
                 0
             } else {
-                val (profile, user) = account
+                val [profile, user] = account
                 queue.list(profile).count { it.user == user }
             }
         }.distinctUntilChanged()

@@ -283,7 +283,7 @@ private data class Live(
 /** The size and the qualities of what is kept of a song, `null` when nothing is. */
 @Composable
 private fun heldText(held: Pair<Long, Set<StreamQuality>>?): String? {
-    val (bytes, qualities) = held ?: return null
+    val [bytes, qualities] = held ?: return null
     if (bytes <= 0) return null
     val size = fileSize(bytes).asString()
     val names = qualities.sorted().map { stringResource(it.labelRes) }.joinToString()

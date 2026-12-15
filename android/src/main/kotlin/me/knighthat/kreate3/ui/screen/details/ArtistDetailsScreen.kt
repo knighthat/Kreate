@@ -212,7 +212,7 @@ private fun ArtistFacts(artist: MusicBrainzArtist, onOpenLink: (String) -> Unit)
     verticalArrangement = Arrangement.spacedBy(8.dp),
     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
 ) {
-    val (beganLabel, endedLabel) = when (artist.type) {
+    val [beganLabel, endedLabel] = when (artist.type) {
         "Person" -> R.string.details_born to R.string.details_died
         "Group", "Orchestra", "Choir" -> R.string.details_formed to R.string.details_dissolved
         else -> R.string.details_began to R.string.details_ended

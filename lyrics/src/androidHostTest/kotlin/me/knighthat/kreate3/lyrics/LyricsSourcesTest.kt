@@ -53,7 +53,7 @@ class LyricsSourcesTest {
     private fun client(answer: (HttpRequestData) -> Pair<HttpStatusCode, String>) =
         HttpClient(MockEngine { request ->
             requests += request
-            val (status, body) = answer(request)
+            val [status, body] = answer(request)
             respond(body, status)
         })
 

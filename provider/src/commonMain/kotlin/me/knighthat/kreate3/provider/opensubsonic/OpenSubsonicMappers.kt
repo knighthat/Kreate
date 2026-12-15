@@ -68,7 +68,7 @@ private const val ENTITY_PASSES = 8
 /** [text] with its entities decoded once: numbered ones and the common named ones. */
 private fun decodeEntities(text: String): String =
     text.replace(HTML_NUMBER) { match ->
-        val (hex, digits) = match.destructured
+        val [hex, digits] = match.destructured
         digits.toIntOrNull(if (hex.isEmpty()) 10 else 16)
             ?.takeIf(Character::isValidCodePoint)
             ?.let { String(Character.toChars(it)) }

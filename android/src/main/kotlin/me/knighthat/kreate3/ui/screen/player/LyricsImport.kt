@@ -187,7 +187,7 @@ internal suspend fun importLyricsFile(
     songId: String,
     songs: SongRepository,
 ): LyricsSync {
-    val (name, bytes) = withContext(Dispatchers.IO) {
+    val [name, bytes] = withContext(Dispatchers.IO) {
         val bytes = try {
             resolver.openInputStream(uri)?.use(::readBounded)
         } catch (e: LyricsFileException) {
@@ -198,7 +198,7 @@ internal suspend fun importLyricsFile(
         } ?: throw LyricsFileException(LyricsFileProblem.UNREADABLE)
         displayName(resolver, uri) to bytes
     }
-    val (text, sync) = readLyricsFile(bytes)
+    val [text, sync] = readLyricsFile(bytes)
     songs.saveLyrics(Lyrics(songId, text, sync, LyricsProvider.FILE, name))
     return sync
 }

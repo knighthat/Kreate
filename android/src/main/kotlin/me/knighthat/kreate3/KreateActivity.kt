@@ -460,7 +460,7 @@ class KreateActivity : ComponentActivity() {
                     playing,
                     lyricsPage
                 ) { on, state, lyrics ->
-                    val (isPlaying, hasMiniPlayer) = state
+                    val [isPlaying, hasMiniPlayer] = state
                     val ready = on && isPlaying && hasMiniPlayer
                     pictureInPictureParams(isPlaying, lyrics, autoEnter = ready)
                         .also { pictureInPictureParams = it.takeIf { ready } }

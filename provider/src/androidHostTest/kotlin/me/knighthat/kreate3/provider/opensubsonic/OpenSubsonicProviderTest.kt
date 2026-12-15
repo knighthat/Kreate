@@ -252,7 +252,7 @@ class OpenSubsonicProviderTest {
         assertEquals(listOf("0", "500"), requests.map { it.form()["offset"] })
         assertTrue(requests.all { it.form()["type"] == "alphabeticalByName" && it.form()["u"] == "me" })
 
-        val (first, starred) = albums.first()
+        val [first, starred] = albums.first()
         assertEquals("a0", first.id)
         assertEquals(Origin.OPEN_SUBSONIC, first.origin)
         assertEquals("First", first.name)
@@ -261,7 +261,7 @@ class OpenSubsonicProviderTest {
         assertEquals(true, first.isExplicit)
         assertEquals(Instant.parse("2024-05-01T10:00:00Z"), starred)
 
-        val (second, notStarred) = albums[1]
+        val [second, notStarred] = albums[1]
         assertEquals(listOf("One", "Two"), second.artists)
         assertNull(second.isExplicit)
         assertNull(notStarred)
@@ -325,7 +325,7 @@ class OpenSubsonicProviderTest {
 
     @Test
     fun anAlbumComesWithItsSongsInOrder() = runBlocking {
-        val (album, songs) = provider {
+        val [album, songs] = provider {
             """{"subsonic-response":{"status":"ok","version":"1.16.1","album":{
                 "id":"al1","name":"FEAR","artist":"NF","year":2025,"starred":"2024-01-01T00:00:00Z","song":[
                 {"id":"s1","title":"One","albumId":"al1","album":"FEAR","track":1,"duration":200,"artistId":"ar1","artist":"NF"},
@@ -337,7 +337,7 @@ class OpenSubsonicProviderTest {
         assertEquals("FEAR", album.item.name)
         assertEquals(listOf("s1", "s2"), songs.map { it.song.id })
 
-        val (one, onesAlbum, onesArtists, notStarred) = songs[0]
+        val [one, onesAlbum, onesArtists, notStarred] = songs[0]
         assertEquals("One", one.name)
         assertEquals(Origin.OPEN_SUBSONIC, one.origin)
         assertEquals("al1", one.albumId)
@@ -376,7 +376,7 @@ class OpenSubsonicProviderTest {
 
     @Test
     fun anArtistComesWithTheirAlbumsAlone() = runBlocking {
-        val (artist, albums) = provider {
+        val [artist, albums] = provider {
             """{"subsonic-response":{"status":"ok","version":"1.16.1","artist":{
                 "id":"ar1","name":"NF","album":[{"id":"al1","name":"A"},{"id":"al2","name":"B"}]}}}"""
         }.artistWithAlbums("ar1")!!
@@ -447,7 +447,7 @@ class OpenSubsonicProviderTest {
 
     @Test
     fun aPlaylistComesWithItsEntries() = runBlocking {
-        val (playlist, songs, editable) = provider {
+        val [playlist, songs, editable] = provider {
             """{"subsonic-response":{"status":"ok","version":"1.16.1","playlist":{"id":"p1","name":"Mix","entry":[
                 {"id":"s9","title":"Nine"},{"id":"s3","title":"Three","albumId":"al3","album":"Three"}]}}}"""
         }.playlistWithSongs("p1")!!
@@ -626,7 +626,7 @@ class OpenSubsonicProviderTest {
             listOf("star albumId=al1", "unstar artistId=ar1"),
             requests.map { request ->
                 val form = request.form()
-                val (name, id) = listOf("albumId", "artistId").firstNotNullOf { name ->
+                val [name, id] = listOf("albumId", "artistId").firstNotNullOf { name ->
                     form[name]?.let { name to it }
                 }
                 "${request.url.encodedPath.substringAfterLast('/')} $name=$id"

@@ -54,7 +54,7 @@ class YouTubeParserTest {
         val page = parser.searchPage(fixture("search_songs"))
 
         val first = page.items.first() as SongItem
-        val (song, album, artists, starredAt) = first.song
+        val [song, album, artists, starredAt] = first.song
         assertEquals("a7Wask21bew", song.id)
         assertEquals(Origin.YOUTUBE, song.origin)
         assertEquals("Derezzed (From \"TRON: Legacy\"/Score)", song.name)
@@ -137,7 +137,7 @@ class YouTubeParserTest {
         assertEquals(listOf("Other versions", "Releases for you"), page.sections.map { it.title })
 
         assertEquals(listOf(1, 2, 3, 4, 5, 22), page.songs.map { it.song.albumPosition })
-        val (song, album, artists) = page.songs.first()
+        val [song, album, artists] = page.songs.first()
         assertEquals("mGCnOLGwzg0", song.id)
         assertEquals("Overture (From \"TRON: Legacy\"/Score)", song.name)
         assertEquals(149.seconds, song.duration)

@@ -19,22 +19,22 @@
 package me.knighthat.kreate3.ui.screen.detail
 
 import android.content.Context
-import kotlinx.coroutines.CoroutineScope
 import androidx.lifecycle.SavedStateHandle
 import androidx.media3.common.MediaItem
 import com.eygraber.uri.Uri
+import kotlinx.coroutines.CoroutineScope
 import me.knighthat.kreate3.composeapp.resources.Res
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_album
 import me.knighthat.kreate3.composeapp.resources.snackbar_this_artist
 import me.knighthat.kreate3.database.repository.UserAlbumRepository
 import me.knighthat.kreate3.database.repository.UserArtistRepository
 import me.knighthat.kreate3.database.repository.UserSongRepository
-import me.knighthat.kreate3.notification.Notifier
-import me.knighthat.kreate3.ui.component.sourceName
 import me.knighthat.kreate3.model.Origin
+import me.knighthat.kreate3.notification.Notifier
 import me.knighthat.kreate3.provider.jellyfin.JellyfinProvider
-import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.source.withoutDisliked
+import me.knighthat.kreate3.ui.component.sourceName
+import me.knighthat.kreate3.ui.component.toLiveMediaItem
 import me.knighthat.kreate3.ui.navigation.LocalAlbum
 import me.knighthat.kreate3.ui.navigation.LocalArtist
 
@@ -97,7 +97,7 @@ class JellyfinAlbumDetailViewModel(
     override suspend fun notFound(): String = jellyfinOff()
 
     override suspend fun fetch(): JellyfinAlbumDetail? {
-        val (album, favorite) = provider.albumWithFavorite(albumId) ?: return null
+        val [album, favorite] = provider.albumWithFavorite(albumId) ?: return null
         bookmark.known(favorite)
         val songs = provider.findSongs(albumId = albumId).items
 
@@ -168,7 +168,7 @@ class JellyfinArtistDetailViewModel(
     override suspend fun notFound(): String = jellyfinOff()
 
     override suspend fun fetch(): JellyfinArtistDetail? {
-        val (artist, favorite) = provider.artistWithFavorite(artistId) ?: return null
+        val [artist, favorite] = provider.artistWithFavorite(artistId) ?: return null
         follow.known(favorite)
 
         return JellyfinArtistDetail(

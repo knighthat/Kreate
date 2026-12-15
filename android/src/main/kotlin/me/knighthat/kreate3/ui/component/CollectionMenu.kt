@@ -236,7 +236,7 @@ internal class CollectionSongs(
             val playlistId = item.remoteId ?: item.mediaId
             val page = youTube.playlistPage(playlistId) ?: return@withContext null
             val disliked = library.listDislikedIds()
-            val (played, part) = youTube.playlistQueue(
+            val [played, part] = youTube.playlistQueue(
                 playlistId = playlistId,
                 action = action,
                 shuffle = page.shuffle,

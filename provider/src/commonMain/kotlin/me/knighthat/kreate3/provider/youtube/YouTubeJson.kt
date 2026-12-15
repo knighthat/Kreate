@@ -172,7 +172,7 @@ private val DURATION = Regex("""^(?:(\d+):)?(\d{1,2}):(\d{2})$""")
 /** A length written like `3:05` or `1:02:03`, `null` for any other text. */
 internal fun parseDuration(text: String): Duration? {
     val match = DURATION.matchEntire(text.trim()) ?: return null
-    val (hours, minutes, seconds) = match.destructured
+    val [hours, minutes, seconds] = match.destructured
     return ((hours.toIntOrNull() ?: 0) * 3600 + minutes.toInt() * 60 + seconds.toInt()).seconds
 }
 

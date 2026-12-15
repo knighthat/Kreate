@@ -481,7 +481,7 @@ private fun DrawScope.drawSliceLabels(texts: List<TextLayoutResult>, values: Lis
                 fitsSlice(text.size, radius * at, middle, turn, start, sweep, radius, margin)
             }
         if (place != null) {
-            val (at, turn) = place
+            val [at, turn] = place
             val angle = Math.toRadians(middle.toDouble())
             val x = center.x + radius * at * cos(angle).toFloat()
             val y = center.y + radius * at * sin(angle).toFloat()

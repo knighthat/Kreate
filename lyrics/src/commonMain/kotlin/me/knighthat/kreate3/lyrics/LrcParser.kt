@@ -42,7 +42,7 @@ private val OFFSET = Regex("""^\s*\[offset:\s*([+-]?\d+)\s*]\s*$""", RegexOption
 private fun MatchResult.time(): Duration {
     // A word's time is in the groups of the brackets it was written with
     val groups = groupValues.drop(1).chunked(3).first { it[0].isNotEmpty() }
-    val (minutes, seconds, fraction) = groups
+    val [minutes, seconds, fraction] = groups
     val millis = fraction.padEnd(3, '0').take(3).toInt()
     return minutes.toInt().minutes + seconds.toInt().seconds + millis.milliseconds
 }

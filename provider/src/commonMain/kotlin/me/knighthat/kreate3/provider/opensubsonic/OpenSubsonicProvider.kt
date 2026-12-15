@@ -299,7 +299,7 @@ class OpenSubsonicProvider internal constructor(
      * @throws ServerException when the server can't be used or refuses
      */
     suspend fun artistWithSongs(artistId: String): ArtistWithSongs? {
-        val (artist, listed) = artistWithAlbums(artistId) ?: return null
+        val [artist, listed] = artistWithAlbums(artistId) ?: return null
 
         val gate = Semaphore(PARALLEL_REQUESTS)
         val albums = coroutineScope {
