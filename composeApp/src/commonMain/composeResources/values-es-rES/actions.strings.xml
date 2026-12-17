@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Button texts and menu items. -->
+<resources>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_search">Buscar</string>
+    <string name="action_clear">Borrar</string>
+    <string name="action_sign_in">Iniciar sesión</string>
+    <string name="action_update">Actualizar</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_try_again">Intentar de nuevo</string>
+    <string name="action_close">Cerrar</string>
+    <!-- Opens F-Droid's page of the app made for this kind of device (the phone app on a TV, KreateTV on a phone) -->
+    <string name="action_get_app">Obtener app</string>
+    <string name="action_dont_show_again">No volver a mostrar</string>
+    <string name="action_cancel">Cancelar</string>
+    <!-- Answer buttons of a question dialog -->
+    <string name="action_yes">Sí</string>
+    <string name="action_no">No</string>
+    <string name="action_sign_out">Cerrar sesión</string>
+    <string name="action_open_website">Abrir página web</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_save_changes">Guardar cambios</string>
+    <string name="action_discard_changes">Descartar cambios</string>
+    <!-- On a warning about turning a switch on: turns it on despite the warning -->
+    <string name="action_enable_anyway">Activar de todos modos</string>
+    <!-- On a warning that songs may be sent to a service twice, by the music server and by the app: sends them from the app and stops telling the server what plays -->
+    <string name="action_use_this_instead">Usar esto en su lugar</string>
+    <!-- Button of dialog_title_load_playlist: loads the rest of the playlist's songs -->
+    <string name="action_load">Cargar</string>
+    <string name="action_ok">OK</string>
+    <string name="action_skip">Saltar</string>
+    <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
+    <string name="action_look_up">Buscar</string>
+    <string name="action_forget">Olvidar</string>
+    <string name="action_pick_backup">Elegir copia de seguridad</string>
+    <string name="action_trust_new_certificate">Confiar en el certificado</string>
+    <string name="action_not_now">Ahora no</string>
+    <string name="action_accept">Aceptar</string>
+    <string name="action_deny">Rechazar</string>
+    <string name="action_create">Crear</string>
+    <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
+    <string name="action_check_again">Comprobar de nuevo</string>
+    <!-- Puts the app's data back from a backup -->
+    <string name="action_restore">Restaurar</string>
+    <string name="action_reload">Recargar</string>
+    <!-- Button on the lyrics page when no source has lyrics: pick a lyrics file (LRC, TTML, text) on the device -->
+    <string name="action_import_lyrics_file">Importar desde archivo</string>
+    <string name="action_account_switch">Cambiar</string>
+    <string name="action_add">Añadir</string>
+    <string name="action_less">Menos</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_apply_and_restart">Aplicar y reiniciar</string>
+    <string name="action_reset">Restablecer</string>
+    <string name="action_choose_image">Elegir imagen</string>
+    <string name="menu_edit">Editar</string>
+    <string name="menu_recognize_song">Reconocer canción</string>
+    <string name="menu_remove_imported_lyrics">Eliminar letra importada</string>
+    <string name="action_use_original">Usar original</string>
+    <string name="action_undislike">Quitar dislike</string>
+    <string name="action_unlike">Quitar me gusta</string>
+    <string name="action_grant">Permitir</string>
+    <string name="action_go_back">Volver</string>
+    <string name="action_remove_from_cache">Eliminar del caché</string>
+    <string name="menu_shortcut_dislike">No me gusta</string>
+    <string name="menu_shortcut_like">Me gusta</string>
+    <string name="menu_shortcut_share">Compartir</string>
+    <string name="menu_play_next">Escuchar a continuación</string>
+    <string name="menu_add_to_queue">Último en la cola</string>
+    <string name="menu_add_to_playlist">Añadir a listas</string>
+    <string name="menu_start_radio">Iniciar radio</string>
+    <string name="menu_details">Detalles</string>
+    <!-- A switch in the player's menu: shows technical details of the song in place of its cover -->
+    <string name="menu_stats_for_nerds">Estadísticas para nerds</string>
+    <string name="menu_shortcut_follow">Seguir</string>
+    <string name="menu_shortcut_bookmark">Favorito</string>
+    <!-- Label under a button, one short word: adds a playlist to the user's library, or takes it out again -->
+    <string name="menu_shortcut_save">Guardar</string>
+    <string name="menu_statistics">Estadísticas</string>
+    <string name="menu_go_to_album">Ir al álbum</string>
+    <string name="menu_title_artists">Artistas</string>
+    <string name="menu_title_add_to_playlist">Añadir a listas</string>
+    <string name="menu_remove_from_playlist">Eliminar de la lista</string>
+    <string name="menu_shuffle">Aleatorio</string>
+    <!-- Label under a button, one short word: opens an album, artist or playlist picked at random -->
+    <string name="menu_shortcut_random">Aleatorio</string>
+    <!-- A switch in a playlist's menu: puts a download button over each song's cover -->
+    <string name="menu_download">Descargar</string>
+    <!-- Switch in a page's menu that shows a search bar on the page, to narrow the songs it lists -->
+    <string name="menu_search_bar">Barra de búsqueda</string>
+    <!-- Filter chip in the albums' menu. Tapped, it goes from every album, to only the bookmarked ones, to leaving them out (an X) -->
+    <string name="menu_bookmarked">Favoritos</string>
+    <!-- Filter chip in the artists' menu. Tapped, it goes from every artist, to only the followed ones, to leaving them out (an X) -->
+    <string name="menu_followed">Siguiendo</string>
+    <!-- Filter chip in the playlists' menu, about the playlists the app makes for each month. Tapped, it goes from every playlist, to only the monthly ones, to leaving them out (an X) -->
+    <string name="menu_monthly">Mensual</string>
+    <string name="menu_delete_all">Borrar todo</string>
+    <!-- Label under a button, one short word: takes the dislike from every song listed -->
+    <string name="menu_shortcut_undislike">Quitar dislikes</string>
+    <!-- Label under a button, one short word: takes the like from every song listed -->
+    <string name="menu_shortcut_unlike">Quitar likes</string>
+    <string name="menu_off">Apagado</string>
+    <string name="menu_end_of_song">Fin de la canción</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_export">Exportar</string>
+    <!-- Row of a song's menu: writes the downloaded song to a file the user picks the place of -->
+    <string name="menu_export">Exportar a archivo</string>
+    <string name="action_download_all">Descargar todo</string>
+    <string name="action_select">Seleccionar</string>
+    <string name="action_clear_all">Borrar todo</string>
+    <string name="action_select_all">Seleccionar todo</string>
+    <!-- Opens a file picker to import from a file on the device. In the Playlists screen's options: makes playlists out of a playlist file, e.g. one exported from this app or its old version. In the lyrics' Change source menu: a lyrics file (LRC, TTML, text) for this song -->
+    <string name="menu_import_from_file">Importar desde archivo</string>
+    <string name="action_clean_up">Limpieza</string>
+    <string name="action_download_and_install">Descargar e instalar</string>
+    <!-- Never offers this version of the app again on its own -->
+    <string name="action_ignore_this_version">Ignorar esta versión</string>
+    <string name="menu_title_sort_by">Ordenar</string>
+    <!-- Opens the screen that makes a new playlist. A row in the Playlists tab's options -->
+    <string name="menu_create_playlist">Crear lista de reproducción</string>
+</resources>

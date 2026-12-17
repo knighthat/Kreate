@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Dialog titles and bodies. -->
+<resources>
+    <!-- %1$s is the host name or address of the user's own server. "Someone" is an unknown attacker, no gender. Self-signed certificate = a security certificate the server made itself -->
+    <string name="dialog_body_certificate_changed">%1$s cung cấp chứng chỉ khác với cái bạn đã tin. Nếu không phải cố ý, có người đang mạo danh máy chủ.</string>
+    <string name="dialog_body_unsaved_changes">Mọi thay đổi chưa được lưu.</string>
+    <string name="dialog_body_unsaved_edits">Thay đổi chưa được lưu.</string>
+    <!-- %1$s is the playlist's quoted name -->
+    <string name="dialog_body_delete_playlist">Xóa danh sách nhạc %1$s. Nhạc vẫn sẽ được trên máy.</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Skip" (action_skip) imports the songs as the file has them -->
+    <string name="dialog_body_look_up_songs">Tệp chứa %1$s từ %2$s. Chạy duyệt để tìm các bài nhạc đã bị thay thế. Bỏ qua sẽ nhập danh sách y như tệp cung cấp.</string>
+    <!-- Second paragraph of the dialog, under dialog_body_look_up_songs. %1$s is a length of time in words, e.g. "4 minutes" or "30 seconds". Songs that source no longer has are searched for one by one, which takes this long at most -->
+    <string name="dialog_body_look_up_songs_1">Có thể mất tới %1$s nếu mọi bài hát đã bị thay đổi.</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Another service" = another music app, e.g. Spotify -->
+    <string name="dialog_body_search_songs">Tệp này chứa %1$s từ dịch vụ khác. Mọi bài nhạc phải được tìm trên %2$s trước khi được nhập vào danh sách nhạc.</string>
+    <!-- Second paragraph of the dialog, under dialog_body_search_songs. %1$s is a length of time in words, e.g. "4 minutes" or "30 seconds"; songs already in the library aren't searched for, so it can be shorter -->
+    <string name="dialog_body_search_songs_1">Có thể mất tới %1$s.</string>
+    <!-- Two audio quality names, e.g. High or Low. %1$s is the quality of the copy already cached, %2$s is the quality a download would get. Each is followed by its own line, \n is a line break -->
+    <string name="dialog_body_cached_song_worse_2">Chất lượng đang có: %1$s\nChất lượng sẽ tải: %2$s</string>
+    <string name="dialog_title_delete_download">Xoá tải xuống?</string>
+    <!-- %1$s is the title of a song in quotes (the user's own text, not declined), or "this song" when unknown. A downloaded copy is deleted from the device -->
+    <string name="dialog_body_delete_download">%1$s sẽ bị xóa khỏi hệ thống. Nhạc vẫn có thể được nghe sau này.</string>
+    <string name="dialog_title_stop_download">Ngừng tải xuống?</string>
+    <!-- %1$s is the title of a song in quotes (the user's own text, not declined), or "this song" when unknown. A download in progress is cancelled -->
+    <string name="dialog_body_stop_download">%1$s sẽ không được tải.</string>
+    <string name="dialog_body_undislike_all">Bỏ ghét tất cả bài nhạc.</string>
+    <string name="dialog_body_undislike_all_shown">Chỉ bỏ ghét các bài hát đang hiển thị. Phần còn lại được giữ nguyên.</string>
+    <string name="dialog_body_unlike_all">Mọi bài hát được yêu thích sẽ không còn nữa.</string>
+    <string name="dialog_body_unlike_all_shown">Chỉ bỏ ghét các bài hát đang hiển thị. Phần còn lại được giữ nguyên.</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Liked" = given a like (thumbs up); the account is the user's account on that source -->
+    <string name="dialog_body_unlike_all_ytm">Nhạc đã thích trên %1$s cũng sẽ bị nếu đang đăng nhập và đồng bộ thích đang bật.</string>
+    <!-- %1$s is the name of a music source, e.g. OpenSubsonic (proper noun, don't decline it). "Favorites" = the songs marked with a star on the server -->
+    <string name="dialog_body_unlike_all_opensubsonic">Nhạc đã thích trên %1$s cũng sẽ bị nếu đang đăng nhập và đồng bộ thích đang bật.</string>
+    <string name="dialog_body_delete_all_downloads">Tất cả bài nhạc tải xuống trong hồ sơ này sẽ bị xóa.</string>
+    <string name="dialog_body_delete_all_downloads_shown">Chỉ xóa bản tải xuống hiển thị, mọi bản khác sẽ được giữ lại.</string>
+    <string name="dialog_title_shrink_cache">Dung lượng nhỏ hơn cần thiết</string>
+    <!-- %1$s is the size currently stored, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. Cache = temporary copies of songs kept for faster playback; "the app" restarts -->
+    <string name="dialog_body_shrink_cache">Đang lưu trữ %1$s, nhiều hơn %2$s. Nếu áp dụng, phần dư thừa sẽ bị xóa vĩnh viễn.</string>
+    <string name="dialog_title_turn_off">Tắt?</string>
+    <!-- %1$s is the space the downloaded songs take, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. "Take" = occupy, not remove -->
+    <string name="dialog_body_shrink_downloads">Đang lưu trữ %1$s, nhiều hơn %2$s. Nếu áp dụng, phần dư thừa sẽ bị xóa vĩnh viễn.</string>
+    <!-- %1$s is a counted plural, e.g. "3 songs". Songs of the user's library that were downloaded before a backup was restored or the old version of this app was imported; the downloaded files didn't come along -->
+    <string name="dialog_body_old_app_downloads">%1$s đã được tải về máy trước đó. Tải lại lần nữa?</string>
+    <!-- Naming the song playing nearby from what the microphone heard -->
+    <string name="dialog_title_recognize_song">Đoán bài hát</string>
+    <string name="dialog_body_recognize_song_identifying">Đang phân tích…</string>
+    <string name="dialog_body_recognize_song_no_match">Không có kết quả phù hợp. Hãy thử lại lần nữa</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Under the Play button: the recognized song wasn't found there to play -->
+    <string name="dialog_body_recognize_song_not_on_youtube">Không tìm được bài này trên %1$s</string>
+    <string name="dialog_body_recognize_song_failed">Không tìm được, kiểm tra kết nối mạng</string>
+    <!-- Under a big microphone button that listens while held -->
+    <string name="dialog_body_recognize_song_hold">Nhấn và giữ ít nhất %1$s khi nhạc đang phát</string>
+    <string name="dialog_body_recognize_song_listening">Đang ghi âm…</string>
+    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "Last.fm"; %3$s is this app's name -->
+    <string name="dialog_body_songs_sent_twice">Nếu được thiết lập, %3$s sẽ thông báo bài đang nghe tới %1$s, máy chủ sẽ chuyển tiếp thông báo tới %2$s. Bật cả hai sẽ làm %3$s gửi bài hát hai lần.</string>
+</resources>

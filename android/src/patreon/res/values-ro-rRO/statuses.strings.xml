@@ -20,4 +20,6 @@
 <!-- Only in the patreon build. -->
 <resources>
     <!-- Value of the Tier row on the Patreon page when the account pledges to no tier -->
+    <!-- Shown by the sign in screen that blocks the app. %1$s is "Patreon", %2$s is the app's name -->
+    <!-- Shown by the sign in screen that blocks the app once signed in. %1$s is "Patreon" -->
 </resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Display names of enum values. -->
+<resources>
+    <string name="constant_history_range_all_time">Tout le temps</string>
+    <string name="constant_history_range_today">Aujourd\'hui</string>
+    <string name="constant_history_range_last_7_days">7 derniers jours</string>
+    <string name="constant_history_range_last_30_days">30 derniers jours</string>
+    <string name="constant_history_range_this_year">Cette année</string>
+    <string name="constant_statistics_period_all_time">Tout le temps</string>
+    <string name="constant_statistics_period_this_month">Ce mois-ci</string>
+    <string name="constant_statistics_period_last_3_months">3 mois</string>
+    <string name="constant_statistics_period_last_6_months">6 mois</string>
+    <string name="constant_statistics_period_this_year">Cette année</string>
+    <string name="constant_app_icon_black">Noir</string>
+    <string name="constant_release_type_album">Album</string>
+    <string name="constant_release_type_ep">EP</string>
+    <string name="constant_release_type_single">Single</string>
+    <string name="constant_sync_mode_off">Désactivé</string>
+    <string name="constant_sync_mode_liked">Uniquement « J\'aime »</string>
+    <string name="constant_sync_mode_all">Tout</string>
+    <string name="constant_auto_tap_action_open">Afficher ses morceaux</string>
+    <string name="constant_auto_tap_action_play_from_start">Lire depuis le début</string>
+    <string name="constant_auto_tap_action_play_randomly">Lire dans un ordre aléatoire</string>
+    <string name="constant_queue_action_enqueue">Ajouter à la file d\'attente</string>
+    <string name="constant_playlist_button_enqueue">Ajouter à la file d\'attente</string>
+    <string name="constant_playlist_button_share">Partager</string>
+    <string name="constant_playback_login_never">Jamais</string>
+    <string name="constant_playback_login_on_failure">En cas de défaillance</string>
+    <string name="constant_playback_login_always">Toujours</string>
+    <string name="constant_stream_quality_ytm_low">Faible, environ 48 kbps</string>
+    <string name="constant_stream_quality_ytm_medium">Moyen, environ 128 kbps</string>
+    <string name="constant_stream_quality_ytm_high">Élevée, environ 160 kbps</string>
+    <string name="constant_stream_quality_ytm_original">Version originale, 256 kbps avec l\'abonnement Premium, sinon qualité « Élevée »</string>
+    <string name="constant_stream_quality_opensubsonic_low">Faible, jusqu\'à 64 kbps</string>
+    <string name="constant_stream_quality_opensubsonic_medium">Moyenne, jusqu\'à 128 kbps</string>
+    <string name="constant_stream_quality_opensubsonic_high">Les morceaux sans perte, avec un débit pouvant atteindre 320 kbps, sont convertis</string>
+    <string name="constant_stream_quality_opensubsonic_original">Original, le fichier tel quel</string>
+    <string name="constant_log_level_debug">Débogage</string>
+    <string name="constant_log_level_warning">Avertissement</string>
+    <string name="constant_log_level_error">Erreur</string>
+    <string name="constant_playlist_privacy_public">Public</string>
+    <string name="constant_playlist_privacy_unlisted">Toute personne disposant du lien</string>
+    <string name="constant_playlist_privacy_private">Privé</string>
+    <!-- Values of the Auto update mode setting: never check on its own, install updates by itself, ask the user about each one -->
+    <!-- Values of the Update channel setting, which releases the app is offered: finished ones only, betas too, or also alphas (test versions that come before betas) -->
+</resources>

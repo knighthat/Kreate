@@ -25,4 +25,8 @@
     <string name="status_remote_backups_not_in_tier">Tu nivel no incluye copias de seguridad en la nube</string>
     <!-- Value of the Tier row on the Patreon page when the account pledges to no tier -->
     <string name="status_not_a_patron">No eres patrocinador</string>
+    <!-- Shown by the sign in screen that blocks the app. %1$s is "Patreon", %2$s is the app's name -->
+    <string name="status_patreon_sign_in_required">%2$s necesita un nivel en %1$s de Votante o mayor. Inicia sesión con la misma cuenta.</string>
+    <!-- Shown by the sign in screen that blocks the app once signed in. %1$s is "Patreon" -->
+    <string name="status_patreon_tier_too_low">Tu nivel de %1$s no es suficiente. Mejóralo e intenta de nuevo.</string>
 </resources>

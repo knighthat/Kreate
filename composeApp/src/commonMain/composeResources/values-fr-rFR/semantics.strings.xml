@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Descriptions of icons and other things read out by a screen reader. -->
+<resources>
+    <!-- Button at the end of a search bar that empties what the user typed -->
+    <!-- State of a filter chip that leaves its items (e.g. a source's, or the disliked songs) out of the list -->
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Accessibility description of an icon: the item comes from that source -->
+    <!-- Plays the songs of the album, artist or playlist whose menu is open -->
+    <!-- Read out for the arrows button of a home tab's list that runs from the start of its order; a long press opens the sort sheet -->
+    <!-- Read out for the same button while the list runs from the end of its order -->
+</resources>

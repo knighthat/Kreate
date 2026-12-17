@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Dialog titles and bodies. -->
+<resources>
+    <!-- %1$s is the host name or address of the user's own server. "Someone" is an unknown attacker, no gender. Self-signed certificate = a security certificate the server made itself -->
+    <string name="dialog_body_certificate_changed">%1$s hat ein anderes selbstsigniertes Zertifikat vorgelegt, als das, dem du vertraust. Wenn du es nicht ersetzt hast, könnte es sein, dass jemand sich als dein Server ausgibt.</string>
+    <string name="dialog_body_unsaved_changes">Du hast diese Playlist verändert, aber noch nicht gespeichert.</string>
+    <string name="dialog_body_unsaved_edits">Du hast Änderungen vorgenommen, diese aber noch nicht gespeichert.</string>
+    <!-- %1$s is the playlist's quoted name -->
+    <string name="dialog_body_delete_playlist">%1$s wird gelöscht. Die Songs der Playlist bleiben in deiner Bibliothek.</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Skip" (action_skip) imports the songs as the file has them -->
+    <!-- Second paragraph of the dialog, under dialog_body_look_up_songs. %1$s is a length of time in words, e.g. "4 minutes" or "30 seconds". Songs that source no longer has are searched for one by one, which takes this long at most -->
+    <string name="dialog_body_look_up_songs_1">Es wird bis zu etwa %1$s dauern, wenn jeder Song erneut gesucht werden muss.</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Another service" = another music app, e.g. Spotify -->
+    <!-- Second paragraph of the dialog, under dialog_body_search_songs. %1$s is a length of time in words, e.g. "4 minutes" or "30 seconds"; songs already in the library aren't searched for, so it can be shorter -->
+    <string name="dialog_body_search_songs_1">Dauert bis zu etwa %1$s.</string>
+    <!-- Two audio quality names, e.g. High or Low. %1$s is the quality of the copy already cached, %2$s is the quality a download would get. Each is followed by its own line, \n is a line break -->
+    <string name="dialog_body_cached_song_worse_2">Gecacht: %1$s\nWird heruntergeladen als: %2$s</string>
+    <string name="dialog_title_delete_download">Download löschen?</string>
+    <!-- %1$s is the title of a song in quotes (the user's own text, not declined), or "this song" when unknown. A downloaded copy is deleted from the device -->
+    <string name="dialog_body_delete_download">%1$s wird von diesem Gerät entfernt. Der Song kann aber weiterhin gestreamt werden.</string>
+    <string name="dialog_title_stop_download">Download anhalten?</string>
+    <!-- %1$s is the title of a song in quotes (the user's own text, not declined), or "this song" when unknown. A download in progress is cancelled -->
+    <string name="dialog_body_stop_download">%1$s wird nicht heruntergeladen werden.</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Liked" = given a like (thumbs up); the account is the user's account on that source -->
+    <!-- %1$s is the name of a music source, e.g. OpenSubsonic (proper noun, don't decline it). "Favorites" = the songs marked with a star on the server -->
+    <string name="dialog_body_delete_all_downloads">Jeder Song, den dieses Profil heruntergeladen hat, wird von diesem Gerät entfernt. Sie können trotzdem noch gestreamt werden.</string>
+    <string name="dialog_body_delete_all_downloads_shown">Die heruntergeladenen Songs, die angezeigt werden, werden von diesem Gerät entfernt, die übrigen bleiben erhalten. Die betreffenden Songs können weiterhin gestreamt werden.</string>
+    <!-- %1$s is the size currently stored, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. Cache = temporary copies of songs kept for faster playback; "the app" restarts -->
+    <string name="dialog_title_turn_off">Deaktivieren?</string>
+    <!-- %1$s is the space the downloaded songs take, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. "Take" = occupy, not remove -->
+    <string name="dialog_body_shrink_downloads">Downloads nehmen %1$s ein, also mehr als %2$s. Keiner der Songs wird gelöscht, aber neue Downloads werden so lange abgelehnt, wieder genügend Speicherplatz frei ist.</string>
+    <!-- %1$s is a counted plural, e.g. "3 songs". Songs of the user's library that were downloaded before a backup was restored or the old version of this app was imported; the downloaded files didn't come along -->
+    <!-- Naming the song playing nearby from what the microphone heard -->
+    <string name="dialog_title_recognize_song">Song erkennen</string>
+    <string name="dialog_body_recognize_song_identifying">Der Song wird identifiziert…</string>
+    <string name="dialog_body_recognize_song_no_match">Es wurde keine Übereinstimmung gefunden. Versuche es noch einmal näher an der Musik</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Under the Play button: the recognized song wasn't found there to play -->
+    <string name="dialog_body_recognize_song_not_on_youtube">Der Song konnte auf %1$s nicht gefunden werden</string>
+    <!-- Under a big microphone button that listens while held -->
+    <string name="dialog_body_recognize_song_listening">Es wird zugehört…</string>
+    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "Last.fm"; %3$s is this app's name -->
+</resources>

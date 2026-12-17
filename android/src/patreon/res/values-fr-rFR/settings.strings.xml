@@ -20,6 +20,11 @@
 <!-- Only in the patreon build. -->
 <resources>
     <!-- %1$s is "Patreon" -->
+    <string name="setting_description_sign_in_patreon">Affiche le nom et le statut d\'adhérent de %1$s, rien d\'autre</string>
+    <string name="setting_title_cloud_backup">Sauvegarde dans le cloud</string>
+    <string name="setting_title_tier">Forfait</string>
+    <string name="setting_title_renewal_date">Date de renouvellement</string>
+    <string name="setting_title_check_membership">Vérifiez à nouveau votre adhésion</string>
     <!-- %1$s is Patreon. Shown when the tier lacks cloud backup: a pledge changed there shows only after this -->
     <!-- %1$s is "Patreon" -->
 </resources>

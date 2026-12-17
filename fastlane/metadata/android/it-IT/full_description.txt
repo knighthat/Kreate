@@ -1,11 +1,11 @@
 <p>
   Kreate riproduce musica da YouTube Music, dal tuo server OpenSubsonic (Navidrome e altri)
-  e dai file musicali sul tuo dispositivo, tutto in un'unica libreria.
+  e dai file musicali sul tuo dispositivo, tutto in un'unica raccolta.
 </p>
 
 <b>Funzionalità:</b>
 <ul>
-  <li>Una libreria per YouTube Music, server OpenSubsonic e file locali</li>
+  <li>Un'unica libreria per YouTube Music, server OpenSubsonic e file locali</li>
   <li>Scarica le canzoni per ascoltarle offline; i brani riprodotti in streaming vengono memorizzati nella cache.</li>
   <li>Testi sincronizzati, parola per parola, se la fonte è disponibile</li>
   <li>Normalizzazione del volume, che utilizza il ReplayGain del tuo server quando necessario</li>

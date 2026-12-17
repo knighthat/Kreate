@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Settings screens: titles, descriptions, headers and the status of one setting. -->
+<resources>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may create or restore a backup -->
+    <!-- Switch of the OpenSubsonic settings: whether the server is told what plays and counts the plays -->
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <!-- pages and sections -->
+    <!-- what each page is about -->
+    <!-- About -->
+    <!-- Support: the row on the main Settings screen opening the donation links, also the title of what it opens -->
+    <!-- About Liberapay, the donation platform itself -->
+    <!-- common -->
+    <!-- Two whole numbers: %1$d is the smallest and %2$d the largest value the user may enter. Shown when the entered number is out of range -->
+    <!-- data -->
+    <!-- %1$s and %2$s are file sizes, e.g. "1024 MiB is shown as 1 GiB" (binary units) or "1000 MB is shown as 1 GB" (decimal units). "Shown as" = displayed in the app -->
+    <!-- general -->
+    <!-- Under the switch that scans the device's music files -->
+    <!-- Under the switch that measures how loud the device's songs are -->
+    <!-- Shown instead of setting_description_download_retries when the download retries are set to 0 -->
+    <!-- UI -->
+    <!-- %1$s is the name of a font (never translated); the row opens a file picker to change it -->
+    <!-- network -->
+    <!-- Title of a slider: how many song searches may start in a second when many songs are searched one after another -->
+    <!-- proxy -->
+    <!-- stream quality -->
+    <!-- library sync -->
+    <!-- player -->
+    <!-- backup -->
+    <!-- OpenSubsonic -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Contacted" = no network requests are sent to it -->
+    <!-- SHA-256 is the name of a hashing algorithm, not translated; a fingerprint is a short code that identifies a security certificate -->
+    <!-- "Sign in" is the name of a settings row; the address is entered there -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the reason from the network, e.g. a timeout, text that may not be translated -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Presents" = the server hands over its security certificate when the app connects; "self-signed ones" = certificates a server made itself; "below" = the Allow self-signed certificate switch, the next row on the page -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate; "review" = look at the new certificate and decide whether to trust it -->
+    <!-- %1$s is the name of a protocol, OpenSubsonic (proper noun). "This address" = the address the user entered, which isn't a server that speaks it -->
+    <!-- %1$s is the user's account name on YouTube Music or their username on an OpenSubsonic server (a person's name or handle, gender unknown, not translated) -->
+    <!-- Main switch of the Discord page; "activity" = what the user plays and browses, shown on their Discord profile -->
+    <!-- %1$s is Discord. Row to sign in, with what signing in does under it -->
+    <!-- Network page row of the Patreon account while nobody is signed in -->
+    <!-- Text under each source's switch on the Discord page -->
+    <!-- Text under the OpenSubsonic and "On device" switches on the Discord page: their albums, artists and playlists don't show -->
+    <!-- Switch under YouTube Music on the Discord page: whether the user's private YouTube Music playlists show while their page is open -->
+    <!-- Under "Show private playlists": a private playlist shows without the button that opens it -->
+    <!-- Section of the Data settings with the rows that delete stored searches and unused library data -->
+    <!-- Row of the main Settings list: puts every setting of the active profile back to its default -->
+    <!-- Settings header of the app's own updates, in the builds that update themselves -->
+    <!-- A "listen" is one entry of a listening history: a song the user played. %1$s is the service, ListenBrainz or Last.fm -->
+    <!-- %1$s is Last.fm, whose sign in page opens in the browser -->
+    <!-- Under the name of the signed in account, once the service stopped accepting the sign in -->
+</resources>

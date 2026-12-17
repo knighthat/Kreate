@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Settings screens: titles, descriptions, headers and the status of one setting. -->
+<resources>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may create or restore a backup -->
+    <string name="setting_description_backup_status_default_profile_only">Chỉ có %1$s mới quyền sao lưu và phục hồi</string>
+    <string name="setting_title_server_address">Địa chỉ máy chủ</string>
+    <string name="setting_title_username">Tên đăng nhập</string>
+    <string name="setting_title_password">Mật khẩu</string>
+    <string name="setting_title_api_key">Mã API</string>
+    <string name="setting_description_server_url_scheme">Bắt đầu với http:// hoặc https://</string>
+    <string name="setting_description_server_url_host">Thêm địa chỉ máy chủ</string>
+    <string name="setting_description_sign_in_proxy_incomplete">Hoàn tất kết nối tới proxy trước</string>
+    <string name="setting_description_sign_in_proxy_unsupported">Thiết bị không thể điều WebView qua proxy, đăng nhập sẽ không đi qua proxy</string>
+    <string name="setting_description_sign_in_proxy_socks_username">Máy chủ không hỗ trợ đăng nhập qua SOCKS5. Dùng HTTP hoặc SOCKS5 với đăng nhập để trống</string>
+    <!-- Switch of the OpenSubsonic settings: whether the server is told what plays and counts the plays -->
+    <string name="setting_title_report_plays">Gửi lượt nghe tới máy chủ</string>
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <string name="setting_description_report_plays_on">%1$s sẽ ghi nhận mỗi khi nhạc trên nền tảng này được nghe</string>
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <string name="setting_description_report_plays_off">%1$s sẽ không ghi nhận lượt nghe</string>
+    <string name="setting_title_theme">Chủ đề</string>
+    <string name="setting_header_lyrics">Lời bài hát</string>
+    <string name="setting_title_contrast">Độ tương phản</string>
+    <string name="setting_title_radio_from_songs">Radio trang chính</string>
+    <string name="setting_title_radio_from_search">Radio trang tìm kiếm</string>
+    <string name="setting_title_when_a_song_fails">Khi bài hát tải thất bại</string>
+    <string name="setting_title_even_out_loudness">Cân bằng âm thanh</string>
+    <string name="setting_description_even_out_loudness">Âm lượng của bài hát sẽ được tiền chỉnh cho gần bằng nhau</string>
+    <string name="setting_title_pause_history">Dừng lịch sử nghe</string>
+    <string name="setting_description_pause_history_on">Không ghi nhạc đã nghe vào lịch sử</string>
+    <string name="setting_description_pause_history_off">Ghi chép lịch sử nghe</string>
+    <string name="setting_title_lyrics_source">Từ</string>
+    <string name="setting_title_preferred_timing">Đồng bộ lời bài hát</string>
+    <string name="setting_title_always_fetch_lyrics">Luôn tải lời bài hát</string>
+    <string name="setting_description_always_fetch_lyrics_on">Lời sẽ được tải khi truy cập trang</string>
+    <string name="setting_description_always_fetch_lyrics_off">Lời nhạc sẽ được lưu vào máy và tái sử dụng cho lần tới</string>
+    <!-- pages and sections -->
+    <string name="setting_header_library">Thư viện</string>
+    <string name="setting_header_storage">Bộ nhớ</string>
+    <string name="setting_header_downloads">Tải xuống</string>
+    <string name="setting_header_images">Hình ảnh</string>
+    <string name="setting_header_navigation">Điều hướng</string>
+    <string name="setting_header_albums">Album</string>
+    <string name="setting_header_artists">Nghệ sĩ</string>
+    <string name="setting_header_playlists">Danh sách nhạc</string>
+    <string name="setting_title_translate_language">Cung cấp dịch thuật</string>
+    <string name="setting_description_translate_language">Đóng góp bằng cách phiên dịch câu từ trên Crowdin</string>
+    <string name="setting_title_request_language">Yêu cầu ngôn ngữ mới</string>
+    <string name="setting_description_request_language">Nếu ngôn ngữ không có sẵn, hãy mở yêu cầu trên Crowdin</string>
+    <string name="setting_title_language">Ngôn ngữ</string>
+    <string name="setting_title_region">Khu vực</string>
+    <string name="setting_header_layout">Bố trí</string>
+    <string name="setting_header_player">Trình phát</string>
+    <string name="setting_title_text_outline">Viền chữ</string>
+    <string name="setting_title_text_outline_lyrics">Viền chữ cho lời</string>
+    <string name="setting_title_text_outline_queue">Viền chữ trong danh sách chờ</string>
+    <string name="setting_description_text_outline">Giúp chữ dẽ đọc hơn trên nền với độ tương phản cao</string>
+    <string name="setting_header_song">Bài hát</string>
+    <string name="setting_header_album">Album</string>
+    <string name="setting_header_artist">Nghệ sĩ</string>
+    <string name="setting_header_playlist">Danh sách nhạc</string>
+    <string name="setting_title_thumbnail_roundness">Bo tròn góc hình thu nhỏ</string>
+    <string name="setting_title_apply_to_details">Áp dụng cho trang chi tiết</string>
+    <string name="setting_description_apply_to_details_on">Ảnh bìa sẽ được bo tròn như hình thu nhỏ</string>
+    <string name="setting_description_apply_to_details_off">Ảnh bìa sẽ được bo theo tiêu chuẩn riêng</string>
+    <string name="setting_title_details_roundness">Bo tròn ảnh bìa lớn</string>
+    <string name="setting_title_centered_texts">Căn giữa</string>
+    <string name="setting_description_centered_texts_on">Tiêu đề và phụ đề sẽ được căn giữa</string>
+    <string name="setting_description_centered_texts_off">Căn trái tiêu đề và phụ đề</string>
+    <string name="setting_header_launcher">Khởi động</string>
+    <string name="setting_header_font">Phông chữ</string>
+    <string name="setting_header_requests">Yêu cầu</string>
+    <string name="setting_header_sources">Nguồn</string>
+    <string name="setting_header_queue">Hàng đợi</string>
+    <string name="setting_title_default_repeat">Mặc định lặp lại</string>
+    <string name="setting_title_default_player_volume">Âm lượng trình phát</string>
+    <string name="setting_title_default_speed">Tốc độ phát</string>
+    <string name="setting_title_default_pitch">Độ thăng trầm</string>
+    <string name="setting_title_default_shuffle">Mặc định trộn</string>
+    <string name="setting_description_default_shuffle">Trình phát mới sẽ được tự động trộn</string>
+    <string name="setting_title_allow_change_in_player">Thay đổi trong trình phát</string>
+    <string name="setting_description_allow_change_in_player_on">Thay đổi trên trình phát sẽ được lưu lại</string>
+    <string name="setting_description_allow_change_in_player_off">Áp dụng các giá trị trên mỗi lần trình phát được tạo mới</string>
+    <string name="setting_header_sound">Âm thanh</string>
+    <string name="setting_header_buffering">Bộ đệm</string>
+    <string name="setting_header_sleep_timer">Hẹn giờ tắt</string>
+    <string name="setting_header_history">Lịch sử phát</string>
+    <string name="setting_header_picture_in_picture">Ảnh trong ảnh</string>
+    <string name="setting_description_picture_in_picture">Hiện ảnh bìa hoặc lời nhạc thu nhỏ khi thoát khỏi ứng dụng</string>
+    <string name="setting_description_picture_in_picture_text_size">Kích thước lời bài hát thu nhỏ theo tỉ lệ với khi toàn màn hình</string>
+    <string name="setting_header_proxy">Proxy</string>
+    <string name="setting_title_account">Tài khoản</string>
+    <string name="setting_header_playback">Trình phát</string>
+    <string name="setting_title_server">Máy chủ</string>
+    <string name="setting_header_server_library">Thư viện trên máy chủ</string>
+    <!-- what each page is about -->
+    <string name="setting_description_general">Điều chỉnh cách ứng dụng hoạt động</string>
+    <string name="setting_description_data">Bộ nhớ ngắn hạn và dài hạn</string>
+    <string name="setting_description_player">Cài đặt trình phát, tải trước nhạc, cân bằng âm thanh, v.v.</string>
+    <string name="setting_description_ui">Tùy chình chù đề ngôn ngữ, và bố cục của ứng dụng</string>
+    <string name="setting_description_backup">Lưu/Khôi phục cài đặt và thư viện</string>
+    <string name="setting_description_about">Chi tiết về ứng dụng, thư viện, và giấy phép mã nguồn mỡ</string>
+    <!-- About -->
+    <string name="setting_title_version">Phiên bản</string>
+    <string name="setting_title_license">Giấy phép</string>
+    <string name="setting_description_license">GNU General Public License v3.0 hoặc mới hơn</string>
+    <string name="setting_title_open_source_licenses">Giấy phép mã nguồn mở</string>
+    <string name="setting_description_open_source_licenses">Thư viện đã dùng để phát triển ứng dụng kèm với giấy phép</string>
+    <string name="setting_title_source_code">Mã nguồn</string>
+    <string name="setting_description_source_code">Xem chi tiết trên GitHub</string>
+    <string name="setting_title_report_issue">Báo cáo lỗi</string>
+    <string name="setting_description_report_issue">Báo cáo lỗi hoặc đóng góp ý kiến trên GitHub</string>
+    <!-- Support: the row on the main Settings screen opening the donation links, also the title of what it opens -->
+    <string name="setting_title_supporter">Trở thành người ủng hộ</string>
+    <string name="setting_description_supporter">Giúp duy trì dự án này</string>
+    <string name="setting_description_supporter_patreon">Mở khóa các tính năng nâng cao, như lưu trữ đám mây hoặc tải các bản beta</string>
+    <!-- About Liberapay, the donation platform itself -->
+    <string name="setting_description_supporter_liberapay">Ủng hộ thông qua dịch vụ dùng mã nguồn mở và phi lợi nhuận</string>
+    <string name="setting_title_supporter_crypto">Tiền điện tử</string>
+    <string name="setting_description_supporter_crypto">Ủng bộ bằng Monero hoặc Bitcoin</string>
+    <!-- common -->
+    <!-- Two whole numbers: %1$d is the smallest and %2$d the largest value the user may enter. Shown when the entered number is out of range -->
+    <string name="setting_description_between">Cho phép từ %1$d đến %2$d</string>
+    <!-- data -->
+    <string name="setting_title_disk_cache">Ảnh bìa</string>
+    <string name="setting_description_disk_cache">Lưu ảnh bìa đã xem tạm thời trên máy</string>
+    <string name="setting_title_song_cache">Nhạc đã nghe</string>
+    <string name="setting_description_song_cache">Lưu nhạc đã nghe tạm thời trên máy</string>
+    <string name="setting_title_song_downloads">Nhạc đã tải</string>
+    <string name="setting_description_song_downloads">Lưu nhạc vào máy, nhạc không thể bị xóa tự động bỏi hệ thống</string>
+    <string name="setting_title_binary_sizes">Đơn vị nhị phân</string>
+    <!-- %1$s and %2$s are file sizes, e.g. "1024 MiB is shown as 1 GiB" (binary units) or "1000 MB is shown as 1 GB" (decimal units). "Shown as" = displayed in the app -->
+    <string name="setting_description_binary_sizes">%1$s sẽ được hiển thị thành %2$s</string>
+    <!-- general -->
+    <string name="setting_title_local_scan">Quét nhạc trên hệ thống</string>
+    <!-- Under the switch that scans the device's music files -->
+    <string name="setting_description_local_scan">Tìm nhạc đang có sẵn trên máy</string>
+    <string name="setting_title_local_loudness">Phân tích độ ồn</string>
+    <!-- Under the switch that measures how loud the device's songs are -->
+    <string name="setting_description_local_loudness">Dùng để cân bằng âm thanh, nếu bật</string>
+    <string name="setting_title_scan_interval">Trình quét</string>
+    <string name="setting_title_parallel_downloads">Tải cùng lúc</string>
+    <string name="setting_title_download_retries">Thử lại</string>
+    <!-- Shown instead of setting_description_download_retries when the download retries are set to 0 -->
+    <string name="setting_description_download_retries_off">Không thử lại nếu thất bại</string>
+    <string name="setting_title_download_wifi_only">Tải bằng Wi-Fi</string>
+    <string name="setting_description_download_wifi_only">Chỉ tải khi đang dùng Wi-Fi</string>
+    <string name="setting_title_download_on_low_battery">Tải khi pin thấp</string>
+    <string name="setting_title_download_lyrics">Tải lời bài hát</string>
+    <string name="setting_description_download_lyrics">Khi nhạc tải xong, tải thêm lời bài hát</string>
+    <string name="setting_title_memory_cache">Lưu hình trên RAM</string>
+    <string name="setting_title_exit_on_back">Đóng ứng dụng</string>
+    <string name="setting_title_confirm_exit">Xác nhận</string>
+    <string name="setting_description_confirm_exit_status_off">Không cần xác nhận</string>
+    <string name="setting_title_notification_opens_player">Mở trình phát từ thanh thông báo</string>
+    <string name="setting_description_notification_opens_player">Nhấn trình phát trên thanh thông báo mở ứng dụng và trình phát</string>
+    <string name="setting_header_privacy">Bảo mật</string>
+    <string name="setting_title_screenshot_credentials">Chụp hình thông tin</string>
+    <string name="setting_header_fuzzy_search">Tìm kiếm trừu tượng</string>
+    <string name="setting_title_always_fuzzy_search">Luôn bật</string>
+    <string name="setting_title_minimum_chars">Số ký tự tối thiểu</string>
+    <string name="setting_description_minimum_chars">Cần phải nhập số ký tự này trước khi tìm kiếm bắt đầu</string>
+    <string name="setting_title_minimum_match">Đối sánh tối thiểu</string>
+    <string name="setting_description_minimum_match">Điểm tối thiểu để chấp nhận</string>
+    <string name="setting_title_page_button">Nút tác vụ</string>
+    <string name="setting_title_first_button">Nút chính</string>
+    <string name="setting_title_second_button">Nút phụ</string>
+    <!-- UI -->
+    <string name="setting_title_icon_only">Chỉ hiện nút</string>
+    <string name="setting_description_icon_only">Ẩn tên của các nút</string>
+    <string name="setting_title_playlist_initial">Lấy chữ cài đầu làm ảnh bìa</string>
+    <string name="setting_title_app_icon">Biểu tượng</string>
+    <string name="setting_title_app_font">Phông chữ ứng dụng</string>
+    <string name="setting_title_lyrics_font">Phông chữ lời</string>
+    <!-- %1$s is the name of a font (never translated); the row opens a file picker to change it -->
+    <string name="setting_description_font">Đang dùng %1$s. Nhấn để chọn phông khác</string>
+    <!-- network -->
+    <string name="setting_title_connect_timeout">Chờ kết nối</string>
+    <string name="setting_description_connect_timeout">Thời gian chờ phản hồi trước khi bỏ cuộc</string>
+    <string name="setting_title_read_timeout">Hạn thời gian đọc</string>
+    <string name="setting_description_read_timeout">Chờ nếu kết nối không ổn định</string>
+    <string name="setting_title_retries">Số lần thử lại</string>
+    <string name="setting_description_retries">Thử lại nếu yêu cầu bị trả về lỗi</string>
+    <!-- Title of a slider: how many song searches may start in a second when many songs are searched one after another -->
+    <string name="setting_title_searches_per_second">Tốc độ tìm kiếm</string>
+    <!-- proxy -->
+    <string name="setting_title_use_a_proxy">Sử dụng proxy</string>
+    <string name="setting_description_proxy_status_off">Đã tắt, yêu cầu sẽ được gửi trực tiếp từ máy này</string>
+    <string name="setting_description_proxy_status_incomplete">Cần thiết lập. Nhấn để bắt đầu</string>
+    <string name="setting_proxy_title_host">Máy chủ</string>
+    <string name="setting_proxy_title_port">Cổng</string>
+    <string name="setting_description_host_scheme">Đừng thêm giao thức http:// hoặc https://</string>
+    <string name="setting_description_host_only">Chỉ chấp nhận tên miền hoặc IP</string>
+    <string name="setting_description_port_range">Số từ 1 đến 65535</string>
+    <!-- stream quality -->
+    <string name="setting_title_on_wifi">Khi dùng Wi-Fi</string>
+    <string name="setting_title_on_mobile_data">Khi dùng mạng di động</string>
+    <!-- library sync -->
+    <string name="setting_title_sync_songs">Đồng bộ bài hát</string>
+    <string name="setting_title_sync_playlists">Đồng bộ danh sách nhạc</string>
+    <string name="setting_title_sync_albums">Đồng bộ album</string>
+    <string name="setting_title_sync_artists">Đồng bộ nghệ sĩ</string>
+    <!-- player -->
+    <string name="setting_description_radio_from_tap_on">Phát nhạc đã chọn và các bài tương tự khác</string>
+    <string name="setting_description_radio_from_tap_off">Phát nhạc đã chọn kèm các bài trên cùng trang</string>
+    <string name="setting_title_keep_the_queue">Lưu nhạc đang phát</string>
+    <string name="setting_description_keep_the_queue">Khôi phục danh sách nhạc đang phát khi mở ứng dụng</string>
+    <string name="setting_title_fetch_more_songs">Tải thêm nhạc</string>
+    <string name="setting_title_save_interval">Khoảng chờ trước khi lưu</string>
+    <string name="setting_title_login_for_playback">Dùng đăng nhập khi phát</string>
+    <string name="setting_title_give_up_loading_after">Bỏ cuộc nếu vượt quá</string>
+    <string name="setting_description_give_up_loading_after_off">Chờ cho đến khi yêu cầu hết hạn</string>
+    <string name="setting_description_target_loudness_status_disabled">Cân bằng âm thanh đã bị tắt</string>
+    <string name="setting_title_target_loudness">Độ ồn</string>
+    <string name="setting_title_load_ahead">Tải trước đoạn kế tiếp</string>
+    <string name="setting_title_load_before_playing">Tải trước khi bắt đầu phát</string>
+    <string name="setting_title_keep_what_was_played">Lưu phân khúc đã phát</string>
+    <string name="setting_title_remove_button">Giảm thời gian</string>
+    <string name="setting_title_add_button">Tăng thời gian</string>
+    <string name="setting_title_minimum_play_time">Tối thiểu</string>
+    <string name="setting_title_center_lyrics_ends">Căn giữa dọc</string>
+    <string name="setting_description_center_lyrics_ends">Lời đang hát sẽ luôn được đặt giữa màn hình</string>
+    <string name="setting_title_centered_lyrics">Căn giữa ngang</string>
+    <string name="setting_description_centered_lyrics">Lời sẽ được căn giữa thay vì trái</string>
+    <string name="setting_title_text_size">Cỡ chữ</string>
+    <string name="setting_title_tapping_an_album">Chọn album</string>
+    <string name="setting_title_tapping_an_artist">Chọn nghệ sĩ</string>
+    <string name="setting_title_tapping_a_playlist">Chọn danh sách phát</string>
+    <!-- backup -->
+    <string name="setting_title_restore">Khôi phục</string>
+    <string name="setting_description_restore">Thay thế mọi thứ bằng dữ liệu thừ bản sao lưu.</string>
+    <string name="setting_title_back_up">Sao lưu</string>
+    <string name="setting_description_back_up">Lưu hồ sơ, cài đặt, và thư viện vào tệp. Mật khẩu và đăng nhập không thể bị trích xuất ra tệp.</string>
+    <string name="setting_title_sign_in">Đăng nhập</string>
+    <string name="setting_description_sign_in_youtube">Tích hợp album, nghệ sĩ, danh sách nhạc, và gọi ý</string>
+    <!-- OpenSubsonic -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Contacted" = no network requests are sent to it -->
+    <string name="setting_description_use_opensubsonic">Kết nối tới %1$s sẽ bị ngắt nếu tắt</string>
+    <string name="setting_title_trusted_until_now">Đã lưu</string>
+    <string name="setting_title_presented_now">Chứng chỉ mới</string>
+    <string name="setting_title_allow_self_signed_certificate">Cho phép chứng chỉ tự ký</string>
+    <string name="setting_title_issued_to">Cấp cho</string>
+    <string name="setting_title_valid_from">Có giá trị từ</string>
+    <string name="setting_title_valid_until">Có hiệu lực đến</string>
+    <!-- SHA-256 is the name of a hashing algorithm, not translated; a fingerprint is a short code that identifies a security certificate -->
+    <string name="setting_title_sha256_fingerprint">Vân tay SHA-256</string>
+    <string name="setting_title_direct_play">Phát trực tiếp</string>
+    <string name="setting_title_replay_gain_reference">ReplayGain</string>
+    <!-- "Sign in" is the name of a settings row; the address is entered there -->
+    <string name="setting_description_server_status_no_server">Chưa thêm máy chủ, vào Đăng nhập để thêm</string>
+    <string name="setting_description_configure_opensubsonic_status_no_server">Chưa nhập máy chủ</string>
+    <string name="setting_description_account_status_session_ended">Phiên bản đã kết thúc, nhấn để đăng nhập lại</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the reason from the network, e.g. a timeout, text that may not be translated -->
+    <string name="setting_description_server_status_unreachable">Không thể truy cập %1$s: %2$s</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Presents" = the server hands over its security certificate when the app connects; "self-signed ones" = certificates a server made itself; "below" = the Allow self-signed certificate switch, the next row on the page -->
+    <string name="setting_description_server_status_certificate_untrusted">%1$s trình chứng chỉ chưa được tin. Chấp nhận chứng chỉ này bên dưới</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate; "review" = look at the new certificate and decide whether to trust it -->
+    <string name="setting_description_server_status_certificate_changed">%1$s đã thay đổi chứng chỉ. Bấm để xem</string>
+    <!-- %1$s is the name of a protocol, OpenSubsonic (proper noun). "This address" = the address the user entered, which isn't a server that speaks it -->
+    <string name="setting_description_server_status_not_opensubsonic">Địa chỉ không phải là máy chủ %1$s</string>
+    <string name="setting_description_sign_in_status_untrusted_certificate">%1$s trình chứng chỉ chưa được tin. Chấp nhận chứng chỉ này ở trang trước</string>
+    <string name="setting_description_server_status_not_jellyfin">Địa chỉ không phải là máy chủ %1$s</string>
+    <string name="setting_description_sign_in_status_wrong_credentials">Sai tên đăng nhập hoặc mật khẩu</string>
+    <string name="setting_description_sign_in_status_invalid_api_key">Mã API không hợp lệ</string>
+    <string name="setting_description_sign_in_status_start_syncing">Đăng nhập để bắt đầu đồng bộ</string>
+    <!-- %1$s is the user's account name on YouTube Music or their username on an OpenSubsonic server (a person's name or handle, gender unknown, not translated) -->
+    <string name="setting_description_sign_in_status_signed_in_as">Đăng nhập với tên %1$s</string>
+    <string name="setting_description_sign_in_status_signed_in_with_api_key">Đăng nhập bằng mã API</string>
+    <string name="setting_description_sign_in_status_waiting_for_server">Đang chờ máy chủ xác nhận thông tin đăng nhập</string>
+    <string name="setting_header_logging">Nhật ký</string>
+    <string name="setting_title_log_level">Mức độ hiển thị</string>
+    <string name="setting_title_log_rollover_size">Ngưỡng chuyển log</string>
+    <string name="setting_description_log_rollover_size">Ghi vào tệp mới khi dung lượng đạt múc này</string>
+    <string name="setting_title_log_keep">Số bản để trữ</string>
+    <string name="setting_description_log_keep">Xóa log cũ nếu số lượng vượt quá mức cho phép</string>
+    <string name="setting_title_log_export">Xuất ra tệp</string>
+    <string name="setting_description_log_export">Lưu và nén vào tệp zip</string>
+    <string name="setting_title_log_copy">Sao chép</string>
+    <string name="setting_description_log_copy">Chép log vào bộ nhớ</string>
+    <string name="setting_title_crash_log_retention">Xóa crash log sau</string>
+    <string name="setting_title_pin_playlist">Ghim</string>
+    <string name="setting_description_pin_playlist">Ghim danh sách vào đầu trang</string>
+    <string name="setting_title_public_playlist">Công khai</string>
+    <string name="setting_description_public_playlist">Người dùng khác trên máy chủ có thể xem</string>
+    <string name="setting_title_playlist_privacy">Ai có thể xem</string>
+    <string name="setting_header_integrations">Tích Hợp</string>
+    <!-- Main switch of the Discord page; "activity" = what the user plays and browses, shown on their Discord profile -->
+    <string name="setting_title_discord_enabled">Hiển thị hoạt động trên %1$s</string>
+    <!-- %1$s is Discord. Row to sign in, with what signing in does under it -->
+    <string name="setting_description_sign_in_discord">Cho phép ứng dụng thay đổi trang thái trên %1$s</string>
+    <!-- Network page row of the Patreon account while nobody is signed in -->
+    <string name="setting_description_configure_patreon_status_signed_out">Đăng nhập để tạo bản sao lưu trên đám mây</string>
+    <!-- Text under each source's switch on the Discord page -->
+    <string name="setting_description_discord_source">Nhạc, album, nghệ sĩ, danh sách nhạc, và tìm kiếm</string>
+    <!-- Text under the OpenSubsonic and "On device" switches on the Discord page: their albums, artists and playlists don't show -->
+    <string name="setting_description_discord_source_uploaded">Chỉ nhạc và tìm kiếm</string>
+    <!-- Switch under YouTube Music on the Discord page: whether the user's private YouTube Music playlists show while their page is open -->
+    <string name="setting_title_discord_private_playlists">Chiếu danh sách mật</string>
+    <!-- Under "Show private playlists": a private playlist shows without the button that opens it -->
+    <string name="setting_description_discord_private_playlists">Chỉ hiển thị tên, nút xem danh sách thì không</string>
+    <string name="setting_header_discord_covers">Ảnh bìa</string>
+    <string name="setting_title_discord_cover_resolution">Kích thước tối đa</string>
+    <!-- Section of the Data settings with the rows that delete stored searches and unused library data -->
+    <string name="setting_header_database">Cơ sở dữ liệu</string>
+    <!-- Row of the main Settings list: puts every setting of the active profile back to its default -->
+    <string name="setting_title_reset_settings">Khôi phục về mặc định</string>
+    <string name="setting_description_reset_settings">Đặt cài đặt trên hồ sơ về giá trị mặc định</string>
+    <string name="setting_title_clear_search_history">Xóa lịch sử tìm kiếm</string>
+    <string name="setting_title_clear_listening_history">Xóa lịch sử nghe</string>
+    <string name="setting_title_clean_up_database">Dọn cơ sở dữ liệu</string>
+    <string name="setting_description_clean_up_database">Xóa nhạc, album, và nghệ sĩ chưa nghe hoặc bị trùng, và danh sách trống</string>
+    <!-- Settings header of the app's own updates, in the builds that update themselves -->
+    <string name="setting_header_updates">Cập nhật</string>
+    <string name="setting_title_auto_update_mode">Cập nhật tự động</string>
+    <string name="setting_title_update_channel">Kênh cập nhật</string>
+    <string name="setting_title_check_for_update">Kiểm tra cập nhật</string>
+    <string name="setting_description_check_for_update_status_checking">Đang kiểm tra…</string>
+    <!-- A "listen" is one entry of a listening history: a song the user played. %1$s is the service, ListenBrainz or Last.fm -->
+    <string name="setting_title_scrobbler_enabled">Gửi lượt nghe tới %1$s</string>
+    <string name="setting_description_token_rejected">Chạm để nhập lại</string>
+    <!-- %1$s is Last.fm, whose sign in page opens in the browser -->
+    <string name="setting_description_sign_in_lastfm">Ủy quyền %1$s cho ứng dụng trên trình duyệt</string>
+    <!-- Under the name of the signed in account, once the service stopped accepting the sign in -->
+    <string name="setting_description_sign_in_status_sign_in_again">Đã đăng xuất, nhấp để đăng nhập lại</string>
+    <string name="setting_title_unsent_listens">Lượt nghe chưa gửi</string>
+    <string name="setting_description_contrast_presets">Phổ màu này không hỗ trợ tương phản</string>
+    <string name="setting_description_contrast_wallpaper">Máu từ ảnh nền không có tương phẩn</string>
+    <string name="setting_description_theme_automatic">Theo chế độ màu sáng/tối của hệ thống</string>
+    <string name="setting_description_theme_light">Luôn sáng</string>
+    <string name="setting_description_theme_dark">Luôn tối</string>
+    <string name="setting_description_theme_automatic_dynamic">Trích từ hình nền hệ thống, sáng/tối tùy vào cài đặt</string>
+    <string name="setting_description_theme_light_dynamic">Trích từ hình nền hệ thống, luôn sáng</string>
+    <string name="setting_description_theme_dark_dynamic">Trích từ hình nền hệ thống, luôn tối</string>
+    <string name="setting_description_theme_thumbnail">Trích từ ảnh bìa nhạc đang phát, sáng/tối tùy vào cài đặt</string>
+    <string name="setting_description_theme_thumbnail_light">Trích từ ảnh bìa nhạc đang phát, luôn sáng</string>
+    <string name="setting_description_theme_thumbnail_dark">Trích từ ảnh bìa nhạc đang phát, luôn tối</string>
+    <string name="setting_title_theme_presets">Mẫu thiết lặp</string>
+    <string name="setting_description_theme_presets">Các bản màu có sẵn trong ứng dụng</string>
+    <string name="setting_title_player_volume">Âm lượng trình phát</string>
+    <string name="setting_title_device_volume">Âm lượng thiết bị</string>
+    <string name="setting_title_playback_speed">Tốc độ phát</string>
+    <string name="setting_title_playback_pitch">Mức độ thăng trầm</string>
+    <string name="setting_title_blur_strength">Cường độ làm mờ</string>
+    <string name="setting_title_blur_backdrop">Làm tối nền</string>
+</resources>

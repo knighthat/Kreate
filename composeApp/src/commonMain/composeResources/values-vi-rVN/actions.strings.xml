@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Button texts and menu items. -->
+<resources>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="action_search">Tìm</string>
+    <string name="action_clear">Xóa</string>
+    <string name="action_sign_in">Đăng nhập</string>
+    <string name="action_update">Cập nhật</string>
+    <string name="action_next">Tiếp theo</string>
+    <string name="action_try_again">Thử lại lần nữa</string>
+    <string name="action_close">Đóng</string>
+    <!-- Opens F-Droid's page of the app made for this kind of device (the phone app on a TV, KreateTV on a phone) -->
+    <string name="action_get_app">Tải bản phù hợp</string>
+    <string name="action_dont_show_again">Không hiện lại</string>
+    <string name="action_cancel">Hủy</string>
+    <!-- Answer buttons of a question dialog -->
+    <string name="action_yes">Đồng ý</string>
+    <string name="action_no">Không</string>
+    <string name="action_sign_out">Đăng xuất</string>
+    <string name="action_open_website">Mở trang web</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_save_changes">Lưu thay đổi</string>
+    <string name="action_discard_changes">Hủy bỏ thay đổi</string>
+    <!-- On a warning about turning a switch on: turns it on despite the warning -->
+    <string name="action_enable_anyway">Bật luôn</string>
+    <!-- On a warning that songs may be sent to a service twice, by the music server and by the app: sends them from the app and stops telling the server what plays -->
+    <string name="action_use_this_instead">Chuyển sang cái này</string>
+    <!-- Button of dialog_title_load_playlist: loads the rest of the playlist's songs -->
+    <string name="action_load">Tải</string>
+    <string name="action_ok">Đồng ý</string>
+    <string name="action_skip">Bỏ qua</string>
+    <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
+    <string name="action_look_up">Tra cứu</string>
+    <string name="action_forget">Quên</string>
+    <string name="action_pick_backup">Chọn bản sao lưu</string>
+    <string name="action_trust_new_certificate">Tin chứng chỉ</string>
+    <string name="action_not_now">Không phải bây giờ</string>
+    <string name="action_accept">Chấp nhận</string>
+    <string name="action_deny">Từ chối</string>
+    <string name="action_create">Tạo mới</string>
+    <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
+    <string name="action_check_again">Kiểm tra lại</string>
+    <!-- Puts the app's data back from a backup -->
+    <string name="action_restore">Khôi phục</string>
+    <string name="action_reload">Tải lại</string>
+    <!-- Button on the lyrics page when no source has lyrics: pick a lyrics file (LRC, TTML, text) on the device -->
+    <string name="action_import_lyrics_file">Nhập từ tệp</string>
+    <string name="action_account_switch">Chuyển</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_less">Ẩn bớt</string>
+    <string name="action_apply">Áp dụng</string>
+    <string name="action_apply_and_restart">Áp dụng &amp; khởi động lại</string>
+    <string name="action_reset">Đặt lại</string>
+    <string name="action_choose_image">Chọn hình</string>
+    <string name="menu_edit">Chỉnh sửa</string>
+    <string name="menu_recognize_song">Đoán bài hát</string>
+    <string name="menu_remove_imported_lyrics">Xóa lời đã nhập</string>
+    <string name="action_use_original">Dùng nguyên bản</string>
+    <string name="action_undislike">Xóa khỏi không thích</string>
+    <string name="action_unlike">Bỏ thích</string>
+    <string name="action_grant">Cấp phép</string>
+    <string name="action_go_back">Quay lại</string>
+    <string name="action_remove_from_cache">Xoá khỏi bộ đệm</string>
+    <string name="menu_shortcut_dislike">Ghét</string>
+    <string name="menu_shortcut_like">Thích</string>
+    <string name="menu_shortcut_share">Chia sẻ</string>
+    <string name="menu_play_next">Thêm vào tiếp theo</string>
+    <string name="menu_add_to_queue">Thêm vào cuối danh sách phát</string>
+    <string name="menu_add_to_playlist">Thêm bài này vào danh sách nhạc</string>
+    <string name="menu_start_radio">Bắt đầu nghe đài</string>
+    <string name="menu_details">Chi tiết</string>
+    <!-- A switch in the player's menu: shows technical details of the song in place of its cover -->
+    <string name="menu_stats_for_nerds">Thống kê chi tiết</string>
+    <string name="menu_shortcut_follow">Theo dõi</string>
+    <string name="menu_shortcut_bookmark">Đánh dấu</string>
+    <!-- Label under a button, one short word: adds a playlist to the user's library, or takes it out again -->
+    <string name="menu_shortcut_save">Lưu</string>
+    <string name="menu_statistics">Thống kê</string>
+    <string name="menu_go_to_album">Xem album</string>
+    <string name="menu_title_artists">Nghệ sĩ</string>
+    <string name="menu_title_add_to_playlist">Thêm vào danh sách nhạc</string>
+    <string name="menu_remove_from_playlist">Xóa bài này khỏi danh sách nhạc</string>
+    <string name="menu_shuffle">Phát ngẫu nhiên</string>
+    <!-- Label under a button, one short word: opens an album, artist or playlist picked at random -->
+    <string name="menu_shortcut_random">Ngẫu nhiên</string>
+    <!-- A switch in a playlist's menu: puts a download button over each song's cover -->
+    <string name="menu_download">Tải nhạc</string>
+    <!-- Switch in a page's menu that shows a search bar on the page, to narrow the songs it lists -->
+    <string name="menu_search_bar">Thanh tìm kiếm</string>
+    <!-- Filter chip in the albums' menu. Tapped, it goes from every album, to only the bookmarked ones, to leaving them out (an X) -->
+    <string name="menu_bookmarked">Đánh dấu</string>
+    <!-- Filter chip in the artists' menu. Tapped, it goes from every artist, to only the followed ones, to leaving them out (an X) -->
+    <string name="menu_followed">Theo dõi</string>
+    <!-- Filter chip in the playlists' menu, about the playlists the app makes for each month. Tapped, it goes from every playlist, to only the monthly ones, to leaving them out (an X) -->
+    <string name="menu_monthly">Hàng tháng</string>
+    <string name="menu_delete_all">Xóa tất cả</string>
+    <!-- Label under a button, one short word: takes the dislike from every song listed -->
+    <string name="menu_shortcut_undislike">Bỏ ghét</string>
+    <!-- Label under a button, one short word: takes the like from every song listed -->
+    <string name="menu_shortcut_unlike">Bỏ thích</string>
+    <string name="menu_off">Tắt</string>
+    <string name="menu_end_of_song">Đến hết bài</string>
+    <string name="action_copy">Sao chép</string>
+    <string name="action_export">Xuất ra tệp</string>
+    <!-- Row of a song's menu: writes the downloaded song to a file the user picks the place of -->
+    <string name="menu_export">Xuất ra tệp</string>
+    <string name="action_download_all">Tải tất cả</string>
+    <string name="action_select">Chọn</string>
+    <string name="action_clear_all">Bỏ chọn</string>
+    <string name="action_select_all">Chọn hết</string>
+    <!-- Opens a file picker to import from a file on the device. In the Playlists screen's options: makes playlists out of a playlist file, e.g. one exported from this app or its old version. In the lyrics' Change source menu: a lyrics file (LRC, TTML, text) for this song -->
+    <string name="menu_import_from_file">Nhập từ tệp</string>
+    <string name="action_clean_up">Dọn sạch</string>
+    <string name="action_download_and_install">Tải &amp; cài đặt</string>
+    <!-- Never offers this version of the app again on its own -->
+    <string name="action_ignore_this_version">Bỏ qua phiên bản này</string>
+    <string name="menu_title_sort_by">Sắp xếp theo</string>
+    <!-- Opens the screen that makes a new playlist. A row in the Playlists tab's options -->
+    <string name="menu_create_playlist">Tạo danh sách mới</string>
+</resources>

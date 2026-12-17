@@ -20,6 +20,8 @@
 <!-- Only in the patreon build. -->
 <resources>
     <!-- %1$s is "Patreon" -->
+    <string name="setting_title_cloud_backup">Backup su cloud</string>
+    <string name="setting_title_renewal_date">Data di rinnovo</string>
     <!-- %1$s is Patreon. Shown when the tier lacks cloud backup: a pledge changed there shows only after this -->
     <!-- %1$s is "Patreon" -->
 </resources>

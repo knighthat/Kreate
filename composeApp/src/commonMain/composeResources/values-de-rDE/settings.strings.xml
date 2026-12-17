@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Settings screens: titles, descriptions, headers and the status of one setting. -->
+<resources>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may create or restore a backup -->
+    <string name="setting_title_server_address">Server-Adresse</string>
+    <string name="setting_title_username">Benutzername</string>
+    <string name="setting_title_password">Passwort</string>
+    <string name="setting_title_api_key">API-Key</string>
+    <string name="setting_description_server_url_scheme">Fange mit https:// oder http:// an</string>
+    <string name="setting_description_server_url_host">Füge den Host des Servers hinzu</string>
+    <!-- Switch of the OpenSubsonic settings: whether the server is told what plays and counts the plays -->
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <!-- %1$s is what the server is called, like "Navidrome" -->
+    <!-- pages and sections -->
+    <string name="setting_header_library">Bibliothek</string>
+    <string name="setting_header_storage">Speicher</string>
+    <string name="setting_header_downloads">Downloads</string>
+    <string name="setting_header_images">Bilder</string>
+    <string name="setting_header_navigation">Navigation</string>
+    <string name="setting_header_albums">Alben</string>
+    <string name="setting_header_artists">Interpreten</string>
+    <string name="setting_header_playlists">Playlists</string>
+    <string name="setting_title_translate_language">Diese Sprache übersetzten</string>
+    <string name="setting_description_translate_language">Hilf dabei, die Übersetzung auf Crowdin fertigzustellen</string>
+    <string name="setting_title_request_language">Neue Sprache anfragen</string>
+    <string name="setting_description_request_language">Frage bei Crowdin nach einer Sprache, die die App noch nicht hat</string>
+    <string name="setting_title_language">Sprache</string>
+    <string name="setting_title_region">Region</string>
+    <string name="setting_header_layout">Layout</string>
+    <string name="setting_header_launcher">Launcher</string>
+    <string name="setting_header_font">Schriftart</string>
+    <string name="setting_header_requests">Anfragen</string>
+    <string name="setting_header_sources">Quellen</string>
+    <string name="setting_header_queue">Queue</string>
+    <string name="setting_header_sound">Sound</string>
+    <string name="setting_header_buffering">Puffern</string>
+    <string name="setting_header_sleep_timer">Einschlaf-Timer</string>
+    <string name="setting_header_history">Verlauf</string>
+    <string name="setting_header_picture_in_picture">Bild-in-Bild</string>
+    <string name="setting_header_proxy">Proxy</string>
+    <string name="setting_title_account">Konto</string>
+    <string name="setting_header_playback">Wiedergabe</string>
+    <string name="setting_title_server">Server</string>
+    <string name="setting_header_server_library">Server-Bibliothek</string>
+    <!-- what each page is about -->
+    <string name="setting_description_general">Wie sich die App verhält</string>
+    <string name="setting_description_data">Caches, Downloads und den Platz den sie einnehmen</string>
+    <string name="setting_description_player">Wie Songs abgespielt werden und was davon behalten wird</string>
+    <string name="setting_description_ui">Farbschema, Sprache und womit du interagierst</string>
+    <string name="setting_description_about">Version, Lizenz und verwendete Open-Source-Bibliotheken</string>
+    <!-- About -->
+    <string name="setting_title_version">Version</string>
+    <string name="setting_title_license">Lizenz</string>
+    <string name="setting_description_license">GNU General Public License v3.0 oder neuer</string>
+    <string name="setting_title_open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="setting_title_source_code">Quellcode</string>
+    <string name="setting_description_source_code">Sieh dir auf GitHub an, wie die App gemacht wird</string>
+    <string name="setting_title_report_issue">Problem melden</string>
+    <!-- Support: the row on the main Settings screen opening the donation links, also the title of what it opens -->
+    <!-- About Liberapay, the donation platform itself -->
+    <!-- common -->
+    <!-- Two whole numbers: %1$d is the smallest and %2$d the largest value the user may enter. Shown when the entered number is out of range -->
+    <string name="setting_description_between">Zwischen %1$d und %2$d</string>
+    <!-- data -->
+    <string name="setting_description_disk_cache">Gesehene Bilder, die auf dem Gerät gespeichert werden, um schneller geladen</string>
+    <string name="setting_title_song_cache">Song-Cache</string>
+    <string name="setting_title_song_downloads">Song-Downloads</string>
+    <string name="setting_title_binary_sizes">Binäre Einheiten</string>
+    <!-- %1$s and %2$s are file sizes, e.g. "1024 MiB is shown as 1 GiB" (binary units) or "1000 MB is shown as 1 GB" (decimal units). "Shown as" = displayed in the app -->
+    <string name="setting_description_binary_sizes">%1$s wird als %2$s angezeigt</string>
+    <!-- general -->
+    <!-- Under the switch that scans the device's music files -->
+    <!-- Under the switch that measures how loud the device's songs are -->
+    <string name="setting_title_scan_interval">Scan-Intervall</string>
+    <!-- Shown instead of setting_description_download_retries when the download retries are set to 0 -->
+    <string name="setting_title_download_wifi_only">Nur über WLAN herunterladen</string>
+    <string name="setting_description_download_wifi_only">Downloads warten auf ein nicht getaktetes Netzwerk</string>
+    <string name="setting_title_download_on_low_battery">Download bei geringem Akkustand</string>
+    <string name="setting_title_download_lyrics">Songtexte herunterladen</string>
+    <string name="setting_title_exit_on_back">Mit Zurücktaste beenden</string>
+    <string name="setting_title_confirm_exit">Beenden bestätigen</string>
+    <string name="setting_description_confirm_exit_status_off">Ohne Bestätigung</string>
+    <string name="setting_header_privacy">Datenschutz</string>
+    <!-- UI -->
+    <string name="setting_title_icon_only">Nur Symbole</string>
+    <string name="setting_title_app_icon">App-Symbol</string>
+    <string name="setting_title_app_font">Schriftart der App</string>
+    <string name="setting_title_lyrics_font">Schriftart der Songtexte</string>
+    <!-- %1$s is the name of a font (never translated); the row opens a file picker to change it -->
+    <!-- network -->
+    <!-- Title of a slider: how many song searches may start in a second when many songs are searched one after another -->
+    <!-- proxy -->
+    <string name="setting_title_use_a_proxy">Proxy verwenden</string>
+    <string name="setting_proxy_title_host">Host</string>
+    <string name="setting_proxy_title_port">Port</string>
+    <string name="setting_description_host_scheme">Lasse das Schema, wie beispielsweise http://, weg</string>
+    <string name="setting_description_host_only">Nur den Hostnamen oder die IP-Adresse</string>
+    <string name="setting_description_port_range">Einen Port zwischen 1 und 65535</string>
+    <!-- stream quality -->
+    <string name="setting_title_on_wifi">Über WLAN</string>
+    <string name="setting_title_on_mobile_data">Über mobile Daten</string>
+    <!-- library sync -->
+    <string name="setting_title_sync_songs">Songs synchronisieren</string>
+    <string name="setting_title_sync_playlists">Playlists synchronisieren</string>
+    <string name="setting_title_sync_albums">Alben synchronisieren</string>
+    <string name="setting_title_sync_artists">Interpreten synchronisieren</string>
+    <!-- player -->
+    <string name="setting_title_keep_the_queue">Queue behalten</string>
+    <string name="setting_title_give_up_loading_after">Laden aufgeben nach</string>
+    <string name="setting_title_load_ahead">Voraus laden</string>
+    <string name="setting_title_minimum_play_time">Minimale Wiedergabezeit</string>
+    <string name="setting_title_text_size">Schriftgröße</string>
+    <!-- backup -->
+    <string name="setting_title_restore">Wiederherstellen</string>
+    <string name="setting_title_back_up">Backup</string>
+    <string name="setting_title_sign_in">Anmelden</string>
+    <!-- OpenSubsonic -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Contacted" = no network requests are sent to it -->
+    <string name="setting_title_trusted_until_now">Bis jetzt vertraut</string>
+    <string name="setting_title_presented_now">Jetzt vorgelegt</string>
+    <string name="setting_title_allow_self_signed_certificate">Selbstsignierte Zertifikate erlauben</string>
+    <string name="setting_title_issued_to">Ausgestellt für</string>
+    <string name="setting_title_valid_from">Gültig ab</string>
+    <string name="setting_title_valid_until">Gültig bis</string>
+    <!-- SHA-256 is the name of a hashing algorithm, not translated; a fingerprint is a short code that identifies a security certificate -->
+    <string name="setting_title_sha256_fingerprint">SHA-256-Fingerabdruck</string>
+    <string name="setting_title_direct_play">Direkte Wiedergabe</string>
+    <!-- "Sign in" is the name of a settings row; the address is entered there -->
+    <string name="setting_description_configure_opensubsonic_status_no_server">Kein Server festgelegt</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the reason from the network, e.g. a timeout, text that may not be translated -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). "Presents" = the server hands over its security certificate when the app connects; "self-signed ones" = certificates a server made itself; "below" = the Allow self-signed certificate switch, the next row on the page -->
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate; "review" = look at the new certificate and decide whether to trust it -->
+    <!-- %1$s is the name of a protocol, OpenSubsonic (proper noun). "This address" = the address the user entered, which isn't a server that speaks it -->
+    <string name="setting_description_sign_in_status_wrong_credentials">Falscher Benutzername oder falsches Passwort</string>
+    <string name="setting_description_sign_in_status_invalid_api_key">Ungültiger API-Key</string>
+    <string name="setting_description_sign_in_status_start_syncing">Melde dich an, um mit der Synchronisation zu beginnen</string>
+    <!-- %1$s is the user's account name on YouTube Music or their username on an OpenSubsonic server (a person's name or handle, gender unknown, not translated) -->
+    <string name="setting_description_sign_in_status_waiting_for_server">Warte auf den Server, um die Authentifizierung abzuschließen</string>
+    <string name="setting_header_logging">Protokollierung</string>
+    <string name="setting_title_log_level">Protokolllevel</string>
+    <string name="setting_title_log_rollover_size">Rollover-Größe</string>
+    <string name="setting_description_log_rollover_size">Eine neue Datei wird angefangen, sobald die aktuelle so groß ist</string>
+    <string name="setting_title_log_keep">Beibehalten</string>
+    <string name="setting_description_log_keep">Ältere Dateien werden neben den aktuellen gespeichert</string>
+    <string name="setting_title_log_export">Exportieren</string>
+    <string name="setting_description_log_export">Die Protokolldateien als Zip-Datei speichern</string>
+    <string name="setting_title_log_copy">Kopieren</string>
+    <string name="setting_description_log_copy">Den neusten Teil des Protokolls kopieren</string>
+    <string name="setting_title_crash_log_retention">Absturzprotokolle löschen nach</string>
+    <string name="setting_title_pin_playlist">Oben anheften</string>
+    <string name="setting_description_pin_playlist">Angeheftete Playlists stehen in der Liste an erster Stelle</string>
+    <string name="setting_title_public_playlist">Öffentlich</string>
+    <string name="setting_description_public_playlist">Andere Benutzer des Servers können sie sehen</string>
+    <string name="setting_title_playlist_privacy">Wer kann sie sehen</string>
+    <!-- Main switch of the Discord page; "activity" = what the user plays and browses, shown on their Discord profile -->
+    <!-- %1$s is Discord. Row to sign in, with what signing in does under it -->
+    <!-- Network page row of the Patreon account while nobody is signed in -->
+    <!-- Text under each source's switch on the Discord page -->
+    <!-- Text under the OpenSubsonic and "On device" switches on the Discord page: their albums, artists and playlists don't show -->
+    <!-- Switch under YouTube Music on the Discord page: whether the user's private YouTube Music playlists show while their page is open -->
+    <!-- Under "Show private playlists": a private playlist shows without the button that opens it -->
+    <!-- Section of the Data settings with the rows that delete stored searches and unused library data -->
+    <!-- Row of the main Settings list: puts every setting of the active profile back to its default -->
+    <!-- Settings header of the app's own updates, in the builds that update themselves -->
+    <!-- A "listen" is one entry of a listening history: a song the user played. %1$s is the service, ListenBrainz or Last.fm -->
+    <!-- %1$s is Last.fm, whose sign in page opens in the browser -->
+    <!-- Under the name of the signed in account, once the service stopped accepting the sign in -->
+</resources>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Button texts and menu items. -->
+<resources>
+    <string name="action_undo">Annuler</string>
+    <string name="action_search">Rechercher</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_sign_in">Se connecter</string>
+    <string name="action_update">Mettre à jour</string>
+    <string name="action_next">Suivant</string>
+    <string name="action_try_again">Réessayer</string>
+    <string name="action_close">Fermer</string>
+    <!-- Opens F-Droid's page of the app made for this kind of device (the phone app on a TV, KreateTV on a phone) -->
+    <string name="action_get_app">Obtenir l'application</string>
+    <string name="action_dont_show_again">Ne plus afficher</string>
+    <string name="action_cancel">Annuler</string>
+    <!-- Answer buttons of a question dialog -->
+    <string name="action_yes">Oui</string>
+    <string name="action_no">Non</string>
+    <string name="action_sign_out">Se déconnecter</string>
+    <string name="action_open_website">Ouvrir le site web</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_save_changes">Enregistrer les modifications</string>
+    <string name="action_discard_changes">Ignorer les modifications</string>
+    <!-- On a warning about turning a switch on: turns it on despite the warning -->
+    <string name="action_enable_anyway">Activer quand même</string>
+    <!-- On a warning that songs may be sent to a service twice, by the music server and by the app: sends them from the app and stops telling the server what plays -->
+    <string name="action_use_this_instead">Utiliser plutôt ceci</string>
+    <!-- Button of dialog_title_load_playlist: loads the rest of the playlist's songs -->
+    <string name="action_load">Charger</string>
+    <string name="action_ok">OK</string>
+    <string name="action_skip">Passer</string>
+    <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
+    <string name="action_look_up">Regarder vers le haut</string>
+    <string name="action_forget">Ignorer</string>
+    <string name="action_pick_backup">Choisir une sauvegarde</string>
+    <string name="action_trust_new_certificate">Considérer le nouveau certificat comme fiable</string>
+    <string name="action_not_now">Pas maintenant</string>
+    <string name="action_accept">Accepter</string>
+    <string name="action_deny">Refuser</string>
+    <string name="action_create">Créer</string>
+    <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
+    <string name="action_check_again">Vérifier à nouveau</string>
+    <!-- Puts the app's data back from a backup -->
+    <string name="action_restore">Restaurer</string>
+    <string name="action_reload">Actualiser</string>
+    <!-- Button on the lyrics page when no source has lyrics: pick a lyrics file (LRC, TTML, text) on the device -->
+    <string name="action_import_lyrics_file">Importer depuis un fichier</string>
+    <string name="action_account_switch">Changer</string>
+    <string name="action_add">Ajouter</string>
+    <string name="action_less">Moins</string>
+    <string name="action_apply">Appliquer</string>
+    <string name="action_apply_and_restart">Appliquer &amp; redémarrer</string>
+    <string name="action_reset">Réinitialiser</string>
+    <string name="action_choose_image">Choisir une image</string>
+    <string name="menu_edit">Modifier</string>
+    <string name="menu_recognize_song">Reconnaître un titre</string>
+    <string name="menu_remove_imported_lyrics">Retirer paroles importées</string>
+    <string name="action_use_original">Utiliser l'original</string>
+    <string name="action_undislike">Ne plus aimer</string>
+    <string name="action_grant">Autoriser</string>
+    <string name="action_go_back">Retour</string>
+    <string name="action_remove_from_cache">Supprimer du cache</string>
+    <string name="menu_shortcut_share">Partager</string>
+    <string name="menu_play_next">Lire le titre suivant</string>
+    <string name="menu_add_to_queue">Ajouter à la file d'attente</string>
+    <string name="menu_add_to_playlist">Ajouter à la playlist</string>
+    <string name="menu_start_radio">Lancer la radio</string>
+    <string name="menu_details">Détails</string>
+    <!-- A switch in the player's menu: shows technical details of the song in place of its cover -->
+    <string name="menu_shortcut_follow">Suivre</string>
+    <string name="menu_shortcut_bookmark">Favoris</string>
+    <!-- Label under a button, one short word: adds a playlist to the user's library, or takes it out again -->
+    <string name="menu_shortcut_save">Enregistrer</string>
+    <string name="menu_statistics">Statistiques</string>
+    <string name="menu_go_to_album">Aller à l'album</string>
+    <string name="menu_title_artists">Artistes</string>
+    <string name="menu_title_add_to_playlist">Ajouter à la playlist</string>
+    <string name="menu_remove_from_playlist">Supprimer de la playlist</string>
+    <string name="menu_shuffle">Aléatoire</string>
+    <!-- Label under a button, one short word: opens an album, artist or playlist picked at random -->
+    <!-- A switch in a playlist's menu: puts a download button over each song's cover -->
+    <string name="menu_download">Télécharger</string>
+    <!-- Switch in a page's menu that shows a search bar on the page, to narrow the songs it lists -->
+    <string name="menu_search_bar">Barre de recherche</string>
+    <!-- Filter chip in the albums' menu. Tapped, it goes from every album, to only the bookmarked ones, to leaving them out (an X) -->
+    <!-- Filter chip in the artists' menu. Tapped, it goes from every artist, to only the followed ones, to leaving them out (an X) -->
+    <!-- Filter chip in the playlists' menu, about the playlists the app makes for each month. Tapped, it goes from every playlist, to only the monthly ones, to leaving them out (an X) -->
+    <string name="menu_delete_all">Tout supprimer</string>
+    <!-- Label under a button, one short word: takes the dislike from every song listed -->
+    <!-- Label under a button, one short word: takes the like from every song listed -->
+    <string name="menu_off">Désactivé</string>
+    <string name="menu_end_of_song">Fin du morceau</string>
+    <string name="action_copy">Copier</string>
+    <string name="action_export">Exporter</string>
+    <!-- Row of a song's menu: writes the downloaded song to a file the user picks the place of -->
+    <string name="action_download_all">Tout télécharger</string>
+    <string name="action_select">Sélectionner</string>
+    <string name="action_clear_all">Tout effacer</string>
+    <string name="action_select_all">Tout sélectionner</string>
+    <!-- Opens a file picker to import from a file on the device. In the Playlists screen's options: makes playlists out of a playlist file, e.g. one exported from this app or its old version. In the lyrics' Change source menu: a lyrics file (LRC, TTML, text) for this song -->
+    <string name="menu_import_from_file">Importer d'un fichier</string>
+    <string name="action_clean_up">Nettoyage</string>
+    <string name="action_download_and_install">Télécharger &amp; Installer</string>
+    <!-- Never offers this version of the app again on its own -->
+    <string name="action_ignore_this_version">Ignorer cette version</string>
+    <!-- Opens the screen that makes a new playlist. A row in the Playlists tab's options -->
+</resources>

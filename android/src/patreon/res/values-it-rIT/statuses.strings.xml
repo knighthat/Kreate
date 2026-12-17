@@ -22,4 +22,7 @@
     <string name="status_no_remote_backups">Ancora nessun backup online</string>
     <string name="status_couldnt_load_remote_backups">Impossibile caricare i backup online</string>
     <!-- Value of the Tier row on the Patreon page when the account pledges to no tier -->
+    <string name="status_not_a_patron">Non sei un patron</string>
+    <!-- Shown by the sign in screen that blocks the app. %1$s is "Patreon", %2$s is the app's name -->
+    <!-- Shown by the sign in screen that blocks the app once signed in. %1$s is "Patreon" -->
 </resources>

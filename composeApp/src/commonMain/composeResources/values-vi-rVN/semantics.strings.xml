@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Descriptions of icons and other things read out by a screen reader. -->
+<resources>
+    <string name="semantic_settings">Mở cài đặt</string>
+    <string name="semantic_add_to_queue">Thêm vào danh sách phát</string>
+    <string name="semantic_more">Xem thêm</string>
+    <string name="semantic_play_all">Phát tất cả</string>
+    <string name="semantic_play_next">Phát bài tiếp theo</string>
+    <string name="semantic_shuffle">Phát ngẫu nhiên</string>
+    <string name="semantic_play">Phát</string>
+    <string name="semantic_pause">Tạm dừng</string>
+    <string name="semantic_previous">Về trước</string>
+    <string name="semantic_skip_next">Bài kế tiếp</string>
+    <string name="semantic_most_listened">Được nghe nhiều nhất</string>
+    <string name="semantic_back">Quay lại</string>
+    <string name="semantic_bookmark">Đánh dấu</string>
+    <string name="semantic_change_source">Thay đổi nguồn</string>
+    <string name="semantic_clear_the_queue">Xóa danh sách phát</string>
+    <!-- Button at the end of a search bar that empties what the user typed -->
+    <string name="semantic_clear_the_search">Xóa tìm kiếm</string>
+    <string name="semantic_fuzzy_search">Tìm kiếm trừu tượng</string>
+    <string name="semantic_exact_search">Tìm kiếm từ</string>
+    <string name="semantic_loading_more_songs">Đang tải thêm nhạc</string>
+    <string name="semantic_config">Tùy chỉnh</string>
+    <string name="semantic_copy_the_lyrics">Sao chép lời</string>
+    <string name="semantic_create_playlist">Tạo Danh sách nhạc mới</string>
+    <string name="semantic_dislike">Thêm vào danh sách ghét</string>
+    <string name="semantic_disliked">Đã ghét nhạc</string>
+    <!-- State of a filter chip that leaves its items (e.g. a source's, or the disliked songs) out of the list -->
+    <string name="semantic_excluded">Loại bỏ</string>
+    <string name="semantic_drag_to_move">Kéo để di chuyển</string>
+    <string name="semantic_equalizer">Bộ chỉnh âm</string>
+    <string name="semantic_explicit">Nội dung không phù hợp với mọi lứa tuổi</string>
+    <string name="semantic_downloaded">Đã tải về</string>
+    <string name="semantic_cached">Đã lưu vào bộ đệm</string>
+    <string name="semantic_follow">Theo dõi</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Accessibility description of an icon: the item comes from that source -->
+    <string name="semantic_from_youtube">Từ %1$s</string>
+    <string name="semantic_go_to_the_song_playing">Đi tới nhạc đang phát</string>
+    <string name="semantic_larger">Lớn hơn</string>
+    <string name="semantic_repeat_off">Không lặp lại</string>
+    <string name="semantic_repeat_one">Lặp lại bài này</string>
+    <string name="semantic_repeat_all">Lặp lại tất cả</string>
+    <string name="semantic_lock_the_order">Khóa thứ tự</string>
+    <string name="semantic_unlock_to_move_songs">Mở khóa dể di chuyển</string>
+    <string name="semantic_reorder">Sắp xếp lại</string>
+    <string name="semantic_like">Thích</string>
+    <string name="semantic_on_this_device">Trên thiết bị này</string>
+    <string name="semantic_profile">Hồ sơ</string>
+    <string name="semantic_remove_bookmark">Xoá dấu trang</string>
+    <string name="semantic_remove_dislike">Bỏ ghét</string>
+    <string name="semantic_delete_all_downloads">Xóa mọi bản tải xuống</string>
+    <string name="semantic_remove_from_the_playlist">Xóa khỏi danh sách nhạc này</string>
+    <string name="semantic_remove_from_the_queue">Xóa khỏi danh sách phát này</string>
+    <string name="semantic_remove_like">Bỏ thích</string>
+    <string name="semantic_remove_songs">Xoá các bài hát</string>
+    <string name="semantic_delete_playlist">Xóa danh sách này</string>
+    <string name="semantic_edit_playlist">Chỉnh sửa danh sách nhạc</string>
+    <string name="semantic_export_playlist">Xuất danh sách nhạc</string>
+    <string name="semantic_restart_the_app">Khởi động lại ứng dụng</string>
+    <string name="semantic_restart_the_player">Khỏi động lại trình phát</string>
+    <string name="semantic_search">Tìm</string>
+    <string name="semantic_search_the_lyrics_with_other_words">Tìm lời nhạc bằng tên khác</string>
+    <string name="semantic_see_more">Xem thêm</string>
+    <string name="semantic_set">Đặt</string>
+    <string name="semantic_share">Chia sẻ</string>
+    <string name="semantic_shown">Hiển thị</string>
+    <string name="semantic_shuffle_off">Phát ngẫu nhiên: Tắt</string>
+    <string name="semantic_shuffle_on">Phát ngẫu nhiên: Bật</string>
+    <string name="semantic_sleep_timer">Hẹn giờ tắt</string>
+    <string name="semantic_smaller">Nhỏ hơn</string>
+    <string name="semantic_stop_removing_songs">Tắt chế độ xóa</string>
+    <string name="semantic_text_size">Cỡ chữ</string>
+    <string name="semantic_timing_of_the_lyrics">Đồng bộ lời và nhạc</string>
+    <string name="semantic_unfollow">Ngưng theo dõi</string>
+    <string name="semantic_selected">Đã chọn</string>
+    <string name="semantic_unlike_displayed_songs">Bỏ ghét tất cả nhạc đang hiển thị</string>
+    <string name="semantic_undislike_displayed_songs">Bỏ thích tất cả nhạc đang hiển thị</string>
+    <!-- Plays the songs of the album, artist or playlist whose menu is open -->
+    <string name="semantic_play_songs">Phát nhạc</string>
+    <string name="semantic_shuffle_songs">Phát ngẫu nhiên</string>
+    <string name="semantic_add_to_library">Thêm vào danh sách</string>
+    <string name="semantic_open_random_album">Xem album bất kỳ</string>
+    <string name="semantic_open_random_artist">Xem nghệ sĩ bất kỳ</string>
+    <string name="semantic_open_random_playlist">Xem danh sách bất kỳ</string>
+    <string name="semantic_play_random_album">Phát album bất kỳ</string>
+    <string name="semantic_play_random_playlist">Phát danh sách bất kỳ</string>
+    <string name="semantic_sort_by">Sắp xếp theo</string>
+    <!-- Read out for the arrows button of a home tab's list that runs from the start of its order; a long press opens the sort sheet -->
+    <string name="semantic_ascending_order">Thứ tự tăng dần</string>
+    <!-- Read out for the same button while the list runs from the end of its order -->
+    <string name="semantic_descending_order">Thứ tự giảm dần</string>
+    <string name="semantic_player_sound">ĐIều chỉnh âm lượng, tốc độ và thăng trầm</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The button texts that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
+    <string name="action_retry">Wiederholen</string>
+    <string name="action_show_matches">Treffer anzeigen</string>
+    <string name="action_view_on">Auf %1$s ansehen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_more">Mehr</string>
+    <string name="action_restart">Neu starten</string>
+    <string name="action_stop">Abbrechen</string>
+    <string name="action_download">Herunterladen</string>
+    <string name="action_move_to_downloads">Zu den Downloads verschieben</string>
+    <string name="action_play">Abspielen</string>
+    <string name="action_play_next">Nächster</string>
+    <string name="action_queue">Warteschlange</string>
+    <string name="action_pause">Pausieren</string>
+    <string name="action_resume">Fortsetzen</string>
+    <string name="menu_shortcut_download">Herunterladen</string>
+    <string name="menu_shortcut_cached">Gecacht</string>
+    <string name="menu_shortcut_downloading">Wird heruntergeladen</string>
+    <string name="menu_shortcut_downloaded">Heruntergeladen</string>
+    <string name="menu_shortcut_paused">Pausiert</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <string name="menu_shortcut_add_next">Als Nächstes</string>
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_shortcut_play">Wiedergabe</string>
+    <string name="menu_delete_from_history">Aus dem Verlauf löschen</string>
+    <string name="menu_shortcut_shuffle">Zufällige Wiedergabe</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <string name="menu_disliked">Was ich nicht mag</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <string name="menu_cached">Gecacht</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <string name="menu_downloaded">Heruntergeladen</string>
+    <!-- On a message about an unverified email address: opens the account's web page to verify it -->
+    <string name="action_verify">Bestätigen</string>
+</resources>

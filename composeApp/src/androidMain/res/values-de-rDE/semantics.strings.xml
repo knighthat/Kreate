@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The icon descriptions that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <string name="semantic_settings">Einstellungen</string>
+    <string name="semantic_add_to_queue">Zur Queue hinzufügen</string>
+    <string name="semantic_more">Mehr</string>
+    <string name="semantic_play_all">Alle abspielen</string>
+    <string name="semantic_play_next">Als Nächstes abspielen</string>
+    <string name="semantic_shuffle">Zufällige Wiedergabe</string>
+    <string name="semantic_show_text">Text anzeigen</string>
+    <string name="semantic_hide_text">Text ausblenden</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Accessibility description of an icon: the item comes from that server -->
+    <string name="semantic_from_opensubsonic">Von dem %1$s-Server</string>
+    <string name="semantic_remove_time">Zeit entfernen</string>
+    <string name="semantic_add_time">Zeit hinzufügen</string>
+    <string name="semantic_stop_the_sleep_timer">Einschlaf-Timer beenden</string>
+    <string name="semantic_skip_next">Nächster</string>
+    <string name="semantic_pause">Pause</string>
+    <string name="semantic_play">Wiedergabe</string>
+    <string name="semantic_previous">Vorheriger</string>
+    <string name="semantic_newest_first">Neuste zuerst</string>
+    <string name="semantic_oldest_first">Älteste zuerst</string>
+    <string name="semantic_playlist_order">Reihenfolge der Playlist</string>
+    <string name="semantic_reversed_order">Umgekehrte Reihenfolge</string>
+    <string name="semantic_cancel_download">Den Download abbrechen</string>
+    <!-- Over a song's cover in a list: downloads the song -->
+    <string name="semantic_resume_the_sleep_timer">Einschlaf-Timer fortsetzen</string>
+    <!-- Read by screen readers for the warning icon of the crash screen. %1$s is this app's name -->
+    <!-- A button that listens to the song playing nearby while held -->
+    <!-- semantic_*_displayed_songs: buttons of a list's menu, for the songs the list shows under its filters and search -->
+</resources>

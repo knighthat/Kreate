@@ -22,4 +22,6 @@
     <!-- %1$s is "Patreon" -->
     <!-- %1$s is "Patreon" -->
     <!-- %1$s is the backup's file name in quotes, e.g. "kreate_backup_2026-11-18_09-30-00.zip" -->
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
 </resources>

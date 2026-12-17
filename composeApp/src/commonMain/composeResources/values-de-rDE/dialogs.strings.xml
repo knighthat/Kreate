@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Dialog titles and bodies. -->
+<resources>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music, or of the user's OpenSubsonic server as the server calls itself (proper noun, don't decline it). A question in a dialog title; "sign out" = log out of the account -->
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Library" = the songs, playlists and artists the user saved. "Liked" = given a like (thumbs up) on the source -->
+    <!-- Shown as the phone app opens on a TV. D-pad = the arrow keys of a TV remote -->
+    <string name="dialog_body_device_warning">Diese App ist für Smartphones und Tablets gemacht. Die Navigation per Steuerkreuz oder Fernbedienung ist nicht unterstützt.</string>
+    <string name="dialog_title_certificate_changed">Ein Zertifikat hat sich geändert</string>
+    <string name="dialog_title_trust_certificate">Diesem Zertifikat vertrauen?</string>
+    <!-- %1$s is the host name or address of the user's own server. Self-signed = a security certificate the server made itself, not checked by anyone else -->
+    <string name="dialog_body_trust_certificate">%1$s hat ein Zertifikat vorgelegt, das dieser Server selbst signiert hat. Vertraue ihm nur, wenn du diesen Server selbst eingerichtet hast.</string>
+    <string name="dialog_title_clear_the_queue">Queue leeren?</string>
+    <string name="dialog_body_clear_the_queue_1">Alle Songs bis auf den, der gerade abgespielt wird, werden aus der Queue entfernt.</string>
+    <string name="dialog_body_clear_the_queue_2">Den aktuell spielenden Song entfernen</string>
+    <string name="dialog_body_clear_the_queue_3">Dadurch wird der Player angehalten und der Vollbild-Player geschlossen</string>
+    <string name="dialog_title_forget_certificate">Zertifikat vergessen?</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome (proper noun, shown with a possessive 's); "you" is the user, gender unknown. Certificate = the server's security certificate -->
+    <string name="dialog_body_forget_certificate">Du wirst erneut gefragt, bevor dem Zertifikat von %1$s vertraut wird.</string>
+    <string name="dialog_title_reset_the_order">Reihenfolge zurücksetzen?</string>
+    <string name="dialog_body_reset_the_order">Die Songs werden wieder der eigenen Reihenfolge des Albums nach angeordnet.</string>
+    <string name="dialog_title_unsaved_changes">Aktuelle Änderungen speichern?</string>
+    <string name="dialog_title_delete_playlist">Playlist löschen?</string>
+    <!-- Asked on a playlist of YouTube Music of which only the first songs are loaded, before an action that needs all of them -->
+    <string name="dialog_title_load_playlist">Die gesamte Playlist laden?</string>
+    <!-- Under dialog_title_load_playlist. %1$s is the playlist's quoted name, or "this playlist" while its name isn't known -->
+    <string name="dialog_body_load_playlist">Der Rest von %1$s wird zuerst geladen.</string>
+    <!-- Warning, second paragraph under dialog_body_load_playlist, only on a metered network (mobile data, or a network marked as metered) -->
+    <!-- Under dialog_body_load_playlist, only when the action can go on without the rest. Yes is the button that loads, No goes on with the songs loaded so far -->
+    <!-- Asked before songs are added to a playlist of the user's OpenSubsonic server, answered Yes or No -->
+    <!-- Under dialog_title_skip_duplicates -->
+    <!-- Warning, second paragraph under dialog_body_skip_duplicates, only on a metered network (mobile data, or a network marked as metered); skipping means the playlist is read first -->
+    <!-- Asked before importing a playlist file that has songs of YouTube Music -->
+    <!-- Asked before importing a playlist file of another service (an Exportify file of a Spotify playlist), whose songs must be searched for on YouTube Music -->
+    <string name="dialog_title_search_songs">Nach den Songs suchen?</string>
+    <string name="dialog_title_export_playlist">Playlist exportieren</string>
+    <!-- Heading over a checkbox per music source; unchecked sources' songs are left out of the file, a source the playlist has no songs of is grayed out -->
+    <string name="dialog_body_export_playlist_origins">Songs aus den folgenden Quellen einbeziehen</string>
+    <string name="dialog_title_restart_the_app">App neu starten?</string>
+    <string name="dialog_title_restart_the_player">Player neu starten?</string>
+    <string name="dialog_title_cached_song">Gecachter Song</string>
+    <string name="dialog_title_restore_a_backup">Ein Backup wiederherstellen?</string>
+    <string name="dialog_title_undislike_all">„Mag ich nicht“ bei allen entfernen</string>
+    <string name="dialog_title_unlike_all">Alle „Mag ich”-Markierungen aufheben?</string>
+    <string name="dialog_title_delete_all_downloads">Alle Downloads löschen?</string>
+    <string name="dialog_title_clear_image_cache">Den Bildercache leeren?</string>
+    <string name="dialog_body_clear_image_cache_1">Alle auf diesem Gerät gespeicherten Bilder werden gelöscht. Sie erneut geladen, sobald sie angezeigt werden.</string>
+    <string name="dialog_body_clear_image_cache_2">Auch die Bilder im Arbeitsspeicher</string>
+    <string name="dialog_title_clear_song_cache">Den Song-Cache leeren?</string>
+    <string name="dialog_body_clear_song_cache">Alle gestreamten Songs, die auf diesem Gerät gespeichert sind, werden für alle Profile gelöscht. Heruntergeladene Songs bleiben erhalten.</string>
+    <!-- %1$s is the size currently stored, a file size with unit, e.g. 1.2 GB. Cache = temporary copies of songs kept for faster playback -->
+    <string name="dialog_body_turn_off_cache">Aktuell werden %1$s gespeichert. Sobald die App neu gestartet wird, wird der gesamte Speicherinhalt gelöscht und es werden keine neuen Daten gespeichert.</string>
+    <!-- %1$s is the space the downloaded songs take, a file size with unit, e.g. 1.2 GB. "Take" = occupy, not remove -->
+    <string name="dialog_body_turn_off_downloads">Downloads nehmen %1$s ein. Keiner der Songs wird gelöscht, aber es können keine neuen Songs heruntergeladen werden.</string>
+    <string name="dialog_title_search_lyrics">Songtext suchen</string>
+    <string name="dialog_title_find_recording">Aufnahme finden</string>
+    <string name="dialog_body_find_recording_no_matches">Es wurden keine Aufnahmen gefunden</string>
+    <string name="dialog_title_find_artist">Den Interpreten finden</string>
+    <string name="dialog_body_find_artist_no_matches">Keinen Interpreten gefunden</string>
+    <string name="dialog_body_sign_out_of_opensubsonic">Der gespeicherte Benutzername, das Passwort und der API-Key werden entfernt. Du kannst dich jederzeit wieder anmelden.</string>
+    <!-- Warning, second paragraph under dialog_body_old_app_downloads, which asks to download many songs again; only on a metered network (mobile data, or a network marked as metered). Also under dialog_title_download_selected -->
+    <!-- Asked before the selected songs are downloaded again. %1$s is a counted plural, e.g. "3 songs" -->
+    <!-- Under dialog_title_download_selected, only when some songs of the list aren't selected -->
+    <!-- %1$s is Discord -->
+    <string name="dialog_title_reset_settings">Einstellungen zurücksetzen?</string>
+    <!-- "Storage sizes" are the cache and download sizes of the Data settings, shared by every profile -->
+    <string name="dialog_body_reset_settings">Alle Einstellungen dieses Profils werden auf die Standardwerte zurückgesetzt, und das Profil wird von allen Konten und Servern abgemeldet. Die Speichergrößen bleiben unverändert.</string>
+    <string name="dialog_title_clear_search_history">Den Suchverlauf löschen?</string>
+    <string name="dialog_body_clear_search_history">Jede Suchanfrage dieses Profils wird vergessen.</string>
+    <string name="dialog_title_clear_listening_history">Den Hörverlauf löschen?</string>
+    <string name="dialog_body_clear_listening_history">Jeder Song, den dieses Profil abgespielt hat, wird aus seinem Verlauf entfernt, und die Statistiken werden zurückgesetzt.</string>
+    <!-- Title of the app's release notes, opened from About > Version. %1$s is a version number, e.g. 3.1.0 -->
+    <string name="dialog_title_update_available">Neues Update verfügbar</string>
+    <!-- %1$s is the new version, %2$s the one installed, e.g. 3.1.0 and 3.0.2. The release notes follow it -->
+    <string name="dialog_body_update_available">Version %1$s ist verfügbar, du hast %2$s.</string>
+    <!-- Title of the dialog shown while an update downloads and installs. %1$s is the new version, e.g. 3.1.0 -->
+    <!-- A "listen" is one entry of a listening history: a song the user played -->
+</resources>

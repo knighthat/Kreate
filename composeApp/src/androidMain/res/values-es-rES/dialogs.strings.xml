@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Dialog titles and bodies. -->
+<resources>
+    <!-- %1$s is the host name or address of the user's own server. "Someone" is an unknown attacker, no gender. Self-signed certificate = a security certificate the server made itself -->
+    <string name="dialog_body_certificate_changed">%1$s tiene un certificado autofirmado diferente del que tú confiaste. Si no lo reemplazaste tú, alguien puede estar fingiendo ser tu servidor.</string>
+    <string name="dialog_body_unsaved_changes">Has cambiado esta lista pero aún no la has guardado.</string>
+    <string name="dialog_body_unsaved_edits">Has hecho cambios pero aún no los has guardado.</string>
+    <!-- %1$s is the playlist's quoted name -->
+    <string name="dialog_body_delete_playlist">Se eliminará %1$s. Las canciones seguirán en tu biblioteca.</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Skip" (action_skip) imports the songs as the file has them -->
+    <string name="dialog_body_look_up_songs">Hay %1$s del archivo en %2$s. La búsqueda muestra el título y artistas actuales. Salta para importar como viene el archivo.</string>
+    <!-- Second paragraph of the dialog, under dialog_body_look_up_songs. %1$s is a length of time in words, e.g. "4 minutes" or "30 seconds". Songs that source no longer has are searched for one by one, which takes this long at most -->
+    <string name="dialog_body_look_up_songs_1">Tarda hasta %1$s si se tienen que volver a buscar todas las canciones.</string>
+    <!-- %1$s is a counted plural of songs, e.g. "12 songs"; %2$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Another service" = another music app, e.g. Spotify -->
+    <string name="dialog_body_search_songs">El archivo tiene %1$s de otro servicio. Todo se busca en %2$s y se mete la canción que coincida con su título, artistas y longitud. Las canciones sin coincidencia son ignoradas.</string>
+    <!-- Second paragraph of the dialog, under dialog_body_search_songs. %1$s is a length of time in words, e.g. "4 minutes" or "30 seconds"; songs already in the library aren't searched for, so it can be shorter -->
+    <string name="dialog_body_search_songs_1">Tarda hasta %1$s.</string>
+    <!-- Two audio quality names, e.g. High or Low. %1$s is the quality of the copy already cached, %2$s is the quality a download would get. Each is followed by its own line, \n is a line break -->
+    <string name="dialog_body_cached_song_worse_2">En caché: %1$s\nDescargas: %2$s</string>
+    <string name="dialog_title_delete_download">¿Borrar descarga?</string>
+    <!-- %1$s is the title of a song in quotes (the user's own text, not declined), or "this song" when unknown. A downloaded copy is deleted from the device -->
+    <string name="dialog_body_delete_download">Se borrará %1$s de este dispositivo. Todavía se puede escuchar.</string>
+    <string name="dialog_title_stop_download">¿Detener la descarga?</string>
+    <!-- %1$s is the title of a song in quotes (the user's own text, not declined), or "this song" when unknown. A download in progress is cancelled -->
+    <string name="dialog_body_stop_download">%1$s no se descargará.</string>
+    <string name="dialog_body_undislike_all">Todas las canciones que no le gustan a este perfil vuelven a aparecer en las listas.</string>
+    <string name="dialog_body_undislike_all_shown">Solo volverán a aparecer en tus listas las canciones que coincidan con tus filtros. El resto siguen ocultas.</string>
+    <string name="dialog_body_unlike_all">Se eliminan todos los me gusta a canciones en este perfil.</string>
+    <string name="dialog_body_unlike_all_shown">Solo se eliminan los me gusta a las canciones que coincidan con tus filtros. Las demás lo mantienen.</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Liked" = given a like (thumbs up); the account is the user's account on that source -->
+    <string name="dialog_body_unlike_all_ytm">También se quita el \'me gusta\' de las canciones de %1$s mientras la sesión esté iniciada y la sincronización de likes, activada.</string>
+    <!-- %1$s is the name of a music source, e.g. OpenSubsonic (proper noun, don't decline it). "Favorites" = the songs marked with a star on the server -->
+    <string name="dialog_body_unlike_all_opensubsonic">También se quita el \'me gusta\' de las canciones en %1$s si está activada la sincronización de likes.</string>
+    <string name="dialog_body_delete_all_downloads">Todas las canciones que este perfil ha descargado se eliminan del dispositivo. Todavía se pueden escuchar.</string>
+    <string name="dialog_body_delete_all_downloads_shown">Las canciones descargadas que se muestran se eliminarán de este dispositivo, las demás se quedan. Todavía se pueden escuchar.</string>
+    <string name="dialog_title_shrink_cache">Menor que lo que está almacenado</string>
+    <!-- %1$s is the size currently stored, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. Cache = temporary copies of songs kept for faster playback; "the app" restarts -->
+    <string name="dialog_body_shrink_cache">%1$s están guardados, más de %2$s. Una vez que la aplicación se reinicie lo que no entre se borrará, empezando por lo que se usó hace más tiempo.</string>
+    <string name="dialog_title_turn_off">¿Desactivarlo?</string>
+    <!-- %1$s is the space the downloaded songs take, %2$s is the new, smaller limit, both file sizes with unit, e.g. 1.2 GB. "Take" = occupy, not remove -->
+    <string name="dialog_body_shrink_downloads">Las descargas usan %1$s, más de %2$s. Ninguna se elimina, pero las nuevas descargas son rechazadas hasta que haya espacio.</string>
+    <!-- %1$s is a counted plural, e.g. "3 songs". Songs of the user's library that were downloaded before a backup was restored or the old version of this app was imported; the downloaded files didn't come along -->
+    <string name="dialog_body_old_app_downloads">%1$s de tu biblioteca se descargaron anteriormente. ¿Descargar de nuevo?</string>
+    <!-- Naming the song playing nearby from what the microphone heard -->
+    <string name="dialog_title_recognize_song">Reconocer canción</string>
+    <string name="dialog_body_recognize_song_identifying">Identificando canción…</string>
+    <string name="dialog_body_recognize_song_no_match">No se encontró coincidencia. Inténtalo de nuevo más cerca de la música</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Under the Play button: the recognized song wasn't found there to play -->
+    <string name="dialog_body_recognize_song_not_on_youtube">No se pudo encontrar en %1$s</string>
+    <string name="dialog_body_recognize_song_failed">No se pudo buscar la canción, comprueba la conexión</string>
+    <!-- Under a big microphone button that listens while held -->
+    <string name="dialog_body_recognize_song_hold">Mantén el botón por lo menos %1$s mientras la canción suena</string>
+    <string name="dialog_body_recognize_song_listening">Escuchando…</string>
+    <!-- %1$s is what the music server is called, like "Navidrome"; %2$s is a listening history service, like "Last.fm"; %3$s is this app's name -->
+    <string name="dialog_body_songs_sent_twice">%3$s informa de lo que escuchas a %1$s, que lo puede transmitir a %2$s. Si %3$s las manda allí también, las canciones podrían aparecer dos veces.</string>
+</resources>

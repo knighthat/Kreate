@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Descriptions of icons and other things read out by a screen reader. -->
+<resources>
+    <string name="semantic_settings">Einstellungen</string>
+    <string name="semantic_add_to_queue">Zur Queue hinzufügen</string>
+    <string name="semantic_more">Mehr</string>
+    <string name="semantic_play_all">Alle abspielen</string>
+    <string name="semantic_play_next">Als Nächstes abspielen</string>
+    <string name="semantic_shuffle">Zufällige Wiedergabe</string>
+    <string name="semantic_play">Wiedergabe</string>
+    <string name="semantic_pause">Pause</string>
+    <string name="semantic_previous">Vorheriger</string>
+    <string name="semantic_skip_next">Nächster</string>
+    <string name="semantic_most_listened">Am meisten angehört</string>
+    <string name="semantic_back">Zurück</string>
+    <string name="semantic_bookmark">Lesezeichen</string>
+    <string name="semantic_change_source">Quelle ändern</string>
+    <string name="semantic_clear_the_queue">Queue leeren</string>
+    <!-- Button at the end of a search bar that empties what the user typed -->
+    <string name="semantic_loading_more_songs">Weitere Songs werden geladen</string>
+    <string name="semantic_config">Konfiguration</string>
+    <string name="semantic_copy_the_lyrics">Songtext kopieren</string>
+    <string name="semantic_create_playlist">Playlist erstellen</string>
+    <string name="semantic_dislike">Mag ich nicht</string>
+    <string name="semantic_disliked">Mag ich nicht</string>
+    <!-- State of a filter chip that leaves its items (e.g. a source's, or the disliked songs) out of the list -->
+    <string name="semantic_drag_to_move">Zum Bewegen ziehen</string>
+    <string name="semantic_equalizer">Equalizer</string>
+    <string name="semantic_explicit">Nicht jugendfrei</string>
+    <string name="semantic_downloaded">Heruntergeladen</string>
+    <string name="semantic_cached">Gecacht</string>
+    <string name="semantic_follow">Folgen</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Accessibility description of an icon: the item comes from that source -->
+    <string name="semantic_from_youtube">Von %1$s</string>
+    <string name="semantic_go_to_the_song_playing">Zum aktuell laufenden Song</string>
+    <string name="semantic_larger">Größer</string>
+    <string name="semantic_repeat_off">Wiederholen deaktivieren</string>
+    <string name="semantic_lock_the_order">Reihenfolge sperren</string>
+    <string name="semantic_reorder">Neu anordnen</string>
+    <string name="semantic_like">Mag ich</string>
+    <string name="semantic_on_this_device">Auf diesem Gerät</string>
+    <string name="semantic_profile">Profil</string>
+    <string name="semantic_remove_bookmark">Leesezeichen entfernen</string>
+    <string name="semantic_remove_dislike">„Mag ich nicht“ entfernen</string>
+    <string name="semantic_delete_all_downloads">Alle Downloads löschen</string>
+    <string name="semantic_remove_from_the_playlist">Aus der Playlist entfernen</string>
+    <string name="semantic_remove_from_the_queue">Aus der Queue entfernen</string>
+    <string name="semantic_remove_like">„Mag ich“ entfernen</string>
+    <string name="semantic_remove_songs">Songs entfernen</string>
+    <string name="semantic_delete_playlist">Playlist löschen</string>
+    <string name="semantic_edit_playlist">Playlist bearbeiten</string>
+    <string name="semantic_export_playlist">Playlist exportieren</string>
+    <string name="semantic_restart_the_app">App neu starten</string>
+    <string name="semantic_restart_the_player">Player neu starten</string>
+    <string name="semantic_search">Suchen</string>
+    <string name="semantic_search_the_lyrics_with_other_words">Den Songtext mit anderen Wörtern suchen</string>
+    <string name="semantic_see_more">Mehr anzeigen</string>
+    <string name="semantic_set">Übernehmen</string>
+    <string name="semantic_share">Teilen</string>
+    <string name="semantic_shown">Angezeigt</string>
+    <string name="semantic_shuffle_off">Keine zufällige Wiedergabe</string>
+    <string name="semantic_shuffle_on">Zufällige Wiedergabe</string>
+    <string name="semantic_sleep_timer">Einschlaf-Timer</string>
+    <string name="semantic_smaller">Kleiner</string>
+    <string name="semantic_text_size">Schriftgröße</string>
+    <string name="semantic_timing_of_the_lyrics">Timing der Songtexte</string>
+    <string name="semantic_unfollow">Entfolgen</string>
+    <string name="semantic_selected">Ausgewählt</string>
+    <!-- Plays the songs of the album, artist or playlist whose menu is open -->
+    <!-- Read out for the arrows button of a home tab's list that runs from the start of its order; a long press opens the sort sheet -->
+    <!-- Read out for the same button while the list runs from the end of its order -->
+</resources>

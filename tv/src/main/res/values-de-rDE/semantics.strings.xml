@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Descriptions of icons only KreateTV has, read out by a screen reader. -->
+<resources>
+    <!-- %1$s is a counted time, e.g. "10 seconds", from the plural second -->
+    <string name="semantic_rewind">%1$s zurückspulen</string>
+    <!-- %1$s is a counted time, e.g. "10 seconds", from the plural second -->
+    <string name="semantic_fast_forward">%1$s vorspulen</string>
+    <string name="semantic_now_playing">Wird gerade abgespielt</string>
+    <!-- The player's repeat button, its label shows the mode: off, one song or the whole queue -->
+    <string name="semantic_repeat_off">Aus</string>
+    <string name="semantic_repeat_one">Einen</string>
+    <string name="semantic_repeat_all">Alle</string>
+    <!-- The player's shuffle button, its label shows whether the queue plays in a random order -->
+    <string name="semantic_shuffle_on">An</string>
+    <string name="semantic_shuffle_off">Aus</string>
+</resources>

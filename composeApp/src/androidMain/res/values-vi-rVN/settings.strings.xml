@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Settings screens: titles, descriptions, headers and the status of one setting. -->
+<resources>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$s is the name of a music source, e.g. YouTube Music (proper noun) -->
+    <string name="setting_description_network">Cài đặt thời gian chờ, đăng nhập vào %1$s và %2$s</string>
+    <string name="setting_title_size_in_mib">Dung lượng MiB</string>
+    <string name="setting_title_size_in_mb">Dung lượng MB</string>
+    <!-- Under the switch while the permission to read music and audio is denied -->
+    <string name="setting_description_local_scan_no_permission">Nhấn để cho phép %1$s đọc nhạc trên hệ thống</string>
+    <!-- %1$s is a duration with its unit, e.g. "30 minutes" (a counted plural). How often the app looks for new music files on the device -->
+    <string name="setting_description_scan_interval">Tìm nhạc trên hệ thống mỗi %1$s</string>
+    <!-- %1$s is a counted plural of songs, e.g. "2 songs". "Download" is a verb here (the songs are downloaded), "the others" are the other songs in the queue -->
+    <string name="setting_description_parallel_downloads">Tải %1$s cùng lúc, mọi bài khác sẽ được xếp vào hàng chờ</string>
+    <!-- %1$s is a counted plural of times, e.g. "3 times". How often a failing download is attempted again -->
+    <string name="setting_description_download_retries">Nếu thất bại, sẻ thử lại %1$s trước khi bỏ cuộc</string>
+    <string name="setting_description_download_on_low_battery_on">Phiên tải xuống sẽ tiếp tục ở bất kỳ mức độ pin</string>
+    <string name="setting_description_download_on_low_battery_off">Mọi tải xuống sẽ tạm dừng khi pin yếu</string>
+    <string name="setting_description_memory_cache">Hình lưu trên đây load nhanh hơn</string>
+    <string name="setting_description_exit_on_back_on">Dùng nút quay lại ở trang đầu sẽ đóng ứng dụng</string>
+    <string name="setting_description_exit_on_back_off">Không bao giờ đóng ứng dụng khi dùng nút quay lại</string>
+    <!-- %1$s is a duration with its unit, e.g. "30 seconds" (a counted plural). How long the app waits before a confirmation can be dismissed; "dismissing confirmation" = closing the exit confirmation -->
+    <string name="setting_description_confirm_exit_status_on">Chờ %1$s trước khi hủy bỏ yêu cầu</string>
+    <string name="setting_description_screenshot_credentials_on">Cho phép chụp tất cả màn hình</string>
+    <string name="setting_description_screenshot_credentials_off">Chụp hình sẽ bị khóa và ứng dụng gần đây sẽ không hiển thị gì</string>
+    <string name="setting_description_playlist_initial_on">Dùng từ đầu tiên làm ảnh đại diện</string>
+    <string name="setting_description_playlist_initial_off">Đặt ảnh thay thế thành ảnh đại diện</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Under the slider of how many song searches may start in a second when many songs are searched one after another, like the songs of a playlist file being imported -->
+    <string name="setting_description_searches_per_second">Kiểm soát bao nhiêu lượt tìm tới %1$s mỗi giây</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Configure" is a verb (imperative), the title of a row that opens that source's settings -->
+    <string name="setting_title_configure_source">Thiết lập %1$s</string>
+    <!-- %1$s is a protocol and an address, e.g. "SOCKS5 · 192.168.1.2:1080" (not translated). Proxy = a server that relays network traffic -->
+    <string name="setting_description_proxy_status_on">Kết nối sẽ đi qua %1$s. Nhấn để thay đổi</string>
+    <!-- %1$s is the name of a music source or server, e.g. YouTube Music (proper noun). The source has its own proxy switched off, so the app's proxy is used; the Network page is a screen of this app -->
+    <string name="setting_description_proxy_source_off">Đã tắt, mọi yêu cầu đến %1$s sẽ được gửi qua proxy tổng</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Liked" = given a like (thumbs up); synced = kept the same on the source and in the app's own database -->
+    <string name="setting_description_sync_liked_songs_on">Nhạc được yêu thích trên %1$s sẽ được lưu vào bộ cơ sở dữ liệu nội bộ</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Liked" = given a like (thumbs up); "pulled" = fetched from the source -->
+    <string name="setting_description_sync_liked_songs_off">Không đồng bộ nhạc yêu thích từ %1$s</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Your playlists" = the user's own; synced = kept the same on the source and in the app's own database -->
+    <string name="setting_description_sync_playlists_on">Danh sách nhạc trên %1$s sẽ được lưu vào cơ sở dữ liệu nội bộ</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Your playlists" = the user's own; "pulled" = fetched from the source -->
+    <string name="setting_description_sync_playlists_off">Danh sách nhạc trên %1$s sẽ không được đồng bộ</string>
+    <string name="setting_description_sync_albums_status_off">Không đồng bộ album</string>
+    <string name="setting_description_sync_artists_status_off">Không đồng bộ nghệ sĩ</string>
+    <string name="setting_description_sync_albums_status_liked">Đồng bộ nhạc đã thích vào cơ sở dữ liệu nội bộ</string>
+    <string name="setting_description_sync_artists_status_liked">Đồng bộ nghệ sĩ đang theo dõi vào cơ sở dữ liệu nội bộ</string>
+    <string name="setting_description_sync_albums_status_all">Hiển thị tất cả album</string>
+    <string name="setting_description_sync_artists_status_all">Hiển thị tất cả nghệ sĩ</string>
+    <!-- %1$s is a counted plural of songs, e.g. "5 songs". Radio and long playlists add songs to the queue as it plays; "left" = still to play after the current one -->
+    <string name="setting_description_fetch_more_songs">Chạy tìm kiếm nếu danh sách phát còn %1$s trước khi hết</string>
+    <!-- %1$s is a duration with its unit, e.g. "30 seconds" (a counted plural). How often the playback queue is saved; "the song plays" = is being played -->
+    <string name="setting_description_save_interval">Lưu nhạc đang phát mỗi %1$s khi trình phát đang chạy</string>
+    <string name="setting_description_login_for_playback_never">Không dùng thông tin đăng nhập</string>
+    <string name="setting_description_login_for_playback_on_failure">Thử lại với thông tin đăng nhập</string>
+    <string name="setting_description_login_for_playback_always">Luông gửi thông tin đăng nhập</string>
+    <!-- %1$s is a duration, e.g. "30 seconds". How long the app waits for a song to load before it reports a failure -->
+    <string name="setting_description_give_up_loading_after">Chờ %1$s trước khi quyết định</string>
+    <!-- %1$s is a duration, e.g. "30 seconds". How far ahead of the playback position the song is loaded (downloaded into memory) -->
+    <string name="setting_description_load_ahead">Tải trước %1$s khi đang phát</string>
+    <!-- %1$s is a duration with its unit, e.g. "30 seconds" (a counted plural). Seeking back = moving the playback position backwards; "it" = the part of the song already played -->
+    <string name="setting_description_keep_what_was_played">Lùi lại %1$s mà không cần tải lại đoạn nhạc</string>
+    <string name="setting_description_minimum_play_time">Thời gian nghe tối thiểu để ghi nhận vào lịch sử nghe</string>
+    <!-- YouTube -->
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). Title of a switch: "Use" is a verb (imperative); "account" is the user's login on that source -->
+    <string name="setting_title_use_youtube_account">Sử dụng tài khoảng %1$s</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Library" = the user's saved songs, playlists and artists; "this account" = the signed-in account -->
+    <string name="setting_description_use_youtube_account_on">Đồng bộ với %1$s</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). The source is used without logging in; "library" = the user's saved songs, playlists and artists -->
+    <string name="setting_description_use_youtube_account_off">Thư viện sẽ không được đồng bộ khi dùng %1$s mà không đăng nhập</string>
+    <string name="setting_description_tap_to_change_channel">Nhấn để đổi kênh khác</string>
+    <string name="setting_description_tap_to_sign_out">Nhấn để đăng xuất</string>
+    <!-- %1$s is a loudness value, e.g. "-14 LUFS"; %2$s is the name of the user's OpenSubsonic server (proper noun, shown with a possessive 's). ReplayGain = a volume-levelling tag stored in audio files; "the loudness ... bring songs to" = the target level -->
+    <string name="setting_description_replay_gain_reference">%1$s, độ ồn mà %2$s gán cho nhạc</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Songs are played straight from the server ("streamed") and not saved in the app's song cache -->
+    <string name="setting_description_direct_play">Nhạc nghe tự %1$s sẽ không được lưu vào kho tạm thời</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). The song cache (temporary copies of songs) is switched off -->
+    <string name="setting_description_direct_play_status_cache_off">Bộ nhớ tạm đã bị tắt, nhạc từ %1$s sẽ không bao giờ được lưu khi nghe</string>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). A profile is a separate set of settings and library; only that profile may change this shared setting -->
+    <string name="setting_description_default_profile_only">Áp dụng cho mọi hồ sơ, chỉ %1$s mới có thể chỉnh</string>
+    <!-- statuses of one setting -->
+    <!-- Self-signed certificate = a security certificate the server made itself -->
+    <string name="setting_description_allow_self_signed_certificate_status_not_allowed">Cấm chứng chỉ tự ký</string>
+    <!-- "Tap" = touch the row; "allow" = decide whether to trust it. Self-signed certificate = a security certificate the server made itself -->
+    <string name="setting_description_allow_self_signed_certificate_status_detected">Máy chủ dùng chứng chỉ tự ký. Nhấn để cho phép</string>
+    <!-- Self-signed certificate = a security certificate the server made itself; "you" is the user, gender unknown. The user is asked to trust it when the server presents one -->
+    <string name="setting_description_allow_self_signed_certificate_status_allowed">Đã cho phép, sẽ hỏi lại nếu máy chủ dùng chứng chỉ tự ký</string>
+    <!-- %1$s is the host name of the user\'s own server, %2$s the start of the certificate\'s fingerprint (letters and numbers, not translated). "Tap" = touch the row; "forget" = stop trusting it -->
+    <string name="setting_description_allow_self_signed_certificate_status_trusted">Đã tin %1$s - %2$s. Nhấn để quên</string>
+    <!-- "Tap" = touch the row; "approve" = decide to trust the new certificate -->
+    <string name="setting_description_allow_self_signed_certificate_status_changed">Chứng chỉ đã thay đổi. Nhấn đế xem thay đổi</string>
+    <!-- %1$s is the name of a protocol, OpenSubsonic (proper noun). The address entered doesn't belong to a server that speaks it -->
+    <string name="setting_description_configure_opensubsonic_status_not_opensubsonic">Không phải máy chủ %1$s</string>
+    <!-- %1$s is the reason the account check failed, a short text such as "Can't reach YouTube Music". "Tap" = touch the row to try again -->
+    <string name="setting_description_account_status_failed">%1$s, nhấn để thử lại</string>
+    <!-- %1$s is the name of a music source, e.g. YouTube Music (proper noun, don't decline it). "Can't reach" = no network connection -->
+    <string name="setting_description_account_status_unreachable">Không thể truy cập %1$s</string>
+    <!-- %1$s is the name of the user's OpenSubsonic server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it); %2$d is a status code (a number) the server answered with, e.g. 401. The login was rejected -->
+    <string name="setting_description_sign_in_status_refused">%1$s từ chối đăng nhập (%2$d)</string>
+    <string name="setting_description_crash_log_retention">Tự động xóa báo cáo sau %1$s ngày</string>
+    <!-- %1$s is Shazam, the song recognition service -->
+    <string name="setting_title_shazam_enabled">Nhận diện nhạc bằng %1$s</string>
+    <!-- %1$s is Shazam. Holding the Songs tab at the bottom of the library listens to the song playing nearby -->
+    <string name="setting_description_shazam_enabled">Nhấn giữ nút Nhạc trên màn hình chính để gửi ghi âm tới %1$s</string>
+    <!-- %1$s is Discord. Text under the main switch while it is on -->
+    <string name="setting_description_discord_enabled_on">Nhạc đang phát hoặc trang đang xem sẽ được hiển thị trên %1$s</string>
+    <string name="setting_description_discord_enabled_off">Không đăng gì lên %1$s</string>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). The Patreon account belongs to the device, so only that profile may sign in or out -->
+    <string name="setting_description_patreon_status_default_profile_only">Chỉ %1$s mới có thể đăng nhập hoặc đăng xuất</string>
+    <!-- %1$s is litterbox, the host the covers go to. Text under the section's first slider: only some covers are uploaded -->
+    <string name="setting_description_discord_covers">Ảnh bìa sẽ được tải lên %1$s và giữ trong một tiếng</string>
+    <!-- %1$s is the name of the default profile in quotes (the user's own text). The cleanup covers every profile's library, so only that profile may run it -->
+    <string name="setting_description_clean_up_database_status_default_profile_only">Chỉ %1$s mới được dọn</string>
+    <!-- %1$s is the app's name -->
+    <string name="setting_description_auto_update_mode_off">%1$s sẽ không tự cập nhật</string>
+    <string name="setting_description_auto_update_mode_automatic">Tìm, tải và cài đặt cập nhật mỗi khi mở ứng dụng</string>
+    <string name="setting_description_auto_update_mode_ask">Thông báo khi có cập nhật mới</string>
+    <string name="setting_description_update_channel_stable">Chỉ tải bản ổn định</string>
+    <string name="setting_description_update_channel_beta">Tải bản beta và bản ổn định</string>
+    <string name="setting_description_update_channel_alpha">Tải luôn cả alpha, beta, và bản ổn định</string>
+    <!-- %1$s is the version of the app installed, e.g. 3.1.0 -->
+    <string name="setting_description_check_for_update">%1$s là phiên bản hiện tại</string>
+    <string name="setting_description_scrobbler_enabled_on">Nhạc được nghe sẽ được thêm vào lịch sử trên %1$s</string>
+    <string name="setting_description_scrobbler_enabled_off">Không gửi gì đến %1$s</string>
+    <!-- A user token is the secret code a service gives each account for apps to use. %1$s is ListenBrainz -->
+    <string name="setting_description_sign_in_listenbrainz">Đán mã người dùng từ %1$s</string>
+    <!-- Under the OpenSubsonic switch of the ListenBrainz and Last.fm pages. %1$s is that service; the "server" is the user's own music server -->
+    <string name="setting_description_scrobbler_source_opensubsonic">Đừng quên tắt nếu máy chủ đã gửi lượt nghe tới %1$s</string>
+    <!-- %1$s is a counted plural of listens, e.g. "3 listens" -->
+    <string name="setting_description_unsent_listens">Có %1$s đang chờ, chạm để gửi</string>
+</resources>

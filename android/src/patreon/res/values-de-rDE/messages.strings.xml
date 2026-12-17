@@ -31,4 +31,8 @@
     <string name="error_remote_backup_download">Das Backup konnte nicht heruntergeladen werden</string>
     <string name="error_patreon_check_membership">Deine %1$s-Mitgliedschaft konnte nicht überprüft werden</string>
     <string name="error_patreon_sign_in_again">Die %1$s-Anmeldung ist abgelaufen, versuche es erneut</string>
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <string name="error_update_signed_out">Melde dich bei %1$s an, um Updates zu erhalten</string>
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
+    <string name="error_update_not_a_patron">Für Updates brauchst du eine bezahlte %1$s-Mitgliedschaft</string>
 </resources>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Display names of enum values. -->
+<resources>
+    <string name="constant_stream_quality_low">Thấp</string>
+    <string name="constant_stream_quality_medium">Vừa</string>
+    <string name="constant_stream_quality_high">Cao</string>
+    <string name="constant_stream_quality_original">Gốc</string>
+    <string name="constant_download_stage_downloading">Đang tải</string>
+    <string name="constant_download_stage_queued">Đang chờ</string>
+    <string name="constant_download_stage_paused">Đã tạm dừng</string>
+    <string name="constant_download_stage_failed">Thất bại</string>
+    <string name="constant_opensubsonic_auth_password">Mật khẩu</string>
+    <string name="constant_opensubsonic_auth_api_key">Mã API</string>
+    <string name="constant_theme_mode_automatic">Theo hệ thống</string>
+    <string name="constant_theme_mode_light">Sáng</string>
+    <string name="constant_theme_mode_dark">Tối</string>
+    <string name="constant_contrast_level_normal">Mặc định</string>
+    <string name="constant_contrast_level_medium">Vừa</string>
+    <string name="constant_contrast_level_high">Cao</string>
+    <string name="constant_default_repeat_off">Tắt</string>
+    <string name="constant_default_repeat_all">Tất cả</string>
+    <string name="constant_default_repeat_one">Một bài</string>
+    <string name="constant_playback_failure_action_skip">Bỏ qua bài kế tiếp</string>
+    <string name="constant_playback_failure_action_retry_then_skip">Thử lại, rồi bỏ qua</string>
+    <string name="constant_playback_failure_action_retry_then_stop">Thử lại, rồi ngưng</string>
+    <string name="constant_playback_failure_action_stop">Chỉ ngưng</string>
+    <string name="constant_lyrics_sync_word">Từng từ một</string>
+    <string name="constant_lyrics_sync_line">Từng dòng</string>
+    <string name="constant_lyrics_sync_none">Văn bản</string>
+    <string name="constant_theme_mode_automatic_dynamic">Theo hình nền</string>
+    <string name="constant_theme_mode_light_dynamic">Ảnh nền sáng</string>
+    <string name="constant_theme_mode_dark_dynamic">Ảnh nền tối</string>
+    <string name="constant_theme_mode_thumbnail">Theo ảnh bìa</string>
+    <string name="constant_theme_mode_thumbnail_light">Ảnh bìa sáng</string>
+    <string name="constant_theme_mode_thumbnail_dark">Ảnh bìa tối</string>
+    <string name="constant_preset_brightness_auto">Tự động</string>
+    <string name="constant_theme_mode_presets">Có sẵn</string>
+    <string name="constant_theme_preset_ember">Than hồng</string>
+    <string name="constant_theme_preset_lagoon">Ngọc lam</string>
+    <string name="constant_theme_preset_amethyst">Thạch anh tím</string>
+    <string name="constant_theme_preset_tangerine">Quýt</string>
+    <string name="constant_theme_preset_indigo">Chàm</string>
+    <string name="constant_theme_preset_bubblegum">Kẹo cao su</string>
+    <string name="constant_theme_preset_peacock">Con công</string>
+    <string name="constant_theme_preset_neon">Neon</string>
+    <string name="constant_theme_preset_blush">Hồng vân bảo</string>
+    <string name="constant_theme_preset_violet">Tím</string>
+    <string name="constant_playlist_song_sort_position">Thứ tự của danh sách</string>
+    <string name="constant_playlist_song_sort_name">Tiêu đề</string>
+    <string name="constant_playlist_song_sort_artists">Tên nghệ sĩ</string>
+    <string name="constant_playlist_song_sort_album">Đĩa nhạc</string>
+    <string name="constant_playlist_song_sort_album_position">Thứ tự bài hát trên đĩa</string>
+    <string name="constant_playlist_song_sort_duration">Thời lượng</string>
+    <string name="constant_playlist_song_sort_explicit">Nội dung nhạy cảm</string>
+    <string name="constant_playlist_song_sort_origin">Nguồn</string>
+    <string name="constant_playlist_song_sort_liked_at">Ngày yêu thích</string>
+    <string name="constant_playlist_song_sort_disliked_at">Ngày ghét</string>
+    <string name="constant_downloaded_sort_downloaded_at">Ngày tải</string>
+    <string name="constant_downloaded_sort_size">Dung lượng bài hát</string>
+    <string name="constant_playlist_song_sort_total_play_time">Tổng thời gian nghe</string>
+    <string name="constant_playlist_song_sort_relative_play_time">Tống số lần nghe</string>
+    <string name="constant_album_list_sort_name">Tiêu đề</string>
+    <string name="constant_album_list_sort_artists">Tên nghệ sĩ</string>
+    <string name="constant_album_list_sort_year">Năm phát hành</string>
+    <string name="constant_album_list_sort_song_count">Số bài hát</string>
+    <string name="constant_album_list_sort_explicit">Nội dung nhạy cảm</string>
+    <string name="constant_album_list_sort_origin">Nguồn</string>
+    <string name="constant_album_list_sort_bookmarked_at">Ngày đánh dấu</string>
+    <string name="constant_album_list_sort_total_play_time">Tổng thời gian nghe</string>
+    <string name="constant_artist_list_sort_name">Tên</string>
+    <string name="constant_artist_list_sort_song_count">Số bài hát</string>
+    <string name="constant_artist_list_sort_origin">Nguồn</string>
+    <string name="constant_artist_list_sort_follow_since">Ngày theo dõi</string>
+    <string name="constant_artist_list_sort_total_play_time">Tổng thời gian nghe</string>
+    <string name="constant_playlist_list_sort_name">Tên</string>
+    <string name="constant_playlist_list_sort_origin">Nguồn</string>
+    <string name="constant_playlist_list_sort_monthly">Danh sách theo tháng</string>
+    <string name="constant_playlist_list_sort_created_at">Ngày tạo</string>
+    <string name="constant_playlist_list_sort_updated_at">Ngày cập nhật</string>
+    <string name="constant_playlist_list_sort_song_count">Số bài hát</string>
+</resources>

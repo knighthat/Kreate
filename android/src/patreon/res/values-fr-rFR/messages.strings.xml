@@ -20,6 +20,18 @@
 <!-- Only in the patreon build. -->
 <resources>
     <!-- %1$s is "Patreon" -->
+    <string name="error_patreon_sign_in">Impossible de se connecter à %1$s</string>
     <!-- %1$s is "Patreon" -->
+    <string name="error_cloud_backup_too_large">Impossible d\'effectuer la sauvegarde sur le cloud : le fichier de sauvegarde est trop volumineux</string>
+    <string name="error_cloud_backup_full">Impossible d\'effectuer une sauvegarde sur le cloud, celui-ci est plein. Supprimez les anciennes sauvegardes sur la page « Sauvegarde ».</string>
+    <string name="error_remote_backup_save">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="error_remote_backup_delete">Impossible de supprimer la sauvegarde</string>
     <!-- %1$s is the backup's file name in quotes, e.g. "kreate_backup_2026-11-18_09-30-00.zip" -->
+    <string name="error_remote_backup_download">Impossible de télécharger la sauvegarde</string>
+    <string name="error_patreon_check_membership">Impossible de vérifier votre adhésion %1$s</string>
+    <string name="error_patreon_sign_in_again">Le signe %1$s a expiré, veuillez réessayer</string>
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <string name="error_update_signed_out">Connectez-vous à %1$s pour recevoir les dernières actualités</string>
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
+    <string name="error_update_not_a_patron">Les mises à jour nécessitent un abonnement payant à %1$s</string>
 </resources>

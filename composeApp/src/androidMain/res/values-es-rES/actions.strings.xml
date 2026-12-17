@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The button texts that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <string name="action_search">Buscar</string>
+    <string name="action_clear">Borrar</string>
+    <string name="action_sign_in">Iniciar sesión</string>
+    <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_export">Exportar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_show_matches">Mostrar coincidencias</string>
+    <string name="action_view_on">Ver en %1$s</string>
+    <string name="action_delete">Borrar</string>
+    <string name="action_more">Más</string>
+    <string name="action_restart">Reiniciar</string>
+    <string name="action_stop">Parar</string>
+    <string name="action_download">Descargar</string>
+    <string name="action_move_to_downloads">Mover a descargas</string>
+    <string name="action_play">Reproducir</string>
+    <string name="action_play_next">Oír a cont.</string>
+    <string name="action_queue">Cola</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_resume">Reanudar</string>
+    <string name="menu_shortcut_download">Descargar</string>
+    <string name="menu_shortcut_cached">En caché</string>
+    <string name="menu_shortcut_downloading">Descargando</string>
+    <string name="menu_shortcut_downloaded">Descargada</string>
+    <string name="menu_shortcut_paused">En pausa</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <string name="menu_shortcut_add_next">Oír a cont.</string>
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_shortcut_add_last">Últ. en cola</string>
+    <string name="menu_shortcut_play">Reproducir</string>
+    <string name="menu_delete_from_history">Eliminar del historial</string>
+    <string name="menu_shortcut_shuffle">Aleatorio</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <string name="menu_disliked">No me gusta</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <string name="menu_cached">En caché</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <string name="menu_downloaded">Descargas</string>
+    <!-- On a message about an unverified email address: opens the account's web page to verify it -->
+    <string name="action_verify">Verificar</string>
+</resources>

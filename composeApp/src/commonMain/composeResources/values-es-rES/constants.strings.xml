@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Display names of enum values. -->
+<resources>
+    <string name="constant_stream_quality_low">Baja</string>
+    <string name="constant_stream_quality_medium">Media</string>
+    <string name="constant_stream_quality_high">Alta</string>
+    <string name="constant_stream_quality_original">Original</string>
+    <string name="constant_download_stage_downloading">Descargando</string>
+    <string name="constant_download_stage_queued">En espera</string>
+    <string name="constant_download_stage_paused">En pausa</string>
+    <string name="constant_download_stage_failed">Error</string>
+    <string name="constant_opensubsonic_auth_password">Contraseña</string>
+    <string name="constant_opensubsonic_auth_api_key">Clave API</string>
+    <string name="constant_theme_mode_automatic">Sistema</string>
+    <string name="constant_theme_mode_light">Claro</string>
+    <string name="constant_theme_mode_dark">Oscuro</string>
+    <string name="constant_contrast_level_normal">Normal</string>
+    <string name="constant_contrast_level_medium">Medio</string>
+    <string name="constant_contrast_level_high">Alto</string>
+    <string name="constant_default_repeat_off">No</string>
+    <string name="constant_default_repeat_all">Repetir todas</string>
+    <string name="constant_default_repeat_one">Repetir una</string>
+    <string name="constant_playback_failure_action_skip">Saltar a la siguiente canción</string>
+    <string name="constant_playback_failure_action_retry_then_skip">Reintentar, luego saltar</string>
+    <string name="constant_playback_failure_action_retry_then_stop">Reintentar, luego detener</string>
+    <string name="constant_playback_failure_action_stop">Detener</string>
+    <string name="constant_lyrics_sync_word">Palabra por palabra</string>
+    <string name="constant_lyrics_sync_line">Línea a línea</string>
+    <string name="constant_lyrics_sync_none">Texto sin formato</string>
+    <string name="constant_theme_mode_automatic_dynamic">Fondo de pantalla</string>
+    <string name="constant_theme_mode_light_dynamic">Fondo de pantalla claro</string>
+    <string name="constant_theme_mode_dark_dynamic">Fondo de pantalla oscuro</string>
+    <string name="constant_theme_mode_thumbnail">Miniatura</string>
+    <string name="constant_theme_mode_thumbnail_light">Miniatura claro</string>
+    <string name="constant_theme_mode_thumbnail_dark">Miniatura oscuro</string>
+    <string name="constant_preset_brightness_auto">Auto</string>
+    <string name="constant_theme_mode_presets">Predefinidos</string>
+    <string name="constant_theme_preset_ember">Incandescente</string>
+    <string name="constant_theme_preset_lagoon">Laguna</string>
+    <string name="constant_theme_preset_amethyst">Amatista</string>
+    <string name="constant_theme_preset_tangerine">Mandarina</string>
+    <string name="constant_theme_preset_indigo">Índigo</string>
+    <string name="constant_theme_preset_bubblegum">Chicle</string>
+    <string name="constant_theme_preset_peacock">Pavo real</string>
+    <string name="constant_theme_preset_neon">Neón</string>
+    <string name="constant_theme_preset_blush">Rosado</string>
+    <string name="constant_theme_preset_violet">Violeta</string>
+    <string name="constant_playlist_song_sort_position">Ordenar lista</string>
+    <string name="constant_playlist_song_sort_name">Título</string>
+    <string name="constant_playlist_song_sort_artists">Artistas</string>
+    <string name="constant_playlist_song_sort_album">Álbum</string>
+    <string name="constant_playlist_song_sort_album_position">Número de pista</string>
+    <string name="constant_playlist_song_sort_duration">Duración</string>
+    <string name="constant_playlist_song_sort_explicit">Explícito</string>
+    <string name="constant_playlist_song_sort_origin">Fuente</string>
+    <string name="constant_playlist_song_sort_liked_at">Fecha del like</string>
+    <string name="constant_playlist_song_sort_disliked_at">Fecha del dislike</string>
+    <string name="constant_downloaded_sort_downloaded_at">Fecha de descarga</string>
+    <string name="constant_downloaded_sort_size">Tamaño de archivo</string>
+    <string name="constant_playlist_song_sort_total_play_time">Tiempo de escucha</string>
+    <string name="constant_playlist_song_sort_relative_play_time">Tiempo de escucha relativo</string>
+    <string name="constant_album_list_sort_name">Título</string>
+    <string name="constant_album_list_sort_artists">Artistas</string>
+    <string name="constant_album_list_sort_year">Año</string>
+    <string name="constant_album_list_sort_song_count">Número de canciones</string>
+    <string name="constant_album_list_sort_explicit">Explícito</string>
+    <string name="constant_album_list_sort_origin">Fuente</string>
+    <string name="constant_album_list_sort_bookmarked_at">Fecha de favorito</string>
+    <string name="constant_album_list_sort_total_play_time">Tiempo de escucha</string>
+    <string name="constant_artist_list_sort_name">Nombre</string>
+    <string name="constant_artist_list_sort_song_count">Número de canciones</string>
+    <string name="constant_artist_list_sort_origin">Fuente</string>
+    <string name="constant_artist_list_sort_follow_since">Fecha de seguimiento</string>
+    <string name="constant_artist_list_sort_total_play_time">Tiempo de escucha</string>
+    <string name="constant_playlist_list_sort_name">Nombre</string>
+    <string name="constant_playlist_list_sort_origin">Fuente</string>
+    <string name="constant_playlist_list_sort_monthly">Mensual</string>
+    <string name="constant_playlist_list_sort_created_at">Fecha de creación</string>
+    <string name="constant_playlist_list_sort_updated_at">Última actualización</string>
+    <string name="constant_playlist_list_sort_song_count">Número de canciones</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The single words (app name, source names, units) that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <!-- %1$s is any title or name the app shows between quotes (song, playlist, search text...). Use the quotation marks of your language -->
+    <string name="quoted">« %1$s »</string>
+    <string name="source_local">Sur l\'appareil</string>
+    <!-- %1$d is a whole number, the percentage sign follows it -->
+    <string name="percent">%1$d%%</string>
+    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
+    <string name="kib">%1$s KiB</string>
+    <!-- %1$s is a number already formatted, e.g. 1.5; the unit symbol is part of the string and goes after it. A file size unit, not a generic number -->
+    <string name="mib">%1$s MiB</string>
+    <string name="playlist_type_monthly">Mensuel</string>
+    <string name="name">Nom</string>
+    <string name="title">Titre</string>
+</resources>

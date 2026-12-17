@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Button texts and menu items. -->
+<resources>
+    <string name="action_undo">Anulează</string>
+    <string name="action_search">Caută</string>
+    <string name="action_clear">Șterge</string>
+    <string name="action_sign_in">Autentifică-te</string>
+    <string name="action_update">Actualizează</string>
+    <string name="action_next">Următorul</string>
+    <string name="action_try_again">Încearcă din nou</string>
+    <string name="action_close">Închide</string>
+    <!-- Opens F-Droid's page of the app made for this kind of device (the phone app on a TV, KreateTV on a phone) -->
+    <!-- Answer buttons of a question dialog -->
+    <string name="action_open_website">Deschide website</string>
+    <string name="action_save">Salvează</string>
+    <!-- On a warning about turning a switch on: turns it on despite the warning -->
+    <!-- On a warning that songs may be sent to a service twice, by the music server and by the app: sends them from the app and stops telling the server what plays -->
+    <!-- Button of dialog_title_load_playlist: loads the rest of the playlist's songs -->
+    <string name="action_ok">OK</string>
+    <string name="action_skip">Sari</string>
+    <!-- Confirms looking up the songs of a playlist file again on the music source before importing them -->
+    <string name="action_forget">Uită</string>
+    <string name="action_pick_backup">Alege copie de rezervă</string>
+    <string name="action_trust_new_certificate">Încredințează un certificat nou</string>
+    <string name="action_not_now">Nu acum</string>
+    <string name="action_create">Creează</string>
+    <!-- Runs a check that already ran once again, e.g. asks an online service for the user's membership -->
+    <!-- Puts the app's data back from a backup -->
+    <string name="action_reload">Reîncarcă</string>
+    <!-- Button on the lyrics page when no source has lyrics: pick a lyrics file (LRC, TTML, text) on the device -->
+    <string name="action_account_switch">Comutați</string>
+    <string name="action_add">Adaugă</string>
+    <string name="action_less">Mai puține</string>
+    <string name="action_apply">Aplică</string>
+    <string name="action_apply_and_restart">Aplică &amp; repornește</string>
+    <string name="action_reset">Resetează</string>
+    <string name="action_undislike">Undislike</string>
+    <string name="action_grant">Acordă</string>
+    <string name="action_go_back">Înapoi</string>
+    <string name="action_remove_from_cache">Șterge din cache</string>
+    <string name="menu_play_next">Ascultă după</string>
+    <string name="menu_add_to_queue">Adaugă la coadă</string>
+    <string name="menu_add_to_playlist">Adaugă la playlist</string>
+    <string name="menu_start_radio">Pornește radioul</string>
+    <string name="menu_details">Detalii</string>
+    <!-- A switch in the player's menu: shows technical details of the song in place of its cover -->
+    <!-- Label under a button, one short word: adds a playlist to the user's library, or takes it out again -->
+    <string name="menu_statistics">Statistici</string>
+    <string name="menu_go_to_album">Accesează albumul</string>
+    <string name="menu_title_artists">Artiști</string>
+    <string name="menu_title_add_to_playlist">Adaugă la playlist</string>
+    <string name="menu_remove_from_playlist">Elimină din playlist</string>
+    <string name="menu_shuffle">Amestecă</string>
+    <!-- Label under a button, one short word: opens an album, artist or playlist picked at random -->
+    <!-- A switch in a playlist's menu: puts a download button over each song's cover -->
+    <!-- Switch in a page's menu that shows a search bar on the page, to narrow the songs it lists -->
+    <!-- Filter chip in the albums' menu. Tapped, it goes from every album, to only the bookmarked ones, to leaving them out (an X) -->
+    <!-- Filter chip in the artists' menu. Tapped, it goes from every artist, to only the followed ones, to leaving them out (an X) -->
+    <!-- Filter chip in the playlists' menu, about the playlists the app makes for each month. Tapped, it goes from every playlist, to only the monthly ones, to leaving them out (an X) -->
+    <!-- Label under a button, one short word: takes the dislike from every song listed -->
+    <!-- Label under a button, one short word: takes the like from every song listed -->
+    <string name="menu_off">Dezactivat</string>
+    <string name="menu_end_of_song">Sfârșitul melodiei</string>
+    <!-- Row of a song's menu: writes the downloaded song to a file the user picks the place of -->
+    <!-- Opens a file picker to import from a file on the device. In the Playlists screen's options: makes playlists out of a playlist file, e.g. one exported from this app or its old version. In the lyrics' Change source menu: a lyrics file (LRC, TTML, text) for this song -->
+    <!-- Never offers this version of the app again on its own -->
+    <!-- Opens the screen that makes a new playlist. A row in the Playlists tab's options -->
+</resources>

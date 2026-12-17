@@ -21,4 +21,5 @@
 <resources>
     <!-- Opens the Patreon page to pick a higher membership tier -->
     <string name="action_upgrade">Upgraden</string>
+    <!-- Opens the download page, for the builds that need no pledge. Shown by the sign in screen that blocks the app -->
 </resources>

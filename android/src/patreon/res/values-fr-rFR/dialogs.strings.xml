@@ -19,5 +19,8 @@
 <!-- Dialog titles and bodies. -->
 <!-- Only in the patreon build. -->
 <resources>
+    <string name="dialog_title_delete_backup">Supprimer la sauvegarde ?</string>
     <!-- %1$s is the backup's file name in quotes. It is deleted from the cloud (online storage) -->
+    <string name="dialog_body_delete_backup">%1$s sera supprimé en ligne. Il ne pourra pas être récupéré.</string>
+    <string name="dialog_body_sign_out_of_patreon">La sauvegarde dans le cloud est interrompue sur cet appareil. Vous pouvez vous reconnecter à tout moment.</string>
 </resources>

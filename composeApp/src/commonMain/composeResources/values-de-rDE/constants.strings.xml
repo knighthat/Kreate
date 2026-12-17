@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Display names of enum values. -->
+<resources>
+    <string name="constant_stream_quality_low">Niedrig</string>
+    <string name="constant_stream_quality_medium">Mittel</string>
+    <string name="constant_stream_quality_high">Hoch</string>
+    <string name="constant_stream_quality_original">Original</string>
+    <string name="constant_download_stage_downloading">Wird heruntergeladen</string>
+    <string name="constant_download_stage_queued">Eingereiht</string>
+    <string name="constant_download_stage_paused">Pausiert</string>
+    <string name="constant_download_stage_failed">Fehlgeschlagen</string>
+    <string name="constant_opensubsonic_auth_password">Passwort</string>
+    <string name="constant_opensubsonic_auth_api_key">API-Key</string>
+    <string name="constant_theme_mode_automatic">System</string>
+    <string name="constant_theme_mode_light">Hell</string>
+    <string name="constant_theme_mode_dark">Dunkel</string>
+    <string name="constant_contrast_level_normal">Normal</string>
+    <string name="constant_contrast_level_medium">Mittel</string>
+    <string name="constant_contrast_level_high">Hoch</string>
+    <string name="constant_default_repeat_off">Aus</string>
+    <string name="constant_default_repeat_all">Alle wiederholen</string>
+    <string name="constant_default_repeat_one">Einen wiederholen</string>
+    <string name="constant_playback_failure_action_skip">Zum nächsten Song springen</string>
+    <string name="constant_playback_failure_action_retry_then_skip">Erneut versuchen, dann überspringen</string>
+    <string name="constant_playback_failure_action_retry_then_stop">Erneut versuchen, dann stoppen</string>
+    <string name="constant_playback_failure_action_stop">Stoppen</string>
+    <string name="constant_lyrics_sync_word">Wort für Wort</string>
+    <string name="constant_lyrics_sync_line">Zeile für Zeile</string>
+    <string name="constant_lyrics_sync_none">Rohtext</string>
+    <string name="constant_theme_mode_automatic_dynamic">Hintergrundbild</string>
+    <string name="constant_theme_mode_light_dynamic">Hintergrundbild hell</string>
+    <string name="constant_theme_mode_dark_dynamic">Hintergrundbild dunkel</string>
+    <string name="constant_theme_mode_thumbnail">Vorschaubild</string>
+    <string name="constant_theme_mode_thumbnail_light">Vorschaubild hell</string>
+    <string name="constant_theme_mode_thumbnail_dark">Vorschaubild dunkel</string>
+    <string name="constant_preset_brightness_auto">Automatisch</string>
+    <string name="constant_theme_mode_presets">Presets</string>
+    <string name="constant_theme_preset_ember">Glut</string>
+    <string name="constant_theme_preset_lagoon">Lagune</string>
+    <string name="constant_theme_preset_amethyst">Amethyst</string>
+    <string name="constant_theme_preset_tangerine">Mandarine</string>
+    <string name="constant_theme_preset_indigo">Indigoblau</string>
+    <string name="constant_theme_preset_bubblegum">Kaugummi</string>
+    <string name="constant_theme_preset_peacock">Pfau</string>
+    <string name="constant_theme_preset_neon">Neon</string>
+    <string name="constant_theme_preset_blush">Blush</string>
+    <string name="constant_theme_preset_violet">Lila</string>
+    <string name="constant_playlist_song_sort_position">Reihenfolge der Playlist</string>
+    <string name="constant_playlist_song_sort_name">Titel</string>
+    <string name="constant_playlist_song_sort_artists">Interpreten</string>
+    <string name="constant_playlist_song_sort_album">Album</string>
+    <string name="constant_playlist_song_sort_album_position">Titelnummer</string>
+    <string name="constant_playlist_song_sort_duration">Dauer</string>
+    <string name="constant_playlist_song_sort_explicit">Nicht jugendfrei</string>
+    <string name="constant_playlist_song_sort_origin">Quelle</string>
+    <string name="constant_playlist_song_sort_liked_at">Datum der „Mag ich“-Markierung</string>
+    <string name="constant_playlist_song_sort_disliked_at">Datum der „Mag ich nicht“-Markierung</string>
+    <string name="constant_downloaded_sort_downloaded_at">Datum des Downloads</string>
+    <string name="constant_downloaded_sort_size">Dateigröße</string>
+    <string name="constant_playlist_song_sort_total_play_time">Gesamte Wiedergabezeit</string>
+    <string name="constant_playlist_song_sort_relative_play_time">Relative Wiedergabezeit</string>
+    <string name="constant_album_list_sort_name">Titel</string>
+    <string name="constant_album_list_sort_artists">Interpreten</string>
+    <string name="constant_album_list_sort_year">Jahr</string>
+    <string name="constant_album_list_sort_song_count">Anzahl der Songs</string>
+    <string name="constant_album_list_sort_explicit">Nicht jugendfrei</string>
+    <string name="constant_album_list_sort_origin">Quelle</string>
+    <string name="constant_album_list_sort_bookmarked_at">Datum des Lesezeichens</string>
+    <string name="constant_album_list_sort_total_play_time">Gesamte Wiedergabezeit</string>
+    <string name="constant_artist_list_sort_name">Name</string>
+    <string name="constant_artist_list_sort_song_count">Anzahl der Songs</string>
+    <string name="constant_artist_list_sort_origin">Quelle</string>
+    <string name="constant_artist_list_sort_follow_since">Datum des Folgens</string>
+    <string name="constant_artist_list_sort_total_play_time">Gesamte Wiedergabezeit</string>
+    <string name="constant_playlist_list_sort_name">Name</string>
+    <string name="constant_playlist_list_sort_origin">Quelle</string>
+    <string name="constant_playlist_list_sort_monthly">Monatlich</string>
+    <string name="constant_playlist_list_sort_created_at">Datum der Erstellung</string>
+    <string name="constant_playlist_list_sort_updated_at">Datum der Aktualisierung</string>
+    <string name="constant_playlist_list_sort_song_count">Anzahl der Songs</string>
+</resources>

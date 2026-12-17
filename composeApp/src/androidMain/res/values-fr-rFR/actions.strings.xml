@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The button texts that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <string name="action_search">Rechercher</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_sign_in">Se connecter</string>
+    <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_copy">Copier</string>
+    <string name="action_export">Exporter</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_show_matches">Afficher les matches</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_more">Plus</string>
+    <string name="action_restart">Redémarrer</string>
+    <string name="action_stop">Arrêter</string>
+    <string name="action_download">Télécharger</string>
+    <string name="action_move_to_downloads">Déplacer vers les téléchargements</string>
+    <string name="action_play">Lecture</string>
+    <string name="action_play_next">Suivant</string>
+    <string name="action_queue">File d\'attente</string>
+    <string name="menu_shortcut_download">Télécharger</string>
+    <string name="menu_shortcut_cached">En cache</string>
+    <string name="menu_shortcut_downloading">Téléchargement</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_shortcut_play">Lecture</string>
+    <string name="menu_delete_from_history">Supprimer de l\'historique</string>
+    <string name="menu_shortcut_shuffle">Lecture aléatoire</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <string name="menu_cached">En cache</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <string name="menu_downloaded">Téléchargés</string>
+    <!-- On a message about an unverified email address: opens the account's web page to verify it -->
+    <string name="action_verify">Vérifier</string>
+</resources>

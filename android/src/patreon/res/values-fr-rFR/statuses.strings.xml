@@ -19,5 +19,10 @@
 <!-- Single-word statuses that are not tied to one setting (off, on, ...). -->
 <!-- Only in the patreon build. -->
 <resources>
+    <string name="status_couldnt_load_remote_backups">Impossible de charger les sauvegardes en ligne</string>
+    <string name="status_remote_backups_not_in_tier">Votre forfait ne comprend pas la sauvegarde dans le cloud</string>
     <!-- Value of the Tier row on the Patreon page when the account pledges to no tier -->
+    <!-- Shown by the sign in screen that blocks the app. %1$s is "Patreon", %2$s is the app's name -->
+    <!-- Shown by the sign in screen that blocks the app once signed in. %1$s is "Patreon" -->
+    <string name="status_patreon_tier_too_low">Votre engagement de %1$s n\'est pas suffisant. Augmentez-le, puis vérifiez à nouveau.</string>
 </resources>

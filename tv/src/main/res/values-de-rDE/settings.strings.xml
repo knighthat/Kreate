@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Settings texts only KreateTV has, the texts it shares with the phone are in :composeApp. -->
+<resources>
+    <!-- The TV has no WebView (the system component that shows web pages), so Google's sign in page can't open -->
+    <string name="setting_description_sign_in_no_webview">Dieser Fernseher kann keine Webseiten anzeigen, weshalb die Anmeldeseite nicht angezeigt werden kann</string>
+    <!-- Switch on the OpenSubsonic sign in screen. Self-signed certificate = a security certificate the server made itself; "trust" = let the app connect despite it -->
+    <string name="setting_title_trust_self_signed_certificate">Selbstsignierten Zertifikaten vertrauen</string>
+    <!-- Under the switch while it is off and the server at the address typed answers with a self-signed certificate (a security certificate the server made itself); "enable" = turn the switch on -->
+    <!-- %1$s is the start of the certificate's SHA-256 fingerprint, a code like 3A:F2:09:…, not translated -->
+    <string name="setting_description_trust_self_signed_certificate_status_trusted">%1$s wird vertraut</string>
+    <string name="setting_title_background_playback">Wiedergabe im Hintergrund</string>
+    <string name="setting_description_background_playback_on">Die Musik läuft weiter, auch wenn du den Player verlässt oder zu einer anderen App wechselt</string>
+    <string name="setting_description_background_playback_off">Wenn du den Player oder die App verlässt, hört die Musik auf und die Queue wird gelöscht</string>
+    <!-- Heading over one row per music source, each picking the audio quality its songs are streamed in -->
+    <!-- Under Radio from Songs and Radio from search while on: picking a song plays it followed by similar ones -->
+    <!-- Under Radio from Songs and Radio from search while off: picking a song plays it followed by the rest of the list -->
+</resources>

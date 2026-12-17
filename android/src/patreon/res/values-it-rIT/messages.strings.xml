@@ -20,7 +20,13 @@
 <!-- Only in the patreon build. -->
 <resources>
     <!-- %1$s is "Patreon" -->
+    <string name="error_patreon_sign_in">Impossibile accedere a %1$s</string>
     <!-- %1$s is "Patreon" -->
+    <string name="error_remote_backup_save">Impossibile salvare il backup</string>
+    <string name="error_remote_backup_delete">Impossibile eliminare il backup</string>
     <!-- %1$s is the backup's file name in quotes, e.g. "kreate_backup_2026-11-18_09-30-00.zip" -->
     <string name="snackbar_remote_backup_deleted">%1$s eliminato</string>
+    <string name="error_remote_backup_download">Impossibile scaricare il backup</string>
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
 </resources>

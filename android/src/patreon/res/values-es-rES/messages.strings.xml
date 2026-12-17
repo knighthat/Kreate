@@ -31,4 +31,8 @@
     <string name="error_remote_backup_download">No se pudo descargar la copia de seguridad</string>
     <string name="error_patreon_check_membership">No se pudo comprobar tu membresía de %1$s</string>
     <string name="error_patreon_sign_in_again">La sesión de %1$s expiró, intenta de nuevo</string>
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <string name="error_update_signed_out">Inicia sesión en %1$s para recibir actualizaciones</string>
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
+    <string name="error_update_not_a_patron">Se necesita una membresía de pago en %1$s para actualizar</string>
 </resources>

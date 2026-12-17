@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Screen titles and texts, tab labels and the headings of groups in lists and sheets. -->
+<resources>
+    <!-- %1$s is the downloaded part of a file and %2$s the whole file, both file sizes, e.g. "1.2 MB of 4 MB" -->
+    <string name="status_download_progress">%1$s de %2$s</string>
+    <string name="status_download_next_in_line">Siguiente en espera</string>
+    <string name="status_download_in_line_2">2ª en espera</string>
+    <string name="status_download_in_line_3">3ª en espera</string>
+    <string name="status_download_in_line_4">4ª en espera</string>
+    <string name="status_download_in_line_5">5ª en espera</string>
+    <!-- %1$s is a percentage, e.g. 40%. A download that was paused (stopped for a while) when it reached that point -->
+    <string name="status_download_paused_at">Pausada al %1$s</string>
+    <!--<editor-fold defaultstate="collapsed" desc="Tabs">-->
+    <string name="tab_songs">Canciones</string>
+    <string name="tab_albums">Álbumes</string>
+    <string name="tab_artists">Artistas</string>
+    <string name="tab_playlists">Listas</string>
+    <string name="screen_title_account">Cuenta</string>
+    <string name="screen_title_history">Historial</string>
+    <string name="screen_title_statistics">Estadísticas</string>
+    <string name="screen_title_liked">Me gusta</string>
+    <string name="screen_title_disliked">No me gusta</string>
+    <string name="screen_title_downloaded">Descargas</string>
+    <string name="screen_title_switch_profile">Cambiar perfil</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for songs -->
+    <string name="screen_search_results_status_none_songs">No se encontraron canciones para %1$s</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for albums -->
+    <string name="screen_search_results_status_none_albums">No se encontraron álbumes para %1$s</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for artists -->
+    <string name="screen_search_results_status_none_artists">No se encontraron artistas para %1$s</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for playlists -->
+    <string name="screen_search_results_status_none_playlists">No se encontraron listas para %1$s</string>
+    <string name="screen_title_network">Red</string>
+    <string name="screen_title_sign_in">Inicio de sesión</string>
+    <string name="tab_lyrics">Letra</string>
+    <string name="tab_queue">Cola</string>
+    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_missing">No hay letra para %1$s</string>
+    <!-- %1$s is the name of a lyrics provider, e.g. LRCLIB (proper noun); %2$s is a song title in quotes, or "this song" when unknown. Lyrics = the words of the song -->
+    <string name="screen_lyrics_status_unavailable">%1$s no tiene letra para %2$s.</string>
+    <!-- %1$s is the name of the lyrics provider that supplied the lyrics (proper noun, don't decline it), shown as a credit -->
+    <string name="screen_lyrics_status_from">De %1$s</string>
+    <string name="section_header_suggested_searches">Búsquedas sugeridas</string>
+    <string name="section_header_recent_searches">Búsquedas recientes</string>
+    <string name="section_header_searches">Búsquedas</string>
+    <string name="screen_search_status_no_history">Tus búsquedas aparecerán aquí</string>
+    <!-- %1$s is what the user typed, in quotes (the user's own text). Search suggestions -->
+    <string name="screen_search_status_no_suggestions">No hay sugerencias para %1$s</string>
+    <string name="screen_title_general">General</string>
+    <string name="screen_title_player">Reproductor</string>
+    <string name="screen_title_ui">Interfaz</string>
+    <string name="screen_title_songs">Canciones</string>
+    <string name="screen_title_albums">Álbumes</string>
+    <string name="screen_title_artists">Artistas</string>
+    <string name="screen_title_playlists">Listas de reproducción</string>
+    <string name="screen_title_search">Buscar</string>
+    <!-- %1$s is an artist name (the user's library data, not declined). Screen title listing the songs of that artist -->
+    <string name="screen_title_songs_by">Canciones de %1$s</string>
+    <string name="screen_title_settings">Ajustes</string>
+    <string name="screen_title_data">Datos</string>
+    <string name="screen_title_font_preview">Preview de fuente</string>
+    <string name="screen_title_backup">Copia de seguridad</string>
+    <string name="screen_title_details">Detalles</string>
+    <string name="screen_title_download_queue">Cola de descargas</string>
+    <string name="screen_title_about">Acerca de</string>
+    <string name="screen_title_licenses">Licencias</string>
+    <string name="screen_title_voice_search">Búsqueda por voz</string>
+    <string name="screen_title_proxy">Proxy</string>
+    <string name="section_header_top_songs">Top de canciones</string>
+    <string name="section_header_top_albums">Top de álbumes</string>
+    <string name="section_header_top_artists">Top de artistas</string>
+    <string name="section_header_releases">Lanzamientos</string>
+    <string name="section_header_links">Enlaces</string>
+    <!-- %1$d is a whole number. "Disc" is a physical disc (CD) of a multi-disc album, not a music player -->
+    <string name="section_header_disc">Disco %1$d</string>
+    <string name="section_header_listening_by_source">Escucha por fuente</string>
+    <string name="section_header_listening_over_time">Escucha a lo largo del tiempo</string>
+    <string name="section_header_listening_by_hour">Por hora del día</string>
+    <string name="section_header_listening_by_weekday">Por día de la semana</string>
+    <string name="section_header_source">Fuente</string>
+    <string name="section_header_date_range">Rango de fechas</string>
+    <string name="section_header_in_progress">En progreso</string>
+    <string name="screen_search_hint_library">Buscar en tu biblioteca</string>
+    <!-- %1$s is the example phrase from screen_voice_search_hint_phrase, in quotes, e.g. "Play ... on Kreate" (a voice command). "These" are the sources listed below the text. "A match" = a song, album or artist found -->
+    <string name="screen_voice_search_hint_order">%1$s busca aquí, empezando por arriba, hasta que se encuentra coincidencia. Arrastra para cambiar el orden, desactiva una para saltarla.</string>
+    <string name="screen_youtube_more_status_nothing_here">No hay nada aquí</string>
+    <!-- Placeholder of the search bar on the Songs tab of the home screen; what the user types narrows the songs of their library shown there -->
+    <string name="screen_songs_hint_search">Busca canciones</string>
+    <!-- Placeholder of the search bar on the Albums tab of the home screen; what the user types narrows the albums of their library shown there -->
+    <string name="screen_albums_hint_search">Busca álbumes</string>
+    <!-- Placeholder of the search bar on the Artists tab of the home screen; what the user types narrows the artists of their library shown there -->
+    <string name="screen_artists_hint_search">Busca artistas</string>
+    <!-- Placeholder of the search bar on the Playlists tab of the home screen; what the user types narrows the playlists shown there by name -->
+    <string name="screen_playlists_hint_search">Busca listas de reproducción</string>
+    <!-- Placeholder of the search bar on the page of songs the user liked; what the user types narrows the songs shown there -->
+    <string name="screen_liked_hint_search">Busca canciones con me gusta</string>
+    <!-- Placeholder of the search bar on the page of songs the user disliked; what the user types narrows the songs shown there -->
+    <string name="screen_disliked_hint_search">Busca canciones con no me gusta</string>
+    <!-- Placeholder of the search bar on the page of downloaded songs; what the user types narrows the songs shown there -->
+    <string name="screen_downloaded_hint_search">Busca descargas</string>
+    <!-- Placeholder of the search bar on a playlist's page, shown once turned on from its menu; what the user types narrows the playlist's songs shown there -->
+    <string name="screen_playlist_hint_search">Busca en esta lista</string>
+    <!-- Placeholder of the search bar on the page listing every song of an artist (titled "Songs by …"), shown once turned on from its menu; what the user types narrows the songs shown there -->
+    <string name="screen_songs_by_hint_search">Busca canciones</string>
+    <!-- Instruction at the top of the sort sheet of the page listing every song of an artist (titled "Songs by …"), opened by a long press on its order button; the songs are the ones the music server sends for the artist, album after album -->
+    <string name="screen_songs_by_hint_sort">Arrastra un icono para cambiar el orden. Toca un nombre para activarlo/desactivarlo. Si no hay nada activado, las canciones siguen el orden que les dé el servidor.</string>
+    <string name="screen_open_source_licenses_hint_search">Buscar bibliotecas</string>
+    <!-- %1$s is a small icon character (magnifying glass) standing for the Search button, shown as it appears in the interface. "Press" = tap. Don't translate it -->
+    <string name="screen_song_details_hint_search">Presiona Buscar (%1$s) para buscar con otras palabras.</string>
+    <string name="screen_song_details_hint_not_kept">No está en tu biblioteca, por lo que esta coincidencia no se guarda</string>
+    <!-- %1$s is a small icon character (magnifying glass) standing for the Search button, shown as it appears in the interface. "Press" = tap. Don't translate it -->
+    <string name="screen_artist_details_hint_search">Pulsa Buscar (%1$s) para buscar con otro nombre.</string>
+    <string name="screen_profiles_hint_search_or_add">Buscar o añadir perfil</string>
+    <string name="screen_history_status_paused">Historial pausado, no se añaden nuevas reproducciones</string>
+    <string name="screen_download_queue_status_nothing">No se está descargando nada</string>
+    <string name="screen_player_status_timer_on_hold_song_end">En espera, hasta que la canción termine</string>
+    <string name="screen_player_status_timer_song_end">Se pausa al acabar la canción</string>
+    <string name="screen_title_new_playlist">Nueva lista de reproducción</string>
+    <string name="screen_title_edit_playlist">Editar lista de reproducción</string>
+    <string name="screen_edit_hint_artists">Un artista por línea</string>
+    <string name="screen_edit_label_playback_range">Rango de reproducción</string>
+    <string name="screen_title_old_app_downloads">Descargas antiguas</string>
+    <!-- %1$d is how many songs were found so far, %2$d how many there are in all -->
+    <string name="screen_old_app_downloads_status_loading">Cargando canciones… %1$d de %2$d</string>
+    <!-- Instruction above the list of songs to download again. %1$s is the icon of the floating download button, %2$s the icon of the drag handle on a selected song's cover -->
+    <string name="screen_old_app_downloads_hint_selection">Pulsa canciones para seleccionarlas. Arrastra con %2$s para cambiar el orden de descarga, empezando por arriba, y pulsa %1$s para descargar.</string>
+    <string name="screen_old_app_downloads_status_nothing_found">Ya no se puede encontrar ninguna canción.</string>
+    <string name="screen_playlist_hint_sort">Arrastra un icono para cambiar el orden. Toca un nombre para activarlo/desactivarlo. Si no hay nada activado, las canciones siguen el orden de la lista.</string>
+    <string name="section_header_not_supported">No compatible</string>
+    <!-- Instruction at the top of the sort sheet of a home tab (Songs, Albums, Artists, Playlists), opened by a long press on its order button -->
+    <string name="screen_home_hint_sort">Arrastra un icono para cambiar el orden. Toca un nombre para activarlo/desactivarlo. Si hay empates, siguen orden alfabético.</string>
+    <!-- Labels of the player's "Stats for nerds", technical details of the song playing -->
+    <string name="details_song_id">ID de canción</string>
+    <string name="details_codec">Códec</string>
+    <string name="details_bitrate">Tasa de bits</string>
+    <!-- How fast the song's data is arriving from the internet or a server right now -->
+    <string name="details_streaming_bitrate">Tasa de bits en streaming</string>
+    <string name="details_sample_rate">Frecuencia de muestreo</string>
+    <string name="details_channels">Canales</string>
+    <string name="details_loudness">Volumen</string>
+    <string name="details_file_size">Tamaño de archivo</string>
+    <string name="details_file_path">Ruta de archivo</string>
+    <!-- How much louder or quieter the app plays the song to level it, in dB -->
+    <string name="details_adjustment">Ajuste de volumen</string>
+    <!-- How much of the song is kept on the device after streaming it -->
+    <string name="details_cached">En caché</string>
+    <!-- How much of the song is loaded ahead of where it plays -->
+    <string name="details_buffered">Carga previa</string>
+</resources>

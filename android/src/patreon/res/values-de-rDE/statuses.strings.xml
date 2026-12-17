@@ -25,4 +25,6 @@
     <string name="status_remote_backups_not_in_tier">Die Stufe deiner Mitgliedschaft beinhaltet keine Cloud-Backups</string>
     <!-- Value of the Tier row on the Patreon page when the account pledges to no tier -->
     <string name="status_not_a_patron">Du bist kein Unterstützer auf Patreon</string>
+    <!-- Shown by the sign in screen that blocks the app. %1$s is "Patreon", %2$s is the app's name -->
+    <!-- Shown by the sign in screen that blocks the app once signed in. %1$s is "Patreon" -->
 </resources>

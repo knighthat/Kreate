@@ -31,4 +31,8 @@
     <string name="error_remote_backup_download">Không thể tải bản sao lưu</string>
     <string name="error_patreon_check_membership">Xác minh thành viên %1$s thất bại</string>
     <string name="error_patreon_sign_in_again">Đăng nhập %1$s đã hết hạn, đăng nhập lại</string>
+    <!-- %1$s is "Patreon". Looking for an app update while signed out, with a "Sign in" button -->
+    <string name="error_update_signed_out">Đăng nhập vào %1$s để nhận cập nhật</string>
+    <!-- %1$s is "Patreon". Looking for an app update without a paid membership, with an "Upgrade" button -->
+    <string name="error_update_not_a_patron">Cần là thành viên trên %1$s để cập nhật</string>
 </resources>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Screen titles and texts, tab labels and the headings of groups in lists and sheets. -->
+<resources>
+    <!-- %1$s is the downloaded part of a file and %2$s the whole file, both file sizes, e.g. "1.2 MB of 4 MB" -->
+    <string name="status_download_progress">%1$s von %2$s</string>
+    <string name="status_download_next_in_line">Als Nächstes dran</string>
+    <string name="status_download_in_line_2">Als Zweites dran</string>
+    <string name="status_download_in_line_3">Als Drittes dran</string>
+    <string name="status_download_in_line_4">Als Viertes dran</string>
+    <string name="status_download_in_line_5">Als Fünftes dran</string>
+    <!-- %1$s is a percentage, e.g. 40%. A download that was paused (stopped for a while) when it reached that point -->
+    <string name="status_download_paused_at">Pausiert bei %1$s</string>
+    <!--<editor-fold defaultstate="collapsed" desc="Tabs">-->
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Alben</string>
+    <string name="tab_artists">Interpreten</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="screen_title_account">Konto</string>
+    <string name="screen_title_history">Verlauf</string>
+    <string name="screen_title_statistics">Statistiken</string>
+    <string name="screen_title_liked">Was ich mag</string>
+    <string name="screen_title_disliked">Was ich nicht mag</string>
+    <string name="screen_title_downloaded">Heruntergeladen</string>
+    <string name="screen_title_switch_profile">Profil wechseln</string>
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for songs -->
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for albums -->
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for artists -->
+    <!-- %1$s is what the user searched for, in quotes (the user's own text). Empty search results for playlists -->
+    <string name="screen_title_network">Netzwerk</string>
+    <string name="screen_title_sign_in">Anmelden</string>
+    <string name="tab_lyrics">Songtext</string>
+    <string name="tab_queue">Queue</string>
+    <!-- %1$s is a song title in quotes, or "this song" when the title isn't known. Lyrics = the words of the song -->
+    <!-- %1$s is the name of a lyrics provider, e.g. LRCLIB (proper noun); %2$s is a song title in quotes, or "this song" when unknown. Lyrics = the words of the song -->
+    <!-- %1$s is the name of the lyrics provider that supplied the lyrics (proper noun, don't decline it), shown as a credit -->
+    <!-- %1$s is what the user typed, in quotes (the user's own text). Search suggestions -->
+    <string name="screen_title_songs">Songs</string>
+    <string name="screen_title_albums">Alben</string>
+    <string name="screen_title_artists">Interpreten</string>
+    <string name="screen_title_playlists">Playlists</string>
+    <string name="screen_title_search">Suche</string>
+    <!-- %1$s is an artist name (the user's library data, not declined). Screen title listing the songs of that artist -->
+    <string name="screen_title_songs_by">Songs von %1$s</string>
+    <string name="screen_title_settings">Einstellungen</string>
+    <string name="screen_title_data">Daten</string>
+    <string name="screen_title_backup">Backup</string>
+    <string name="screen_title_details">Details</string>
+    <string name="screen_title_download_queue">Download-Warteschlange</string>
+    <string name="screen_title_about">Info</string>
+    <string name="screen_title_licenses">Lizenzen</string>
+    <string name="screen_title_voice_search">Sprachsuche</string>
+    <string name="screen_title_proxy">Proxy</string>
+    <!-- %1$d is a whole number. "Disc" is a physical disc (CD) of a multi-disc album, not a music player -->
+    <string name="section_header_source">Quelle</string>
+    <string name="section_header_date_range">Datumsspanne</string>
+    <string name="section_header_in_progress">Im Gange</string>
+    <string name="screen_search_hint_library">Durchsuche deine Bibliothek</string>
+    <!-- %1$s is the example phrase from screen_voice_search_hint_phrase, in quotes, e.g. "Play ... on Kreate" (a voice command). "These" are the sources listed below the text. "A match" = a song, album or artist found -->
+    <string name="screen_youtube_more_status_nothing_here">Nichts gefunden</string>
+    <!-- Placeholder of the search bar on the Songs tab of the home screen; what the user types narrows the songs of their library shown there -->
+    <!-- Placeholder of the search bar on the Albums tab of the home screen; what the user types narrows the albums of their library shown there -->
+    <!-- Placeholder of the search bar on the Artists tab of the home screen; what the user types narrows the artists of their library shown there -->
+    <!-- Placeholder of the search bar on the Playlists tab of the home screen; what the user types narrows the playlists shown there by name -->
+    <!-- Placeholder of the search bar on the page of songs the user liked; what the user types narrows the songs shown there -->
+    <!-- Placeholder of the search bar on the page of songs the user disliked; what the user types narrows the songs shown there -->
+    <!-- Placeholder of the search bar on the page of downloaded songs; what the user types narrows the songs shown there -->
+    <!-- Placeholder of the search bar on a playlist's page, shown once turned on from its menu; what the user types narrows the playlist's songs shown there -->
+    <!-- Placeholder of the search bar on the page listing every song of an artist (titled "Songs by …"), shown once turned on from its menu; what the user types narrows the songs shown there -->
+    <!-- Instruction at the top of the sort sheet of the page listing every song of an artist (titled "Songs by …"), opened by a long press on its order button; the songs are the ones the music server sends for the artist, album after album -->
+    <string name="screen_open_source_licenses_hint_search">Programmbibliotheken durchsuchen</string>
+    <!-- %1$s is a small icon character (magnifying glass) standing for the Search button, shown as it appears in the interface. "Press" = tap. Don't translate it -->
+    <!-- %1$s is a small icon character (magnifying glass) standing for the Search button, shown as it appears in the interface. "Press" = tap. Don't translate it -->
+    <string name="screen_download_queue_status_nothing">Es wird nichts heruntergeladen</string>
+    <string name="screen_title_new_playlist">Neue Playlist</string>
+    <string name="screen_edit_hint_artists">Ein Interpret pro Zeile</string>
+    <string name="screen_title_old_app_downloads">Alte Downloads</string>
+    <!-- %1$d is how many songs were found so far, %2$d how many there are in all -->
+    <!-- Instruction above the list of songs to download again. %1$s is the icon of the floating download button, %2$s the icon of the drag handle on a selected song's cover -->
+    <!-- Instruction at the top of the sort sheet of a home tab (Songs, Albums, Artists, Playlists), opened by a long press on its order button -->
+    <!-- Labels of the player's "Stats for nerds", technical details of the song playing -->
+    <!-- How fast the song's data is arriving from the internet or a server right now -->
+    <!-- How much louder or quieter the app plays the song to level it, in dB -->
+    <!-- How much of the song is kept on the device after streaming it -->
+    <!-- How much of the song is loaded ahead of where it plays -->
+</resources>

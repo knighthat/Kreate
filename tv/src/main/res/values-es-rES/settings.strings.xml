@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Settings texts only KreateTV has, the texts it shares with the phone are in :composeApp. -->
+<resources>
+    <!-- The TV has no WebView (the system component that shows web pages), so Google's sign in page can't open -->
+    <string name="setting_description_sign_in_no_webview">Esta TV no puede mostrar páginas web, así que no se puede iniciar sesión</string>
+    <!-- Switch on the OpenSubsonic sign in screen. Self-signed certificate = a security certificate the server made itself; "trust" = let the app connect despite it -->
+    <string name="setting_title_trust_self_signed_certificate">Confiar en el certificado autofirmado</string>
+    <!-- Under the switch while it is off and the server at the address typed answers with a self-signed certificate (a security certificate the server made itself); "enable" = turn the switch on -->
+    <string name="setting_description_trust_self_signed_certificate_status_presented">El servidor presenta un certificado autofirmado. Activa para permitirlo</string>
+    <!-- %1$s is the start of the certificate's SHA-256 fingerprint, a code like 3A:F2:09:…, not translated -->
+    <string name="setting_description_trust_self_signed_certificate_status_trusted">Se confía en %1$s</string>
+    <string name="setting_title_background_playback">Reproducción en segundo plano</string>
+    <string name="setting_description_background_playback_on">La música sigue sonando al salir del reproductor o cambiar de aplicación</string>
+    <string name="setting_description_background_playback_off">La música se detiene y se borra la cola al salir del reproductor o de la aplicación</string>
+    <!-- Heading over one row per music source, each picking the audio quality its songs are streamed in -->
+    <string name="setting_header_streaming_quality">Calidad de escucha</string>
+    <!-- Under Radio from Songs and Radio from search while on: picking a song plays it followed by similar ones -->
+    <string name="setting_description_radio_from_selection_on">Una canción seleccionada suena con canciones similares</string>
+    <!-- Under Radio from Songs and Radio from search while off: picking a song plays it followed by the rest of the list -->
+    <string name="setting_description_radio_from_selection_off">Una canción seleccionada suena con las canciones que tiene debajo</string>
+</resources>

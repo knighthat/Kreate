@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Single-word statuses that are not tied to one setting (off, on, ...). -->
+<resources>
+    <!--<editor-fold defaultstate="collapsed" desc="Statuses">-->
+    <string name="status_off">Disattivato</string>
+    <string name="status_unlimited">Illimitato</string>
+    <string name="status_backup_saved">Backup salvato</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be opened or read -->
+    <string name="status_couldnt_read_backup">Impossibile aprire il backup</string>
+    <!-- A backup file of the app (profiles, settings and library) couldn't be written -->
+    <string name="status_couldnt_save_backup">Impossibile salvare il backup</string>
+    <string name="status_unknown_file">File sconosciuto</string>
+    <string name="status_signed_in">Accesso effettuato</string>
+    <string name="status_system">Da sistema</string>
+    <string name="status_online">Online</string>
+    <string name="status_checking">Verifica…</string>
+    <string name="status_not_set">Non impostato</string>
+    <!-- Under a menu entry that is grayed out because its feature is switched off in settings -->
+    <string name="optional">Facoltativo</string>
+    <string name="status_granted">Concessa</string>
+    <string name="status_unknown_artist">Artista sconosciuto</string>
+    <string name="status_no_playlists_yet">Ancora nessuna playlist</string>
+    <string name="status_couldnt_load_playlists">Impossibile caricare la playlist</string>
+    <string name="status_playlist_empty">Questa playlist non ha brani</string>
+    <!-- %1$s is the name of the user's server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). Certificate = the server's security certificate -->
+    <!-- %1$s is the name of a music source or the user's server, e.g. YouTube Music or Navidrome (proper noun, don't decline it). "Can't reach" = no network connection to it -->
+    <!-- %1$s is the name of the user's server as the server calls itself, e.g. Navidrome, or OpenSubsonic until it answers (proper noun, don't decline it). The app is testing the connection; "Checking" is a present participle -->
+    <!-- The sign in page of an online service (e.g. Discord, Patreon) is open in the browser and the app waits for it to finish -->
+    <string name="status_waiting_for_sign_in_page">In attesa della pagina di accesso...</string>
+    <!-- Value of a date row (e.g. a membership's renewal date) when no date is coming -->
+    <string name="status_none_scheduled">Nessuna in programma</string>
+    <!-- The service no longer accepts the saved user token -->
+    <string name="status_token_rejected">Token rifiutato</string>
+</resources>

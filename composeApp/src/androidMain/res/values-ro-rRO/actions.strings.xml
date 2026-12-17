@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The button texts that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <string name="action_search">Caută</string>
+    <string name="action_clear">Șterge</string>
+    <string name="action_sign_in">Autentifică-te</string>
+    <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
+    <string name="action_close">Închide</string>
+    <string name="action_retry">Reîncercați</string>
+    <string name="action_delete">Șterge</string>
+    <string name="action_more">Mai multe</string>
+    <string name="action_restart">Repornește</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_download">Descarcă</string>
+    <string name="action_move_to_downloads">Mută la descărcări</string>
+    <string name="action_play">Redă</string>
+    <string name="action_play_next">Următorul</string>
+    <string name="action_queue">Coadă</string>
+    <string name="action_pause">Pauză</string>
+    <string name="action_resume">Reia</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_delete_from_history">Șterge din istoric</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <!-- On a message about an unverified email address: opens the account's web page to verify it -->
+</resources>

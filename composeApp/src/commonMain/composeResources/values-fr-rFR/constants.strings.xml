@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- Display names of enum values. -->
+<resources>
+    <string name="constant_stream_quality_low">Faible</string>
+    <string name="constant_stream_quality_medium">Moyenne</string>
+    <string name="constant_stream_quality_high">Élevée</string>
+    <string name="constant_stream_quality_original">Originale</string>
+    <string name="constant_opensubsonic_auth_password">Mot de passe</string>
+    <string name="constant_opensubsonic_auth_api_key">Clé API</string>
+    <string name="constant_theme_mode_automatic">Système</string>
+    <string name="constant_theme_mode_light">Clair</string>
+    <string name="constant_theme_mode_dark">Sombre</string>
+    <string name="constant_contrast_level_normal">Normal</string>
+    <string name="constant_contrast_level_medium">Moyen</string>
+    <string name="constant_contrast_level_high">Élevé</string>
+    <string name="constant_playback_failure_action_stop">Arrêter</string>
+    <string name="constant_lyrics_sync_word">Mot à mot</string>
+    <string name="constant_lyrics_sync_line">Ligne par ligne</string>
+    <string name="constant_lyrics_sync_none">Texte brut</string>
+    <string name="constant_theme_mode_automatic_dynamic">Fond d'écran</string>
+    <string name="constant_theme_mode_light_dynamic">Fond d'écran clair</string>
+    <string name="constant_theme_mode_dark_dynamic">Fond d'écran sombre</string>
+    <string name="constant_theme_mode_thumbnail">Miniature</string>
+    <string name="constant_theme_mode_thumbnail_light">Miniature clair</string>
+    <string name="constant_theme_mode_thumbnail_dark">Miniature sombre</string>
+    <string name="constant_preset_brightness_auto">Automatique</string>
+    <string name="constant_downloaded_sort_size">Taille du fichier</string>
+    <string name="constant_playlist_song_sort_total_play_time">Durée totale de lecture</string>
+    <string name="constant_playlist_song_sort_relative_play_time">Temps d'écoute relative</string>
+    <string name="constant_album_list_sort_name">Titre</string>
+    <string name="constant_album_list_sort_artists">Artistes</string>
+    <string name="constant_album_list_sort_year">Année</string>
+    <string name="constant_album_list_sort_song_count">Nombre de titres</string>
+    <string name="constant_album_list_sort_explicit">Explicite</string>
+    <string name="constant_album_list_sort_origin">Source</string>
+    <string name="constant_artist_list_sort_name">Nom</string>
+    <string name="constant_artist_list_sort_origin">Source</string>
+    <string name="constant_playlist_list_sort_name">Nom</string>
+    <string name="constant_playlist_list_sort_origin">Source</string>
+    <string name="constant_playlist_list_sort_song_count">Nombre de titres</string>
+</resources>

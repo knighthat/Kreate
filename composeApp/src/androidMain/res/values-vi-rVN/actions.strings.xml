@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Kreate
+  ~ Copyright (C) 2026 KnightHat
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+<!-- The button texts that code reads as R.string, and copies of composeResources ones it still needs (delete a copy when nothing reads it as R.string). -->
+<resources>
+    <string name="action_search">Tìm</string>
+    <string name="action_clear">Xóa</string>
+    <string name="action_sign_in">Đăng nhập</string>
+    <!-- Read by the download notification's Cancel button, a notification can't read compose resources -->
+    <string name="action_cancel">Hủy</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_copy">Sao chép</string>
+    <string name="action_export">Xuất ra tệp</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_show_matches">Xem kết quả tương tự</string>
+    <string name="action_view_on">Xem trên %1$s</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_more">Xem thêm</string>
+    <string name="action_restart">Bắt đầu lại</string>
+    <string name="action_stop">Ngừng</string>
+    <string name="action_download">Tải xuống</string>
+    <string name="action_move_to_downloads">Dời vào tải xuống</string>
+    <string name="action_play">Phát</string>
+    <string name="action_play_next">Phát kế tiếp</string>
+    <string name="action_queue">Thêm vào cuối danh sách phát</string>
+    <string name="action_pause">Tạm dừng</string>
+    <string name="action_resume">Tiếp tục</string>
+    <string name="menu_shortcut_download">Tải xuống</string>
+    <string name="menu_shortcut_cached">Lưu tạm</string>
+    <string name="menu_shortcut_downloading">Đang tải</string>
+    <string name="menu_shortcut_downloaded">Đã lưu</string>
+    <string name="menu_shortcut_paused">Tạm dừng</string>
+    <!-- Label under a button, keep it short: adds the songs to play after the one playing now -->
+    <string name="menu_shortcut_add_next">Thêm kế</string>
+    <!-- Label under a button, keep it short: adds the songs to the end of the queue, to play last -->
+    <string name="menu_shortcut_add_last">Thêm cuối</string>
+    <string name="menu_shortcut_play">Phát</string>
+    <string name="menu_delete_from_history">Xoá khỏi lịch sử</string>
+    <string name="menu_shortcut_shuffle">Ngẫu nhiên</string>
+    <!-- Filter chip in a list's menu. Tapped, it goes from showing every song, to only the disliked ones, to leaving them out (an X) -->
+    <string name="menu_disliked">Ghét</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the ones with a copy in the cache, to leaving those out (an X) -->
+    <string name="menu_cached">Đã nghe</string>
+    <!-- Filter chip in the songs' menu. Tapped, it goes from every song, to only the downloaded ones, to leaving them out (an X) -->
+    <string name="menu_downloaded">Đã tải</string>
+    <!-- On a message about an unverified email address: opens the account's web page to verify it -->
+    <string name="action_verify">Xác minh</string>
+</resources>
