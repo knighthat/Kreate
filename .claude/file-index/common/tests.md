@@ -80,7 +80,8 @@ tests holds okio shorthands (`tempDirectory`, `writeText`, ...).
   `OpenSubsonicProviderTest`, `ServerStreamTest`, `SelfSignedTrustManagerTest`; youtube/
   `BotGuardTest`, `YouTubeStreamsTest`, `YouTubeLibraryTest`, `YouTubeLinksTest`,
   `YouTubeParserTest`, `YouTubeProviderTest`, `YouTubeSignInTest`.
-- app: logging/ `RedactionTest`, `FileLogWriterTest` (level wait, rollover, keep, zip, tail, session
+- app: logging/ `RedactionTest`, `FileLogWriterTest` (level wait, rollover, keep, export of the
+  newest file, tail, session
   filter, recent activity).
 - Gotchas: `.claude/rules/common/testing.md`.
 - more `:composeApp` tests: backup/`LegacyBackupTest` (reading the old app's archive),

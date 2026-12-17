@@ -13,7 +13,9 @@ Root
 - logging/ — in `:composeApp` (see `common/compose-app.md` too): `AppLog.kt` (Kermit setup: Logcat +
   `FileLogWriter`, rolls `kreate.log` over in
   `externalCacheDir/logs`, queues until the level is known, `follow` applies the `GlobalPreferences`
-  log settings), `LogFiles.kt` (folders, tail, zip), `LogActions.kt` (Copy/Export of the settings),
+  log settings), `LogFiles.kt` (folders, tail, write of the newest file), `LogActions.kt`
+  (Copy/Export of the settings), `LogHeader.kt` (the Time/App/Android/Device lines of a crash,
+  copied or exported log),
   `Redaction.kt` (`redact` for every written text, signed storage links too, `isSecretHeader`),
   `CrashHandler.kt` (here, uncaught
   handler, crash log in `getExternalFilesDir/crashlogs`, `deleteExpired`), `CrashActivity.kt`

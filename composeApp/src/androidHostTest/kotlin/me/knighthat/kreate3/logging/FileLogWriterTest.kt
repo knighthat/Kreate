@@ -35,7 +35,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.ByteArrayOutputStream
-import java.util.zip.ZipInputStream
 import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
@@ -115,18 +114,21 @@ class FileLogWriterTest {
     }
 
     @Test
-    fun theLogsGoInOneZip() {
+    fun exportWritesTheHeaderAndOnlyTheNewestFile() {
         writer.configure(Severity.Verbose, 1024 * 1024, 5)
         log(Severity.Info, "hello")
         writer.flush(2.seconds)
+        val older = LogFiles.rolled(directory, 1)
+        older.writeText("old entry\n")
+        older.toFile().setLastModified(0L)
 
         val bytes = ByteArrayOutputStream()
-        assertEquals(1, LogFiles.zip(directory, bytes))
+        assertTrue(LogFiles.write(directory, "App: test\n", bytes))
 
-        val names = ZipInputStream(bytes.toByteArray().inputStream()).use { zip ->
-            generateSequence { zip.nextEntry }.map { it.name }.toList()
-        }
-        assertEquals(listOf(LogFiles.CURRENT_NAME), names)
+        val text = bytes.toString()
+        assertTrue(text.startsWith("App: test\n\n"))
+        assertTrue("hello" in text)
+        assertFalse("old entry" in text)
     }
 
     @Test

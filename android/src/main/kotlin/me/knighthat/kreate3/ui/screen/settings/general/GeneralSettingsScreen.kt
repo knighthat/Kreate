@@ -196,7 +196,7 @@ fun GeneralSettingsScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val exportTo = rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri ->
+    val exportTo = rememberLauncherForActivityResult(CreateDocument("text/plain")) { uri ->
         uri?.let { scope.launch { LogActions.export(context, it, notifier) } }
     }
 
@@ -272,7 +272,7 @@ fun GeneralSettingsScreen(
  * read-only otherwise
  * @param defaultProfileName named in the note of what only the default profile changes, `null`
  * while it loads and the note stays hidden
- * @param onExportLogs asks where to save the log files
+ * @param onExportLogs asks where to save the latest log file
  * @param onCopyLog copies the latest part of the log
  * @param updates the Updates section, [UpdateSettings] in a build that updates itself,
  * [UpdatesNotAvailable] in the others

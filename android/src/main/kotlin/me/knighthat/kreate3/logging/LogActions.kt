@@ -34,34 +34,36 @@ import java.util.Locale
 /** What the Logging settings do with the log files, each tells the user how it went. */
 internal object LogActions {
 
-    /** Name suggested for an export, like `kreate_logs_2026-11-04_16-44-05.zip`. */
+    /** Name suggested for an export, like `kreate_log_2026-11-04_16-44-05.log`. */
     fun exportName(): String =
-        "kreate_logs_${SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(Date())}.zip"
+        "kreate_log_${SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(Date())}.log"
 
-    /** Copies the latest part of the log, see [LogFiles.latest], to the clipboard. */
+    /** Copies the latest part of the log, see [LogFiles.latest], to the clipboard, under a header. */
     suspend fun copy(context: Context, notifier: Notifier) {
         AppLog.flush()
-        val text = withContext(Dispatchers.IO) { LogFiles.latest(LogFiles.logDirectory(context)) }
-        if (text.isEmpty()) {
+        val log = withContext(Dispatchers.IO) { LogFiles.latest(LogFiles.logDirectory(context)) }
+        if (log.isEmpty()) {
             notifier.post(context.getString(R.string.snackbar_log_empty))
             return
         }
+        val text = LogHeader.build(context, Date()) + "\n" + log
 
         context.getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(ClipData.newPlainText("Kreate log", text))
         notifier.post(context.getString(R.string.snackbar_log_copied))
     }
 
-    /** Writes every log file to [uri] as a zip. */
+    /** Writes the latest log file to [uri], under a header. */
     suspend fun export(context: Context, uri: Uri, notifier: Notifier) {
         AppLog.flush()
         val saved = try {
+            // False when there is no log file at all
             withContext(Dispatchers.IO) {
                 val output = context.contentResolver.openOutputStream(uri, "wt")
                     ?: throw IOException("No stream for the file")
-                LogFiles.zip(LogFiles.logDirectory(context), output)
+                val header = LogHeader.build(context, Date())
+                output.use { LogFiles.write(LogFiles.logDirectory(context), header, it) }
             }
-            true
         } catch (e: IOException) {
             co.touchlab.kermit.Logger.w(e, "LogActions") { "Couldn't export the log files" }
             false

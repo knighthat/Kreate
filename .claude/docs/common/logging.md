@@ -46,6 +46,9 @@ Kermit (`co.touchlab:kermit`) everywhere, never `android.util.Log`. The setup is
   until the settings load messages wait and are then filtered. Crash logs go to
   `getExternalFilesDir()/crashlogs`, excluded from backup (both XMLs, domain `external`), deleted at
   startup after `CRASH_LOG_RETENTION_DAYS`, written whatever the level is.
+- **Copy/Export:** Settings → Logging. Both put `LogHeader` (time, app, Android, device, ABIs, like
+  a crash log's) and an empty line above the log; Export saves only the newest file as `.log`
+  text, Copy the end of the latest (up to `COPY_LIMIT_BYTES`).
 - **Recent activity:** Kermit's minimum is the user's level or Info, whichever is more detailed, and
   the writer applies the user's level to Logcat and the files itself. Everything that passes is kept
   in memory (`AppLog.recent`, last 200 entries, never written to the files for it) and goes into the

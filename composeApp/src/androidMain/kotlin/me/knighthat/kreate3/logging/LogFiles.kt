@@ -28,8 +28,6 @@ import java.io.OutputStream
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /**
  * Where the app's log files are and what can be done with them as a whole.
@@ -121,16 +119,14 @@ object LogFiles {
         return kept.toString().trimEnd('\n')
     }
 
-    /** Writes every log file to [output] as a zip. Returns how many files it holds. */
-    fun zip(directory: Path, output: OutputStream): Int {
-        val files = all(directory)
-        ZipOutputStream(output).use { zip ->
-            files.forEach { file ->
-                zip.putNextEntry(ZipEntry(file.name))
-                FileSystem.SYSTEM.source(file).buffer().inputStream().use { it.copyTo(zip) }
-                zip.closeEntry()
-            }
-        }
-        return files.size
+    /**
+     * Writes [header], an empty line and the newest log file to [output]. Returns false, writing
+     * nothing, when there is no log file.
+     */
+    fun write(directory: Path, header: String, output: OutputStream): Boolean {
+        val file = all(directory).firstOrNull() ?: return false
+        output.write((header + "\n").toByteArray())
+        FileSystem.SYSTEM.source(file).buffer().inputStream().use { it.copyTo(output) }
+        return true
     }
 }
