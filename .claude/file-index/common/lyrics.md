@@ -25,7 +25,8 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
   at `wanted` sync, else most finely timed; `LyricsException` when nothing found and a source
   failed.
 - Sources: `BetterLyricsSource.kt` (TTML), `LyricsPlusSource.kt` (mirrors, JSON),
-  `LrcLibSource.kt` (/api/search, LRC) — see `.claude/rules/common/lyrics.md`. The YouTube one is
+  `LrcLibSource.kt` (/api/search, LRC; `Lyricsfile.kt` turns its word-timed `lyricsfile` YAML into
+  enhanced LRC) — see `.claude/rules/common/lyrics.md`. The YouTube one is
   `composeApp/.../source/youtube/YouTubeLyricsSource.kt` and `.../source/opensubsonic/
   OpenSubsonicLyricsSource.kt` (synced lyrics kept as LRC; both need `:provider`), bound in
   the phone's and the TV's `KreateApplication`.

@@ -78,6 +78,11 @@ class LrcLibSource(private val client: HttpClient, private val json: Json) : Lyr
     private fun JsonObject.toFound(): FoundLyrics? {
         if (this["instrumental"]?.jsonPrimitive?.booleanOrNull == true) return null
 
+        // Word timing is in `lyricsfile` (what `hasWordSync` says); `syncedLyrics` has lines only
+        string("lyricsfile")?.let(::lyricsfileToLrc)?.let {
+            return FoundLyrics(it, LyricsSync.WORD, provider)
+        }
+
         val synced = string("syncedLyrics")
         if (synced != null) {
             val sync = if (WORD_TIME.containsMatchIn(synced)) LyricsSync.WORD else LyricsSync.LINE

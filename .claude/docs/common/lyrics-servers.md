@@ -18,7 +18,9 @@ here first if lyrics stop appearing.
   upstreams time out, so its 404 isn't reliable; `lyricsplus.atomix.one` didn't answer;
   `lyricsplus-seven.vercel.app` is disabled (402).
 - **LRCLIB** (`/api/search`): entries have `duration`, `instrumental`, `plainLyrics`,
-  `syncedLyrics`, plus newer `hasWordSync` and `lyricsfile`. No word-synced example was found, so
-  word timing is detected by `<mm:ss.xx>` tags in `syncedLyrics`. It rate-limits and dislikes
+  `syncedLyrics`, plus newer `hasWordSync` and `lyricsfile`. Word timing is only in `lyricsfile`
+  (YAML: `lines` of `text`/`start_ms`/`end_ms`/`words`; `syncedLyrics` stays per line; example:
+  id 27172886, Breaking Benjamin - Defeated), which `Lyricsfile.kt` converts to enhanced LRC.
+  `<mm:ss.xx>` tags in `syncedLyrics` still count as word timing. It rate-limits and dislikes
   parallel requests, which is why `LyricsFinder` asks sources one at a time.
 - Not checked yet: whether BetterLyrics or LyricsPlus send translations or romanization.

@@ -93,6 +93,33 @@ class LyricsSourcesTest {
     }
 
     @Test
+    fun lrcLibReadsWordTimingFromTheLyricsfile() = runBlocking {
+        val yaml = """
+            version: '1.0'
+            lines:
+            - text: I'm gone
+              start_ms: 1000
+              end_ms: 3000
+              words:
+              - text: 'I''m '
+                start_ms: 1000
+              - text: gone
+                start_ms: 2000
+            plain: |-
+              I'm gone
+        """.trimIndent()
+        val body = "[${
+            lrcLibEntry(200.0, synced = "[00:01.00]I'm gone")
+                .dropLast(1)
+        },\"lyricsfile\":${JsonPrimitive(yaml)}}]"
+
+        val found = LrcLibSource(client { HttpStatusCode.OK to body }, json).find(query)!!
+
+        assertEquals(LyricsSync.WORD, found.sync)
+        assertEquals("[00:01.000]<00:01.000>I'm <00:02.000>gone<00:03.000>", found.text)
+    }
+
+    @Test
     fun lrcLibHasNothingForAnInstrumentalOrNoEntry() = runBlocking {
         val instrumental = "[${lrcLibEntry(200.0, instrumental = true)}]"
 
