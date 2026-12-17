@@ -81,12 +81,12 @@ import me.knighthat.kreate3.source.youtube.BatchSearches
 import me.knighthat.kreate3.source.youtube.YouTubeLyricsSource
 import me.knighthat.kreate3.tv.playback.PlaybackService
 import me.knighthat.kreate3.ui.navigation.Tab
-import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
-import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
-import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.JellyfinAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.JellyfinArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.JellyfinPlaylistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.LocalAlbumDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.LocalArtistDetailViewModel
+import me.knighthat.kreate3.ui.screen.detail.LocalPlaylistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicAlbumDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicArtistDetailViewModel
 import me.knighthat.kreate3.ui.screen.detail.OpenSubsonicPlaylistDetailViewModel
@@ -230,7 +230,9 @@ class KreateApplication : Application(), SingletonImageLoader.Factory {
                     single { YouTubeLyricsSource(get()) } bind LyricsSource::class
                     single { OpenSubsonicLyricsSource(get()) } bind LyricsSource::class
                 },
-                lyricsModule,
+                lyricsModule(
+                    packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+                ),
                 // Plays of server songs are reported to it, TV tells no other service
                 openSubsonicScrobbleModule,
                 // What the library tabs' view models need

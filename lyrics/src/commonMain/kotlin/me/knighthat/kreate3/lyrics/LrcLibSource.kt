@@ -22,10 +22,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -35,9 +38,11 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import me.knighthat.kreate3.lyrics.LrcLibSource.Companion.APP_ID
 import me.knighthat.kreate3.model.LyricsProvider
 import me.knighthat.kreate3.model.LyricsSync
 import okio.IOException
+import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -45,17 +50,38 @@ import kotlin.time.Duration.Companion.seconds
  * [LRCLIB](https://lrclib.net), a free database of lyrics anyone can add to: plain or timed per
  * line, as LRC. A few are timed per word, as enhanced LRC.
  */
-class LrcLibSource(private val client: HttpClient, private val json: Json) : LyricsSource {
+class LrcLibSource(
+    private val client: HttpClient,
+    private val json: Json,
+    appVersion: String,
+) : LyricsSource {
 
     override val provider: LyricsProvider = LyricsProvider.LRCLIB
 
+    /** LRCLIB asks clients to name themselves, with a version and a link. */
+    private val userAgent = "Kreate/$appVersion ( https://github.com/knighthat/Kreate )"
+
+    /** Set once LRCLIB refuses [APP_ID], so later requests don't ask twice. */
+    @Volatile
+    private var appIdRejected = false
+
     override suspend fun find(query: LyricsQuery): FoundLyrics? = withContext(Dispatchers.Default) {
-        val response = client.get("$BASE_URL/api/search") {
-            // LRCLIB asks clients to name themselves
-            header(HttpHeaders.UserAgent, USER_AGENT)
-            parameter("track_name", query.title)
-            query.artists.firstOrNull()?.let { parameter("artist_name", it) }
-            query.album?.let { parameter("album_name", it) }
+        var response = search(query)
+
+        // A registered app gets more requests, an unknown ID must not cost the lyrics
+        if (response.status == HttpStatusCode.Unauthorized && !appIdRejected) {
+            appIdRejected = true
+            response = search(query)
+        }
+        if (response.status == HttpStatusCode.TooManyRequests) {
+            val wait = response.headers[HttpHeaders.RetryAfter]?.toLongOrNull()?.seconds
+                ?: DEFAULT_RETRY_AFTER
+            if (wait > MAX_RETRY_WAIT)
+                throw IOException("LRCLIB asks to wait $wait")
+
+            // LRCLIB asks for some jitter on top of the wait
+            delay(wait + wait * Random.nextDouble(0.0, JITTER))
+            response = search(query)
         }
         if (!response.status.isSuccess())
             throw IOException("LRCLIB answered ${response.status}")
@@ -67,6 +93,15 @@ class LrcLibSource(private val client: HttpClient, private val json: Json) : Lyr
             .mapNotNull { it.toFound() }
             .maxByOrNull { it.sync }
     }
+
+    private suspend fun search(query: LyricsQuery): HttpResponse =
+        client.get("$BASE_URL/api/search") {
+            header(HttpHeaders.UserAgent, userAgent)
+            if (!appIdRejected) header(APP_ID_HEADER, APP_ID)
+            parameter("track_name", query.title)
+            query.artists.firstOrNull()?.let { parameter("artist_name", it) }
+            query.album?.let { parameter("album_name", it) }
+        }
 
     /** Whether the entry is the same length as the song, give or take what LRCLIB allows. */
     private fun JsonObject.lasts(duration: Duration?): Boolean {
@@ -96,8 +131,20 @@ class LrcLibSource(private val client: HttpClient, private val json: Json) : Lyr
 
     companion object {
         private const val BASE_URL = "https://lrclib.net"
-        private const val USER_AGENT = "Kreate"
+        private const val APP_ID_HEADER = "Lrclib-App-Id"
+
+        /** Names the app to LRCLIB for higher rate limits, public by design. */
+        private const val APP_ID = "6hvoJPKorp1lt_ginNl0i-1Jm19vJ7Q0Yqc_VZIuJGQ"
         private val DURATION_TOLERANCE = 2.seconds
+
+        /** Used when a 429 says nothing about how long to wait. */
+        private val DEFAULT_RETRY_AFTER = 1.seconds
+
+        /** A longer wait isn't worth holding the lyrics page for, the next source is asked. */
+        private val MAX_RETRY_WAIT = 5.seconds
+
+        /** Up to 30% of the wait, as LRCLIB asks. */
+        private const val JITTER = 0.3
 
         /** The time of a word in enhanced LRC, like `<01:02.34>`. */
         private val WORD_TIME = Regex("""<\d+:\d+(\.\d+)?>""")

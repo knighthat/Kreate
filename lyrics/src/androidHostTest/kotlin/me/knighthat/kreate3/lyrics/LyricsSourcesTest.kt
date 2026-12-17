@@ -22,7 +22,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -72,7 +74,7 @@ class LyricsSourcesTest {
             lrcLibEntry(260.0, synced = "[00:01.00]<00:01.00>other <00:01.50>version"),
             lrcLibEntry(201.0, plain = "plain", synced = "[00:01.00]line"),
         ).joinToString(",", "[", "]")
-        val source = LrcLibSource(client { HttpStatusCode.OK to body }, json)
+        val source = LrcLibSource(client { HttpStatusCode.OK to body }, json, "1.0")
 
         val found = source.find(query)!!
 
@@ -87,7 +89,8 @@ class LyricsSourcesTest {
     fun lrcLibSeesWordTiming() = runBlocking {
         val body = "[${lrcLibEntry(200.0, synced = "[00:01.00]<00:01.00>la <00:01.50>la")}]"
 
-        val found = LrcLibSource(client { HttpStatusCode.OK to body }, json).find(query)!!
+        val found =
+            LrcLibSource(client { HttpStatusCode.OK to body }, json, "1.0").find(query)!!
 
         assertEquals(LyricsSync.WORD, found.sync)
     }
@@ -113,7 +116,8 @@ class LyricsSourcesTest {
                 .dropLast(1)
         },\"lyricsfile\":${JsonPrimitive(yaml)}}]"
 
-        val found = LrcLibSource(client { HttpStatusCode.OK to body }, json).find(query)!!
+        val found =
+            LrcLibSource(client { HttpStatusCode.OK to body }, json, "1.0").find(query)!!
 
         assertEquals(LyricsSync.WORD, found.sync)
         assertEquals("[00:01.000]<00:01.000>I'm <00:02.000>gone<00:03.000>", found.text)
@@ -123,13 +127,79 @@ class LyricsSourcesTest {
     fun lrcLibHasNothingForAnInstrumentalOrNoEntry() = runBlocking {
         val instrumental = "[${lrcLibEntry(200.0, instrumental = true)}]"
 
-        assertNull(LrcLibSource(client { HttpStatusCode.OK to instrumental }, json).find(query))
-        assertNull(LrcLibSource(client { HttpStatusCode.OK to "[]" }, json).find(query))
+        assertNull(
+            LrcLibSource(
+                client { HttpStatusCode.OK to instrumental },
+                json,
+                "1.0"
+            ).find(query)
+        )
+        assertNull(
+            LrcLibSource(client { HttpStatusCode.OK to "[]" }, json, "1.0").find(
+                query
+            )
+        )
+    }
+
+    @Test
+    fun lrcLibNamesTheAppAndItsVersion() = runBlocking {
+        LrcLibSource(client { HttpStatusCode.OK to "[]" }, json, "3.1").find(query)
+
+        val headers = requests.single().headers
+        assertEquals("6hvoJPKorp1lt_ginNl0i-1Jm19vJ7Q0Yqc_VZIuJGQ", headers["Lrclib-App-Id"])
+        assertEquals(
+            "Kreate/3.1 ( https://github.com/knighthat/Kreate )",
+            headers[HttpHeaders.UserAgent]
+        )
+    }
+
+    @Test
+    fun lrcLibAsksWithoutTheAppIdOnceItIsRefused() = runBlocking {
+        val source = LrcLibSource(client { request ->
+            if ("Lrclib-App-Id" in request.headers) HttpStatusCode.Unauthorized to ""
+            else HttpStatusCode.OK to "[]"
+        }, json, "1.0")
+
+        assertNull(source.find(query))
+        assertNull(source.find(query))
+
+        // With the ID and without it, then the next search goes without it right away
+        assertEquals(listOf(true, false, false), requests.map { "Lrclib-App-Id" in it.headers })
+    }
+
+    @Test
+    fun lrcLibWaitsForRetryAfterAndAsksAgain() = runBlocking {
+        val body = "[${lrcLibEntry(200.0, synced = "[00:01.00]line")}]"
+        val source = LrcLibSource(client {
+            if (requests.size == 1) HttpStatusCode.TooManyRequests to "" else HttpStatusCode.OK to body
+        }, json, "1.0")
+
+        // Retry-After isn't set by the mock, so the wait is the default of a second
+        val found = source.find(query)!!
+
+        assertEquals("[00:01.00]line", found.text)
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun lrcLibFailsWhenAskedToWaitTooLong() {
+        val engine = MockEngine {
+            respond(
+                "",
+                HttpStatusCode.TooManyRequests,
+                headersOf(HttpHeaders.RetryAfter, "60")
+            )
+        }
+        val source = LrcLibSource(HttpClient(engine), json, "1.0")
+
+        assertThrows(IOException::class.java) { runBlocking { source.find(query) } }
+        assertEquals(1, engine.requestHistory.size)
     }
 
     @Test
     fun lrcLibFailsOnAServerError() {
-        val source = LrcLibSource(client { HttpStatusCode.InternalServerError to "" }, json)
+        val source =
+            LrcLibSource(client { HttpStatusCode.InternalServerError to "" }, json, "1.0")
 
         assertThrows(IOException::class.java) { runBlocking { source.find(query) } }
     }

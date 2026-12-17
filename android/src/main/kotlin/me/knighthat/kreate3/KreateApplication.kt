@@ -315,7 +315,7 @@ class KreateApplication : Application(), SingletonImageLoader.Factory, AppRestar
                 databaseModule,
                 preferencesModule,
                 providerModule,
-                lyricsModule,
+                lyricsModule(BuildConfig.VERSION_NAME),
                 networkModule(BuildConfig.DEBUG),
                 playbackModule,
                 downloadModule,

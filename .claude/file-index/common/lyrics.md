@@ -30,7 +30,7 @@ Depends only on `:model` (api) plus Ktor/serialization/Koin.
   `composeApp/.../source/youtube/YouTubeLyricsSource.kt` and `.../source/opensubsonic/
   OpenSubsonicLyricsSource.kt` (synced lyrics kept as LRC; both need `:provider`), bound in
   the phone's and the TV's `KreateApplication`.
-- `LyricsModule.kt` — Koin `lyricsModule`: each source `bind LyricsSource::class`
+- `LyricsModule.kt` — Koin `lyricsModule(appVersion)`: each source `bind LyricsSource::class`
   (BetterLyrics and LyricsPlus in `nonFreeLyricsModule`; not in foss or TV);
   `LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider })`.
 - App side: `ui/screen/player/SyncedLyricsList.kt` (LazyColumn, position every frame while playing,

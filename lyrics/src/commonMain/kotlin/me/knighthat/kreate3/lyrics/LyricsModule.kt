@@ -28,9 +28,11 @@ import org.koin.dsl.module
  * Pass it to `initKoin` to make [LyricsFinder] available, with the sources of this module. A
  * source of another module, like one needing a music provider, is declared where that module is
  * known, bound to [LyricsSource]: the finder takes every one, in the order of [LyricsProvider].
+ *
+ * @param appVersion the app's version, LRCLIB asks clients to send it
  */
-val lyricsModule = module {
-    single { LrcLibSource(get(), get()) } bind LyricsSource::class
+fun lyricsModule(appVersion: String) = module {
+    single { LrcLibSource(get(), get(), appVersion) } bind LyricsSource::class
 
     single { LyricsFinder(getAll<LyricsSource>().sortedBy { it.provider }) }
 }

@@ -22,5 +22,13 @@ here first if lyrics stop appearing.
   (YAML: `lines` of `text`/`start_ms`/`end_ms`/`words`; `syncedLyrics` stays per line; example:
   id 27172886, Breaking Benjamin - Defeated), which `Lyricsfile.kt` converts to enhanced LRC.
   `<mm:ss.xx>` tags in `syncedLyrics` still count as word timing. It rate-limits and dislikes
-  parallel requests, which is why `LyricsFinder` asks sources one at a time.
+  parallel requests, which is why `LyricsFinder` asks sources one at a time. Limits per IP (docs,
+  2026-12-17, "may change"): ~45 requests/min for a generic client, ~90 with a `User-Agent`
+  naming the app, ~180 (plus ~6,000 app-wide) with a registered `Lrclib-App-Id` (public, safe to
+  ship, a constant in `LrcLibSource`; developer portal
+  `lrclib.net/developers`,
+  optional). An unknown ID answers 401, so
+  `LrcLibSource` drops it for the rest of the run. A 429 carries `Retry-After`; it waits up to 5 s
+  (+ up to 30% jitter) and asks once more, longer waits fail the source so the next one is asked.
+  Docs: `lrclib.net/docs.md`.
 - Not checked yet: whether BetterLyrics or LyricsPlus send translations or romanization.
