@@ -10,7 +10,8 @@
   and no bounded ranges, chunks or media headers.
 - PO tokens: `WebPoTokenProvider` (innertubex `TokenProvider`, WEB_BOTGUARD, 8 s cap, one WebView
   per visitor id) + `PoTokenWebView` (hidden WebView, BotGuard Create/GenerateIT over the app's Ktor
-  client) + `BotGuard.kt` + `provider/src/main/assets/po_token.html`, ported from Metrolist/NewPipe.
+  client) + `BotGuard.kt` + `provider/src/androidMain/resources/po_token.html`, ported from
+  Metrolist/NewPipe.
   With VISIONOS refused, `WEB_REMIX__po` URLs seek and download whole (≈5 s cold, 0.4–1 s warm).
 - `stream(songId, refused)` + `YouTubeStream.client`: on a CDN 403 the player asks again with that
   client refused.

@@ -84,6 +84,12 @@ internal class PoTokenWebView private constructor(
 ) {
 
     private val webView = WebView(context)
+
+    // BotGuard fingerprints the real engine: a token minted under a user agent claiming another one
+    // gets a 403 from googlevideo after the first ~1 MB, so the page and its requests keep the
+    // WebView's own (Metrolist, 2026-12-06)
+    private val userAgent: String = webView.settings.userAgentString
+
     private val scope = MainScope()
     private val createdResumed = AtomicBoolean(false)
     private val pending = ConcurrentHashMap<String, Continuation<String>>()
@@ -109,7 +115,6 @@ internal class PoTokenWebView private constructor(
 
     init {
         webView.settings.javaScriptEnabled = true
-        webView.settings.userAgentString = USER_AGENT
         webView.settings.blockNetworkLoads = true
         webView.addJavascriptInterface(this, JS_INTERFACE)
 
@@ -287,7 +292,7 @@ internal class PoTokenWebView private constructor(
         scope.launch(exceptionHandler) {
             val answer = withContext(Dispatchers.IO) {
                 val response = client().post(url) {
-                    header(HttpHeaders.UserAgent, USER_AGENT)
+                    header(HttpHeaders.UserAgent, userAgent)
                     accept(ContentType.Application.Json)
                     header("x-goog-api-key", API_KEY)
                     header("x-user-agent", "grpc-web-javascript/0.1")
@@ -353,10 +358,6 @@ internal class PoTokenWebView private constructor(
         // The website's, as NewPipe and Metrolist send them
         private const val API_KEY = "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw"
         private const val REQUEST_KEY = "O43z0dpjhgX20SCx4KAo"
-
-        private const val USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                    "Chrome/140.0.0.0 Safari/537.36"
 
         /** Taken off the integrity token's lifetime, so a token never expires while in use. */
         private val EXPIRY_MARGIN = 10.minutes

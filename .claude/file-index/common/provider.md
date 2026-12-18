@@ -89,7 +89,8 @@ trust, pictures, `streamClient`), `JellyfinMappers.kt` (items → models), `Jell
   song read like a file from any byte, PO token late; `SabrReadException`), `ClusterIndex.kt` +
   `WebmIndex.kt` (Cues) + `Mp4Index.kt` (sidx): where the parts start, for
   seeks, `WebPoTokenProvider.kt` + `PoTokenWebView.kt` + `BotGuard.kt` (PO tokens via a
-  hidden WebView, page in `provider/src/main/assets/po_token.html`), `YouTubeParser.kt` (InnerTube
+  hidden WebView, page in `provider/src/androidMain/resources/po_token.html`), `YouTubeParser.kt`
+  (InnerTube
   JSON → models), `YouTubeJson.kt` (JSON path helpers), `YouTubeModels.kt` (`YouTubeItem`,
   page/section/account/channel models, `YouTubeSearchFilter`, `YouTubeStream`, `SongLookup`),
   `YouTubeAccountStore.kt` (`YouTubeAccountState` + who is signed in, asked at the app's start and

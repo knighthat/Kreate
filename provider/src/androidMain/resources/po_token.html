@@ -46,7 +46,9 @@
           };
 
           try {
-            bgVm.a(challengeData.program, vmFunctionsCallback, true, undefined, function () {}, [ [], [] ]);
+            bgVm.a(challengeData.program, vmFunctionsCallback, true, undefined, function () {}, [ [], [] ],
+                undefined, false,
+                [ function () {}, function () {}, function () {}, function () {}, function () {} ]);
           } catch (e) {
             throw new Error('[BotGuardClient]: Failed to execute program: ' + e.message);
           }
