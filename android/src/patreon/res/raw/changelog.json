@@ -1,0 +1,42 @@
+{
+  "version": "3.0.0-beta.4",
+  "adds": [
+    "Jellyfin as a source",
+    "Last.fm, ListenBrainz, and OpenSubsonic scrobbling",
+    "Sign in with Patreon before the app opens",
+    "SABR streaming for YouTube songs",
+    "Theme screen with ten preset color schemes and a contrast slider",
+    "Custom start and end for each song",
+    "Fuzzy search",
+    "Sort buttons on various tabs",
+    "Text outline for the full player, lyrics and queue",
+    "Thumbnail roundness and centered texts settings for each kind of item",
+    "Lyrics padding and centered lyrics settings",
+    "Stats for nerds in the full player",
+    "Sound and background dialogs in the full player",
+    "Lyrics from OpenSubsonic servers, embedded in local songs and with word timing from LRCLIB",
+    "Export downloaded songs to tagged files",
+    "Offer to download songs again after restoring a backup",
+    "Open an artist from the full player's artist name",
+    "Add a playlist to another playlist",
+    "Default repeat and shuffle states",
+    "Become a supporter in settings"
+  ],
+  "removes": [],
+  "changes": [
+    "Source and filter chips with tooltips on list pages and search",
+    "Dialogs have a portrait and a landscape layout",
+    "Links open in the running app instead of a second copy",
+    "Pitch white and pitch black on light and dark themes",
+    "Proxy addresses and downloaded covers are left out of backups",
+    "Opening the history is faster"
+  ],
+  "fixes": [
+    "Crash screen crashing on open",
+    "Playback failing on an empty first buffer",
+    "Player closing when scrolling Lyrics and Queue",
+    "Dialogs overflowing in landscape",
+    "Duplicate play history entries",
+    "Songs list resetting under cached only and downloaded only"
+  ]
+}
